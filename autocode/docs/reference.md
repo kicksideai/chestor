@@ -472,6 +472,8 @@ several selected traits reaches each of them and must satisfy each schema. A key
 accepted by no selected trait is refused, including when no traits are selected.
 Traits without a context schema receive no declaration keys. Configuration UI
 metadata does not affect batch execution.
+A missing trait is invalid input. Trait lookup failures retain their native kind.
+
 A trait's `build_func_id` runs with the caller's actor and scope using Wippy's
 `(trait_prompt, context)` contract and the same attached function context. Trait
 defaults merge with that trait's selected declaration context for the build;

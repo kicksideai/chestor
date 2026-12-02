@@ -121,7 +121,12 @@ function M.resolve(surface: unknown, agent: string): (Surface?, error?)
     end
     for _, id in ipairs(declaration.traits or {}) do
         local trait, trait_err = traits.get_by_id(id)
-        if not trait then return nil, invalid("trait cannot be resolved: " .. id .. ": " .. tostring(trait_err)) end
+        if not trait then
+            local message = "trait cannot be resolved: " .. id
+            if errors.is(trait_err, errors.NOT_FOUND) then return nil, invalid(message) end
+            if trait_err then return nil, errors.wrap(trait_err, message) end
+            return nil, errors.new({kind = errors.INTERNAL, message = message})
+        end
         -- These hooks need the internal agent's messages and per-turn session state;
         -- the external harness owns that lifecycle and exposes no hook invocation.
         if trait.prompt_func_id or trait.step_func_id then

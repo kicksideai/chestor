@@ -16,3 +16,10 @@ test('Codex device request encoders return errors without raising', () => {
   assert.doesNotMatch(device, /assert\(json\.encode\(/)
   assert.equal([...device.matchAll(/if encode_err then return nil, (?:nil, )?encode_err end/g)].length, 3)
 })
+
+test('gateway trait lookup distinguishes missing traits from operational errors', () => {
+  const gateway = read('service/gateway_surface.lua')
+  assert.match(gateway, /errors\.is\(trait_err, errors\.NOT_FOUND\)/)
+  assert.match(gateway, /return nil, errors\.wrap\(trait_err, message\)/)
+  assert.doesNotMatch(gateway, /tostring\(trait_err\)/)
+})
