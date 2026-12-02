@@ -4,7 +4,7 @@
 -- The rows and the jobs share one database, so one transaction holds both.
 local repo = require("repo")
 local jobs_config = require("jobs_config")
-local jobs_wake = require("jobs_wake")
+local jobs = require("jobs")
 local execution_identity = require("execution_identity")
 
 local job_outcome = require("job_outcome")
@@ -37,7 +37,7 @@ end
 
 -- nudge wakes the jobs pool after a commit that enqueued a job.
 function M.nudge(): error?
-    local _, err = jobs_wake.nudge_workers(nil, nil)
+    local _, err = jobs.nudge_workers()
     return err
 end
 

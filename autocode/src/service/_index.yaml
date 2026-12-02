@@ -149,7 +149,7 @@ entries:
     repo: chestor.autocode.persist:repo
     job_outcome: chestor.autocode.domain:job_outcome
     jobs_config: kickside.core.jobs:config
-    jobs_wake: kickside.core.jobs.persist:wake
+    jobs: kickside.core.jobs:jobs
     execution_identity: kickside.execution:execution_identity
 
 - name: admission

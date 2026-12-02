@@ -56,7 +56,7 @@ entries:
         - chestor.autocode.api:codex_device
         - chestor.autocode.api:account_connect
         - kickside.component:notify_access
-        - kickside.core.jobs.persist:pool_nudge
+        - kickside.core.jobs:nudge_workers
         - kickside.component:component_service
         - kickside.component.binding:component_service_impl
         - kickside.settings:settings

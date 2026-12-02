@@ -514,7 +514,7 @@ Discovery list tools return at most 100 rows (25 by default), with `next_offset`
 
 ### SPEC: Committed delivery failures
 
-Committed submissions keep their run ID and expose native realtime failures as `notification_error`. MCP tool results keep action acceptance and report delivery failures in `_meta.notification_error`; hooks return `notification_error`. Post-tool activity-write failures use `_meta.activity_error`. These fields describe delivery, not a reason to repeat an executed action. Worker nudges retain the platform-owned durable reconciliation path.
+Committed submissions keep their run ID and expose native realtime failures as `notification_error`. MCP tool results keep action acceptance and report delivery failures in `_meta.notification_error`; hooks return `notification_error`. Post-tool activity-write failures use `_meta.activity_error`. These fields describe delivery, not a reason to repeat an executed action. Committed work nudges workers through Core Jobs, which owns durable reconciliation.
 
 ### SPEC: User ownership vocabulary
 
