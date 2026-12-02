@@ -77,6 +77,35 @@ local function cases()
             test.eq(calls, 1)
         end)
 
+        test.it("propagates transport errors during start, poll, exchange and refresh", function()
+            local f = setup()
+            local failure = errors.new({kind = errors.TIMEOUT, message = "OAuth transport timed out",
+                retryable = true, details = {code = "oauth_timeout"}})
+            local function offline() return nil, {}, {}, failure end
+            local session, _, start_err = device.start(offline, f.now)
+            test.is_nil(session)
+            test.eq(start_err, failure)
+
+            session = device.start(f.endpoint, f.now)
+            local poll = device.poll(session, offline, f.save, 105)
+            test.eq(poll.error_native.kind, errors.TIMEOUT)
+            test.eq(poll.error_native.details.code, "oauth_timeout")
+
+            session = device.start(f.endpoint, f.now)
+            f.poll_status, f.poll_body = 200, {authorization_code = "auth", code_verifier = "proof"}
+            local exchange = device.poll(session, function(path, body)
+                if path == "/oauth/token" then return offline() end
+                return f.endpoint(path, body)
+            end, f.save, 105)
+            test.eq(exchange.error_native.kind, errors.TIMEOUT)
+            test.is_true(exchange.error_native.retryable)
+            test.eq(f.persisted, 0)
+
+            local _, refresh_err = device.refresh(offline,
+                '{"auth_mode":"chatgpt","tokens":{"account_id":"acct","access_token":"access","refresh_token":"refresh"}}', f.now, 60)
+            test.eq(refresh_err, failure)
+        end)
+
         test.it("honors poll limits and the provider retry interval", function()
             local f = setup()
             local session = device.start(f.endpoint, f.now)

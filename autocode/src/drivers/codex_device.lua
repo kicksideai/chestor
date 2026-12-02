@@ -5,7 +5,7 @@ local error_envelope = require("error_envelope")
 local time = require("time")
 
 type Object = {[string]: unknown}
-type Request = (string, string) -> (number, Object, Object)
+type Request = (string, string) -> (number?, Object, Object, error?)
 type Save = (string) -> (string?, error?)
 type Session = {device_id: string, user_code: string, interval: integer, expires: integer, next_poll: integer, limited: boolean, result: Object?}
 
@@ -53,8 +53,9 @@ local function retry_after(headers: Object, fallback: integer): integer
     return bound(headers["Retry-After"] or headers["retry-after"], fallback, 1, MAX_AGE)
 end
 
-function M.start(request: Request, now: integer): (Session?, Object)
-    local status, value, headers = request("/api/accounts/deviceauth/usercode", assert(json.encode({client_id = M.client_id})))
+function M.start(request: Request, now: integer): (Session?, Object?, error?)
+    local status, value, headers, request_err = request("/api/accounts/deviceauth/usercode", assert(json.encode({client_id = M.client_id})))
+    if request_err then return nil, nil, request_err end
     if status == 429 then return nil, {state = "rate_limited", retry_after = retry_after(headers, 30)} end
     if status ~= 200 then return nil, {state = "unavailable"} end
     local device_id, user_code = word(value.device_auth_id, 512), word(value.user_code, 128)
@@ -66,8 +67,9 @@ function M.start(request: Request, now: integer): (Session?, Object)
         verification_url = M.origin .. "/codex/device", expires_at = expires, retry_after = interval}
 end
 
-local function terminal(session: Session, state: string, id: string?): Object
+local function terminal(session: Session, state: string, id: string?, err: error?): Object
     local result: Object = {state = state, account_id = id}
+    if err then result.error_native = error_envelope.encode(err) end
     session.result = result
     session.device_id, session.user_code = "", ""
     return result
@@ -90,7 +92,8 @@ function M.poll(session: Session, request: Request, save: Save, now: integer): O
     if session.result then return session.result end
     if now >= session.expires then return terminal(session, "expired") end
     if now < session.next_poll then return waiting(session, now) end
-    local status, body, headers = request("/api/accounts/deviceauth/token", assert(json.encode({device_auth_id = session.device_id, user_code = session.user_code})))
+    local status, body, headers, request_err = request("/api/accounts/deviceauth/token", assert(json.encode({device_auth_id = session.device_id, user_code = session.user_code})))
+    if request_err then return terminal(session, "unavailable", nil, request_err) end
     local code = type(body.error) == "table" and body.error.code or body.error
     if code == "access_denied" or code == "authorization_declined" then return terminal(session, "denied") end
     if status == 410 or code == "expired_token" or code == "device_code_expired" then return terminal(session, "expired") end
@@ -102,16 +105,15 @@ function M.poll(session: Session, request: Request, save: Save, now: integer): O
     if type(authorization_code) ~= "string" or #authorization_code == 0 or #authorization_code > 4096 or not verifier then
         return terminal(session, "unavailable")
     end
-    local exchange_status, tokens = request(M.token_path, "grant_type=authorization_code&code=" .. escape(authorization_code)
+    local exchange_status, tokens, _, exchange_err = request(M.token_path, "grant_type=authorization_code&code=" .. escape(authorization_code)
         .. "&redirect_uri=" .. escape(M.origin .. "/deviceauth/callback") .. "&client_id=" .. M.client_id .. "&code_verifier=" .. escape(verifier))
+    if exchange_err then return terminal(session, "unavailable", nil, exchange_err) end
     local cache = exchange_status == 200 and encode_cache(tokens, now) or nil
     if not cache then return terminal(session, "unavailable") end
     local id, save_err = save(cache)
     if save_err or not id then
-        local result = terminal(session, "save_failed")
-        result.error_native = error_envelope.encode(save_err or errors.new({kind = errors.INTERNAL,
+        return terminal(session, "save_failed", nil, save_err or errors.new({kind = errors.INTERNAL,
             message = "Codex sign-in returned no saved account."}))
-        return result
     end
     return terminal(session, "ready", id)
 end
@@ -126,7 +128,8 @@ function M.refresh(request: Request, secret: string, now: integer, run_seconds: 
     if not access or not refresh or not word(tokens.account_id, 256) then return nil, nil end
     local expiry = tonumber(claims(access).exp)
     if expiry and expiry > now + run_seconds + 120 then return nil, nil end
-    local status, renewed = request(M.token_path, assert(json.encode({grant_type = "refresh_token", client_id = M.client_id, refresh_token = refresh})))
+    local status, renewed, _, request_err = request(M.token_path, assert(json.encode({grant_type = "refresh_token", client_id = M.client_id, refresh_token = refresh})))
+    if request_err then return nil, request_err end
     local encoded = status == 200 and encode_cache(renewed, now, tokens) or nil
     if not encoded then
         local refused = status == 400 or status == 401 or status == 403

@@ -49,8 +49,8 @@ local function handler(): ()
                 local refused = reconnect(id, user)
                 if refused then return nil, refused end
             end
-            local session, view = device.start(auth.request, now)
-            if not session then return view, nil end
+            local session, view, start_err = device.start(auth.request, now)
+            if not session or not view then return view, start_err end
             local ticket = uuid.v4()
             local stored = cache:set(user, {ticket = ticket, session = session, label = label, account_id = id}, session.expires - now + 60)
             if not stored then return nil, errors.new({kind = errors.UNAVAILABLE, message = "Could not start Codex sign-in."}) end

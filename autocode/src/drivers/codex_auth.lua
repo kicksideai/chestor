@@ -8,14 +8,16 @@ type Object = {[string]: unknown}
 local M = {}
 M.kind = device.kind
 
-function M.request(path: string, body: string): (number, Object, Object)
+function M.request(path: string, body: string): (number?, Object, Object, error?)
     local is_form = body:sub(1, 1) ~= "{"
     local response, err = http.post(device.origin .. path, {
         headers = {["Content-Type"] = is_form and "application/x-www-form-urlencoded" or "application/json",
             Accept = "application/json"},
         timeout = "15s", max_response_body = 65536, body = body,
     })
-    if err or not response then return 0, {}, {} end
+    if err or not response then
+        return nil, {}, {}, err or errors.new({kind = errors.UNAVAILABLE, message = "Codex OAuth returned no response."})
+    end
     local decoded = json.decode(response.body or "")
     local headers: Object = {}
     for name, value in pairs(response.headers) do
