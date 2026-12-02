@@ -20,11 +20,8 @@ local live = require("live")
 local run_io = require("run_io")
 local account_health = require("account_health")
 local execution_identity = require("execution_identity")
-local deferred = require("deferred")
 local job_outcome = require("job_outcome")
-local logger = require("logger")
 local transport = require("transport")
-local retention_notifier = require("retention_notifier")
 
 -- The resource whose kickside.execution.defer grant lets the runner resolve
 -- a run owner's stored identity.
@@ -123,10 +120,6 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
         changed(live.RUNS_TOPIC)
         local account_err = live.account(run.account_id)
         notification_err = notification_err or account_err
-        if run.flow then
-            local nudge_err = deferred.nudge()
-            if nudge_err then logger:warn("autocode workflow delivery awaits jobs reconciliation", {run_id = run_id, error = tostring(nudge_err)}) end
-        end
         if notification_err then return failure("committed run notification", errors.UNAVAILABLE, notification_err) end
         return {ok = true, output = {run_id = run_id, status = status, error_native = native}}
     end
@@ -148,9 +141,6 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
             local waiting, wait_err = repo.wait_after_recovery(run_id)
             if wait_err then return failure("container recovery marker", errors.UNAVAILABLE, wait_err) end
             if waiting then
-                -- Core may have booted while this row still required recovery.
-                local _, retention_err = retention_notifier.notify({kind = "autocode_queue", owner_locator = {kind = "user", id = run.owner_user_id}})
-                if retention_err then logger:warn("autocode recovered queue awaits retention recovery", {run_id = run_id, error = tostring(retention_err)}) end
                 return {ok = true, output = {park = true, run_id = run_id, status = "queued"}}
             end
         end

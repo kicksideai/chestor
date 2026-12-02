@@ -13,9 +13,10 @@ test('run retention purges slots through the public Jobs library', () => {
 test('committed work nudges the pool through public Jobs runtime access', () => {
   assert.match(read('src/service/deferred.lua'), /\bjobs\.nudge_workers\(\)/)
   assert.match(read('src/service/_index.yaml'), /jobs: kickside\.core\.jobs:jobs/)
+  assert.doesNotMatch(read('src/service/_index.yaml'), /kickside\.core\.jobs\.persist:/)
   for (const scope of ['management', 'workers']) {
     const policy = read(`src/security/${scope}/_index.yaml`)
     assert.match(policy, /- kickside\.core\.jobs:nudge_workers/)
-    assert.doesNotMatch(policy, /kickside\.core\.jobs\.persist:pool_nudge/)
+    assert.match(policy, /- kickside\.core\.jobs\.persist:pool_nudge/)
   }
 })

@@ -1,7 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local time = require("time")
 local image_state = require("image_state")
-local events = require("events")
 local uuid = require("uuid")
 local M = {state = {}}
 M.workspace_host = {run = function(args) return args[#args] end, probe = function(path) return path end}
@@ -173,10 +172,11 @@ function docker.run(args, opts)
         M.state.attached = true
         M.state.streaming = true
         if M.state.idle_stream then time.sleep(M.state.idle_stream) end
-        if M.state.cancel_on_attach then M.state.run.cancel_requested = true; assert(events.send("chestor.autocode", "cancel.container", "container")) end
-        if M.state.cancel_silently then
+        if M.state.cancel_on_attach or M.state.cancel_silently then
             M.state.run.cancel_requested = true
-            assert(events.send("chestor.autocode", "cancel.container", "container"))
+            assert(process.send(args[3], "cancel", true))
+        end
+        if M.state.cancel_silently then
             for i = 1, M.state.output_lines or 0 do if opts.on_line then opts.on_line("line " .. tostring(i)) end end
         elseif opts.on_line then
             opts.on_line(M.state.log_line or "log line")
@@ -285,7 +285,7 @@ live.RUNS_TOPIC = "runs"
 function live.run_topic() return "run" end
 function deferred.nudge()
     M.state.nudges = (M.state.nudges or 0) + 1
-    return errors.new({kind = errors.UNAVAILABLE, message = "pool unavailable"})
+    return M.state.nudge_error
 end
 function deferred.check() return nil end
 function deferred.capture() return {actor_id = "owner", actor_context = "{}"} end

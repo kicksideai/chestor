@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 version: "1.0"
-namespace: chestor.autocode
+namespace: chestor.autocode.settings
 
 entries:
   - name: setting.run_timeout
@@ -18,7 +18,7 @@ entries:
     unit: hours / minutes
     description: "Stop a running task when it reaches this limit. Enter 1m to 168h."
     scope: global
-    validate_func: chestor.autocode:validate_duration
+    validate_func: chestor.autocode.settings:validate_duration
     editable: true
     visible: false
 
@@ -37,7 +37,7 @@ entries:
     unit: hours / minutes
     description: "Keep an account out of rotation after a retryable provider error, such as a rate limit."
     scope: global
-    validate_func: chestor.autocode:validate_duration
+    validate_func: chestor.autocode.settings:validate_duration
     editable: true
     visible: false
 
@@ -57,7 +57,7 @@ entries:
     unit: hours / minutes
     description: "Delete finished runs and their logs after this time. Shorter retention can delete existing history."
     scope: global
-    validate_func: chestor.autocode:validate_duration
+    validate_func: chestor.autocode.settings:validate_duration
     editable: true
     visible: false
 
@@ -76,7 +76,7 @@ entries:
     unit: hours / minutes
     description: "Keep unused cache at least this long when you run Docker cleanup."
     scope: global
-    validate_func: chestor.autocode:validate_duration
+    validate_func: chestor.autocode.settings:validate_duration
     editable: true
     visible: false
 
@@ -95,7 +95,7 @@ entries:
     unit: hours / minutes
     description: "Stop building and probing an image when it reaches this limit. Enter 1m to 168h."
     scope: global
-    validate_func: chestor.autocode:validate_duration
+    validate_func: chestor.autocode.settings:validate_duration
     editable: true
     visible: false
 
@@ -120,7 +120,7 @@ entries:
     unit: events
     description: "Maximum number of events kept for one run."
     scope: global
-    validate_func: chestor.autocode:validate_duration
+    validate_func: chestor.autocode.settings:validate_duration
     editable: true
     visible: false
 
@@ -137,7 +137,7 @@ entries:
     unit: bytes
     description: "Maximum total space for event names and text in one run."
     scope: global
-    validate_func: chestor.autocode:validate_duration
+    validate_func: chestor.autocode.settings:validate_duration
     editable: true
     visible: false
 
@@ -154,7 +154,7 @@ entries:
     unit: hours / minutes
     description: "Stop retrying delivery of a finished run to its workflow after this time."
     scope: global
-    validate_func: chestor.autocode:validate_duration
+    validate_func: chestor.autocode.settings:validate_duration
     editable: true
     visible: false
 
@@ -171,7 +171,7 @@ entries:
     unit: runs
     description: "Maximum unfinished runs for one owner."
     scope: global
-    validate_func: chestor.autocode:validate_duration
+    validate_func: chestor.autocode.settings:validate_duration
     editable: true
     visible: false
 
@@ -188,7 +188,7 @@ entries:
     unit: runs
     description: "Maximum unfinished runs across all owners."
     scope: global
-    validate_func: chestor.autocode:validate_duration
+    validate_func: chestor.autocode.settings:validate_duration
     editable: true
     visible: false
 
@@ -205,7 +205,7 @@ entries:
     unit: hours / minutes
     description: "Fail a run if it waits this long without starting."
     scope: global
-    validate_func: chestor.autocode:validate_duration
+    validate_func: chestor.autocode.settings:validate_duration
     editable: true
     visible: false
 
@@ -222,7 +222,7 @@ entries:
     unit: bytes
     description: "Maximum text kept in a run result."
     scope: global
-    validate_func: chestor.autocode:validate_duration
+    validate_func: chestor.autocode.settings:validate_duration
     editable: true
     visible: false
 
@@ -239,7 +239,7 @@ entries:
     unit: bytes
     description: "Maximum text kept from each run event."
     scope: global
-    validate_func: chestor.autocode:validate_duration
+    validate_func: chestor.autocode.settings:validate_duration
     editable: true
     visible: false
 
@@ -256,7 +256,7 @@ entries:
     unit: bytes
     description: "Maximum text kept from the end of an image build log."
     scope: global
-    validate_func: chestor.autocode:validate_duration
+    validate_func: chestor.autocode.settings:validate_duration
     editable: true
     visible: false
 
@@ -273,6 +273,6 @@ entries:
     unit: commits
     description: "Number of commits to fetch in a Git clone. Enter 0 to fetch the full history."
     scope: global
-    validate_func: chestor.autocode:validate_duration
+    validate_func: chestor.autocode.settings:validate_duration
     editable: true
     visible: false

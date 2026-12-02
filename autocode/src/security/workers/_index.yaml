@@ -5,18 +5,18 @@ namespace: chestor.autocode.security
 entries:
   - name: cancel_signal
     kind: security.policy
-    meta: {private: true, comment: Ownership-checked cancellation wakes only the Autocode runner event system.}
+    meta: {private: true, comment: The ownership-checked cancel function signals the attached runner by PID.}
     policy:
-      resources: chestor.autocode
-      actions: events.send
+      resources: "*"
+      actions: process.send
       effect: allow
 
-  - name: cancel_subscription
+  - name: cancel_runner_name
     kind: security.policy
-    meta: {private: true, comment: Attached runners receive cancellation through the Autocode event system.}
+    meta: {private: true, comment: An attached runner registers the name used by the cancel function.}
     policy:
-      resources: chestor.autocode
-      actions: events.subscribe
+      resources: "chestor-autocode-*"
+      actions: [process.registry.register.strong, process.registry.unregister.strong]
       effect: allow
 
   - name: store
@@ -252,11 +252,11 @@ entries:
         - chestor.autocode:profiles_binding
         - chestor.autocode:run_gateway
         - chestor.autocode:runtime_config
-        - chestor.autocode:setting.account_cooldown
-        - chestor.autocode:setting.build_cache_retention
-        - chestor.autocode:setting.image_build_timeout
-        - chestor.autocode:setting.run_retention
-        - chestor.autocode:setting.run_timeout
+        - chestor.autocode.settings:setting.account_cooldown
+        - chestor.autocode.settings:setting.build_cache_retention
+        - chestor.autocode.settings:setting.image_build_timeout
+        - chestor.autocode.settings:setting.run_retention
+        - chestor.autocode.settings:setting.run_timeout
         - chestor.autocode:settings_path
         - chestor.autocode:settings_tab
         - chestor.autocode:settings_tab_view
@@ -267,7 +267,7 @@ entries:
         - chestor.autocode:ui_fs
         - chestor.autocode:ui_server
         - chestor.autocode:ui_static
-        - chestor.autocode:validate_duration
+        - chestor.autocode.settings:validate_duration
         - chestor.autocode:workspace_roots
         - bee.drivers:*
         - bee.drivers.*
@@ -285,7 +285,7 @@ entries:
     kind: security.policy
     meta:
       private: true
-      comment: Owner-bound steps, live identity resolution, settings reads, and job wake calls.
+      comment: Owner-bound steps, live identity resolution, settings reads, and component lifecycle wakes.
     policy:
       resources:
         - kickside.component:notify_access
@@ -301,6 +301,7 @@ entries:
         - kickside.settings:settings
         - kickside.settings:settings_binding
         - kickside.core.jobs:nudge_workers
+        - kickside.core.jobs.persist:pool_nudge
         - kickside.mcp:credential_restriction
         - kickside.identity:link_get
         - resolve

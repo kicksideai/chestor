@@ -42,9 +42,9 @@ function replace(schema, path, value) {
   if (!(key in parent)) throw new Error(`Missing schema location: ${path}`)
   parent[key] = value
 }
-for (const file of await readdir(root + 'src/contracts')) {
+for (const file of await readdir(root + 'src')) {
   if (!file.endsWith('.schema.json')) continue
-  const path = root + 'src/contracts/' + file
+  const path = root + 'src/' + file
   let schema = JSON.parse(await readFile(path, 'utf8'))
   if (file === 'add_profile.input.schema.json') schema = fragments.profileInput
   if (file === 'update_profile.input.schema.json') schema = fragments.profilePatch

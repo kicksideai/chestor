@@ -55,7 +55,6 @@ entries:
   modules:
   - ctx
   - uuid
-  - logger
   imports:
     resources: chestor.autocode.components:resources
     trace: kickside.execution:trace
@@ -171,10 +170,11 @@ entries:
 - name: runs
   kind: library.lua
   source: file://runs.lua
-  modules: [security, logger, ctx, events]
+  modules: [security, ctx]
   imports:
     trace: kickside.execution:trace
     canonical_json: kickside.contract:canonical_json
+    error_envelope: kickside.contract:error_envelope
     admission: chestor.autocode.service:admission
     repo: chestor.autocode.persist:repo
     deferred: chestor.autocode.service:deferred

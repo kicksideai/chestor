@@ -150,11 +150,11 @@ entries:
         - chestor.autocode:profiles_binding
         - chestor.autocode:run_gateway
         - chestor.autocode:runtime_config
-        - chestor.autocode:setting.account_cooldown
-        - chestor.autocode:setting.build_cache_retention
-        - chestor.autocode:setting.image_build_timeout
-        - chestor.autocode:setting.run_retention
-        - chestor.autocode:setting.run_timeout
+        - chestor.autocode.settings:setting.account_cooldown
+        - chestor.autocode.settings:setting.build_cache_retention
+        - chestor.autocode.settings:setting.image_build_timeout
+        - chestor.autocode.settings:setting.run_retention
+        - chestor.autocode.settings:setting.run_timeout
         - chestor.autocode:settings_tab
         - chestor.autocode:settings_tab_view
         - chestor.autocode:task_config_view
@@ -171,7 +171,7 @@ entries:
     kind: security.policy
     meta:
       private: true
-      comment: Member HTTP handlers, component status, and the task arm under the recovered Flow identity.
+      comment: Member HTTP handlers, component status, Flow task admission, and committed job wakes.
     groups: []
     policy:
       resources:
@@ -212,6 +212,7 @@ entries:
         - chestor.autocode.service:remove_profile
         - chestor.autocode.service:update_account
         - chestor.autocode.service:remove_account
+        - kickside.core.jobs:nudge_workers
       actions: [funcs.call]
       effect: allow
 

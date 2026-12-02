@@ -10,8 +10,9 @@ driver capabilities are administrator-configurable per image. The default
 recipe uses `/opt/agent` inside the container. HOME paths normalize before validation;
 `/`, `/workspace`, and its descendants are rejected to keep credentials off workspace mounts.
 Run timeout, image build timeout, account cooldown, and settled-run retention are
-editable settings in `chestor.autocode`. Run
-timeouts, including task overrides, range from one minute to 7 days (`168h`,
+editable settings under the `chestor.autocode` Settings namespace. Their registry
+definitions use IDs such as `chestor.autocode.settings:setting.run_timeout`.
+Run timeouts, including task overrides, range from one minute to 7 days (`168h`,
 604800000 milliseconds).
 
 Saving build-relevant image settings requests preparation under the saving
@@ -102,6 +103,7 @@ Sign-in and renewal return request encoding and provider transport errors
 with their native kinds.
 If saving the account fails, the endpoint returns the error's kind and message.
 A reconnect requires the existing Codex subscription account and its owner.
+The sign-in handler releases the per-owner lock if the runtime raises on denied store access.
 The runner serializes OAuth renewal by account, checks the stored revision
 when saving a rotated cache, and returns a retryable conflict when renewal is
 already in progress. It keeps the CLI writeback revision
@@ -499,7 +501,7 @@ Native preparation/stream failures retain kind, retryability and details through
 
 ### SPEC: Cancellation signals
 
-Cancellation commits its durable run flag and demand for the existing Jobs slot in one transaction, then nudges the pool and sends a platform event to the attached runner. An unattached job wakes and settles as cancelled, enqueues its Flow resume, and releases the active-run workspace deletion fence. A failed pool nudge is logged after commit and leaves durable demand for reconciliation. Cancellation is checked before preparation and recovery as well as before parking. A concurrent operator cancellation/parking transition is a known race handled by Jobs slot demand; no polling process is added. The runner subscribes before one catch-up read, blocks on signals, and closes the subscription when streaming ends; idle runs issue no periodic cancellation reads. Pre-create, pre-start and final reads retain cancellation fencing. Docker stop and cleanup remain deadline-bounded.
+Cancellation commits its durable run flag and demand for the existing Jobs slot in one transaction, then nudges the pool and sends a direct message to the attached runner. An unattached job wakes and settles as cancelled, enqueues its Flow resume, and releases the active-run workspace deletion fence. The request returns pool wake or runner delivery errors after the cancellation commits. Cancellation is checked before preparation and recovery as well as before parking. Jobs slot demand handles a cancellation that races with parking. The runner opens its listener and registers its name before the catch-up read, checks the committed run flag on each message, and unregisters and closes the listener when streaming ends. Idle runs issue no periodic cancellation reads. Pre-create, pre-start and final reads retain cancellation fencing. Docker stop and cleanup remain deadline-bounded.
 
 ### SPEC: Block authorization
 
@@ -521,7 +523,7 @@ The Limits endpoint preserves native Settings error kinds in its HTTP response.
 
 ### SPEC: Committed delivery failures
 
-Committed submissions keep their run ID and expose the native kind and details of realtime failures as `notification_error`. MCP tool results keep action acceptance and report delivery failures in `_meta.notification_error`; hooks return `notification_error`. Post-tool activity-write failures use `_meta.activity_error`. These fields describe delivery, not a reason to repeat an executed action. Committed work nudges workers through Core Jobs, which owns durable reconciliation.
+Committed submissions keep their run ID and expose the native kind and details of Jobs wake, queue retention, and realtime failures as `notification_error`. MCP tool results keep action acceptance and report delivery failures in `_meta.notification_error`. Hooks return `notification_error`. Post-tool activity-write failures use `_meta.activity_error`. Committed work nudges workers through Core Jobs, which owns durable reconciliation. Image requests surface a failed Jobs wake after the build generation commits. Jobs dispatches a committed Flow resume when the worker reports idle. Core retention receives the Jobs lease release when a recovered run parks.
 
 ### SPEC: User ownership vocabulary
 

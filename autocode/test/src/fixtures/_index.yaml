@@ -18,6 +18,51 @@ entries:
     method: run
     modules: [security]
 
+  - name: codex_lock_store_access
+    kind: security.policy
+    policy:
+      resources: chestor.autocode.drivers:codex_sign_ins
+      actions: store.get
+      effect: allow
+
+  - name: codex_lock_key_denial
+    kind: security.policy
+    policy:
+      resources: chestor.autocode.drivers:codex_sign_ins
+      actions: store.key.get
+      effect: deny
+
+  - name: codex_lock_probe
+    kind: function.lua
+    method: run
+    modules: [store]
+    imports:
+      auth: chestor.autocode.drivers:codex_auth
+    security:
+      actor: {id: app:codex_lock_probe}
+      policies: [app:codex_lock_store_access, app:codex_lock_key_denial, chestor.autocode.security:codex_sign_in_lock]
+    source: |
+      local store = require("store")
+      local auth = require("auth")
+
+      local function run()
+          local cache, err = store.get("chestor.autocode.drivers:codex_sign_ins")
+          if not cache then return nil, err end
+          local name = "chestor.autocode.codex.device.lock-probe"
+          local entered = false
+          local ok = pcall(function()
+              return auth.lock(name, function()
+                  entered = true
+                  return cache:get("denied")
+              end)
+          end)
+          cache:release()
+          local pid, lookup_err = process.registry.lookup(name, process.registry.CONSISTENT)
+          return {entered = entered, raised = not ok, released = not pid and errors.is(lookup_err, errors.NOT_FOUND)}
+      end
+
+      return {run = run}
+
   - name: fixture_register
     kind: function.lua
     meta:
