@@ -6,6 +6,7 @@
 local contract = require("contract")
 local funcs = require("funcs")
 local component = require("component")
+local job_outcome = require("job_outcome")
 
 local M = {}
 
@@ -56,8 +57,14 @@ function M.notify(owner_user_id: string, topic: string): error?
     local result, notify_err = service:notify({user_id = owner_user_id, topic = topic, data = {}})
     if notify_err then return errors.wrap(notify_err, "realtime notify") end
     if type(result) ~= "table" or result.success ~= true then
-        return errors.new({message = "realtime notify refused: " .. tostring(type(result) == "table" and result.error or "no result"),
-            kind = errors.PERMISSION_DENIED})
+        local refused = type(result) == "table" and result.error or nil
+        if type(refused) == "table" or type(refused) == "userdata" then
+            return job_outcome.native(refused)
+        end
+        if type(refused) == "string" then
+            return errors.new({kind = errors.PERMISSION_DENIED, message = "realtime notify refused: " .. refused})
+        end
+        return errors.new({kind = errors.INTERNAL, message = "realtime notify returned no result"})
     end
     return nil
 end

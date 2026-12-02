@@ -90,6 +90,7 @@ entries:
     kind: library.lua
     source: file://../../live_subject.lua
     imports:
+      job_outcome: chestor.autocode.domain:job_outcome
       component: app:stub_component
       funcs: app:stub_funcs
       contract: app:stub_realtime_contract
