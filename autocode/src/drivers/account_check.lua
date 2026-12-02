@@ -24,7 +24,8 @@ local function verify(kind: string, credential: string, endpoint: Object?): (boo
     for name, value in pairs(probe.extra or {}) do headers[name] = value end
     if probe.header then headers[probe.header] = credential
     else headers.Authorization = "Bearer " .. credential end
-    local response = http.get(probe.url, {headers = headers, timeout = "10s", max_response_body = 1048576})
+    local response, err = http.get(probe.url, {headers = headers, timeout = "10s", max_response_body = 1048576})
+    if err then return nil, errors.wrap(err, "credential check request failed") end
     local status = response and response.status_code or 0
     if status >= 200 and status < 300 then return true, nil end
     if status == 401 or status == 403 then

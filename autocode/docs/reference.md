@@ -91,7 +91,7 @@ as `provider-id` and refreshes readiness on `connection-saved`.
 Bundled providers validate pasted credentials before storing them. The management
 connect endpoint checks supported API keys against the issuer's read-only API
 and saves only after acceptance. CLI imports and credentials for custom
-endpoints are format-checked. A task confirms those credentials with the provider.
+endpoints are format-checked. A task confirms those credentials with the provider. Provider transport errors retain their native kind.
 
 Codex owns ChatGPT device sign-in. The management endpoint starts, polls and
 cancels one short-lived authorization for the authenticated operator.
