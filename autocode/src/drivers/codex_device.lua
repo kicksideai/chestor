@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local base64 = require("base64")
 local json = require("json")
+local error_envelope = require("error_envelope")
 local time = require("time")
 
 type Object = {[string]: unknown}
@@ -105,8 +106,13 @@ function M.poll(session: Session, request: Request, save: Save, now: integer): O
         .. "&redirect_uri=" .. escape(M.origin .. "/deviceauth/callback") .. "&client_id=" .. M.client_id .. "&code_verifier=" .. escape(verifier))
     local cache = exchange_status == 200 and encode_cache(tokens, now) or nil
     if not cache then return terminal(session, "unavailable") end
-    local id = save(cache)
-    if not id then return terminal(session, "save_failed") end
+    local id, save_err = save(cache)
+    if save_err or not id then
+        local result = terminal(session, "save_failed")
+        result.error_native = error_envelope.encode(save_err or errors.new({kind = errors.INTERNAL,
+            message = "Codex sign-in returned no saved account."}))
+        return result
+    end
     return terminal(session, "ready", id)
 end
 

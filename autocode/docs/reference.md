@@ -98,6 +98,7 @@ cancels one short-lived authorization for the authenticated operator.
 Only the verification link, user code and opaque ticket go to the browser.
 An approved sign-in exchanges the authorization on the server and writes the
 official `chatgpt` auth cache through the account's encrypted private context.
+If saving the account fails, the endpoint returns the error's kind and message.
 A reconnect requires the existing Codex subscription account and its owner.
 The runner serializes OAuth renewal by account, checks the stored revision
 when saving a rotated cache, and returns a retryable conflict when renewal is

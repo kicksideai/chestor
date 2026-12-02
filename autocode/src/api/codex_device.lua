@@ -63,8 +63,11 @@ local function handler(): ()
         end
         local session = current.session :: device.Session
         local function save(secret: string): (string?, error?)
-            local deleted = cache:delete(user)
-            if not deleted then return nil, nil end
+            local deleted, delete_err = cache:delete(user)
+            if delete_err then return nil, delete_err end
+            if not deleted then
+                return nil, errors.new({kind = errors.NOT_FOUND, message = "The Codex sign-in session expired."})
+            end
             local id, label = current.account_id, current.label
             local saved: Object?, save_err: error?
             if type(id) == "string" then
@@ -82,13 +85,16 @@ local function handler(): ()
         local view = action == "cancel" and device.cancel(session) or device.poll(session, auth.request, save, now)
         local ttl: integer = session.result and 60 or math.max(1, math.floor(session.expires - now + 60))
         local stored = cache:set(user, current, ttl)
-        if not stored and view.state ~= "ready" then
+        if not stored and view.state ~= "ready" and view.error_native == nil then
             return nil, errors.new({kind = errors.UNAVAILABLE, message = "Could not check Codex sign-in."})
         end
         return view, nil
     end)
     if errors.is(err, errors.CONFLICT) and err:details().code == "autocode.codex_lock_busy" then
         result, err = {state = "busy", retry_after = 1}, nil
+    end
+    if result and type(result.error_native) == "table" then
+        return web.fail_with(ctx.res, errors.new(result.error_native))
     end
     return web.respond(ctx.res, result, err, web.STATUS.OK)
 end

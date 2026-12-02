@@ -53,6 +53,30 @@ local function cases()
             test.eq(f.persisted, 1)
         end)
 
+        test.it("keeps the account save error in the terminal result on subsequent polls", function()
+            local f = setup()
+            local session = device.start(f.endpoint, f.now)
+            f.poll_status, f.poll_body = 200, {authorization_code = "auth", code_verifier = "proof"}
+            local calls = 0
+            local function save()
+                calls = calls + 1
+                return nil, errors.new({kind = errors.PERMISSION_DENIED, message = "Account access was revoked.",
+                    retryable = false, details = {code = "account_access"}})
+            end
+            for _, now in ipairs({105, 106}) do
+                local result = device.poll(session, f.endpoint, save, now)
+                test.eq(result.state, "save_failed")
+                test.not_nil(result.error_native)
+                local err = errors.new(result.error_native)
+                test.eq(err:kind(), errors.PERMISSION_DENIED)
+                test.eq(err:message(), "Account access was revoked.")
+                test.is_false(err:retryable())
+                test.eq(err:details().code, "account_access")
+                test.eq(session.device_id, "")
+            end
+            test.eq(calls, 1)
+        end)
+
         test.it("honors poll limits and the provider retry interval", function()
             local f = setup()
             local session = device.start(f.endpoint, f.now)
