@@ -212,8 +212,16 @@ entries:
       runs: chestor.autocode.persist:runs
       job_outcome: chestor.autocode.domain:job_outcome
       store: chestor.autocode.persist:retention
-      jobs: app:stub_jobs
-      slot_purge: kickside.core.jobs.persist:slot_purge
+      jobs: app:prune_jobs
+
+  - name: prune_jobs
+    kind: library.lua
+    source: |
+      local stub = require("stub")
+      return {cancel = stub.cancel, get_job = stub.get_job, purge_slot = require("jobs").purge_slot}
+    imports:
+      stub: app:stub_jobs
+      jobs: kickside.core.jobs:jobs
 
   - name: scheduled_jobs
     kind: library.lua

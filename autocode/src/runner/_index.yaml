@@ -67,4 +67,3 @@ entries:
       job_outcome: chestor.autocode.domain:job_outcome
       store: chestor.autocode.persist:retention
       jobs: kickside.core.jobs:jobs
-      slot_purge: kickside.core.jobs.persist:slot_purge
