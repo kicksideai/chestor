@@ -104,6 +104,7 @@ with their native kinds.
 If saving the account fails, the endpoint returns the error's kind and message.
 A reconnect requires the existing Codex subscription account and its owner.
 The sign-in handler releases the per-owner lock if the runtime raises on denied store access.
+Sign-in and renewal return the native registry error if lock release fails.
 The runner serializes OAuth renewal by account, checks the stored revision
 when saving a rotated cache, and returns a retryable conflict when renewal is
 already in progress. It keeps the CLI writeback revision

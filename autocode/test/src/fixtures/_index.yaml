@@ -63,6 +63,32 @@ entries:
 
       return {run = run}
 
+  - name: codex_lock_release_denial
+    kind: security.policy
+    policy:
+      resources: chestor.autocode.codex.device.release-probe
+      actions: process.registry.unregister.consistent
+      effect: deny
+
+  - name: codex_lock_release_probe
+    kind: function.lua
+    method: run
+    imports:
+      auth: chestor.autocode.drivers:codex_auth
+    security:
+      actor: {id: app:codex_lock_release_probe}
+      policies: [chestor.autocode.security:codex_sign_in_lock, app:codex_lock_release_denial]
+    source: |
+      local auth = require("auth")
+
+      local function run()
+          return auth.lock("chestor.autocode.codex.device.release-probe", function()
+              return "work succeeded", nil
+          end)
+      end
+
+      return {run = run}
+
   - name: fixture_register
     kind: function.lua
     meta:

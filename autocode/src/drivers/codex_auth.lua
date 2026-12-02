@@ -41,9 +41,9 @@ function M.lock<T>(name: string, work: () -> (T?, error?)): (T?, error?)
     -- Store handle methods can raise on denied key access. Release the name before propagating the raise.
     local ok, result, work_err = pcall(work)
     local _, release_err = process.registry.unregister(name, process.registry.CONSISTENT)
+    if release_err then return nil, release_err end
     if not ok then error(result) end
     if work_err then return nil, work_err end
-    if result == nil and release_err then return nil, release_err end
     return result, nil
 end
 
