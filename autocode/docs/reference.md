@@ -99,6 +99,7 @@ Only the verification link, user code and opaque ticket go to the browser.
 An approved sign-in exchanges the authorization on the server and writes the
 official `chatgpt` auth cache through the account's encrypted private context.
 A reconnect requires the existing Codex subscription account and its owner.
+The sign-in handler releases the per-owner lock if the runtime raises on denied store access.
 The runner serializes OAuth renewal by account, checks the stored revision
 when saving a rotated cache, and keeps the existing CLI writeback revision
 check for login files. Claude Code guides users through its terminal
