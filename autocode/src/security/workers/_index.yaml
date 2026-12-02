@@ -285,7 +285,7 @@ entries:
     kind: security.policy
     meta:
       private: true
-      comment: Owner-bound steps, live identity resolution, settings reads, and job wake calls.
+      comment: Owner-bound steps, live identity resolution, and settings reads.
     policy:
       resources:
         - kickside.component:notify_access
@@ -300,7 +300,6 @@ entries:
         - kickside.component.binding:component_service_impl
         - kickside.settings:settings
         - kickside.settings:settings_binding
-        - kickside.core.jobs.persist:pool_nudge
         - kickside.mcp:credential_restriction
         - kickside.identity:link_get
         - resolve

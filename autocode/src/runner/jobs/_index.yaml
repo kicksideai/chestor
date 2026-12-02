@@ -10,11 +10,9 @@ entries:
     source: file://../run.lua
     method: main
     modules:
-      - logger
       - json
     imports:
       settings: chestor.autocode.domain:settings
-      retention_notifier: kickside.core.retention:notifier
       repo: chestor.autocode.persist:repo
       runs: chestor.autocode.service:runs
       container: chestor.autocode.infrastructure:container
@@ -26,7 +24,6 @@ entries:
       run_io: chestor.autocode.runner:run_io
       account_health: chestor.autocode.runner:account_health
       execution_identity: kickside.execution:execution_identity
-      deferred: chestor.autocode.service:deferred
       transport: chestor.autocode.service:transport
       job_outcome: chestor.autocode.domain:job_outcome
     security:

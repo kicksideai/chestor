@@ -254,10 +254,11 @@ entries:
       policies: [kickside.core.retention:notify_access]
     source: file://../../submission_subject.lua
     method: submit
-    modules: [security, logger, ctx]
+    modules: [security, ctx]
     imports:
       trace: kickside.execution:trace
       canonical_json: kickside.contract:canonical_json
+      error_envelope: kickside.contract:error_envelope
       admission: chestor.autocode.service:admission
       repo: app:scheduled_repo
       deferred: chestor.autocode.service:deferred
@@ -296,9 +297,8 @@ entries:
   - name: queue_run_subject
     kind: library.lua
     source: file://../../run_subject.lua
-    modules: [logger, json]
+    modules: [json]
     imports:
-      retention_notifier: app:stub_retention_notifier
       settings: app:stub_settings
       repo: chestor.autocode.persist:repo
       runs: app:stub_runs
@@ -311,6 +311,5 @@ entries:
       run_io: app:run_io_subject
       account_health: app:account_health_subject
       execution_identity: app:stub_execution_identity
-      deferred: app:stub_deferred
       transport: chestor.autocode.service:transport
       job_outcome: chestor.autocode.domain:job_outcome

@@ -5,7 +5,6 @@ local resources = require("resources")
 local image_state = require("image_state")
 local recipe = require("recipe")
 local values = require("values")
-local logger = require("logger")
 local repo = require("repo")
 local drivers = require("drivers")
 local deferred = require("deferred")
@@ -145,7 +144,7 @@ function M.request_build(image_id: string, mode: repo.BuildMode): error?
     local projection_err = resources.replace(image_id, image_state.fields(build), nil, context.revision)
     if projection_err then return projection_err end
     local wake_err = deferred.nudge()
-    if wake_err then logger:warn("autocode committed image build awaits jobs reconciliation", {image_id = image_id, build_id = build_id, error = tostring(wake_err)}) end
+    if wake_err then return errors.wrap(wake_err, "image build committed; Jobs wake failed") end
     return nil
 end
 

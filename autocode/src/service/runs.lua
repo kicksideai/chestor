@@ -5,7 +5,7 @@ local security = require("security")
 local deferred = require("deferred")
 local retention_notifier = require("retention_notifier")
 local canonical_json = require("canonical_json")
-local logger = require("logger")
+local error_envelope = require("error_envelope")
 local live = require("live")
 local ctx = require("ctx")
 local trace = require("trace")
@@ -49,11 +49,17 @@ function M.submit(request: Request, flow: repo.FlowSignal?, idempotency_key: str
     if not id then return nil, create_err end
     -- Core recomputes the owner's next queue deadline after the committed admission.
     local _, retention_err = retention_notifier.notify({kind = "autocode_queue", owner_locator = {kind = "user", id = owner_user_id}})
-    if retention_err then logger:warn("autocode committed queue awaits retention recovery", {run_id = id, error = tostring(retention_err)}) end
     local notify_err = live.notify(owner_user_id, live.RUNS_TOPIC)
     local nudge_err = deferred.nudge()
-    if nudge_err then logger:warn("autocode committed run awaits jobs reconciliation", {run_id = id, error = tostring(nudge_err)}) end
-    return id, nil, notify_err
+    local delivery_err = retention_err and errors.wrap(retention_err, "run committed; queue retention notification failed") or nil
+    if nudge_err then
+        local message = "run committed; Jobs wake failed"
+        delivery_err = delivery_err and error_envelope.wrap_secondary(nudge_err, delivery_err, message) or errors.wrap(nudge_err, message)
+    end
+    if notify_err and delivery_err then
+        return id, nil, error_envelope.wrap_secondary(notify_err, delivery_err, "run committed; realtime notification failed")
+    end
+    return id, nil, notify_err or delivery_err
 end
 
 -- cancel records intent and signals the attached runner to stop and settle the run.
@@ -65,14 +71,19 @@ function M.cancel(owner_user_id: string, id: string): error?
     if mark_err then return mark_err end
     if not marked then return errors.new({kind = errors.CONFLICT, message = "run is not queued or running"}) end
     local wake_err = deferred.nudge()
-    if wake_err then logger:warn("cancelled run job awaits reconciliation", {run_id = id, error = tostring(wake_err)}) end
     local pid, lookup_err = process.registry.lookup(M.container_name(id), process.registry.STRONG)
-    if errors.is(lookup_err, errors.NOT_FOUND) then return nil end
-    if lookup_err then return errors.wrap(lookup_err, "cancellation committed; runner lookup failed") end
-    if not pid then return nil end
-    local _, signal_err = process.send(pid, "cancel", true)
-    if signal_err then return errors.wrap(signal_err, "cancellation committed; runner signal failed") end
-    return nil
+    local signal_err: error? = nil
+    if lookup_err and not errors.is(lookup_err, errors.NOT_FOUND) then
+        signal_err = errors.wrap(lookup_err, "cancellation committed; runner lookup failed")
+    elseif pid then
+        local _, send_err = process.send(pid, "cancel", true)
+        if send_err then signal_err = errors.wrap(send_err, "cancellation committed; runner signal failed") end
+    end
+    if wake_err and signal_err then
+        return error_envelope.wrap_secondary(signal_err, wake_err, "cancellation committed; runner signal and Jobs wake failed")
+    end
+    if wake_err then return errors.wrap(wake_err, "cancellation committed; Jobs wake failed") end
+    return signal_err
 end
 
 return M

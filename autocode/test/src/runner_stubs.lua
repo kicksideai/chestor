@@ -285,7 +285,7 @@ live.RUNS_TOPIC = "runs"
 function live.run_topic() return "run" end
 function deferred.nudge()
     M.state.nudges = (M.state.nudges or 0) + 1
-    return errors.new({kind = errors.UNAVAILABLE, message = "pool unavailable"})
+    return M.state.nudge_error
 end
 function deferred.check() return nil end
 function deferred.capture() return {actor_id = "owner", actor_context = "{}"} end
