@@ -40,7 +40,7 @@ entries:
     kind: security.policy
     meta:
       private: true
-      comment: Management handlers and the platform contracts managers use without member-group membership.
+      comment: Management handlers, job wakes, and component lifecycle calls for managers.
     groups: []
     policy:
       resources:
@@ -57,6 +57,7 @@ entries:
         - chestor.autocode.api:account_connect
         - kickside.component:notify_access
         - kickside.core.jobs:nudge_workers
+        - kickside.core.jobs.persist:pool_nudge
         - kickside.component:component_service
         - kickside.component.binding:component_service_impl
         - kickside.settings:settings
