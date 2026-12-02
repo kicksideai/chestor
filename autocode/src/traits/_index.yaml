@@ -45,8 +45,8 @@ entries:
       llm_description: Submit a bounded coding task asynchronously and return its run ID. Reuse an idempotency key to retry the same submission.
       mcp:
         required_scopes: [state.read, state.write]
-      input_schema: file://../contracts/submit_task.input.schema.json
-      output_schema: file://../contracts/submit_task.output.schema.json
+      input_schema: file://../submit_task.input.schema.json
+      output_schema: file://../submit_task.output.schema.json
     source: file://tasks.lua
     method: submit
     modules: [security]
@@ -64,8 +64,8 @@ entries:
       llm_description: Read an owned coding run's status, result and a bounded event page. Use next_seq as after_seq while more is true.
       mcp:
         required_scopes: [state.read]
-      input_schema: file://../contracts/get_run.input.schema.json
-      output_schema: file://../contracts/get_run.output.schema.json
+      input_schema: file://../get_run.input.schema.json
+      output_schema: file://../get_run.output.schema.json
     source: file://tasks.lua
     method: read
     modules: [security]
@@ -83,8 +83,8 @@ entries:
       llm_description: List coding agents using the caller's resource grants.
       mcp:
         required_scopes: [state.read]
-      input_schema: file://../contracts/list_agents.input.schema.json
-      output_schema: file://../contracts/list_agents.output.schema.json
+      input_schema: file://../list_agents.input.schema.json
+      output_schema: file://../list_agents.output.schema.json
     source: file://tasks.lua
     method: agents
     modules: [security]
@@ -102,8 +102,8 @@ entries:
       llm_description: List coding accounts using the caller's resource grants.
       mcp:
         required_scopes: [state.read]
-      input_schema: file://../contracts/list_accounts.input.schema.json
-      output_schema: file://../contracts/list_accounts.output.schema.json
+      input_schema: file://../list_accounts.input.schema.json
+      output_schema: file://../list_accounts.output.schema.json
     source: file://tasks.lua
     method: accounts
     modules: [security]
@@ -121,8 +121,8 @@ entries:
       llm_description: List coding images using the caller's resource grants.
       mcp:
         required_scopes: [state.read]
-      input_schema: file://../contracts/list_images.input.schema.json
-      output_schema: file://../contracts/list_images.output.schema.json
+      input_schema: file://../list_images.input.schema.json
+      output_schema: file://../list_images.output.schema.json
     source: file://tasks.lua
     method: images
     modules: [security]
@@ -140,8 +140,8 @@ entries:
       llm_description: List coding workspaces using the caller's resource grants.
       mcp:
         required_scopes: [state.read]
-      input_schema: file://../contracts/list_workspaces.input.schema.json
-      output_schema: file://../contracts/list_workspaces.output.schema.json
+      input_schema: file://../list_workspaces.input.schema.json
+      output_schema: file://../list_workspaces.output.schema.json
     source: file://tasks.lua
     method: workspaces
     modules: [security]
@@ -159,8 +159,8 @@ entries:
       llm_description: Cancel coding run using the caller's resource grants.
       mcp:
         required_scopes: [state.read, state.write]
-      input_schema: file://../contracts/cancel_run.input.schema.json
-      output_schema: file://../contracts/cancel_run.output.schema.json
+      input_schema: file://../cancel_run.input.schema.json
+      output_schema: file://../cancel_run.output.schema.json
     source: file://tasks.lua
     method: cancel
     modules: [security]
@@ -178,8 +178,8 @@ entries:
       llm_description: List coding profiles using the caller's resource grants.
       mcp:
         required_scopes: [state.read]
-      input_schema: file://../contracts/list_profiles.input.schema.json
-      output_schema: file://../contracts/list_profiles.output.schema.json
+      input_schema: file://../list_profiles.input.schema.json
+      output_schema: file://../list_profiles.output.schema.json
     source: file://tasks.lua
     method: profiles
     modules: [security]
@@ -197,8 +197,8 @@ entries:
       llm_description: Read the complete caller-readable configuration of one selected coding profile.
       mcp:
         required_scopes: [state.read]
-      input_schema: file://../contracts/get_profile.input.schema.json
-      output_schema: file://../contracts/get_profile.output.schema.json
+      input_schema: file://../get_profile.input.schema.json
+      output_schema: file://../get_profile.output.schema.json
     source: file://tasks.lua
     method: profile
     modules: [security]
