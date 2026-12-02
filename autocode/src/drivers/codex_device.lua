@@ -54,7 +54,9 @@ local function retry_after(headers: Object, fallback: integer): integer
 end
 
 function M.start(request: Request, now: integer): (Session?, Object?, error?)
-    local status, value, headers, request_err = request("/api/accounts/deviceauth/usercode", assert(json.encode({client_id = M.client_id})))
+    local encoded, encode_err = json.encode({client_id = M.client_id})
+    if encode_err then return nil, nil, encode_err end
+    local status, value, headers, request_err = request("/api/accounts/deviceauth/usercode", encoded)
     if request_err then return nil, nil, request_err end
     if status == 429 then return nil, {state = "rate_limited", retry_after = retry_after(headers, 30)} end
     if status ~= 200 then return nil, {state = "unavailable"} end
@@ -88,11 +90,13 @@ local function escape(value: string): string
     return (value:gsub("([^%w%-._~])", function(char: string): string return string.format("%%%02X", string.byte(char)) end))
 end
 
-function M.poll(session: Session, request: Request, save: Save, now: integer): Object
+function M.poll(session: Session, request: Request, save: Save, now: integer): (Object?, error?)
     if session.result then return session.result end
     if now >= session.expires then return terminal(session, "expired") end
     if now < session.next_poll then return waiting(session, now) end
-    local status, body, headers, request_err = request("/api/accounts/deviceauth/token", assert(json.encode({device_auth_id = session.device_id, user_code = session.user_code})))
+    local encoded, encode_err = json.encode({device_auth_id = session.device_id, user_code = session.user_code})
+    if encode_err then return nil, encode_err end
+    local status, body, headers, request_err = request("/api/accounts/deviceauth/token", encoded)
     if request_err then return terminal(session, "unavailable", nil, request_err) end
     local code = type(body.error) == "table" and body.error.code or body.error
     if code == "access_denied" or code == "authorization_declined" then return terminal(session, "denied") end
@@ -128,7 +132,9 @@ function M.refresh(request: Request, secret: string, now: integer, run_seconds: 
     if not access or not refresh or not word(tokens.account_id, 256) then return nil, nil end
     local expiry = tonumber(claims(access).exp)
     if expiry and expiry > now + run_seconds + 120 then return nil, nil end
-    local status, renewed, _, request_err = request(M.token_path, assert(json.encode({grant_type = "refresh_token", client_id = M.client_id, refresh_token = refresh})))
+    local body, encode_err = json.encode({grant_type = "refresh_token", client_id = M.client_id, refresh_token = refresh})
+    if encode_err then return nil, encode_err end
+    local status, renewed, _, request_err = request(M.token_path, body)
     if request_err then return nil, request_err end
     local encoded = status == 200 and encode_cache(renewed, now, tokens) or nil
     if not encoded then

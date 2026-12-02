@@ -82,7 +82,13 @@ local function handler(): ()
             if not saved or type(saved.id) ~= "string" then return nil, save_err end
             return saved.id, nil
         end
-        local view = action == "cancel" and device.cancel(session) or device.poll(session, auth.request, save, now)
+        local view, poll_err
+        if action == "cancel" then
+            view = device.cancel(session)
+        else
+            view, poll_err = device.poll(session, auth.request, save, now)
+        end
+        if not view then return nil, poll_err end
         local ttl: integer = session.result and 60 or math.max(1, math.floor(session.expires - now + 60))
         local stored = cache:set(user, current, ttl)
         if not stored and view.state ~= "ready" and view.error_native == nil then

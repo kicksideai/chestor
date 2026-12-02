@@ -10,3 +10,9 @@ test('credential checks return the provider transport error', () => {
   assert.match(check, /local response, err = http\.get\(/)
   assert.match(check, /if err then return nil, errors\.wrap\(err,/)
 })
+
+test('Codex device request encoders return errors without raising', () => {
+  const device = read('drivers/codex_device.lua')
+  assert.doesNotMatch(device, /assert\(json\.encode\(/)
+  assert.equal([...device.matchAll(/if encode_err then return nil, (?:nil, )?encode_err end/g)].length, 3)
+})
