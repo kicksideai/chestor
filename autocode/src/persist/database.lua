@@ -9,6 +9,7 @@ local sql = require("sql")
 local json = require("json")
 local registry = require("registry")
 local time = require("time")
+local error_envelope = require("error_envelope")
 
 -- The target_db requirement writes the host database resource ID here.
 local DB_CONFIG = "chestor.autocode.persist:db_config"
@@ -196,10 +197,12 @@ local function transaction(statements: {{statement: string, params: {unknown}}},
     if type_err then db:release(); return type_err end
     local tx, begin_err = db:begin()
     if begin_err or not tx then db:release(); return begin_err or fail("database returned no transaction") end
-    local function abort(cause: error?): error?
+    local function abort(cause: error): error
         local _, rollback_err = tx:rollback()
         db:release()
-        if rollback_err then return errors.wrap(rollback_err, "autocode transaction rollback after " .. tostring(cause)) end
+        if rollback_err then
+            return error_envelope.wrap(cause, "autocode transaction rollback failed", {rollback_error = error_envelope.encode(rollback_err)})
+        end
         return cause
     end
     for _, item in ipairs(statements) do

@@ -28,6 +28,7 @@ entries:
     source: file://database.lua
     modules: [sql, json, registry, time]
     imports:
+      error_envelope: kickside.contract:error_envelope
       recipe: chestor.autocode.domain:recipe
 
   - name: accounts

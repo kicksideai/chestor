@@ -30,3 +30,9 @@ test('the limits endpoint sends settings refusal data through native HTTP error 
   assert.match(limits, /web\.fail_with\(ctx\.res, errors\.new\(failure\)\)/)
   assert.doesNotMatch(limits, /tostring\(result\.error/)
 })
+
+test('transaction rollback records its failure on the original transaction error', () => {
+  const database = read('persist/database.lua')
+  assert.match(database, /error_envelope\.wrap\(cause,[\s\S]*rollback_error = error_envelope\.encode\(rollback_err\)/)
+  assert.doesNotMatch(database, /tostring\(cause\)/)
+})
