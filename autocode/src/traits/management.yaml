@@ -48,8 +48,8 @@ entries:
       mcp:
         required_scopes:
           - state.read
-      input_schema: file://../contracts/list_runs.input.schema.json
-      output_schema: file://../contracts/list_runs.output.schema.json
+      input_schema: file://../list_runs.input.schema.json
+      output_schema: file://../list_runs.output.schema.json
     source: file://tasks.lua
     method: runs
     modules:
@@ -213,8 +213,8 @@ entries:
         required_scopes:
           - state.read
           - state.write
-      input_schema: file://../contracts/add_account.input.schema.json
-      output_schema: file://../contracts/add_account.output.schema.json
+      input_schema: file://../add_account.input.schema.json
+      output_schema: file://../add_account.output.schema.json
     source: file://tasks.lua
     method: add_account
     modules:
@@ -235,8 +235,8 @@ entries:
         required_scopes:
           - state.read
           - state.write
-      input_schema: file://../contracts/update_account.input.schema.json
-      output_schema: file://../contracts/update_account.output.schema.json
+      input_schema: file://../update_account.input.schema.json
+      output_schema: file://../update_account.output.schema.json
     source: file://tasks.lua
     method: update_account
     modules:
@@ -257,8 +257,8 @@ entries:
         required_scopes:
           - state.read
           - state.write
-      input_schema: file://../contracts/remove_account.input.schema.json
-      output_schema: file://../contracts/remove_account.output.schema.json
+      input_schema: file://../remove_account.input.schema.json
+      output_schema: file://../remove_account.output.schema.json
     source: file://tasks.lua
     method: remove_account
     modules:
@@ -279,8 +279,8 @@ entries:
         required_scopes:
           - state.read
           - state.write
-      input_schema: file://../contracts/add_profile.input.schema.json
-      output_schema: file://../contracts/add_profile.output.schema.json
+      input_schema: file://../add_profile.input.schema.json
+      output_schema: file://../add_profile.output.schema.json
     source: file://tasks.lua
     method: add_profile
     modules:
@@ -301,8 +301,8 @@ entries:
         required_scopes:
           - state.read
           - state.write
-      input_schema: file://../contracts/update_profile.input.schema.json
-      output_schema: file://../contracts/update_profile.output.schema.json
+      input_schema: file://../update_profile.input.schema.json
+      output_schema: file://../update_profile.output.schema.json
     source: file://tasks.lua
     method: update_profile
     modules:
@@ -323,8 +323,8 @@ entries:
         required_scopes:
           - state.read
           - state.write
-      input_schema: file://../contracts/remove_profile.input.schema.json
-      output_schema: file://../contracts/remove_profile.output.schema.json
+      input_schema: file://../remove_profile.input.schema.json
+      output_schema: file://../remove_profile.output.schema.json
     source: file://tasks.lua
     method: remove_profile
     modules:
@@ -525,7 +525,7 @@ entries:
               the reference.
         required:
           - id
-      output_schema: file://../contracts/remove_account.output.schema.json
+      output_schema: file://../remove_account.output.schema.json
     source: file://management.lua
     method: delete_coding_image
     modules:
@@ -610,7 +610,7 @@ entries:
           id: *a8
         required:
           - id
-      output_schema: file://../contracts/remove_account.output.schema.json
+      output_schema: file://../remove_account.output.schema.json
     source: file://management.lua
     method: delete_coding_workspace
     modules:

@@ -10,8 +10,9 @@ driver capabilities are administrator-configurable per image. The default
 recipe uses `/opt/agent` inside the container. HOME paths normalize before validation;
 `/`, `/workspace`, and its descendants are rejected to keep credentials off workspace mounts.
 Run timeout, image build timeout, account cooldown, and settled-run retention are
-editable settings in `chestor.autocode`. Run
-timeouts, including task overrides, range from one minute to 7 days (`168h`,
+editable settings under the `chestor.autocode` Settings namespace. Their registry
+definitions use IDs such as `chestor.autocode.settings:setting.run_timeout`.
+Run timeouts, including task overrides, range from one minute to 7 days (`168h`,
 604800000 milliseconds).
 
 Saving build-relevant image settings requests preparation under the saving

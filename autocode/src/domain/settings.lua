@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Reads the autocode settings administrators edit on the Settings page; each
--- one is declared with its default in the module root.
+-- definition and its default live in chestor.autocode.settings.
 local contract = require("contract")
 local time = require("time")
 

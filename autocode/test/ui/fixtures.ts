@@ -15,7 +15,7 @@ vi.mock('@wippy-fe/proxy', () => ({ api: Object.fromEntries((['get', 'post', 'pu
 vi.mock('@wippy-fe/webcomponent-vue', () => ({ useHostVisibilityRefresh: (cb: () => void) => { void cb() }, useProps: () => reactive(mocks.props), useEvents: () => mocks.emit }))
 
 const ajv = new Ajv({ strict: false, allErrors: true })
-const schemas = import.meta.glob('../../src/contracts/*.input.schema.json', { eager: true, import: 'default' })
+const schemas = import.meta.glob('../../src/*.input.schema.json', { eager: true, import: 'default' })
 const validators = Object.fromEntries(Object.entries(schemas).map(([path, schema]) => [path.split('/').at(-1)!.replace('.input.schema.json', ''), ajv.compile(schema as object)]))
 const contractErrors: string[] = []
 

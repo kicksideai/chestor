@@ -36,19 +36,19 @@ local function cases()
                 {key = "build_log_bytes", default = 65536, minimum = 1024, maximum = 16777216},
                 {key = "clone_depth", default = 50, minimum = 0, maximum = 1000000},
             }) do
-                local entry = registry.get("chestor.autocode:setting." .. setting.key)
+                local entry = registry.get("chestor.autocode.settings:setting." .. setting.key)
                 test.not_nil(entry, setting.key)
                 test.eq(entry.data.default, setting.default)
                 for _, value in ipairs({setting.minimum, setting.maximum}) do
-                    local valid, err = funcs.call("chestor.autocode:validate_duration", {key = setting.key, value = value})
+                    local valid, err = funcs.call("chestor.autocode.settings:validate_duration", {key = setting.key, value = value})
                     test.is_nil(err, tostring(err)); test.is_true(valid)
                 end
                 for _, value in ipairs({setting.minimum - 1, setting.maximum + 1, 1.5, "50"}) do
-                    local valid, err = funcs.call("chestor.autocode:validate_duration", {key = setting.key, value = value})
+                    local valid, err = funcs.call("chestor.autocode.settings:validate_duration", {key = setting.key, value = value})
                     test.is_nil(valid); test.not_nil(err)
                 end
             end
-            local entry = registry.get("chestor.autocode:setting.queue_timeout")
+            local entry = registry.get("chestor.autocode.settings:setting.queue_timeout")
             test.not_nil(entry); test.eq(entry.data.default, "24h")
         end)
         test.it("enforces the configured queue window before dispatch", function()
@@ -79,7 +79,7 @@ local function cases()
                 {key = "build_cache_retention", title = "Build cache retention", category = "Retention", order = 320},
             }
             for _, setting in ipairs(expected) do
-                local entry = registry.get("chestor.autocode:setting." .. setting.key)
+                local entry = registry.get("chestor.autocode.settings:setting." .. setting.key)
                 test.not_nil(entry)
                 test.eq(entry.meta.type, "kickside.settings:definition")
                 test.eq(entry.data.namespace, "chestor.autocode")
@@ -90,17 +90,17 @@ local function cases()
                 test.eq(entry.data.value_type, "duration")
                 test.eq(entry.data.visible, false)
                 test.eq(entry.data.editable, true)
-                test.eq(entry.data.validate_func, "chestor.autocode:validate_duration")
+                test.eq(entry.data.validate_func, "chestor.autocode.settings:validate_duration")
             end
         end)
         test.it("validates the image build timeout at both duration bounds", function()
             for _, duration in ipairs({"1m", "30m", "168h"}) do
-                local valid, err = funcs.call("chestor.autocode:validate_duration", {key = "image_build_timeout", value = duration})
+                local valid, err = funcs.call("chestor.autocode.settings:validate_duration", {key = "image_build_timeout", value = duration})
                 test.is_nil(err, tostring(err))
                 test.is_true(valid)
             end
             for _, duration in ipairs({"0s", "59s", "-1m", "168h1ms"}) do
-                local valid, err = funcs.call("chestor.autocode:validate_duration", {key = "image_build_timeout", value = duration})
+                local valid, err = funcs.call("chestor.autocode.settings:validate_duration", {key = "image_build_timeout", value = duration})
                 test.is_nil(valid)
                 test.is_true(errors.is(err, errors.INVALID), duration)
             end
@@ -131,10 +131,10 @@ local function cases()
             end
         end)
         test.it("registers a validated image build timeout", function()
-            local entry = registry.get("chestor.autocode:setting.image_build_timeout")
+            local entry = registry.get("chestor.autocode.settings:setting.image_build_timeout")
             test.not_nil(entry)
             test.eq(entry.data.default, "30m")
-            test.eq(entry.data.validate_func, "chestor.autocode:validate_duration")
+            test.eq(entry.data.validate_func, "chestor.autocode.settings:validate_duration")
         end)
         test.it("aligns credential kind limits in the schema and service", function()
             local definition = registry.get("chestor.autocode:accounts")
@@ -171,8 +171,8 @@ local function cases()
         end)
         test.it("validates editable duration settings at write time", function()
             for _, key in ipairs({"run_timeout", "run_retention", "account_cooldown", "build_cache_retention"}) do
-                local definition = registry.get("chestor.autocode:setting." .. key)
-                test.eq(definition.data.validate_func, "chestor.autocode:validate_duration")
+                local definition = registry.get("chestor.autocode.settings:setting." .. key)
+                test.eq(definition.data.validate_func, "chestor.autocode.settings:validate_duration")
             end
         end)
         test.it("records every autocode migration as applied", function()
