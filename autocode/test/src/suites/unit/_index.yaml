@@ -230,7 +230,7 @@ entries:
     meta: {type: test, suite: autocode_submission, group: Autocode}
     source: file://../../suites/submission_test.lua
     method: run
-    modules: [json]
+    modules: [json, time]
     imports:
       test: wippy.test:test
       subject: app:submission_subject
@@ -329,7 +329,10 @@ entries:
     meta: {type: test, suite: autocode_device_login, group: Autocode}
     source: file://../../suites/device_login_test.lua
     method: run
-    modules: [base64, json]
+    modules: [base64, json, funcs]
     imports:
       test: wippy.test:test
       device: chestor.autocode.drivers:codex_device
+    security:
+      actor: {id: app:test_runner}
+      policies: [app:test_runtime]

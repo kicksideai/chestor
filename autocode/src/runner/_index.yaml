@@ -25,7 +25,6 @@ entries:
   - name: run_io
     kind: library.lua
     source: file://run_io.lua
-    modules: [events]
     imports:
       settings: chestor.autocode.domain:settings
       credentials: chestor.autocode.domain:credentials

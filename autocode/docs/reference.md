@@ -100,6 +100,7 @@ Only the verification link, user code and opaque ticket go to the browser.
 An approved sign-in exchanges the authorization on the server and writes the
 official `chatgpt` auth cache through the account's encrypted private context.
 A reconnect requires the existing Codex subscription account and its owner.
+The sign-in handler releases the per-owner lock if the runtime raises on denied store access.
 The runner serializes OAuth renewal by account, checks the stored revision
 when saving a rotated cache, and keeps the existing CLI writeback revision
 check for login files. Claude Code guides users through its terminal
@@ -495,7 +496,7 @@ Native preparation/stream failures retain kind, retryability and details through
 
 ### SPEC: Cancellation signals
 
-Cancellation commits its durable run flag and demand for the existing Jobs slot in one transaction, then nudges the pool and sends a platform event to the attached runner. An unattached job wakes and settles as cancelled, enqueues its Flow resume, and releases the active-run workspace deletion fence. A failed pool nudge is logged after commit and leaves durable demand for reconciliation. Cancellation is checked before preparation and recovery as well as before parking. A concurrent operator cancellation/parking transition is a known race handled by Jobs slot demand; no polling process is added. The runner subscribes before one catch-up read, blocks on signals, and closes the subscription when streaming ends; idle runs issue no periodic cancellation reads. Pre-create, pre-start and final reads retain cancellation fencing. Docker stop and cleanup remain deadline-bounded.
+Cancellation commits its durable run flag and demand for the existing Jobs slot in one transaction, then nudges the pool and sends a direct message to the attached runner. An unattached job wakes and settles as cancelled, enqueues its Flow resume, and releases the active-run workspace deletion fence. The request returns pool wake or runner delivery errors after the cancellation commits. Cancellation is checked before preparation and recovery as well as before parking. Jobs slot demand handles a cancellation that races with parking. The runner opens its listener and registers its name before the catch-up read, checks the committed run flag on each message, and unregisters and closes the listener when streaming ends. Idle runs issue no periodic cancellation reads. Pre-create, pre-start and final reads retain cancellation fencing. Docker stop and cleanup remain deadline-bounded.
 
 ### SPEC: Block authorization
 
@@ -515,7 +516,7 @@ Discovery list tools return at most 100 rows (25 by default), with `next_offset`
 
 ### SPEC: Committed delivery failures
 
-Committed submissions keep their run ID and expose native realtime failures as `notification_error`. MCP tool results keep action acceptance and report delivery failures in `_meta.notification_error`; hooks return `notification_error`. Post-tool activity-write failures use `_meta.activity_error`. These fields describe delivery, not a reason to repeat an executed action. Worker nudges retain the platform-owned durable reconciliation path.
+Committed submissions keep their run ID and expose native Jobs wake, queue retention, and realtime failures as `notification_error`. MCP tool results keep action acceptance and report delivery failures in `_meta.notification_error`; hooks return `notification_error`. Post-tool activity-write failures use `_meta.activity_error`. Image requests surface a failed Jobs wake after the build generation commits. Jobs dispatches a committed Flow resume when the worker reports idle. Core retention receives the Jobs lease release when a recovered run parks.
 
 ### SPEC: User ownership vocabulary
 

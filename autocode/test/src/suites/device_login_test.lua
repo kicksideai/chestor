@@ -3,6 +3,7 @@ local test = require("test")
 local device = require("device")
 local json = require("json")
 local base64 = require("base64")
+local funcs = require("funcs")
 
 local function setup()
     local fixture = {now = 100, requests = {}, persisted = 0, poll_status = 403, poll_body = {}}
@@ -29,6 +30,13 @@ end
 
 local function cases()
     test.describe("Codex device sign-in", function()
+        test.it("releases the sign-in lock when a store handle raises on permission denial", function()
+            local result, err = funcs.call("app:codex_lock_probe")
+            test.is_nil(err, tostring(err))
+            test.is_true(result.entered, "the lock admits the callback")
+            test.is_true(result.raised, "denied store key access raises")
+            test.is_true(result.released, "the sign-in name is free after the raise")
+        end)
         test.it("keeps the device ID and official cache on the server and persists approval once", function()
             local f = setup()
             local session, shown = device.start(f.endpoint, f.now)

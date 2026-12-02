@@ -6,7 +6,6 @@ local settings = require("settings")
 local drivers = require("drivers")
 local redact = require("redact")
 local docker = require("docker")
-local events = require("events")
 local transport = require("transport")
 local quote = require("quote")
 local container = require("container")
@@ -121,11 +120,15 @@ local function stream(prepared: Prepared, box: Container, redactor: redact.Redac
         if step.terminal then terminal = step.terminal end
 
     end
-    local subscription, subscribe_err = events.subscribe("chestor.autocode", "cancel." .. box.name)
-    if not subscription then return nil, subscribe_err end
-    local signals = subscription:channel()
+    local signals, listen_err = process.listen("cancel")
+    if not signals then return nil, listen_err end
+    local _, register_err = process.registry.register(box.name, nil, process.registry.STRONG)
+    if register_err then
+        local _, unlisten_err = process.unlisten(signals)
+        return nil, unlisten_err or register_err
+    end
     local done, watch_done = channel.new(1), channel.new(1)
-    -- Subscribe before the catch-up read so a concurrent committed cancel cannot be missed.
+    -- Publish the listener before reading the committed cancellation intent.
     check_cancel()
     coroutine.spawn(function()
         while true do
@@ -155,10 +158,12 @@ local function stream(prepared: Prepared, box: Container, redactor: redact.Redac
     })
     done:send(true)
     watch_done:receive()
-    subscription:close()
+    local _, unregister_err = process.registry.unregister(box.name, process.registry.STRONG)
+    local _, unlisten_err = process.unlisten(signals)
     settle(reader:finish())
     for _, event in ipairs(records.terminal(folder, terminal)) do emit(event.kind, event.text) end
     if not stopped then keep_credential() end
+    if unregister_err or unlisten_err then return nil, unregister_err or unlisten_err end
 
     return {folder = folder, terminal = terminal, stream_error = stream_err, docker_error = docker_err,
         code = code, last_log = last_log, error_native = native, cancel_seen = cancel_seen}, nil

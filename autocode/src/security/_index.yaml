@@ -171,7 +171,7 @@ entries:
     kind: security.policy
     meta:
       private: true
-      comment: Member HTTP handlers, component status, and the task arm under the recovered Flow identity.
+      comment: Member HTTP handlers, component status, Flow task admission, and committed job wakes.
     groups: []
     policy:
       resources:
@@ -212,6 +212,7 @@ entries:
         - chestor.autocode.service:remove_profile
         - chestor.autocode.service:update_account
         - chestor.autocode.service:remove_account
+        - kickside.core.jobs:nudge_workers
       actions: [funcs.call]
       effect: allow
 
