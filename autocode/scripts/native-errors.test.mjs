@@ -23,3 +23,10 @@ test('gateway trait lookup distinguishes missing traits from operational errors'
   assert.match(gateway, /return nil, errors\.wrap\(trait_err, message\)/)
   assert.doesNotMatch(gateway, /tostring\(trait_err\)/)
 })
+
+test('the limits endpoint sends settings refusal data through native HTTP error mapping', () => {
+  const limits = read('api/management.lua')
+  assert.match(limits, /web\.fail_with\(ctx\.res, failure :: error\)/)
+  assert.match(limits, /web\.fail_with\(ctx\.res, errors\.new\(failure\)\)/)
+  assert.doesNotMatch(limits, /tostring\(result\.error/)
+})

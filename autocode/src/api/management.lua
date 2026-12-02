@@ -21,7 +21,13 @@ local function limits(): ()
     if err or not result then return web.fail_with(ctx.res, err) end
     local effective = result.values
     if result.success ~= true or type(effective) ~= "table" or type(result.overridden) ~= "table" then
-        return web.fail_with(ctx.res, errors.new({kind = errors.INTERNAL, message = tostring(result.error or "settings read failed")}))
+        local failure = result.error
+        if type(failure) == "userdata" then return web.fail_with(ctx.res, failure :: error) end
+        if type(failure) == "table" and type(failure.kind) == "string" and type(failure.message) == "string" then
+            return web.fail_with(ctx.res, errors.new(failure))
+        end
+        return web.fail_with(ctx.res, errors.new({kind = errors.INTERNAL,
+            message = type(failure) == "string" and failure or "settings read failed"}))
     end
     local overridden: {[string]: boolean} = {}
     for _, key in ipairs(result.overridden) do overridden[key] = true end
