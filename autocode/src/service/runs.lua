@@ -1,5 +1,4 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
-local events = require("events")
 local admission = require("admission")
 local repo = require("repo")
 local security = require("security")
@@ -57,8 +56,7 @@ function M.submit(request: Request, flow: repo.FlowSignal?, idempotency_key: str
     return id, nil, notify_err
 end
 
--- cancel records intent and signals the attached runner through the platform event bus; the
--- runner keeps a refreshed credential, removes the container and settles it.
+-- cancel records intent and signals the attached runner to stop and settle the run.
 function M.cancel(owner_user_id: string, id: string): error?
     local run, run_err = repo.run(owner_user_id, id)
     if run_err then return run_err end
@@ -68,7 +66,11 @@ function M.cancel(owner_user_id: string, id: string): error?
     if not marked then return errors.new({kind = errors.CONFLICT, message = "run is not queued or running"}) end
     local wake_err = deferred.nudge()
     if wake_err then logger:warn("cancelled run job awaits reconciliation", {run_id = id, error = tostring(wake_err)}) end
-    local _, signal_err = events.send("chestor.autocode", "cancel." .. M.container_name(id), M.container_name(id))
+    local pid, lookup_err = process.registry.lookup(M.container_name(id), process.registry.STRONG)
+    if errors.is(lookup_err, errors.NOT_FOUND) then return nil end
+    if lookup_err then return errors.wrap(lookup_err, "cancellation committed; runner lookup failed") end
+    if not pid then return nil end
+    local _, signal_err = process.send(pid, "cancel", true)
     if signal_err then return errors.wrap(signal_err, "cancellation committed; runner signal failed") end
     return nil
 end

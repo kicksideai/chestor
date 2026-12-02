@@ -42,7 +42,7 @@ entries:
         - bee.drivers.security:host_access
         - chestor.autocode.security:docker_commands
         - chestor.autocode.security:run_notify
-        - chestor.autocode.security:cancel_subscription
+        - chestor.autocode.security:cancel_runner_name
 
   - name: image
     kind: process.lua

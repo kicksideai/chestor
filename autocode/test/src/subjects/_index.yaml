@@ -19,7 +19,7 @@ entries:
   - name: runner_stubs
     kind: library.lua
     source: file://../runner_stubs.lua
-    modules: [time, uuid, events]
+    modules: [time, uuid]
     imports:
       image_state: chestor.autocode.domain:image_state
 
@@ -252,7 +252,6 @@ entries:
   - name: run_io_subject
     kind: library.lua
     source: file://../run_io_subject.lua
-    modules: [events]
     imports:
       settings: app:stub_settings
       container: chestor.autocode.infrastructure:container
@@ -395,7 +394,7 @@ entries:
   - name: submission_subject
     kind: library.lua
     source: file://../submission_subject.lua
-    modules: [security, logger, ctx, events]
+    modules: [security, logger, ctx]
     imports:
       trace: kickside.execution:trace
       canonical_json: kickside.contract:canonical_json

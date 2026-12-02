@@ -5,18 +5,18 @@ namespace: chestor.autocode.security
 entries:
   - name: cancel_signal
     kind: security.policy
-    meta: {private: true, comment: Ownership-checked cancellation wakes only the Autocode runner event system.}
+    meta: {private: true, comment: The ownership-checked cancel function signals the attached runner by PID.}
     policy:
-      resources: chestor.autocode
-      actions: events.send
+      resources: "*"
+      actions: process.send
       effect: allow
 
-  - name: cancel_subscription
+  - name: cancel_runner_name
     kind: security.policy
-    meta: {private: true, comment: Attached runners receive cancellation through the Autocode event system.}
+    meta: {private: true, comment: An attached runner registers the name used by the cancel function.}
     policy:
-      resources: chestor.autocode
-      actions: events.subscribe
+      resources: "chestor-autocode-*"
+      actions: [process.registry.register.strong, process.registry.unregister.strong]
       effect: allow
 
   - name: store

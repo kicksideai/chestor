@@ -172,7 +172,7 @@ entries:
 - name: runs
   kind: library.lua
   source: file://runs.lua
-  modules: [security, logger, ctx, events]
+  modules: [security, logger, ctx]
   imports:
     trace: kickside.execution:trace
     canonical_json: kickside.contract:canonical_json
