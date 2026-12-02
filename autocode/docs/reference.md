@@ -100,7 +100,8 @@ An approved sign-in exchanges the authorization on the server and writes the
 official `chatgpt` auth cache through the account's encrypted private context.
 A reconnect requires the existing Codex subscription account and its owner.
 The runner serializes OAuth renewal by account, checks the stored revision
-when saving a rotated cache, and keeps the existing CLI writeback revision
+when saving a rotated cache, and returns a retryable conflict when renewal is
+already in progress. It keeps the CLI writeback revision
 check for login files. Claude Code guides users through its terminal
 `claude setup-token` flow and supports importing its CLI login file.
 

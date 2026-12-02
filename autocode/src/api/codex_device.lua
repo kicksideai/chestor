@@ -72,7 +72,7 @@ local function handler(): ()
                 if refused then return nil, refused end
                 saved, save_err = auth.lock("chestor.autocode.codex.refresh." .. id, function(): (Object?, error?)
                     return accounts.update_account({id = id, secret = secret})
-                end, 16000)
+                end)
             else
                 saved, save_err = accounts.add_account({agent = "codex", label = label, credential_kind = auth.kind, secret = secret})
             end
@@ -87,7 +87,7 @@ local function handler(): ()
         end
         return view, nil
     end)
-    if errors.is(err, errors.ALREADY_EXISTS) then
+    if errors.is(err, errors.CONFLICT) and err:details().code == "autocode.codex_lock_busy" then
         result, err = {state = "busy", retry_after = 1}, nil
     end
     return web.respond(ctx.res, result, err, web.STATUS.OK)

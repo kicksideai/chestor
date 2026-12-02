@@ -68,7 +68,7 @@ entries:
     kind: library.lua
     meta: {comment: Private Codex provider requests and serialized credential operations.}
     source: file://codex_auth.lua
-    modules: [http_client, json, process, time]
+    modules: [http_client, json, process]
     imports:
       device: chestor.autocode.drivers:codex_device
 

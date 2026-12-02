@@ -86,7 +86,7 @@ local function prepare(args: {run_id: string}): ({[string]: unknown}?, error?)
     local credential: {secret: string, revision: integer}?
     local credential_err: error?
     if admitted.driver.id == "codex" and kind == codex_auth.kind then
-        credential, credential_err = codex_auth.lock("chestor.autocode.codex.refresh." .. account_id, read_credential, 16000)
+        credential, credential_err = codex_auth.lock("chestor.autocode.codex.refresh." .. account_id, read_credential)
     else
         credential, credential_err = read_credential()
     end

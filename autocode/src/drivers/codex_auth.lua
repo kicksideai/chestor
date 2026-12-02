@@ -3,7 +3,6 @@ local device = require("device")
 local http = require("http_client")
 local json = require("json")
 local process = require("process")
-local time = require("time")
 
 type Object = {[string]: unknown}
 local M = {}
@@ -28,14 +27,15 @@ function M.request(path: string, body: string): (number, Object, Object)
 end
 
 -- A private lock scoped to the sign-in owner or the rotating account cache.
-function M.lock<T>(name: string, work: () -> (T?, error?), wait_ms: integer?): (T?, error?)
+function M.lock<T>(name: string, work: () -> (T?, error?)): (T?, error?)
     local acquired, err = process.registry.register(name, nil, process.registry.CONSISTENT)
-    local deadline = wait_ms and time.now():add(tostring(wait_ms) .. "ms") or nil
-    while not acquired and deadline and errors.is(err, errors.ALREADY_EXISTS) and time.now():before(deadline) do
-        time.sleep("100ms")
-        acquired, err = process.registry.register(name, nil, process.registry.CONSISTENT)
+    if not acquired then
+        if errors.is(err, errors.ALREADY_EXISTS) then
+            return nil, errors.new({kind = errors.CONFLICT, message = "Another Codex credential operation is in progress.",
+                retryable = true, details = {code = "autocode.codex_lock_busy"}})
+        end
+        return nil, err
     end
-    if not acquired then return nil, err end
     local ok, result, work_err = pcall(work)
     local _, release_err = process.registry.unregister(name, process.registry.CONSISTENT)
     if not ok then error(result) end
