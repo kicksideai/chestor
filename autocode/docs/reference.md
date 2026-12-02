@@ -495,7 +495,7 @@ execution behavior, including delegates/options returned by builds.
 
 ### SPEC: Native error boundaries
 
-Native preparation/stream failures retain kind, retryability and details through durable pending outcomes, task reads, job output and Flow resumes. The private error TEXT stores a tagged `autocode.error/v1` envelope for native failures; old plain messages remain readable and public `error` remains a string. Image projection/job failures wrap their native cause. Gateway HTTP keeps its existing message/code and adds redacted native fields.
+Native preparation/stream failures retain kind, retryability and details through durable pending outcomes, task reads, job output and Flow resumes. The private error TEXT stores a tagged `autocode.error/v1` envelope for native failures; old plain messages remain readable and public `error` remains a string. Image projection/job failures wrap their native cause. When Docker isolation inspection and removal both fail, the inspection error keeps its kind and includes cleanup details. Gateway HTTP keeps its existing message/code and adds redacted native fields.
 
 ### SPEC: Cancellation signals
 

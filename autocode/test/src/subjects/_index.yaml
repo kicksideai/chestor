@@ -137,6 +137,7 @@ entries:
     source: file://../docker_subject.lua
     modules: [stream, time, json]
     imports:
+      error_envelope: kickside.contract:error_envelope
       repo: app:stub_repo
       registry: app:stub_registry
       exec: app:stub_exec

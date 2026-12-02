@@ -278,6 +278,7 @@ entries:
     source: file://../../docker_subject.lua
     modules: [exec, stream, time, json]
     imports:
+      error_envelope: kickside.contract:error_envelope
       repo: app:stub_repo
       registry: app:stub_registry
       quote: chestor.autocode.infrastructure:quote

@@ -46,6 +46,7 @@ entries:
       - stream
       - time
     imports:
+      error_envelope: kickside.contract:error_envelope
       quote: chestor.autocode.infrastructure:quote
 
   - name: workspaces

@@ -530,6 +530,19 @@ local function cases()
             test.is_nil(code); test.not_nil(err)
             test.not_nil(err:message():find("container removal failed", 1, true), "outer=" .. err:message() .. "; " .. tostring(err) .. "; calls=" .. tostring(#state.exec_commands))
         end)
+        test.it("retains the isolation error kind when container cleanup also fails", function()
+            local id = string.rep("a", 64)
+            local state = stubs.reset()
+            state.exec_steps = {{chunks = {id .. "\n"}}, {err = errors.new({kind = errors.PERMISSION_DENIED,
+                message = "inspect denied", retryable = false, details = {code = "inspect_denied"}})},
+                {code = 1}, {chunks = {id .. "\n"}}}
+            local code, err = docker.run({"create", "image"}, {isolation = {name = "box", image = "image", network = "none", mounts = {}}})
+            test.is_nil(code)
+            test.eq(err:kind(), errors.PERMISSION_DENIED)
+            test.is_false(err:retryable())
+            test.eq(err:details().code, "inspect_denied")
+            test.eq(err:details().cleanup_error.kind, errors.UNAVAILABLE)
+        end)
         test.it("accepts successful removal without another Docker command", function()
             local state = stubs.reset()
             state.exec_steps = {{code = 0}}
