@@ -102,8 +102,6 @@ entries:
     kind: function.lua
     meta:
       comment: "POST /autocode/images/{id}/prepare - Rebuild a Dockerfile, pull a registry reference or re-probe a local-only image without pulling."
-    security:
-      policies: [chestor.autocode.security:image_mutation]
     source: file://../image_routes.lua
     method: prepare
     imports:

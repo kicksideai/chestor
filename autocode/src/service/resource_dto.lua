@@ -7,7 +7,8 @@ local M = {}
 local text = resources.text
 function M.image(image: resources.Resource): Image
     local meta = image.meta
-    return {id = image.id, ref = text(meta.ref), label = text(meta.title), home = text(meta.home), status = text(meta.status), usable = resources.flag(meta.usable, false),
+    local status = text(meta.status)
+    return {id = image.id, ref = text(meta.ref), label = text(meta.title), home = text(meta.home), status = status == "" and "unprepared" or status, usable = resources.flag(meta.usable, false),
         agents = resources.strings(meta.agents), last_error = text(meta.last_error), owner_user_id = image.owner_user_id, owner = image.owner_user_id,
         writable = resources.has(image.access, resources.ACCESS.WRITE), deletable = resources.has(image.access, resources.ACCESS.DELETE),
         shareable = resources.has(image.access, resources.ACCESS.ADMIN)}

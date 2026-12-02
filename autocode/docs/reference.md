@@ -20,7 +20,7 @@ and `dockerfile` (up to 65,536 bytes). A changed Dockerfile rebuilds; a changed
 reference without a Dockerfile requests a refresh. The last approved recipe and
 immutable image ID remain available to new and queued runs while a replacement
 builds, and after a failed replacement. An image without an approved generation
-shows preparing until its first success. Builds tag only their generation until
+shows unprepared until the worker publishes its first build status. Builds tag only their generation until
 runtime and agent probes pass, then publish the user reference. A label-only save
 keeps readiness. `image_build_timeout` defaults to `30m`, accepts `1m` through
 `168h`, and bounds the build and probes. Initial preparation
@@ -327,7 +327,7 @@ The module-owned `chestor_autocode_workspaces` row binds each component ID to it
 
 Registration records actor, timestamp and observed revision in the immutable admission row.
 
-Workspace and image kinds declare `meta.mutation: closed`. On Component 0.3.17 and newer, direct contract creation and public context, metadata or placement writes require exact-kind `component.kind.create`/`component.kind.update` authority. Autocode attaches those grants only to its workspace registration, image creation/update/preparation and revision-checked image-ready function entries; no member or management group receives them. Object access and module management admission still apply. Older Component versions ignore the field; direct mutation protection requires the newer platform.
+Workspace and image kinds declare `meta.mutation: closed`. On Component 0.3.17 and newer, direct contract creation and public context, metadata or placement writes require exact-kind `component.kind.create`/`component.kind.update` authority. Autocode attaches those grants only to its workspace registration, image creation/update and revision-checked image-ready function entries; no member or management group receives them. Object access and module management admission still apply. Older Component versions ignore the field; direct mutation protection requires the newer platform.
 
 Admission reports `autocode.workspace_approval_required` for readable workspaces without an admission row. Workspaces must be registered through Autocode; there is no in-place approval action or endpoint. Interrupted running jobs settle through recovery without relaunching; terminal runs remain terminal.
 
@@ -445,9 +445,8 @@ native lifecycle failure. Committed run settlement and workflow delivery do not
 notify retention. The retention worker owns job orchestration;
 its store bounds SQL pages and seeks the next unexpired row for its deadline.
 
-Images are registered `unprepared`. The image lifecycle publishes preparing
-state; a refused enqueue leaves the registered image unprepared and returns its
-identity with the build error, without a compensating component write.
+Image reads default to `unprepared` until the build job publishes a status. A
+refused enqueue returns the registered image ID with the build error.
 
 Image component teardown ignores `options.remove_ref`. With `options.remove=true`, it drains the component's build and removes only the reference in its own approved recipe; a component without an approved build removes no caller-selected reference. Generation-tag retirement remains scoped to the component ID. Teardown drains the worker, retires tags and removes the approved image before deleting its build row, retaining recovery information across either cleanup or final database failure.
 
@@ -502,7 +501,7 @@ The Block arm calls `kickside.blocks:authorize_arm` for the caller and pending p
 
 ### SPEC: Image render state
 
-Image lifecycle writes one complete public render snapshot: status, approved-generation usability, agents, last error and native error data. Requests publish preparation and workers publish terminal state. Image lists consume only component metadata; private build rows serve execution and build-log detail. Only revision-checked ready publication admits a candidate generation.
+Image lifecycle writes one complete public render snapshot: status, approved-generation usability, agents, last error and native error data. The build job projects preparing and terminal status from committed build rows. Image lists consume only component metadata; private build rows serve execution and build-log detail. Only revision-checked ready publication admits a candidate generation.
 
 ### SPEC: Profiles reconciliation
 

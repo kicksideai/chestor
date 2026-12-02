@@ -36,8 +36,7 @@ local function create(body: Object): (Created?, error?)
     if not dockerfile then return nil, boundary.error(errors.INVALID, "autocode.invalid_image", "dockerfile is too large") end
     local decoded, decode_err = images.decode(body)
     if not decoded then return nil, boundary.native(decode_err) end
-    local id, err = resources.register("image", {title = decoded.label ~= "" and decoded.label or ref, ref = ref, home = decoded.home,
-        status = "unprepared", usable = false, agents = {}, last_error = ""}, {dockerfile = dockerfile, settings = decoded.settings})
+    local id, err = resources.register("image", {title = decoded.label ~= "" and decoded.label or ref, ref = ref, home = decoded.home}, {dockerfile = dockerfile, settings = decoded.settings})
     if not id then return nil, boundary.native(err) end
     local build_err = images.request_build(id, "initial")
     if build_err then
@@ -81,11 +80,9 @@ local function update(body: Object): (Created?, error?)
     end
     -- An unprepared image has settings no build recorded yet, so a save that
     -- repeats them still requests the preparation they need.
-    local prepares = changed or text(image.meta.status) == "unprepared"
+    local status = text(image.meta.status)
+    local prepares = changed or status == "" or status == "unprepared"
     if prepares then
-        local build, build_err = repo.image_build(id)
-        if build_err then return nil, boundary.native(build_err) end
-        if not build or not build.approved_recipe then fields.status, fields.usable, fields.agents = "unprepared", false, {} end
         local _, admit_err = images.admit_build(id)
         if admit_err then return nil, boundary.native(admit_err) end
     end

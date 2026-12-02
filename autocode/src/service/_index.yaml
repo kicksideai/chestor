@@ -57,7 +57,6 @@ entries:
   - uuid
   - logger
   imports:
-    image_state: chestor.autocode.domain:image_state
     resources: chestor.autocode.components:resources
     trace: kickside.execution:trace
     values: chestor.autocode.service:values

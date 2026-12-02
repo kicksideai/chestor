@@ -24,6 +24,8 @@ local function cases()
             test.is_nil(subject.request_build("image", "initial"))
             test.not_nil(state.requested_build.build_id)
             test.eq(state.requested_build.image_id, "image")
+            test.is_nil(state.replaced)
+            test.is_nil(state.meta_written)
         end)
         test.it("replaces an unfinished build only when its job is no longer live", function()
             for _, status in ipairs({"pending", "running", "dead", "done", "cancelled", "missing"}) do

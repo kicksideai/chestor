@@ -209,7 +209,6 @@ entries:
     source: file://../image_requests_subject.lua
     modules: [uuid, logger, ctx]
     imports:
-      image_state: chestor.autocode.domain:image_state
       resources: app:stub_resources
       endpoint_url: chestor.autocode.domain:endpoint
       trace: kickside.execution:trace
