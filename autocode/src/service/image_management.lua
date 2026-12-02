@@ -78,10 +78,14 @@ local function update(body: Object): (Created?, error?)
             elseif old ~= value then changed = true end
         end
     end
-    -- An unprepared image has settings no build recorded yet, so a save that
-    -- repeats them still requests the preparation they need.
+    -- A save without a build record requests preparation even for the same recipe.
     local status = text(image.meta.status)
-    local prepares = changed or status == "" or status == "unprepared"
+    local prepares = changed
+    if not prepares and (status == "" or status == "unprepared") then
+        local build, build_err = repo.image_build(id)
+        if build_err then return nil, boundary.native(build_err) end
+        prepares = not build
+    end
     if prepares then
         local _, admit_err = images.admit_build(id)
         if admit_err then return nil, boundary.native(admit_err) end

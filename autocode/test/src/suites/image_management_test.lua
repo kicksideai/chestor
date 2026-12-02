@@ -96,12 +96,24 @@ local function cases()
         test.it("prepares an image with no published status when a save repeats its committed settings", function()
             local state = stubs.reset()
             state.image_status = ""
+            state.build = nil
             local result, err = subject.update({id = "image", label = "image", home = "/opt/agent"})
             test.is_nil(err)
             test.not_nil(result)
             test.is_nil(state.replacements[1].patch)
             test.not_nil(state.requested_build)
             test.eq(state.requested_build.mode, "initial")
+        end)
+        test.it("saves a label while the first build is queued before the worker publishes status", function()
+            local state = stubs.reset()
+            state.image_status = ""
+            state.build = {build_id = "queued", job_id = "job", finished_at = "", projected = false}
+            state.job = {id = "job", status = "pending"}
+            local result, err = subject.update({id = "image", label = "renamed", home = "/opt/agent"})
+            test.is_nil(err)
+            test.not_nil(result)
+            test.eq(state.replacements[1].fields.title, "renamed")
+            test.is_nil(state.requested_build)
         end)
         test.it("saves a label-only edit during an active build", function()
             local state = stubs.reset()
