@@ -20,3 +20,10 @@ test('committed work nudges the pool through public Jobs runtime access', () => 
     assert.match(policy, /- kickside\.core\.jobs\.persist:pool_nudge/)
   }
 })
+
+test('the deletion harness observes completion through the public Jobs library', () => {
+  const worker = read('test/src/_index.yaml').split('\n  - name: deletion_test_worker\n')[1].split('\n  - name: ')[0]
+  assert.match(worker, /jobs: kickside\.core\.jobs:jobs/)
+  assert.doesNotMatch(worker, /kickside\.core\.jobs\.(persist|service):/)
+  assert.match(read('test/src/deletion_test_worker.lua'), /\bjobs\.list_owner_jobs\(/)
+})

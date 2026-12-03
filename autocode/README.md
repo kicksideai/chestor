@@ -99,6 +99,8 @@ make test-pg
 the maintenance connection and `RUNTIME_ARGS` for harness profile variables
 when using a different server. The default test server is local PostgreSQL
 on port 5433. Both engines run the same suites.
+Deletion tests wait for Component removal and Core Jobs settlement through the
+platform libraries.
 
 Edit frontend source under `ui/` and commit regenerated `static/` assets.
 `build-inputs/` resolves the published `kickside/ui-kit` package; `make ui-kit`
