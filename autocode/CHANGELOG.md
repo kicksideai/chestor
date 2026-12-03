@@ -1,6 +1,13 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Changelog
 
+## [0.1.26](https://github.com/kicksideai/chestor/compare/autocode-v0.1.25...autocode-v0.1.26) (2026-12-03)
+
+
+### Bug Fixes
+
+* **autocode:** report run timeouts and Docker outages ([#108](https://github.com/kicksideai/chestor/issues/108)) ([148525e](https://github.com/kicksideai/chestor/commit/148525e47b7d121e21c5164d7d9710c88d141ea0))
+
 ## [0.1.25](https://github.com/kicksideai/chestor/compare/autocode-v0.1.24...autocode-v0.1.25) (2026-12-03)
 
 
