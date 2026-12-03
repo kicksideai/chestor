@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 version: "1.0"
-namespace: chestor.autocode.api
+namespace: chestor.autocode.api.workspaces
 
 entries:
   - name: workspaces_list
@@ -28,7 +28,7 @@ entries:
     source: file://../workspace_routes.lua
     method: create
     security:
-      policies: [chestor.autocode.security:store, chestor.autocode.security:workspace_mutation]
+      policies: [chestor.autocode.security.workers:store, chestor.autocode.security.management:workspace_mutation]
     imports:
       web: chestor.autocode.api:web
       workspaces: chestor.autocode.service:workspace_management

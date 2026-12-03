@@ -12,7 +12,7 @@ type WorkspaceList = {workspaces: {resource_dto.Workspace}, roots: {string}?}
 local function list(): (WorkspaceList?, error?)
     local result, err = client.call("chestor.autocode:tasks", "list_workspaces", {})
     if not result then return nil, boundary.native(err) end
-    if security.can("access", "chestor.autocode.api:workspaces_create.endpoint") == true then
+    if security.can("access", "chestor.autocode.api.workspaces:workspaces_create.endpoint") == true then
         local roots, roots_err = workspaces.roots()
         if not roots then return nil, boundary.native(roots_err) end
         result.roots = roots

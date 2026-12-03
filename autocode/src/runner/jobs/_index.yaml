@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 version: "1.0"
-namespace: chestor.autocode.runner
+namespace: chestor.autocode.runner.jobs
 
 entries:
   - name: run
@@ -30,16 +30,16 @@ entries:
       actor:
         id: system:chestor.autocode.runner
       policies:
-        - chestor.autocode.security:worker_runtime
-        - chestor.autocode.security:worker_calls
+        - chestor.autocode.security.workers:worker_runtime
+        - chestor.autocode.security.workers:worker_calls
         - chestor.autocode.security:service_calls
-        - chestor.autocode.security:store
-        - chestor.autocode.security:deferred_runs
-        - chestor.autocode.security:deferred_actor
+        - chestor.autocode.security.workers:store
+        - chestor.autocode.security.workers:deferred_runs
+        - chestor.autocode.security.workers:deferred_actor
         - bee.drivers.security:host_access
-        - chestor.autocode.security:docker_commands
-        - chestor.autocode.security:run_notify
-        - chestor.autocode.security:cancel_runner_name
+        - chestor.autocode.security.workers:docker_commands
+        - chestor.autocode.security.workers:run_notify
+        - chestor.autocode.security.workers:cancel_runner_name
 
   - name: image
     kind: process.lua
@@ -64,15 +64,15 @@ entries:
       actor:
         id: system:chestor.autocode.images
       policies:
-        - chestor.autocode.security:worker_runtime
-        - chestor.autocode.security:worker_calls
+        - chestor.autocode.security.workers:worker_runtime
+        - chestor.autocode.security.workers:worker_calls
         - chestor.autocode.security:service_calls
-        - chestor.autocode.security:store
-        - chestor.autocode.security:deferred_images
-        - chestor.autocode.security:deferred_actor
+        - chestor.autocode.security.workers:store
+        - chestor.autocode.security.workers:deferred_images
+        - chestor.autocode.security.workers:deferred_actor
         - bee.drivers.security:host_access
-        - chestor.autocode.security:docker_commands
-        - chestor.autocode.security:image_status
+        - chestor.autocode.security.workers:docker_commands
+        - chestor.autocode.security.workers:image_status
 
   - name: retention
     kind: function.lua
@@ -90,7 +90,7 @@ entries:
       actor:
         id: system:chestor.autocode.retention
       policies:
-        - chestor.autocode.security:worker_runtime
-        - chestor.autocode.security:worker_calls
+        - chestor.autocode.security.workers:worker_runtime
+        - chestor.autocode.security.workers:worker_calls
         - chestor.autocode.security:service_calls
-        - chestor.autocode.security:store
+        - chestor.autocode.security.workers:store

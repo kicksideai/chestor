@@ -43,7 +43,7 @@ entry with Docker on the executor's own PATH, a POSIX shell, coreutils, awk and 
 - **`chestor.autocode:workspace_roots`**: Comma-separated absolute directories allowed for workspace mounts; empty admits none.
 - **`chestor.autocode.security:user_security_scope`**: Defaults to `kickside.security.groups:members`.
 
-Assign the `chestor.autocode.security:module_management` policy to Autocode managers, and the separate `chestor.autocode.security:tool_access` policy to agent-tool users. These are capabilities, not host requirement bindings.
+Assign the `chestor.autocode.security.management:module_management` policy to Autocode managers, and the separate `chestor.autocode.security:tool_access` policy to agent-tool users. These are capabilities, not host requirement bindings.
 
 The optional per-run gateway uses the host-installed `kickside/agents` tools contract; ordinary runs add no Agents, Connection, Uploads or Relay bindings.
 

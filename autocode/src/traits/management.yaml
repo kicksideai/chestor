@@ -414,7 +414,7 @@ entries:
       maintenance: chestor.autocode.service:maintenance
     security:
       policies:
-        - chestor.autocode.security:image_mutation
+        - chestor.autocode.security.management:image_mutation
   - name: update_coding_image
     kind: function.lua
     meta:
@@ -460,7 +460,7 @@ entries:
       maintenance: chestor.autocode.service:maintenance
     security:
       policies:
-        - chestor.autocode.security:image_mutation
+        - chestor.autocode.security.management:image_mutation
   - name: prepare_coding_image
     kind: function.lua
     meta:
@@ -499,7 +499,7 @@ entries:
       maintenance: chestor.autocode.service:maintenance
     security:
       policies:
-        - chestor.autocode.security:image_mutation
+        - chestor.autocode.security.management:image_mutation
   - name: delete_coding_image
     kind: function.lua
     meta:
@@ -588,8 +588,8 @@ entries:
       maintenance: chestor.autocode.service:maintenance
     security:
       policies:
-        - chestor.autocode.security:store
-        - chestor.autocode.security:workspace_mutation
+        - chestor.autocode.security.workers:store
+        - chestor.autocode.security.management:workspace_mutation
   - name: delete_coding_workspace
     kind: function.lua
     meta:
@@ -663,4 +663,4 @@ entries:
       maintenance: chestor.autocode.service:maintenance
     security:
       policies:
-        - chestor.autocode.security:docker_commands
+        - chestor.autocode.security.workers:docker_commands

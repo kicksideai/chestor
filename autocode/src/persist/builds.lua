@@ -101,7 +101,7 @@ function repo.request_image_build(image_id: string, identity: Identity, mode: Bu
         end
         local job, job_err = jobs.enqueue_tx(tx, dbtype, {namespace = "chestor.autocode", scope = image_id,
             key = "build:" .. build_id, owner_locator = {kind = "user", id = identity.actor_id},
-            job_type = "chestor.autocode.runner:image", max_attempts = 3, trace_context = normalized,
+            job_type = "chestor.autocode.runner.jobs:image", max_attempts = 3, trace_context = normalized,
             immutable_payload = {image_id = image_id, build_id = build_id, max_execution_ms = timeout_ms}})
         if job_err then return job_err end
         if not job or type(job.id) ~= "string" or job.id == "" then

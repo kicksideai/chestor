@@ -142,7 +142,7 @@ end
 -- image_recipe reads what an image builds from; the caller must be able to
 -- change the image.
 local function image_recipe(args: {image_id: string}): (Recipe?, error?)
-    if security.can("access", "chestor.autocode.api:images_prepare.endpoint") ~= true then
+    if security.can("access", "chestor.autocode.api.images:images_prepare.endpoint") ~= true then
         return nil, errors.new({kind = errors.PERMISSION_DENIED, message = "image management authority is required"})
     end
     return resources.image_recipe(args.image_id, resources.ACCESS.WRITE)
@@ -150,7 +150,7 @@ end
 
 -- The component service fences ready metadata with the recipe's context revision.
 local function image_ready(args: {image_id: string, build_id: string}): (boolean?, error?)
-    if security.can("access", "chestor.autocode.api:images_prepare.endpoint") ~= true then
+    if security.can("access", "chestor.autocode.api.images:images_prepare.endpoint") ~= true then
         return nil, errors.new({kind = errors.PERMISSION_DENIED, message = "image management authority is required"})
     end
     local build, err = repo.image_build(args.image_id)

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 version: "1.0"
-namespace: chestor.autocode.service
+namespace: chestor.autocode.service.tasks
 
 entries:
 - name: list_agents
@@ -31,7 +31,7 @@ entries:
   imports: *task_imports
 
   security:
-    policies: [chestor.autocode.security:store]
+    policies: [chestor.autocode.security.workers:store]
 
 - name: list_images
   kind: function.lua
@@ -77,4 +77,4 @@ entries:
   modules: *task_modules
   imports: *task_imports
   security:
-    policies: [chestor.autocode.security:cancel_signal]
+    policies: [chestor.autocode.security.workers:cancel_signal]

@@ -218,7 +218,7 @@ local function cases()
             for n = 1, 101 do
                 assert(db:execute([[INSERT INTO kickside_job_run
                     (id, job_id, job_type, attempt_no, execution_seq, status, owner_kind, owner_id)
-                    VALUES ($1, $2, 'chestor.autocode.runner:run', $3, $4, 'completed', 'user', $5)]],
+                    VALUES ($1, $2, 'chestor.autocode.runner.jobs:run', $3, $4, 'completed', 'user', $5)]],
                     {uuid.v7(), run.job_id, n, n, run.owner_user_id}))
             end
             db:release()
@@ -638,7 +638,7 @@ local function cases()
             test.is_nil(repo.request_image_build(image, requester, "initial", generation))
             test.eq(repo.image_build(image).job_id, job_id)
             local db = sql.get("app:db")
-            local rows, read_err = db:query("SELECT id FROM kickside_job WHERE owner_id = $1 AND job_type = 'chestor.autocode.runner:image'", {requester.actor_id})
+            local rows, read_err = db:query("SELECT id FROM kickside_job WHERE owner_id = $1 AND job_type = 'chestor.autocode.runner.jobs:image'", {requester.actor_id})
             db:release()
             test.is_nil(read_err)
             test.eq(#rows, 1)
@@ -664,7 +664,7 @@ local function cases()
             local err = require("builds_subject").request_image_build(image, identity, "initial", generation)
             test.eq(err:message(), "image build enqueue returns no job ID")
             test.eq(state.enqueued.key, "build:" .. generation)
-            test.eq(state.enqueued.job_type, "chestor.autocode.runner:image")
+            test.eq(state.enqueued.job_type, "chestor.autocode.runner.jobs:image")
             test.eq(state.enqueued.owner_locator.id, identity.actor_id)
             test.eq(state.enqueued.max_attempts, 3)
             test.eq(state.enqueued.immutable_payload.image_id, image)

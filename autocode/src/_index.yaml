@@ -229,7 +229,7 @@ entries:
     meta:
       type: ui.settings_tab
       comment: Autocode images, workspaces, Docker maintenance, limits and accounts.
-    access: chestor.autocode.api:images_create.endpoint
+    access: chestor.autocode.api.images:images_create.endpoint
     key: autocode
     label: Autocode
     icon: tabler:robot
@@ -265,7 +265,7 @@ entries:
         path: .meta.target_db
       - entry: chestor.autocode.persist:db_config
         path: .meta.db_id
-      - entry: chestor.autocode.security:store
+      - entry: chestor.autocode.security.workers:store
         path: .policy.resources +=
 
   - name: api_router
@@ -302,23 +302,23 @@ entries:
         path: .meta.router
       - entry: chestor.autocode.api:accounts_delete.user.endpoint
         path: .meta.router
-      - entry: chestor.autocode.api:images_list.user.endpoint
+      - entry: chestor.autocode.api.images:images_list.user.endpoint
         path: .meta.router
-      - entry: chestor.autocode.api:images_get.user.endpoint
+      - entry: chestor.autocode.api.images:images_get.user.endpoint
         path: .meta.router
-      - entry: chestor.autocode.api:images_create.endpoint
+      - entry: chestor.autocode.api.images:images_create.endpoint
         path: .meta.router
-      - entry: chestor.autocode.api:images_update.endpoint
+      - entry: chestor.autocode.api.images:images_update.endpoint
         path: .meta.router
-      - entry: chestor.autocode.api:images_delete.endpoint
+      - entry: chestor.autocode.api.images:images_delete.endpoint
         path: .meta.router
-      - entry: chestor.autocode.api:images_prepare.endpoint
+      - entry: chestor.autocode.api.images:images_prepare.endpoint
         path: .meta.router
-      - entry: chestor.autocode.api:workspaces_list.user.endpoint
+      - entry: chestor.autocode.api.workspaces:workspaces_list.user.endpoint
         path: .meta.router
-      - entry: chestor.autocode.api:workspaces_create.endpoint
+      - entry: chestor.autocode.api.workspaces:workspaces_create.endpoint
         path: .meta.router
-      - entry: chestor.autocode.api:workspaces_delete.endpoint
+      - entry: chestor.autocode.api.workspaces:workspaces_delete.endpoint
         path: .meta.router
       - entry: chestor.autocode.api:runs_list.user.endpoint
         path: .meta.router
@@ -359,9 +359,9 @@ entries:
     targets:
       - entry: chestor.autocode:runtime_config
         path: .meta.docker_executor
-      - entry: chestor.autocode.security:docker_commands
+      - entry: chestor.autocode.security.workers:docker_commands
         path: .policy.resources +=
-      - entry: chestor.autocode.security:workspace_probe
+      - entry: chestor.autocode.security.workers:workspace_probe
         path: .policy.resources +=
 
   - name: docker_context
@@ -476,14 +476,14 @@ entries:
     - contract: chestor.autocode:tasks
       default: true
       methods:
-        list_agents: chestor.autocode.service:list_agents
-        list_accounts: chestor.autocode.service:list_accounts
-        list_images: chestor.autocode.service:list_images
-        list_workspaces: chestor.autocode.service:list_workspaces
-        submit_task: chestor.autocode.service:submit_task
-        get_run: chestor.autocode.service:get_run
-        list_runs: chestor.autocode.service:list_runs
-        cancel_run: chestor.autocode.service:cancel_run
+        list_agents: chestor.autocode.service.tasks:list_agents
+        list_accounts: chestor.autocode.service.tasks:list_accounts
+        list_images: chestor.autocode.service.tasks:list_images
+        list_workspaces: chestor.autocode.service.tasks:list_workspaces
+        submit_task: chestor.autocode.service.tasks:submit_task
+        get_run: chestor.autocode.service.tasks:get_run
+        list_runs: chestor.autocode.service.tasks:list_runs
+        cancel_run: chestor.autocode.service.tasks:cancel_run
   - name: accounts
     kind: contract.definition
     meta:

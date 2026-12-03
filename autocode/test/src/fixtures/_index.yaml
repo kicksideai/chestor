@@ -94,7 +94,7 @@ entries:
     meta:
       comment: Registers an autocode component as the calling user.
     security:
-      policies: [chestor.autocode.security:workspace_mutation, chestor.autocode.security:image_mutation]
+      policies: [chestor.autocode.security.management:workspace_mutation, chestor.autocode.security.management:image_mutation]
     source: file://../fixture.lua
     method: register
     imports:
@@ -110,7 +110,7 @@ entries:
     meta:
       comment: Registers an autocode component as the calling user.
     security:
-      policies: [chestor.autocode.security:workspace_mutation, chestor.autocode.security:image_mutation]
+      policies: [chestor.autocode.security.management:workspace_mutation, chestor.autocode.security.management:image_mutation]
     source: file://../fixture.lua
     method: patch
     imports:

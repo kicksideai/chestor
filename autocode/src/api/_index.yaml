@@ -240,7 +240,7 @@ entries:
       maintenance: chestor.autocode.service:maintenance
     security:
       policies:
-        - chestor.autocode.security:docker_commands
+        - chestor.autocode.security.workers:docker_commands
 
   - name: maintenance_prune.endpoint
     kind: http.endpoint
@@ -329,13 +329,13 @@ entries:
     security: &gateway_security
       actor: {id: 'system:chestor.autocode.gateway'}
       policies:
-        - chestor.autocode.security:worker_runtime
-        - chestor.autocode.security:worker_calls
+        - chestor.autocode.security.workers:worker_runtime
+        - chestor.autocode.security.workers:worker_calls
         - chestor.autocode.security:service_calls
-        - chestor.autocode.security:store
-        - chestor.autocode.security:deferred_runs
-        - chestor.autocode.security:deferred_actor
-        - chestor.autocode.security:gateway_dispatch
+        - chestor.autocode.security.workers:store
+        - chestor.autocode.security.workers:deferred_runs
+        - chestor.autocode.security.workers:deferred_actor
+        - chestor.autocode.security.workers:gateway_dispatch
 
   - name: run_hook
     kind: function.lua
@@ -346,10 +346,10 @@ entries:
     security:
       actor: {id: 'system:chestor.autocode.gateway'}
       policies:
-        - chestor.autocode.security:worker_runtime
-        - chestor.autocode.security:store
-        - chestor.autocode.security:settings_read
-        - chestor.autocode.security:run_notify
+        - chestor.autocode.security.workers:worker_runtime
+        - chestor.autocode.security.workers:store
+        - chestor.autocode.security.workers:settings_read
+        - chestor.autocode.security.workers:run_notify
 
   - name: run_mcp.endpoint
     kind: http.endpoint

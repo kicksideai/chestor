@@ -83,7 +83,7 @@ local function cases()
             local state = stubs.reset()
             state.chunks = {}
             docker.run({"version"})
-            local policy = registry.get("chestor.autocode.security:docker_commands")
+            local policy = registry.get("chestor.autocode.security.workers:docker_commands")
             local matches = false
             for _, resource in ipairs(policy.data.policy.resources) do
                 if resource == state.command then matches = true end

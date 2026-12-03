@@ -109,7 +109,7 @@ entries:
       image_tags: chestor.autocode.infrastructure:image_tags
       docker_image: chestor.autocode.infrastructure:docker_image
     security:
-      policies: [chestor.autocode.security:store]
+      policies: [chestor.autocode.security.workers:store]
 
   # chestor.autocode.components:delete_image
   - name: delete_image
@@ -124,7 +124,7 @@ entries:
       image_tags: chestor.autocode.infrastructure:image_tags
       docker_image: chestor.autocode.infrastructure:docker_image
     security:
-      policies: [chestor.autocode.security:store, chestor.autocode.security:docker_commands]
+      policies: [chestor.autocode.security.workers:store, chestor.autocode.security.workers:docker_commands]
 
   # chestor.autocode.components:delete_workspace
   - name: delete_workspace
@@ -139,7 +139,7 @@ entries:
       image_tags: chestor.autocode.infrastructure:image_tags
       docker_image: chestor.autocode.infrastructure:docker_image
     security:
-      policies: [chestor.autocode.security:store]
+      policies: [chestor.autocode.security.workers:store]
 
   - name: profile
     kind: contract.binding
