@@ -1,6 +1,13 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Changelog
 
+## [0.1.25](https://github.com/kicksideai/chestor/compare/autocode-v0.1.24...autocode-v0.1.25) (2026-12-03)
+
+
+### Bug Fixes
+
+* **autocode:** bind driver dependencies for fresh Hub installs ([#106](https://github.com/kicksideai/chestor/issues/106)) ([74da01b](https://github.com/kicksideai/chestor/commit/74da01b29e46b5abdb0c41d3ef407d5b62bb7933))
+
 ## [0.1.24](https://github.com/kicksideai/chestor/compare/autocode-v0.1.23...autocode-v0.1.24) (2026-12-03)
 
 
