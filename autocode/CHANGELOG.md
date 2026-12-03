@@ -1,6 +1,16 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Changelog
 
+## [0.1.24](https://github.com/kicksideai/chestor/compare/autocode-v0.1.23...autocode-v0.1.24) (2026-12-03)
+
+
+### Bug Fixes
+
+* **autocode:** align nested namespaces with source folders ([#104](https://github.com/kicksideai/chestor/issues/104)) ([16210ee](https://github.com/kicksideai/chestor/commit/16210ee2c48fefd62261d530853a9bf2c189ee8d))
+* **autocode:** deliver cancellation and report committed wake errors ([#101](https://github.com/kicksideai/chestor/issues/101)) ([89deabb](https://github.com/kicksideai/chestor/commit/89deabb12fe1ccd6b8c3606ff66f9b44c3a3ed80))
+* **autocode:** give settings a dedicated namespace ([#100](https://github.com/kicksideai/chestor/issues/100)) ([45b507a](https://github.com/kicksideai/chestor/commit/45b507aee47a196fdf045e6d18032b51c59432bc))
+* **autocode:** use public platform APIs and preserve native errors ([#102](https://github.com/kicksideai/chestor/issues/102)) ([190b967](https://github.com/kicksideai/chestor/commit/190b967157b19a9647dfc5618ab09af94025a78f))
+
 ## [0.1.23](https://github.com/kicksideai/chestor/compare/autocode-v0.1.22...autocode-v0.1.23) (2026-11-22)
 
 
