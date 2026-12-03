@@ -297,6 +297,13 @@ answer on a new segment can therefore leave an older completed answer selected
 when the terminal carries no answer. The codec must preserve the initial
 `complete` and emit its continuation pieces as `append`.
 
+Set `options.report_outcome` to `true` for Codex to request a task verdict.
+Codex uses its final-response schema to declare `passed` or `failed` and give a
+one-line reason. The run page shows the verdict alongside the session status,
+or shows **no verdict** when the agent supplies no valid declaration. The run
+detail API includes `outcome` and `outcome_reason` for a declared verdict, and
+the task Block includes `outcome` so a workflow can branch on it.
+
 Run usage preserves reported `input_tokens`, `output_tokens`, `cached_tokens`
 (cache reads), `cache_write_tokens`, `reasoning_tokens`, `cost_usd`,
 `cost_decimal`, `currency`, and `models` keyed by model name. Model usage has

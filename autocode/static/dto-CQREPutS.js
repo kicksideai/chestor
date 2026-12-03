@@ -309,7 +309,7 @@ class C {
 }
 const _ = Object.freeze({
   status: "aborted"
-}), W = (a) => ({ status: "dirty", value: a }), O = (a) => ({ status: "valid", value: a }), ge = (a) => a.status === "aborted", ye = (a) => a.status === "dirty", D = (a) => a.status === "valid", H = (a) => typeof Promise < "u" && a instanceof Promise;
+}), F = (a) => ({ status: "dirty", value: a }), O = (a) => ({ status: "valid", value: a }), ge = (a) => a.status === "aborted", ye = (a) => a.status === "dirty", D = (a) => a.status === "valid", H = (a) => typeof Promise < "u" && a instanceof Promise;
 var f;
 (function(a) {
   a.errToObj = (e) => typeof e == "string" ? { message: e } : e || {}, a.toString = (e) => typeof e == "string" ? e : e?.message;
@@ -1161,7 +1161,7 @@ P.create = (a) => new P({
   coerce: a?.coerce || !1,
   ...g(a)
 });
-class F extends y {
+class J extends y {
   constructor() {
     super(...arguments), this.min = this.gte, this.max = this.lte;
   }
@@ -1217,7 +1217,7 @@ class F extends y {
     return this.setLimit("max", e, !1, f.toString(t));
   }
   setLimit(e, t, s, r) {
-    return new F({
+    return new J({
       ...this._def,
       checks: [
         ...this._def.checks,
@@ -1231,7 +1231,7 @@ class F extends y {
     });
   }
   _addCheck(e) {
-    return new F({
+    return new J({
       ...this._def,
       checks: [...this._def.checks, e]
     });
@@ -1288,7 +1288,7 @@ class F extends y {
     return e;
   }
 }
-F.create = (a) => new F({
+J.create = (a) => new J({
   checks: [],
   typeName: m.ZodBigInt,
   coerce: a?.coerce ?? !1,
@@ -1610,10 +1610,10 @@ class T extends y {
         i.includes(p) || o.push(p);
     const h = [];
     for (const p of i) {
-      const k = n[p], q = r.data[p];
+      const k = n[p], W = r.data[p];
       h.push({
         key: { status: "valid", value: p },
-        value: k._parse(new S(r, q, r.path, p)),
+        value: k._parse(new S(r, W, r.path, p)),
         alwaysSet: p in r.data
       });
     }
@@ -1634,11 +1634,11 @@ class T extends y {
     } else {
       const p = this._def.catchall;
       for (const k of o) {
-        const q = r.data[k];
+        const W = r.data[k];
         h.push({
           key: { status: "valid", value: k },
           value: p._parse(
-            new S(r, q, r.path, k)
+            new S(r, W, r.path, k)
             //, ctx.child(key), value, getParsedType(value)
           ),
           alwaysSet: k in r.data
@@ -1648,9 +1648,9 @@ class T extends y {
     return r.common.async ? Promise.resolve().then(async () => {
       const p = [];
       for (const k of h) {
-        const q = await k.key, Me = await k.value;
+        const W = await k.key, Me = await k.value;
         p.push({
-          key: q,
+          key: W,
           value: Me,
           alwaysSet: k.alwaysSet
         });
@@ -2148,7 +2148,7 @@ Ce.create = (a, e, t) => new Ce({
   typeName: m.ZodMap,
   ...g(t)
 });
-class J extends y {
+class Y extends y {
   _parse(e) {
     const { status: t, ctx: s } = this._processInputParams(e);
     if (s.parsedType !== u.set)
@@ -2187,13 +2187,13 @@ class J extends y {
     return s.common.async ? Promise.all(o).then((h) => i(h)) : i(o);
   }
   min(e, t) {
-    return new J({
+    return new Y({
       ...this._def,
       minSize: { value: e, message: f.toString(t) }
     });
   }
   max(e, t) {
-    return new J({
+    return new Y({
       ...this._def,
       maxSize: { value: e, message: f.toString(t) }
     });
@@ -2205,7 +2205,7 @@ class J extends y {
     return this.min(1, e);
   }
 }
-J.create = (a, e) => new J({
+Y.create = (a, e) => new Y({
   valueType: a,
   minSize: null,
   maxSize: null,
@@ -2390,7 +2390,7 @@ class z extends y {
             path: s.path,
             parent: s
           });
-          return h.status === "aborted" ? _ : h.status === "dirty" || t.value === "dirty" ? W(h.value) : h;
+          return h.status === "aborted" ? _ : h.status === "dirty" || t.value === "dirty" ? F(h.value) : h;
         });
       {
         if (t.value === "aborted")
@@ -2400,7 +2400,7 @@ class z extends y {
           path: s.path,
           parent: s
         });
-        return o.status === "aborted" ? _ : o.status === "dirty" || t.value === "dirty" ? W(o.value) : o;
+        return o.status === "aborted" ? _ : o.status === "dirty" || t.value === "dirty" ? F(o.value) : o;
       }
     }
     if (r.type === "refinement") {
@@ -2584,7 +2584,7 @@ class he extends y {
           path: s.path,
           parent: s
         });
-        return n.status === "aborted" ? _ : n.status === "dirty" ? (t.dirty(), W(n.value)) : this._def.out._parseAsync({
+        return n.status === "aborted" ? _ : n.status === "dirty" ? (t.dirty(), F(n.value)) : this._def.out._parseAsync({
           data: n.value,
           path: s.path,
           parent: s
@@ -2637,7 +2637,7 @@ E.create;
 const N = A.create, b = T.create, Ee = Q.create;
 X.create;
 $.create;
-const pe = K.create, Ct = ce.create, Y = M.create;
+const pe = K.create, Ct = ce.create, q = M.create;
 ee.create;
 j.create;
 U.create;
@@ -2646,7 +2646,7 @@ ae.partial({ protocol: !0 });
 const ht = b({
   traits: N(d().min(1).max(200)).max(32).optional().describe("Public agent trait IDs to resolve under the caller; at most 32. A task list replaces the profile trait list."),
   context: se.optional().describe("Context keys are projected to each selected trait schema, then merged with its defaults and validated. Task keys override profile keys; undeclared keys are rejected.")
-}).strict().describe("Optional per-run tool gateway declaration using traits only. Task traits replace profile traits; context keys merge with task values taking precedence."), pt = b({ id: d(), label: d(), hint: d(), file: d().optional(), subscription: x(), format: Y(["json_object", "single_line", "text"]) }).strict(), Ne = b({
+}).strict().describe("Optional per-run tool gateway declaration using traits only. Task traits replace profile traits; context keys merge with task values taking precedence."), pt = b({ id: d(), label: d(), hint: d(), file: d().optional(), subscription: x(), format: q(["json_object", "single_line", "text"]) }).strict(), Ne = b({
   input_tokens: w().nonnegative().optional(),
   output_tokens: w().nonnegative().optional(),
   cached_tokens: w().nonnegative().optional(),
@@ -2673,7 +2673,7 @@ const ht = b({
 Le.partial().extend({ id: V.min(1).describe("Profile ID from ListCodingProfiles; update requires WRITE access.") });
 const Ve = Le.extend({ id: d(), options: se, owner_user_id: d(), owner: d(), writable: x(), deletable: x() }), mt = Ve.pick({ id: !0, title: !0, agent: !0, owner_user_id: !0, owner: !0, writable: !0, deletable: !0 });
 Ee([Ve, mt]);
-const _t = b({ kind: d(), message: d(), retryable: x().optional(), details: se.optional() }).strict(), B = N(d()), me = pe(te()), gt = b({ name: d(), label: d(), description: d(), section: d(), group: d(), order: w(), type: d(), values: N(te()).optional(), schema: me.optional(), default: te().optional(), profiles: B.optional() }), yt = b({ id: d(), title: d(), icon: d(), credentials: N(pt), endpoints: B, capabilities: B, unattended: me.optional(), options: N(gt) }), De = b({ memory: d(), cpus: d(), pids_limit: w().int(), gpus: d(), network: d(), extra_args: B, allows: B }), vt = b({ ref: d(), label: d(), home: d(), dockerfile: d(), settings: De.optional() }), kt = b({ label_bytes: w().int().positive(), secret_bytes: w().int().positive(), endpoint_url_bytes: w().int().positive(), endpoint_model_bytes: w().int().positive() }), Ot = b({ agents: N(yt), default_image: vt, can_images: x(), can_workspaces: x(), can_prune: x(), build_cache_retention: d(), settings_path: d().optional(), can_limits: x().optional(), can_accounts: x().optional(), account_limits: kt.optional() }), xt = b({ windows: N(b({ window: d(), utilization: w().optional(), status: Y(["allowed", "warning", "rejected"]), resets_at: w().int().optional() })), overage_status: d().optional(), overage_disabled_reason: d().optional(), is_using_overage: x().optional() }), At = b({
+const _t = b({ kind: d(), message: d(), retryable: x().optional(), details: se.optional() }).strict(), B = N(d()), me = pe(te()), gt = b({ name: d(), label: d(), description: d(), section: d(), group: d(), order: w(), type: d(), values: N(te()).optional(), schema: me.optional(), default: te().optional(), profiles: B.optional() }), yt = b({ id: d(), title: d(), icon: d(), credentials: N(pt), endpoints: B, capabilities: B, unattended: me.optional(), options: N(gt) }), De = b({ memory: d(), cpus: d(), pids_limit: w().int(), gpus: d(), network: d(), extra_args: B, allows: B }), vt = b({ ref: d(), label: d(), home: d(), dockerfile: d(), settings: De.optional() }), kt = b({ label_bytes: w().int().positive(), secret_bytes: w().int().positive(), endpoint_url_bytes: w().int().positive(), endpoint_model_bytes: w().int().positive() }), Ot = b({ agents: N(yt), default_image: vt, can_images: x(), can_workspaces: x(), can_prune: x(), build_cache_retention: d(), settings_path: d().optional(), can_limits: x().optional(), can_accounts: x().optional(), account_limits: kt.optional() }), xt = b({ windows: N(b({ window: d(), utilization: w().optional(), status: q(["allowed", "warning", "rejected"]), resets_at: w().int().optional() })), overage_status: d().optional(), overage_disabled_reason: d().optional(), is_using_overage: x().optional() }), At = b({
   id: d(),
   agent: d(),
   label: d(),
@@ -2702,7 +2702,7 @@ const _t = b({ kind: d(), message: d(), retryable: x().optional(), details: se.o
   description: d(),
   unit: d(),
   order: w(),
-  value_type: Y(["duration", "int"]),
+  value_type: q(["duration", "int"]),
   value: Re,
   default: Re,
   overridden: x()
@@ -2712,7 +2712,7 @@ const _t = b({ kind: d(), message: d(), retryable: x().optional(), details: se.o
   icon: d().optional(),
   provider_id: d(),
   create_ui_id: d().optional()
-}), bt = b({ id: d(), ref: d(), label: d(), home: d(), status: d(), usable: x(), agents: B, last_error: d(), owner_user_id: d(), owner: d(), writable: x(), deletable: x(), shareable: x() }), Rt = b({ image: bt, build_log: d(), dockerfile: d().optional(), settings: De.optional() }), Zt = b({ conflicts: N(b({ id: d(), host_path: d() })).optional(), unavailable_reason: d().optional(), id: d(), name: d(), writable: x(), deletable: x(), shareable: x(), host_path: d().optional() }), wt = Y(["queued", "running", "succeeded", "failed", "cancelled"]), Pe = b({
+}), bt = b({ id: d(), ref: d(), label: d(), home: d(), status: d(), usable: x(), agents: B, last_error: d(), owner_user_id: d(), owner: d(), writable: x(), deletable: x(), shareable: x() }), Rt = b({ image: bt, build_log: d(), dockerfile: d().optional(), settings: De.optional() }), Zt = b({ conflicts: N(b({ id: d(), host_path: d() })).optional(), unavailable_reason: d().optional(), id: d(), name: d(), writable: x(), deletable: x(), shareable: x(), host_path: d().optional() }), wt = q(["queued", "running", "succeeded", "failed", "cancelled"]), Pe = b({
   owner_user_id: d(),
   endpoint: ae.optional(),
   id: d(),
@@ -2725,6 +2725,8 @@ const _t = b({ kind: d(), message: d(), retryable: x().optional(), details: se.o
   repo_url: d(),
   prompt: d(),
   status: wt,
+  outcome: q(["passed", "failed"]).optional(),
+  outcome_reason: d().optional(),
   result: d(),
   error: d(),
   error_native: _t.optional(),
@@ -2735,7 +2737,7 @@ const _t = b({ kind: d(), message: d(), retryable: x().optional(), details: se.o
   created_at: d(),
   started_at: d(),
   finished_at: d()
-}), It = Pe.pick({ id: !0, agent: !0, account_id: !0, image_id: !0, workspace_id: !0, status: !0, workflow: !0, cancel_requested: !0, created_at: !0, started_at: !0, finished_at: !0 }).extend({ prompt_summary: d(), usage: $e.optional() }), Tt = b({ seq: w().int(), kind: Y(["assistant", "reasoning", "tool", "tool_call", "hook", "tool_result", "tool_error", "system", "error", "log"]), text: d(), created_at: d() }), jt = b({ run: Pe, events: N(Tt), more: x(), next_seq: w().int().nonnegative() });
+}), It = Pe.pick({ id: !0, agent: !0, account_id: !0, image_id: !0, workspace_id: !0, status: !0, workflow: !0, cancel_requested: !0, created_at: !0, started_at: !0, finished_at: !0 }).extend({ prompt_summary: d(), usage: $e.optional() }), Tt = b({ seq: w().int(), kind: q(["assistant", "reasoning", "tool", "tool_call", "hook", "tool_result", "tool_error", "system", "error", "log"]), text: d(), created_at: d() }), jt = b({ run: Pe, events: N(Tt), more: x(), next_seq: w().int().nonnegative() });
 export {
   yt as a,
   kt as b,
@@ -2743,7 +2745,7 @@ export {
   N as d,
   ae as e,
   Ee as f,
-  Y as g,
+  q as g,
   _t as h,
   It as i,
   bt as j,

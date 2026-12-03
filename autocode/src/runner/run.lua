@@ -21,6 +21,7 @@ local account_health = require("account_health")
 local execution_identity = require("execution_identity")
 local job_outcome = require("job_outcome")
 local transport = require("transport")
+local verdict = require("verdict")
 
 -- The resource whose kickside.execution.defer grant lets the runner resolve
 -- a run owner's stored identity.
@@ -65,6 +66,8 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
     local deadline = type(job.deadline) == "string" and job.deadline or nil
     local run_id = run.id
     local health = run.account_health
+    local report_outcome = run.options and run.options.report_outcome == true
+    local task_verdict: verdict.Verdict? = nil
     local event_error: error? = nil
     local persist_err: string? = nil
     local redactor = redact.new("")
@@ -107,7 +110,7 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
             native = run.error_native
             status, shown_answer, shown_reason, usage = run.pending_status, run.result, run.error, run.usage
         else
-            local record_err = repo.record_run_outcome(run_id, status, shown_answer, shown_reason, usage, health, native)
+            local record_err = repo.record_run_outcome(run_id, status, shown_answer, shown_reason, usage, health, native, task_verdict)
             if record_err then return failure("run outcome write", errors.UNAVAILABLE, record_err) end
             run.pending_status, run.result, run.error, run.usage, run.error_native = status, shown_answer, shown_reason, usage, native
         end
@@ -174,7 +177,7 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
     end
     local timeout_seconds = math.floor(run.timeout_ms / 1000)
     local script, script_err = container.script(prepared.kind, secret, prepared.image.home, prepared.workdir,
-        run.repo_url, prepared.launch, timeout_seconds, run.repo_ref)
+        run.repo_url, prepared.launch, timeout_seconds, run.repo_ref, nil, report_outcome)
     if not script then return fail(tostring(script_err), script_err) end
     if prepared.gateway_token then script.env.AUTOCODE_GATEWAY_TOKEN = prepared.gateway_token end
     local box = run_io.build(run_id, prepared, script.env)
@@ -245,6 +248,13 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
     notification_err = notification_err or health_notify_err
     local fault = terminal and terminal.error
     local answer = records.result(folder, terminal)
+    if report_outcome and terminal then
+        local declared, summary = verdict.read(terminal.answer)
+        if declared then
+            task_verdict = {outcome = declared.outcome, reason = redact.apply(redactor, declared.reason)}
+        end
+        if summary then answer = records.clip(redact.apply(redactor, summary), folder.result_bytes) end
+    end
     local usage = records.usage(terminal)
     if was_cancelled then
         emit("system", "cancelled")

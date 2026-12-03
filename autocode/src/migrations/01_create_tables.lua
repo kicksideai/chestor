@@ -55,6 +55,7 @@ local function statements(now: string): {string}
             flow_signal_id TEXT NOT NULL DEFAULT '',
             status TEXT NOT NULL,
             result TEXT NOT NULL DEFAULT '',
+            verdict TEXT NOT NULL DEFAULT '{}',
             error TEXT NOT NULL DEFAULT '',
             usage TEXT NOT NULL DEFAULT '{}',
             cancel_requested INTEGER NOT NULL DEFAULT 0,

@@ -208,11 +208,15 @@ function usageLine(usage: Run['usage']) {
     <template v-else-if="run">
       <header class="ac-detail-head">
         <div class="ac-card-head">
-          <span class="kx-tag-sm ac-tone" :class="run.status">{{ run.status }}</span>
+          <div class="ac-detail-badges">
+            <span class="kx-tag-sm ac-tone" :class="run.status">{{ run.status }}</span>
+            <span v-if="run.options.report_outcome === true && !active(run)" class="kx-tag-sm ac-tone" :class="run.outcome">{{ run.outcome ?? 'no verdict' }}</span>
+          </div>
           <button type="button" class="ac-btn kx-focus-halo" aria-live="polite" @click="copyLink"><Icon :icon="linkCopied ? 'tabler:check' : 'tabler:link'" />{{ linkCopied ? 'Link copied' : 'Copy link' }}</button>
           <button v-if="active(run)" type="button" class="ac-btn danger kx-focus-halo" :disabled="run.cancel_requested" @click="cancel"><Icon icon="tabler:player-stop" /> {{ run.cancel_requested ? 'Cancelling…' : 'Cancel' }}</button>
         </div>
         <h1 class="ac-detail-title">{{ run.prompt.split('\n')[0] }}</h1>
+        <p v-if="run.outcome_reason" class="ac-muted ac-outcome-reason">{{ run.outcome_reason }}</p>
         <div class="ac-run-meta ac-detail-meta">
           <span><Icon :icon="agentIcon(run.agent, catalog.agents)" />{{ catalog.agents.find(a => a.id === run?.agent)?.title ?? run.agent }}</span>
           <span>{{ accountLabel(run.account_id) }}</span><span>{{ imageLabel(run.image_id) }}</span>

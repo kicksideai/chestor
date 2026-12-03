@@ -34,6 +34,16 @@ local function cases()
             test.is_true(state.resume_scope_bound)
             test.eq(state.resume_args.arm_id, "chestor.autocode.blocks:arm_task")
         end)
+        test.it("delivers a failed task outcome alongside a succeeded session status", function()
+            local state = stubs.reset()
+            state.run.status, state.run.flow = "succeeded", {dataflow_id = "flow", signal_id = "signal"}
+            state.run.verdict = {outcome = "failed", reason = "The check failed."}
+            local delivered, err = resume.run({payload = {run_id = "run"}})
+            test.is_nil(err)
+            test.not_nil(delivered)
+            test.eq(state.resume_args.payload.status, "succeeded")
+            test.eq(state.resume_args.payload.outcome, "failed")
+        end)
         test.it("delivers empty usage as a JSON object in the workflow resume payload", function()
             local state = stubs.reset()
             state.run.status, state.run.flow, state.run.usage = "cancelled", {dataflow_id = "flow", signal_id = "signal"}, {}

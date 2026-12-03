@@ -1,10 +1,10 @@
 import "vue";
 import { P as o } from "./wc-runtime-CvWl7e3g.js";
-import { D as n, p as r } from "./driver-account-BqgIXn-z.js";
+import { D as n, p as r } from "./driver-account-EcTW47CR.js";
 import { define as i } from "@wippy-fe/proxy";
 class t extends n {
   static get vueConfig() {
-    return r(() => import("./codex-provider-accounts-CaUzTpbi.js").then((e) => ({ rootComponent: e.default, plugins: [o] })));
+    return r(() => import("./codex-provider-accounts-BaPaX6--.js").then((e) => ({ rootComponent: e.default, plugins: [o] })));
   }
 }
 async function a() {

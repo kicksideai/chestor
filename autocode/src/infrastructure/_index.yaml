@@ -29,6 +29,7 @@ entries:
     source: file://container.lua
     modules: [json, uuid]
     imports:
+      verdict: chestor.autocode.domain:verdict
       settings: chestor.autocode.domain:settings
       drivers: bee.drivers:drivers
       credentials: chestor.autocode.domain:credentials

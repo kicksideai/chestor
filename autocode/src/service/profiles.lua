@@ -3,6 +3,7 @@ local boundary = require("boundary")
 local values = require("values")
 local resources = require("resources")
 local drivers = require("drivers")
+local verdict = require("verdict")
 local endpoint_url = require("endpoint_url")
 local gateway = require("gateway")
 local time = require("time")
@@ -59,8 +60,10 @@ function M.validate(body: Object): error?
             if found.meta.agent ~= body.agent then return invalid("account belongs to another harness") end
         end
     end
+    local launch_options, options_err = verdict.launch_options(driver.id, "/opt/agent", values.object(body.options or {}) or {})
+    if not launch_options then return options_err end
     local launch, err = drivers.launch(driver.id, {profile_id = "batch", brief = "validate profile", home = "/opt/agent",
-        unattended = false, options = values.object(body.options or {}) or {},
+        unattended = false, options = launch_options,
         endpoint = reach and resources.text(reach.base_url) ~= "" and reach or nil,
         placement = {kind = "container", network = "bridge", allows = driver.capabilities, mounts = {}}})
     if not launch then return err end

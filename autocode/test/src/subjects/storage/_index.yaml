@@ -147,6 +147,7 @@ entries:
       deferred: app:stub_deferred
       transport: chestor.autocode.service:transport
       job_outcome: chestor.autocode.domain:job_outcome
+      verdict: chestor.autocode.domain:verdict
 
   - name: gateway_http_stub
     kind: library.lua
@@ -321,3 +322,4 @@ entries:
       execution_identity: app:stub_execution_identity
       transport: chestor.autocode.service:transport
       job_outcome: chestor.autocode.domain:job_outcome
+      verdict: chestor.autocode.domain:verdict

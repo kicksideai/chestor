@@ -7,6 +7,11 @@ entries:
     kind: library.lua
     source: file://text.lua
 
+  - name: verdict
+    kind: library.lua
+    source: file://verdict.lua
+    modules: [json]
+
   - name: recipe
     kind: library.lua
     source: file://recipe.lua

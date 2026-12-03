@@ -1,5 +1,5 @@
 import { W as o, l as r } from "./wc-runtime-CvWl7e3g.js";
-import { s } from "./styles-B5ax8-b4.js";
+import { s } from "./styles-DilTJ26i.js";
 import { define as i } from "@wippy-fe/proxy";
 const n = { props: { type: "object", properties: { route: { type: "string", default: "", description: "Path relative to /autocode; runs/<run_id> opens a run." } } } }, p = {
   wippy: n
@@ -14,7 +14,7 @@ class e extends o {
   }
   static get vueConfig() {
     return {
-      ...r(() => import("./index-mount-Cp4AuvJ3.js").then((t) => t.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load Autocode. Reload the page to try again.", timeout: 3e4 })
+      ...r(() => import("./index-mount-CetzV84W.js").then((t) => t.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load Autocode. Reload the page to try again.", timeout: 3e4 })
     };
   }
 }
