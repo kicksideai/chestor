@@ -92,6 +92,19 @@ local function cases()
                 test.eq(notices, 1)
             end
         end)
+        test.it("records a create warning before Docker returns a create failure", function()
+            local state = stubs.reset()
+            state.prepared = stubs.preparation(state.run)
+            local warning = "WARNING: test container tuning notice"
+            state.create_lines = {warning}
+            state.create_error = errors.new({kind = errors.UNAVAILABLE, message = "create failed"})
+            state.on_create = function()
+                test.eq(state.events[#state.events].kind, "system")
+                test.eq(state.events[#state.events].text, warning)
+            end
+            test.is_true(runner.main({payload = {run_id = "run"}}).ok)
+            test.eq(state.run.status, "failed")
+        end)
         test.it("keeps unlimited quota discard notices in successful scratch and shared run logs", function()
             for _, shared in ipairs({false, true}) do
                 local state = stubs.reset()

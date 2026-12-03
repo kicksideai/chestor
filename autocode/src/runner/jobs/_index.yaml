@@ -14,12 +14,11 @@ entries:
     imports:
       settings: chestor.autocode.domain:settings
       repo: chestor.autocode.persist:repo
-      runs: chestor.autocode.service:runs
       container: chestor.autocode.infrastructure:container
       event_log: chestor.autocode.runner:event_log
       records: chestor.autocode.runner:records
       redact: chestor.autocode.runner:redact
-      docker: chestor.autocode.infrastructure:docker
+      worker: chestor.autocode.infrastructure:worker
       live: chestor.autocode.domain:live
       run_io: chestor.autocode.runner:run_io
       account_health: chestor.autocode.runner:account_health

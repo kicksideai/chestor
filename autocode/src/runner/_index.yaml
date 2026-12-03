@@ -28,14 +28,12 @@ entries:
     imports:
       settings: chestor.autocode.domain:settings
       credentials: chestor.autocode.domain:credentials
-      runs: chestor.autocode.service:runs
       records: chestor.autocode.runner:records
       drivers: bee.drivers:drivers
       redact: chestor.autocode.runner:redact
-      docker: chestor.autocode.infrastructure:docker
+      worker: chestor.autocode.infrastructure:worker
       transport: chestor.autocode.service:transport
       quote: chestor.autocode.infrastructure:quote
-      container: chestor.autocode.infrastructure:container
 
   - name: account_health
     kind: library.lua
