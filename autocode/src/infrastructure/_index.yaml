@@ -58,6 +58,15 @@ entries:
     imports:
       host: chestor.autocode.infrastructure:host
 
+  - name: worker
+    kind: library.lua
+    source: file://worker.lua
+    imports:
+      container: chestor.autocode.infrastructure:container
+      docker: chestor.autocode.infrastructure:docker
+      runs: chestor.autocode.service:runs
+      transport: chestor.autocode.service:transport
+
   - name: host
     kind: library.lua
     source: file://host.lua

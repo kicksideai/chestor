@@ -135,12 +135,11 @@ entries:
       retention_notifier: app:stub_retention_notifier
       settings: app:stub_settings
       repo: chestor.autocode.persist:repo
-      runs: app:stub_runs
       container: chestor.autocode.infrastructure:container
       event_log: chestor.autocode.runner:event_log
       records: chestor.autocode.runner:records
       redact: chestor.autocode.runner:redact
-      docker: app:stub_docker
+      worker: app:worker_subject
       live: app:stub_live
       run_io: app:run_io_subject
       account_health: app:account_health_subject
@@ -311,12 +310,11 @@ entries:
     imports:
       settings: app:stub_settings
       repo: chestor.autocode.persist:repo
-      runs: app:stub_runs
       container: chestor.autocode.infrastructure:container
       event_log: app:event_log_subject
       records: chestor.autocode.runner:records
       redact: chestor.autocode.runner:redact
-      docker: app:stub_docker
+      worker: app:worker_subject
       live: app:stub_live
       run_io: app:run_io_subject
       account_health: app:account_health_subject

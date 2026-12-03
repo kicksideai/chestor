@@ -117,12 +117,11 @@ entries:
     imports:
       settings: app:stub_settings
       repo: app:stub_repo
-      runs: app:stub_runs
       container: chestor.autocode.infrastructure:container
       event_log: app:event_log_subject
       records: chestor.autocode.runner:records
       redact: chestor.autocode.runner:redact
-      docker: app:stub_docker
+      worker: app:worker_subject
       live: app:stub_live
       run_io: app:run_io_subject
       account_health: app:account_health_subject
@@ -252,15 +251,22 @@ entries:
     source: file://../run_io_subject.lua
     imports:
       settings: app:stub_settings
-      container: chestor.autocode.infrastructure:container
       credentials: chestor.autocode.domain:credentials
-      runs: app:stub_runs
       records: chestor.autocode.runner:records
       drivers: app:stub_drivers
       redact: chestor.autocode.runner:redact
-      docker: app:stub_docker
+      worker: app:worker_subject
       transport: chestor.autocode.service:transport
       quote: chestor.autocode.infrastructure:quote
+
+  - name: worker_subject
+    kind: library.lua
+    source: file://../worker_subject.lua
+    imports:
+      container: chestor.autocode.infrastructure:container
+      docker: app:stub_docker
+      runs: app:stub_runs
+      transport: chestor.autocode.service:transport
 
   - name: account_health_subject
     kind: library.lua
@@ -314,12 +320,11 @@ entries:
     imports:
       settings: app:stub_settings
       repo: app:delivery_repo
-      runs: app:stub_runs
       container: chestor.autocode.infrastructure:container
       event_log: chestor.autocode.runner:event_log
       records: chestor.autocode.runner:records
       redact: chestor.autocode.runner:redact
-      docker: app:stub_docker
+      worker: app:worker_subject
       live: app:stub_live
       run_io: app:run_io_subject
       account_health: app:account_health_subject

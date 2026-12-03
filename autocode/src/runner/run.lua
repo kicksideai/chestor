@@ -10,12 +10,11 @@
 local json = require("json")
 local repo = require("repo")
 local event_log = require("event_log")
-local runs = require("runs")
 local container = require("container")
 local records = require("records")
 local settings = require("settings")
 local redact = require("redact")
-local docker = require("docker")
+local worker = require("worker")
 local live = require("live")
 local run_io = require("run_io")
 local account_health = require("account_health")
@@ -79,8 +78,7 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
         end
     end
     local function cleanup(): Outcome?
-        local name = runs.container_name(run_id)
-        local remove_err = docker.ensure_removed(name, deadline)
+        local remove_err = worker.remove(run_id, deadline)
         if remove_err then
             emit("system", "container cleanup: " .. tostring(remove_err))
             return failure("container cleanup", errors.UNAVAILABLE, remove_err)
@@ -135,7 +133,7 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
     if cancel_read_err then return failure("cancellation read", errors.UNAVAILABLE, cancel_read_err) end
     if requested then return finish("cancelled", "", "cancelled by user", {}) end
     if run.dispatch_state == "creating" and run.status == "queued" and run.started_at == "" then
-        local present, inspect_err = docker.present(runs.container_name(run_id), deadline)
+        local present, inspect_err = worker.inspect(run_id, deadline)
         if inspect_err then return failure("container recovery inspection", errors.UNAVAILABLE, inspect_err) end
         if present == false then
             local waiting, wait_err = repo.wait_after_recovery(run_id)
@@ -173,9 +171,9 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
     local initial_cancel, initial_err = cancelled()
     if initial_err then return fail("cancellation read: " .. tostring(initial_err), initial_err) end
     if initial_cancel then return finish("cancelled", "", "cancelled by user", {}) end
-    local inspected, inspect_err = docker.run({"image", "inspect", "--format", "{{.Id}}", prepared.image.ref}, {deadline = deadline})
+    local available, inspect_err = worker.check_image(prepared.image.ref, deadline)
     if inspect_err then return fail("recorded image ID inspection failed: " .. tostring(inspect_err), inspect_err) end
-    if inspected ~= 0 then return fail("recorded image ID is no longer available in Docker; prepare the image again: " .. prepared.image.ref) end
+    if not available then return fail("recorded image ID is no longer available in Docker; prepare the image again: " .. prepared.image.ref) end
     local claimed, claim_err = repo.begin_creation(run_id)
     if claim_err then return failure("container creation marker", errors.UNAVAILABLE, claim_err) end
     if not claimed then
@@ -183,13 +181,10 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
             message = "run queue window expired before execution started", retryable = false,
             details = {code = "autocode.queue_expired"}}))
     end
-    local create_output: {string} = {}
-    local created, create_err = docker.run(box.create, {deadline = deadline, isolation = box.isolation, on_line = function(line: string)
-        create_output[#create_output + 1] = line
-        if line:match("^WARNING: ") then emit("system", line) end
-    end})
-    if create_err or created ~= 0 then
-        return fail(create_err and tostring(create_err) or ("container create failed: " .. table.concat(create_output, "\n")), create_err)
+    local handle, _, create_err, create_output = worker.admit(run_id, {create = box.create, isolation = box.isolation},
+        deadline, function(line: string) emit("system", line) end)
+    if not handle then
+        return fail(create_err and tostring(create_err) or ("container create failed: " .. (create_output or "")), create_err)
     end
     local requested, cancel_err = cancelled()
     if cancel_err then return fail("cancellation read: " .. tostring(cancel_err), cancel_err) end
@@ -212,12 +207,12 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
     emit("system", "starting " .. prepared.agent .. " in " .. prepared.image.ref)
 
     local refresh_error: string? = nil
-    local streamed, stream_failure = run_io.stream(prepared, box, redactor, emit, cancelled,
+    local streamed, stream_failure = run_io.stream(prepared, handle, box.stdin, redactor, emit, cancelled,
         function(): string? return persist_err end,
-        function() refresh_error = run_io.keep_credential(run_id, owner, prepared, box, emit, deadline) end, deadline)
+        function() refresh_error = run_io.keep_credential(run_id, owner, prepared, handle, emit, deadline) end, deadline)
     if not streamed then return fail(tostring(stream_failure), stream_failure) end
     local terminal, folder = streamed.terminal, streamed.folder
-    local stream_err, docker_err, code = streamed.stream_error, streamed.docker_error, streamed.code
+    local stream_err, worker_err, code = streamed.stream_error, streamed.worker_error, streamed.code
     local last_log = streamed.last_log
 
     local was_cancelled, final_read_err = cancelled()
@@ -232,10 +227,10 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
     if was_cancelled then
         emit("system", "cancelled")
         return finish("cancelled", answer, "cancelled by user", usage)
-    elseif persist_err or docker_err or stream_err then
-        local reason = persist_err or (docker_err and tostring(docker_err)) or stream_err or "stream failed"
+    elseif persist_err or worker_err or stream_err then
+        local reason = persist_err or (worker_err and tostring(worker_err)) or stream_err or "stream failed"
         emit("error", reason)
-        return finish("failed", answer, reason, usage, docker_err or streamed.error_native or final_read_err)
+        return finish("failed", answer, reason, usage, worker_err or streamed.error_native or final_read_err)
     elseif terminal and terminal.outcome == "succeeded" and code == 0 then
         return finish("succeeded", answer, "", usage)
     elseif code ~= 0 and (not terminal or terminal.outcome == "uncertain") then
