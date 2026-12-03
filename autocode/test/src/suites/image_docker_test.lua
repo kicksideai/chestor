@@ -233,6 +233,36 @@ RUN mkdir -p /opt/agent
                 test.eq(output({"ps", "-aq", "--filter", "name=^autocode-probe-" .. generation .. "$"}), "")
             end
         end)
+        test.it("reports only the wrapper's timeout and preserves the agent's stdin and stderr", function()
+            local prepared = stubs.preparation({agent = "claude", account_id = "account", image_id = "fixture"})
+            prepared.image.ref = output({"image", "inspect", "--format", "{{.Id}}", base()})
+            prepared.image.home, prepared.workdir = "/opt/agent", "/opt/agent/work"
+            local id = uuid.v7()
+            local container = require("container")
+            local run_io = require("run_io")
+            for _, expired in ipairs({false, true}) do
+                local command = [[test "$(cat)" = "brief" || exit 42
+printf '%s\n' 'timeout: sending signal TERM to command fake' >&2
+]] .. (expired and "exec sleep 30" or "exit 124")
+                prepared.launch = {executable = "sh", argv = {"-c", command}, stdin = "brief", environment = {}, files = {}, readiness = "none"}
+                local script = assert(container.script({id = "env:KEY", variable = "KEY"}, "fixture", prepared.image.home,
+                    prepared.workdir, "", prepared.launch, 1))
+                local box = run_io.build(id, prepared, script.env)
+                if not expired then
+                    containers[#containers + 1] = box.name
+                    test.eq(docker.run(box.create, {isolation = box.isolation}), 0)
+                    test.eq(docker.run({"start", box.name}), 0)
+                end
+                local lines = {}
+                local code, err = docker.run({"exec", "-i", box.name, "sh", "-s"},
+                    {stdin = box.stdin, on_line = function(line) lines[#lines + 1] = line end})
+                local captured = table.concat(lines, "\n")
+                test.is_nil(err, tostring(err))
+                test.eq(code, 124, captured)
+                test.not_nil(captured:find("timeout: sending signal TERM to command fake", 1, true))
+                test.eq(captured:find(script.timeout_marker, 1, true) ~= nil, expired, captured)
+            end
+        end)
         test.it("clones branches, tags and the default branch in real containers", function()
             local container = require("container")
             local generation, component = uuid.v7(), uuid.v7()

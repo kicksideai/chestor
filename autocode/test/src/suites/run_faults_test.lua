@@ -205,6 +205,24 @@ local function cases()
                 test.is_nil(state.run.error:find("timeout", 1, true))
             end
         end)
+        test.it("reports the applied run limit when the wrapper reports a timeout", function()
+            for _, status in ipairs({124, 137}) do
+                local state = stubs.reset()
+                state.prepared = stubs.preparation(state.run)
+                state.terminal = {outcome = "uncertain"}
+                state.stream_code, state.wrapper_timeout = status, true
+                local outcome = runner.main({payload = {run_id = "run"}})
+                test.is_true(outcome.ok)
+                test.eq(state.run.status, "failed")
+                test.eq(state.run.error, "the run exceeded its 1m time limit and was stopped")
+                test.eq(outcome.output.error_native.kind, errors.TIMEOUT)
+                test.eq(outcome.output.error_native.details.code, "autocode.run_timeout")
+                test.is_false(outcome.output.error_native.retryable)
+                for _, event in ipairs(state.events) do
+                    test.is_nil(event.text:find("AUTOCODE_RUN_DEADLINE_", 1, true))
+                end
+            end
+        end)
         test.it("waits for cancellation signals without reading the database during an idle stream", function()
             local state = stubs.reset()
             state.prepared, state.idle_stream = stubs.preparation(state.run), "700ms"
@@ -397,7 +415,7 @@ local function cases()
         test.it("refuses a run when its recorded image ID is no longer local", function()
             local state = stubs.reset()
             state.prepared = stubs.preparation(state.run)
-            state.docker_steps = {{code = 1}}
+            state.docker_steps = {{code = 1, lines = {"Error response from daemon: No such image: " .. state.prepared.image.ref}}}
             test.is_true(runner.main({payload = {run_id = "run"}}).ok)
             test.eq(state.run.status, "failed")
             test.not_nil(state.run.error:find("recorded image ID is no longer available", 1, true))

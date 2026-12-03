@@ -1,16 +1,17 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- The script an autocode run's container executes: write the account
 -- credential and the driver's files into a fresh HOME, enter the working
--- directory, clone the optional repository, and exec the driver's command
+-- directory, clone the optional repository, and run the driver's command
 -- under the run's timeout. Each step is fatal on failure. Every value the
 -- script needs arrives on attached stdin, never through container configuration.
 local json = require("json")
+local uuid = require("uuid")
 local drivers = require("drivers")
 local credentials = require("credentials")
 local quote = require("quote")
 local settings = require("settings")
 
-type Script = {env: {[string]: string}}
+type Script = {env: {[string]: string}, timeout_marker: string}
 
 local KILL_GRACE_SECONDS = 30
 local M = {}
@@ -25,12 +26,13 @@ function M.limits(value: Limits?): {string}
 end
 
 -- timeout_seconds bounds the CLI: timeout stops it, then kills it 30 seconds
--- later, and the container exits with code 124.
+-- later if necessary. Its diagnostic identifies expiry independently of the
+-- command's exit code.
 function M.script(kind: credentials.Kind, secret: string, home: string, workdir: string, repo_url: string,
                   launch: drivers.Launch, timeout_seconds: integer, repo_ref: string?, clone_depth: integer?): (Script?, error?)
     local env: {[string]: string} = {HOME = home}
     for name, value in pairs(launch.environment) do env[name] = value end
-    local lines: {string} = {"exec 2>&1", "set -e", "umask 077"}
+    local lines: {string} = {"exec 2>&1", "set -e", "umask 077", "unset AUTOCODE_SCRIPT"}
 
     local function write(variable: string, value: string, relative: string)
         local path = home .. "/" .. relative
@@ -83,12 +85,28 @@ function M.script(kind: credentials.Kind, secret: string, home: string, workdir:
         lines[#lines + 1] = "cd repo"
     end
 
-    local command: {string} = {"timeout", "-k", tostring(KILL_GRACE_SECONDS), tostring(timeout_seconds), launch.executable}
+    local marker = "AUTOCODE_RUN_DEADLINE_" .. uuid.v7()
+    local timeout = quote.line({"timeout", "--verbose", "-k", tostring(KILL_GRACE_SECONDS), tostring(timeout_seconds),
+        "sh", "-c", [[if [ "$1" = x ]; then export LC_ALL="$2"; else unset LC_ALL; fi
+shift 2
+exec 2>&3 3>&-
+exec "$@"]], "sh"})
+    local command: {string} = {launch.executable}
     for _, argument in ipairs(launch.argv) do command[#command + 1] = argument end
-    lines[#lines + 1] = "exec " .. quote.line(command)
+    -- Capture only timeout's stderr in the C locale. The CLI's stdout and
+    -- stderr still stream to Docker, and the CLI keeps its original locale.
+    lines[#lines + 1] = "exec 3>&1"
+    lines[#lines + 1] = "status=0"
+    lines[#lines + 1] = 'diagnostic=$(LC_ALL=C ' .. timeout .. ' "${LC_ALL+x}" "${LC_ALL-}" '
+        .. quote.line(command) .. ' 2>&1 >&3) || status=$?'
+    lines[#lines + 1] = [[case "$diagnostic" in
+    "timeout: sending signal TERM to command "*) printf '\n%s\n' ]] .. quote.posix(marker) .. [[ ;;
+    ?*) printf '%s\n' "$diagnostic" ;;
+esac
+exit "$status"]]
 
     env.AUTOCODE_SCRIPT = table.concat(lines, "\n")
-    return {env = env}, nil
+    return {env = env, timeout_marker = marker}, nil
 end
 
 return M

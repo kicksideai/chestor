@@ -13,7 +13,7 @@ type Caller = {call: (self: Caller, string, {[string]: unknown}) -> (unknown, er
 type Prepared = transport.Prepared
 type Emit = (string, string) -> ()
 type Streamed = {folder: records.Folder, terminal: drivers.Terminal?, stream_error: string?, worker_error: error?,
-    code: integer?, last_log: string, error_native: error?, cancel_seen: boolean}
+    code: integer?, last_log: string, error_native: error?, cancel_seen: boolean, timed_out: boolean}
 
 local function build(run_id: string, prepared: Prepared, env: {[string]: string})
     local volatile_paths: {string} = {}
@@ -36,7 +36,8 @@ local function build(run_id: string, prepared: Prepared, env: {[string]: string}
 end
 
 local function stream(prepared: Prepared, handle: worker.Worker, stdin: string, redactor: redact.Redactor, emit: Emit,
-    cancelled: () -> (boolean?, error?), persist_error: () -> string?, keep_credential: () -> (), deadline: string?): (Streamed?, error?)
+    cancelled: () -> (boolean?, error?), persist_error: () -> string?, keep_credential: () -> (),
+    timeout_marker: string, deadline: string?): (Streamed?, error?)
     local start_err = worker.start(handle, deadline)
     if start_err then return nil, start_err end
     local reader, reader_err = drivers.reader(prepared.agent, false)
@@ -96,8 +97,11 @@ local function stream(prepared: Prepared, handle: worker.Worker, stdin: string, 
         end
         watch_done:send(true)
     end)
+    local timed_out = false
     local code, worker_err = worker.run(handle, stdin, function(line: string)
-        if line:match("^%s*{") then
+        if line == timeout_marker then
+            timed_out = true
+        elseif line:match("^%s*{") then
             settle(reader:feed(line .. "\n"))
         elseif line ~= "" then
             last_log = records.clip(redact.apply(redactor, line), event_bytes)
@@ -119,7 +123,7 @@ local function stream(prepared: Prepared, handle: worker.Worker, stdin: string, 
     if unregister_err or unlisten_err then return nil, unregister_err or unlisten_err end
 
     return {folder = folder, terminal = terminal, stream_error = stream_err, worker_error = worker_err,
-        code = code, last_log = last_log, error_native = native, cancel_seen = cancel_seen}, nil
+        code = code, last_log = last_log, error_native = native, cancel_seen = cancel_seen, timed_out = timed_out}, nil
 end
 
 local function keep_credential(run_id: string, owner: Caller, prepared: Prepared, handle: worker.Worker, emit: Emit, deadline: string?): string?

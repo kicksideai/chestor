@@ -209,6 +209,49 @@ local function cases()
                 test.is_true(repo.finish_run(id, "failed", "", "cleanup", {}))
             end
         end)
+        test.it("publishes a Docker wait and starts the same queued run when inspection recovers", function()
+            local stubs = require("stubs")
+            local state = stubs.reset()
+            local owner = uuid.v7()
+            local id = assert(require("scheduled_runs").create_run(owner, identity, spec(uuid.v7())))
+            state.run = assert(repo.stored_run(id))
+            state.prepared = stubs.preparation(state.run)
+            local runner = require("queue_runner")
+            local failures = {
+                {step = {code = 1, lines = {'Failed to initialize: unable to resolve docker endpoint: context "private-context": context not found: open /private/path/meta.json: no such file or directory'}},
+                    reason = "unable to resolve docker endpoint: context not found"},
+                {step = {code = 1, lines = {"Cannot connect to the Docker daemon at unix:///private/socket. Is the docker daemon running?"}},
+                    reason = "Cannot connect to the Docker daemon"},
+                {step = {code = 1, lines = {"Error response from daemon: server failure at https://user:private-token@host"}},
+                    reason = "Error response from daemon"},
+                {step = {err = errors.new({kind = errors.TIMEOUT, message = "Docker execution deadline exceeded"})},
+                    reason = "Docker execution deadline exceeded"},
+            }
+            for attempt, failure in ipairs(failures) do
+                test.is_nil(repo.bind_gateway(id, {token_hash = "undelivered"}))
+                state.docker_steps = {failure.step}
+                local outcome = runner.main({payload = {run_id = id}, job = {attempt_no = attempt}})
+                test.is_false(outcome.ok)
+                test.eq(outcome.error_native.kind, errors.UNAVAILABLE)
+                test.is_true(outcome.error_native.retryable)
+                test.eq(outcome.error_native.details.code, "autocode.docker_unavailable")
+                local shown = assert(repo.run(owner, id))
+                test.eq(shown.status, "queued")
+                test.eq(shown.dispatch_state, "waiting")
+                test.is_nil(shown.pending_status)
+                test.is_nil(shown.gateway)
+                test.eq(shown.error, "waiting for Docker: " .. failure.reason)
+                test.eq(shown.error_native.details.code, "autocode.docker_unavailable")
+                test.is_nil(state.attached)
+                test.eq(state.removed, 0)
+            end
+            state.docker_steps = nil
+            test.is_true(runner.main({payload = {run_id = id}, job = {attempt_no = #failures + 1}}).ok)
+            local shown = assert(repo.run(owner, id))
+            test.eq(shown.status, "succeeded")
+            test.eq(shown.error, "")
+            test.is_nil(shown.error_native)
+        end)
         test.it("continues bounded Jobs history cleanup before settling queue expiry", function()
             require("stubs").reset()
             local id = assert(require("scheduled_runs").create_run(uuid.v7(), identity, spec(uuid.v7())))

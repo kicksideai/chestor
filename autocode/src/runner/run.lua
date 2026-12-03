@@ -34,6 +34,12 @@ type Prepared = transport.Prepared
 
 local failure = job_outcome.failure
 
+local function time_limit(seconds: integer): string
+    if seconds % 3600 == 0 then return tostring(math.floor(seconds / 3600)) .. "h" end
+    if seconds % 60 == 0 then return tostring(math.floor(seconds / 60)) .. "m" end
+    return tostring(seconds) .. "s"
+end
+
 type Caller = {call: (self: Caller, string, {[string]: unknown}) -> (unknown, error?)}
 local function prepare(run: repo.Run): (Prepared?, Caller?, error?)
     local stored, row_err = execution_identity.from_row(run.identity.actor_id, run.identity.actor_context)
@@ -149,18 +155,26 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
         local queue_err = settings.check_queue(run.created_at)
         if queue_err then return fail(queue_err:message(), queue_err) end
     end
+    local details = run.error_native and run.error_native.details
+    local retrying_docker = run.dispatch_state == "waiting" and type(details) == "table" and details.code == worker.DOCKER_UNAVAILABLE
+    -- A retry may have stopped during preparation before handing off the token.
+    if retrying_docker and run.gateway and run.error_native then
+        local reset_err = repo.record_run_wait(run_id, run.error, run.error_native)
+        if reset_err then return failure("Docker wait write", errors.UNAVAILABLE, reset_err) end
+    end
     local prepared, owner, prepare_err = prepare(run)
     if not prepared or not owner then
         return fail(tostring(prepare_err), prepare_err)
     end
-    if attempt > 1 then return fail("the runner stopped before the run settled") end
+    if attempt > 1 and not retrying_docker then return fail("the runner stopped before the run settled") end
     local secret = prepared.secret
     redactor = redact.new(secret)
     if prepared.gateway_token then
         for _, needle in ipairs(redact.new(prepared.gateway_token).needles) do redactor.needles[#redactor.needles + 1] = needle end
     end
+    local timeout_seconds = math.floor(run.timeout_ms / 1000)
     local script, script_err = container.script(prepared.kind, secret, prepared.image.home, prepared.workdir,
-        run.repo_url, prepared.launch, math.floor(run.timeout_ms / 1000), run.repo_ref)
+        run.repo_url, prepared.launch, timeout_seconds, run.repo_ref)
     if not script then return fail(tostring(script_err), script_err) end
     if prepared.gateway_token then script.env.AUTOCODE_GATEWAY_TOKEN = prepared.gateway_token end
     local box = run_io.build(run_id, prepared, script.env)
@@ -172,7 +186,14 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
     if initial_err then return fail("cancellation read: " .. tostring(initial_err), initial_err) end
     if initial_cancel then return finish("cancelled", "", "cancelled by user", {}) end
     local available, inspect_err = worker.check_image(prepared.image.ref, deadline)
-    if inspect_err then return fail("recorded image ID inspection failed: " .. tostring(inspect_err), inspect_err) end
+    if inspect_err then
+        local reason = "waiting for Docker: " .. inspect_err:message()
+        local wait_err = repo.record_run_wait(run_id, reason, job_outcome.data(inspect_err))
+        if wait_err then return failure("Docker wait write", errors.UNAVAILABLE, wait_err) end
+        changed(live.run_topic(run_id))
+        changed(live.RUNS_TOPIC)
+        return failure("waiting for Docker", errors.UNAVAILABLE, inspect_err)
+    end
     if not available then return fail("recorded image ID is no longer available in Docker; prepare the image again: " .. prepared.image.ref) end
     local claimed, claim_err = repo.begin_creation(run_id)
     if claim_err then return failure("container creation marker", errors.UNAVAILABLE, claim_err) end
@@ -209,7 +230,8 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
     local refresh_error: string? = nil
     local streamed, stream_failure = run_io.stream(prepared, handle, box.stdin, redactor, emit, cancelled,
         function(): string? return persist_err end,
-        function() refresh_error = run_io.keep_credential(run_id, owner, prepared, handle, emit, deadline) end, deadline)
+        function() refresh_error = run_io.keep_credential(run_id, owner, prepared, handle, emit, deadline) end,
+        script.timeout_marker, deadline)
     if not streamed then return fail(tostring(stream_failure), stream_failure) end
     local terminal, folder = streamed.terminal, streamed.folder
     local stream_err, worker_err, code = streamed.stream_error, streamed.worker_error, streamed.code
@@ -227,6 +249,11 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
     if was_cancelled then
         emit("system", "cancelled")
         return finish("cancelled", answer, "cancelled by user", usage)
+    elseif streamed.timed_out and not (persist_err or worker_err or final_read_err) then
+        local reason = "the run exceeded its " .. time_limit(timeout_seconds) .. " time limit and was stopped"
+        emit("error", reason)
+        return finish("failed", answer, reason, usage, errors.new({kind = errors.TIMEOUT, message = reason, retryable = false,
+            details = {code = "autocode.run_timeout", timeout_ms = timeout_seconds * 1000}}))
     elseif persist_err or worker_err or stream_err then
         local reason = persist_err or (worker_err and tostring(worker_err)) or stream_err or "stream failed"
         emit("error", reason)
