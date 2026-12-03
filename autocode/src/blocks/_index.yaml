@@ -242,8 +242,8 @@ entries:
     security:
       policies:
         [
-          chestor.autocode.security:flow_context,
-          chestor.autocode.security:flow_authorization
+          chestor.autocode.security.workers:flow_context,
+          chestor.autocode.security.workers:flow_authorization
         ]
     method: arm
     modules: [ funcs ]
@@ -269,9 +269,9 @@ entries:
       actor:
         id: system:chestor.autocode.resume
       policies:
-        - chestor.autocode.security:worker_runtime
-        - chestor.autocode.security:store
-        - chestor.autocode.security:settings_read
-        - chestor.autocode.security:flow_resume
-        - chestor.autocode.security:flow_resume_arm
-        - chestor.autocode.security:flow_identity
+        - chestor.autocode.security.workers:worker_runtime
+        - chestor.autocode.security.workers:store
+        - chestor.autocode.security.workers:settings_read
+        - chestor.autocode.security.workers:flow_resume
+        - chestor.autocode.security.workers:flow_resume_arm
+        - chestor.autocode.security.workers:flow_identity

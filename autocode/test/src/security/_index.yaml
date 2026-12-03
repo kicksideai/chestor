@@ -28,13 +28,13 @@ entries:
     kind: registry.entry
     meta: {type: kickside.security.group_composition}
     group_id: app:autocode_managers
-    policies: [chestor.autocode.security:module_management]
+    policies: [chestor.autocode.security.management:module_management]
 
   - name: workspace_management
     kind: security.policy
     groups: [app:workspace_managers]
     policy:
-      resources: [chestor.autocode.api:workspaces_create.endpoint, chestor.autocode.api:workspaces_delete.endpoint]
+      resources: [chestor.autocode.api.workspaces:workspaces_create.endpoint, chestor.autocode.api.workspaces:workspaces_delete.endpoint]
       actions: access
       effect: allow
 

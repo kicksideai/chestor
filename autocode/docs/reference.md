@@ -451,6 +451,9 @@ the selected reference before completing deletion. A cleanup error remains a
 native lifecycle failure. Committed run settlement and workflow delivery do not
 notify retention. The retention worker owns job orchestration;
 its store bounds SQL pages and seeks the next unexpired row for its deadline.
+Core Jobs records `chestor.autocode.runner.jobs:run` for agent runs and
+`chestor.autocode.runner.jobs:image` for image builds. Core retention discovers
+the `chestor.autocode.runner.jobs:retention` callback.
 
 Image reads default to `unprepared` until the build job publishes a status. A
 refused enqueue returns the registered image ID with the build error.

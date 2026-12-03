@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 version: "1.0"
-namespace: chestor.autocode.security
+namespace: chestor.autocode.security.workers
 
 entries:
   - name: cancel_signal
@@ -46,18 +46,18 @@ entries:
         - chestor.autocode.api:accounts_update.user.endpoint
         - chestor.autocode.api:catalog
         - chestor.autocode.api:catalog.user.endpoint
-        - chestor.autocode.api:images_create
-        - chestor.autocode.api:images_create.endpoint
-        - chestor.autocode.api:images_delete
-        - chestor.autocode.api:images_delete.endpoint
-        - chestor.autocode.api:images_get
-        - chestor.autocode.api:images_get.user.endpoint
-        - chestor.autocode.api:images_list
-        - chestor.autocode.api:images_list.user.endpoint
-        - chestor.autocode.api:images_prepare
-        - chestor.autocode.api:images_prepare.endpoint
-        - chestor.autocode.api:images_update
-        - chestor.autocode.api:images_update.endpoint
+        - chestor.autocode.api.images:images_create
+        - chestor.autocode.api.images:images_create.endpoint
+        - chestor.autocode.api.images:images_delete
+        - chestor.autocode.api.images:images_delete.endpoint
+        - chestor.autocode.api.images:images_get
+        - chestor.autocode.api.images:images_get.user.endpoint
+        - chestor.autocode.api.images:images_list
+        - chestor.autocode.api.images:images_list.user.endpoint
+        - chestor.autocode.api.images:images_prepare
+        - chestor.autocode.api.images:images_prepare.endpoint
+        - chestor.autocode.api.images:images_update
+        - chestor.autocode.api.images:images_update.endpoint
         - chestor.autocode.api:maintenance_prune
         - chestor.autocode.api:maintenance_prune.endpoint
         - chestor.autocode.api:profiles_create
@@ -81,12 +81,12 @@ entries:
         - chestor.autocode.api:runs_list
         - chestor.autocode.api:runs_list.user.endpoint
         - chestor.autocode.api:web
-        - chestor.autocode.api:workspaces_create
-        - chestor.autocode.api:workspaces_create.endpoint
-        - chestor.autocode.api:workspaces_delete
-        - chestor.autocode.api:workspaces_delete.endpoint
-        - chestor.autocode.api:workspaces_list
-        - chestor.autocode.api:workspaces_list.user.endpoint
+        - chestor.autocode.api.workspaces:workspaces_create
+        - chestor.autocode.api.workspaces:workspaces_create.endpoint
+        - chestor.autocode.api.workspaces:workspaces_delete
+        - chestor.autocode.api.workspaces:workspaces_delete.endpoint
+        - chestor.autocode.api.workspaces:workspaces_list
+        - chestor.autocode.api.workspaces:workspaces_list.user.endpoint
         - chestor.autocode.blocks:arm_task
         - chestor.autocode.blocks:block.task
         - chestor.autocode.blocks:resume
@@ -127,67 +127,67 @@ entries:
         - chestor.autocode.persist:runs
         - chestor.autocode.runner:account_health
         - chestor.autocode.runner:event_log
-        - chestor.autocode.runner:image
+        - chestor.autocode.runner.jobs:image
         - chestor.autocode.runner:prune
         - chestor.autocode.runner:records
         - chestor.autocode.runner:redact
-        - chestor.autocode.runner:retention
-        - chestor.autocode.runner:run
+        - chestor.autocode.runner.jobs:retention
+        - chestor.autocode.runner.jobs:run
         - chestor.autocode.runner:run_io
-        - chestor.autocode.security:account_notify
-        - chestor.autocode.security:account_status
+        - chestor.autocode.security.workers:account_notify
+        - chestor.autocode.security.workers:account_status
         - chestor.autocode.security:component_teardown
-        - chestor.autocode.security:deferred_actor
-        - chestor.autocode.security:deferred_images
-        - chestor.autocode.security:deferred_runs
-        - chestor.autocode.security:docker_commands
+        - chestor.autocode.security.workers:deferred_actor
+        - chestor.autocode.security.workers:deferred_images
+        - chestor.autocode.security.workers:deferred_runs
+        - chestor.autocode.security.workers:docker_commands
         - chestor.autocode.security:driver_activation
-        - chestor.autocode.security:flow_context
-        - chestor.autocode.security:flow_identity
-        - chestor.autocode.security:flow_resume
-        - chestor.autocode.security:flow_resume_arm
-        - chestor.autocode.security:gateway_dispatch
-        - chestor.autocode.security:image_status
-        - chestor.autocode.security:management_reads
-        - chestor.autocode.security:management_runtime
+        - chestor.autocode.security.workers:flow_context
+        - chestor.autocode.security.workers:flow_identity
+        - chestor.autocode.security.workers:flow_resume
+        - chestor.autocode.security.workers:flow_resume_arm
+        - chestor.autocode.security.workers:gateway_dispatch
+        - chestor.autocode.security.workers:image_status
+        - chestor.autocode.security.management:management_reads
+        - chestor.autocode.security.management:management_runtime
         - chestor.autocode.security:member_endpoints
         - chestor.autocode.security:module_access
-        - chestor.autocode.security:module_management
+        - chestor.autocode.security.management:module_management
         - chestor.autocode.security:module_runtime
-        - chestor.autocode.security:run_notify
+        - chestor.autocode.security.workers:run_notify
         - chestor.autocode.security:service_calls
-        - chestor.autocode.security:store
+        - chestor.autocode.security.workers:store
         - chestor.autocode.security:task_calls
         - chestor.autocode.security:teardown_security
         - chestor.autocode.security:tool_access
         - chestor.autocode.security:ui_access
         - chestor.autocode.security:user_security_scope
-        - chestor.autocode.security:worker_calls
-        - chestor.autocode.security:worker_runtime
+        - chestor.autocode.security.workers:worker_calls
+        - chestor.autocode.security.workers:worker_runtime
         - chestor.autocode.service:accounts
         - chestor.autocode.service:add_account
         - chestor.autocode.service:add_profile
         - chestor.autocode.service:admission
         - chestor.autocode.service:boundary
-        - chestor.autocode.service:cancel_run
+        - chestor.autocode.service.tasks:cancel_run
         - chestor.autocode.service:catalog
         - chestor.autocode.service:client
         - chestor.autocode.service:deferred
         - chestor.autocode.service:docker_maintenance
         - chestor.autocode.service:gateway
-        - chestor.autocode.service:get_run
+        - chestor.autocode.service.tasks:get_run
         - chestor.autocode.service:image_management
         - chestor.autocode.service:image_ready
         - chestor.autocode.service:image_recipe
         - chestor.autocode.service:images
         - chestor.autocode.service:keep_credential
-        - chestor.autocode.service:list_accounts
-        - chestor.autocode.service:list_agents
-        - chestor.autocode.service:list_images
+        - chestor.autocode.service.tasks:list_accounts
+        - chestor.autocode.service.tasks:list_agents
+        - chestor.autocode.service.tasks:list_images
         - chestor.autocode.service:list_profiles
         - chestor.autocode.service:get_profile
-        - chestor.autocode.service:list_runs
-        - chestor.autocode.service:list_workspaces
+        - chestor.autocode.service.tasks:list_runs
+        - chestor.autocode.service.tasks:list_workspaces
         - chestor.autocode.service:maintenance
         - chestor.autocode.service:prepare
         - chestor.autocode.service:profiles
@@ -195,7 +195,7 @@ entries:
         - chestor.autocode.service:remove_profile
         - chestor.autocode.service:resource_dto
         - chestor.autocode.service:runs
-        - chestor.autocode.service:submit_task
+        - chestor.autocode.service.tasks:submit_task
         - chestor.autocode.service:transport
         - chestor.autocode.service:update_account
         - chestor.autocode.service:update_profile

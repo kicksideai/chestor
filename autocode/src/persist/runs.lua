@@ -30,7 +30,7 @@ local first = db.first
 local encode_object = db.encode_object
 local transaction = db.transaction
 local repo = {}
-local RUN_JOB = "chestor.autocode.runner:run"
+local RUN_JOB = "chestor.autocode.runner.jobs:run"
 local SETTLE_MARGIN_MS = 600000
 
 -- Runs. Status moves queued -> running -> one terminal status; each

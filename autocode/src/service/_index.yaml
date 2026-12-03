@@ -91,7 +91,7 @@ entries:
 - name: update_account
   security:
     policies:
-    - chestor.autocode.security:account_notify
+    - chestor.autocode.security.workers:account_notify
   kind: function.lua
   source: file://account_methods.lua
   method: update_account
@@ -238,7 +238,7 @@ entries:
   meta:
     comment: Publishes ready under the build requester only while the recipe context revision still matches.
   security:
-    policies: [chestor.autocode.security:image_mutation]
+    policies: [chestor.autocode.security.management:image_mutation]
   source: file://owner.lua
   method: image_ready
   modules: *owner_modules
@@ -317,7 +317,7 @@ entries:
   imports:
     host: chestor.autocode.infrastructure:host
   security:
-    policies: [chestor.autocode.security:workspace_probe]
+    policies: [chestor.autocode.security.workers:workspace_probe]
 
 - name: gateway_surface
   kind: library.lua

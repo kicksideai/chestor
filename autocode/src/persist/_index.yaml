@@ -82,11 +82,11 @@ entries:
     security:
       actor: {id: system:chestor.autocode.accounts}
       policies:
-        - chestor.autocode.security:worker_runtime
-        - chestor.autocode.security:worker_calls
+        - chestor.autocode.security.workers:worker_runtime
+        - chestor.autocode.security.workers:worker_calls
         - chestor.autocode.security:service_calls
-        - chestor.autocode.security:store
-        - chestor.autocode.security:account_status
+        - chestor.autocode.security.workers:store
+        - chestor.autocode.security.workers:account_status
 
   - name: retention
     kind: library.lua

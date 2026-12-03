@@ -82,7 +82,7 @@ local function cases()
                 test.eq(tonumber(notifications[1].allowed), 1)
                 test.eq(tonumber(notifications[1].user_notify), 0)
                 test.eq(tonumber(notifications[1].service_notify), 0)
-                test.not_nil(notifications[1].policies:find("chestor.autocode.security:flow_context", 1, true))
+                test.not_nil(notifications[1].policies:find("chestor.autocode.security.workers:flow_context", 1, true))
                 resume(user, flow, run)
             end
         end)

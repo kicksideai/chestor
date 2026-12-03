@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 version: "1.0"
-namespace: chestor.autocode.api
+namespace: chestor.autocode.api.images
 
 entries:
   - name: images_list
@@ -44,7 +44,7 @@ entries:
     meta:
       comment: "POST /autocode/images - Register an image and request its first build."
     security:
-      policies: [chestor.autocode.security:image_mutation]
+      policies: [chestor.autocode.security.management:image_mutation]
     source: file://../image_routes.lua
     method: create
     imports:
@@ -64,7 +64,7 @@ entries:
     meta:
       comment: "PUT /autocode/images/{id} - Change an image's label, home and run settings; prepare changed settings under the saving manager."
     security:
-      policies: [chestor.autocode.security:image_mutation]
+      policies: [chestor.autocode.security.management:image_mutation]
     source: file://../image_routes.lua
     method: update
     imports:

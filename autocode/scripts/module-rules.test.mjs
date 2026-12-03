@@ -1,7 +1,17 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
 import { manifestProblems, viewProblems, trackedFiles } from './module-rules.mjs'
+
+test('source folders declare namespaces matching their paths', () => {
+  const src = new URL('../src/', import.meta.url)
+  for (const path of readdirSync(src, { recursive: true }).filter(path => path.endsWith('_index.yaml'))) {
+    const namespace = ['chestor.autocode', ...path.split(/[/\\]/).slice(0, -1)].join('.')
+    const declaration = readFileSync(new URL(path.replaceAll('\\', '/'), src), 'utf8').match(/^namespace: (\S+)$/m)
+    assert.equal(declaration?.[1], namespace, path)
+  }
+})
 
 test('dependency versions belong to their entry regardless of YAML field order', () => {
   assert.deepEqual(manifestProblems('version: "1.0"\nentries:\n  - name: dep\n    kind: ns.dependency\n    component: acme/module\n    version: ">=1.2"\n'), [])

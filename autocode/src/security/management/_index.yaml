@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 version: "1.0"
-namespace: chestor.autocode.security
+namespace: chestor.autocode.security.management
 
 entries:
   - name: module_management
@@ -11,19 +11,19 @@ entries:
       intent: module_management
       comment: Autocode images, workspaces, Docker maintenance, limits and account management.
       includes:
-        - chestor.autocode.security:management_runtime
-        - chestor.autocode.security:management_reads
+        - chestor.autocode.security.management:management_runtime
+        - chestor.autocode.security.management:management_reads
         - chestor.autocode.security:module_access
         - bee.drivers.security:host_access
     groups: []
     policy:
       resources:
-        - chestor.autocode.api:images_create.endpoint
-        - chestor.autocode.api:images_update.endpoint
-        - chestor.autocode.api:images_delete.endpoint
-        - chestor.autocode.api:images_prepare.endpoint
-        - chestor.autocode.api:workspaces_create.endpoint
-        - chestor.autocode.api:workspaces_delete.endpoint
+        - chestor.autocode.api.images:images_create.endpoint
+        - chestor.autocode.api.images:images_update.endpoint
+        - chestor.autocode.api.images:images_delete.endpoint
+        - chestor.autocode.api.images:images_prepare.endpoint
+        - chestor.autocode.api.workspaces:workspaces_create.endpoint
+        - chestor.autocode.api.workspaces:workspaces_delete.endpoint
         - chestor.autocode.api:maintenance_prune.endpoint
         - chestor.autocode.api:limits.endpoint
         - chestor.autocode.api:accounts_management.endpoint
@@ -44,12 +44,12 @@ entries:
     groups: []
     policy:
       resources:
-        - chestor.autocode.api:images_create
-        - chestor.autocode.api:images_update
-        - chestor.autocode.api:images_delete
-        - chestor.autocode.api:images_prepare
-        - chestor.autocode.api:workspaces_create
-        - chestor.autocode.api:workspaces_delete
+        - chestor.autocode.api.images:images_create
+        - chestor.autocode.api.images:images_update
+        - chestor.autocode.api.images:images_delete
+        - chestor.autocode.api.images:images_prepare
+        - chestor.autocode.api.workspaces:workspaces_create
+        - chestor.autocode.api.workspaces:workspaces_delete
         - chestor.autocode.api:maintenance_prune
         - chestor.autocode.api:limits
         - chestor.autocode.api:accounts_management

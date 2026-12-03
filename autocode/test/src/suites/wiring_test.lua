@@ -8,7 +8,7 @@ local json = require("json")
 local funcs = require("funcs")
 
 local MEMBER_ENDPOINTS = "chestor.autocode.security:member_endpoints"
-local MANAGEMENT = "chestor.autocode.security:module_management"
+local MANAGEMENT = "chestor.autocode.security.management:module_management"
 local TABLES = {
     "chestor_autocode_account_state",
     "chestor_autocode_image_builds",
@@ -247,7 +247,7 @@ local function cases()
         end)
 
         test.it("names callable runtime resources exactly", function()
-            for _, id in ipairs({"chestor.autocode.security:module_runtime", "chestor.autocode.security:worker_runtime"}) do
+            for _, id in ipairs({"chestor.autocode.security:module_runtime", "chestor.autocode.security.workers:worker_runtime"}) do
                 local entry, err = registry.get(id)
                 test.is_nil(err)
                 local policy = entry.data.policy

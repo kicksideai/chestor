@@ -13,7 +13,7 @@ local boundary = require("boundary")
 type Object = {[string]: unknown}
 local function allowed(endpoints: {string}): boolean
     for _, endpoint in ipairs(endpoints) do
-        if security.can("access", "chestor.autocode.api:" .. endpoint .. ".endpoint") ~= true then return false end
+        if security.can("access", endpoint) ~= true then return false end
     end
     return true
 end
@@ -28,10 +28,12 @@ local function get(): (Object?, error?)
     local retention, retention_err = maintenance.cache_retention()
     if not retention then return nil, retention_err end
     return {build_cache_retention = retention, agents = result.agents, default_image = defaults, account_limits = accounts.LIMITS, settings_path = settings_path,
-        can_limits = allowed({"limits"}) and security.can("access", "kickside.settings.api:put_settings.endpoint") == true,
-        can_accounts = allowed({"accounts_management"}),
-        can_images = allowed({"images_create", "images_update", "images_delete", "images_prepare"}),
-        can_workspaces = allowed({"workspaces_create", "workspaces_delete"}), can_prune = allowed({"maintenance_prune"})}, nil
+        can_limits = allowed({"chestor.autocode.api:limits.endpoint", "kickside.settings.api:put_settings.endpoint"}),
+        can_accounts = allowed({"chestor.autocode.api:accounts_management.endpoint"}),
+        can_images = allowed({"chestor.autocode.api.images:images_create.endpoint", "chestor.autocode.api.images:images_update.endpoint",
+            "chestor.autocode.api.images:images_delete.endpoint", "chestor.autocode.api.images:images_prepare.endpoint"}),
+        can_workspaces = allowed({"chestor.autocode.api.workspaces:workspaces_create.endpoint", "chestor.autocode.api.workspaces:workspaces_delete.endpoint"}),
+        can_prune = allowed({"chestor.autocode.api:maintenance_prune.endpoint"})}, nil
 end
 -- Use the submission DTO's field schemas and the admission resolver, without
 -- accepting a run or exposing tool descriptors to the browser.

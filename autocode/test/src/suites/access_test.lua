@@ -57,7 +57,7 @@ local function cases()
         end)
         test.it("limits member registry reads to declared execution and discovery entries", function()
         local user = track(identity.member())
-        for _, id in ipairs({"chestor.autocode.migrations:01_create_tables", "chestor.autocode.security:worker_runtime", "chestor.autocode.infrastructure:future_entry"}) do
+        for _, id in ipairs({"chestor.autocode.migrations:01_create_tables", "chestor.autocode.security.workers:worker_runtime", "chestor.autocode.infrastructure:future_entry"}) do
             local result, err = identity.call(user, "app:session_probe", id, "registry.get")
             test.is_nil(err, tostring(err))
             test.is_false(result.access, id)
@@ -166,13 +166,13 @@ local function cases()
 
         test.it("keeps all management handlers in the single declared management capability", function()
             local workspace_only = track(identity.user({identity.SIGNED_IN, identity.MEMBERS, "app:workspace_managers"}))
-            for _, resource in ipairs({"chestor.autocode.api:workspaces_create", "chestor.autocode.api:maintenance_prune"}) do
+            for _, resource in ipairs({"chestor.autocode.api.workspaces:workspaces_create", "chestor.autocode.api:maintenance_prune"}) do
                 local seen, err = identity.call(workspace_only, "app:session_probe", resource, "funcs.call")
                 test.is_nil(err)
                 test.eq(seen.access, false, resource)
             end
             local manager = track(identity.user({identity.SIGNED_IN, "app:autocode_managers"}))
-            for _, resource in ipairs({"chestor.autocode.api:images_create.endpoint", "chestor.autocode.api:workspaces_create.endpoint",
+            for _, resource in ipairs({"chestor.autocode.api.images:images_create.endpoint", "chestor.autocode.api.workspaces:workspaces_create.endpoint",
                 "chestor.autocode.api:maintenance_prune.endpoint", "chestor.autocode:settings_tab_view"}) do
                 local seen, err = identity.call(manager, "app:session_probe", resource)
                 test.is_nil(err)
