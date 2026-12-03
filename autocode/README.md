@@ -49,13 +49,11 @@ The optional per-run gateway uses the host-installed `kickside/agents` tools con
 
 The module depends on `bee/drivers` 0.1.26 or newer, `kickside/component` 0.3.23 or newer, `kickside/contract`,
 `kickside/jobs`, `kickside/execution`, `kickside/settings`, `kickside/blocks`,
-and `wippy/migration`. Bind `bee.drivers:activation` to
-`chestor.autocode.drivers:activation`. Bind `bee.drivers:host_environment` and
-`bee.drivers:entered_values` to host-owned environment storages, and bind
-`bee.drivers:access_scope` to the intended member scope. The package declares
-no storage file paths. The normalized tool catalog is supplied by `kickside/agents`; bind its transitive HTTP, storage and relay requirements through the host install plan, as shown in the standalone harness. Account credentials are delivered per run;
-the host process environment is excluded. The test harness owns separate
-storages for these bindings.
+and `wippy/migration`. Autocode supplies the Bee driver activation and an
+isolated driver environment. Container images provide the CLI paths, and each
+run receives credentials from its selected Autocode account. Autocode's member
+access policy includes the Bee driver grants. The package declares
+no storage file paths. The normalized tool catalog is supplied by `kickside/agents`; bind its transitive HTTP, storage and relay requirements through the host install plan, as shown in the standalone harness.
 
 ## System settings
 

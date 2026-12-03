@@ -27,6 +27,17 @@ end
 
 local function cases()
     test.describe("autocode wiring", function()
+        test.it("links Bee drivers to the Autocode activation and isolated environment", function()
+            local host = assert(registry.get("bee.drivers:host"))
+            test.eq(host.meta.activation, "chestor.autocode.drivers:activation")
+            local storage = assert(registry.get("chestor.autocode.drivers:environment"))
+            test.eq(storage.kind, "env.storage.static")
+            test.eq(next(storage.data.values or {}), nil)
+            for _, id in ipairs({"bee.drivers.claude.env:executable", "bee.drivers.codex.env:api_key"}) do
+                local variable = assert(registry.get(id))
+                test.eq(variable.data.storage, tostring(storage.id))
+            end
+        end)
         test.it("publishes validated admission, queue and output settings with release defaults", function()
             for _, setting in ipairs({
                 {key = "pending_runs_per_owner", default = 128, minimum = 1, maximum = 100000},

@@ -214,16 +214,6 @@ entries:
       - {name: kickside.agents:api_router, value: app:api}
       - {name: kickside.agents:ui_server, value: app:gateway}
 
-  - name: dep.bee.drivers
-    kind: ns.dependency
-    component: bee/drivers
-    version: "*"
-    parameters:
-      - { name: bee.drivers:activation, value: chestor.autocode.drivers:activation }
-      - { name: bee.drivers:host_environment, value: app:driver_host_environment }
-      - { name: bee.drivers:entered_values, value: app:driver_entered_values }
-      - { name: bee.drivers:access_scope, value: kickside.security.groups:members }
-
   - name: dep.kickside.automation
     kind: ns.dependency
     component: kickside/automation
@@ -246,26 +236,6 @@ entries:
       - { name: chestor.autocode:workspace_roots, value: / }
       - { name: chestor.autocode:gateway_endpoint, value: "host.docker.internal:19347" }
       - { name: chestor.autocode:settings_path, value: "/system/autocode" }
-
-  - name: driver_host_environment
-    kind: env.storage.file
-    meta:
-      comment: Host variables the drivers read inside a run's container; the KickSide process environment stays out
-    file_path: ./.wippy/test-driver-host.env
-    auto_create: true
-    file_mode: 384
-    lifecycle:
-      auto_start: true
-
-  - name: driver_entered_values
-    kind: env.storage.file
-    meta:
-      comment: Credential values the drivers' credential sources read; autocode delivers account credentials per run instead
-    file_path: ./.wippy/test-driver-entered.env
-    auto_create: true
-    file_mode: 384
-    lifecycle:
-      auto_start: true
 
   - name: docker
     kind: exec.native

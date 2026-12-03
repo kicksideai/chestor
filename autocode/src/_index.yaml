@@ -18,8 +18,12 @@ entries:
     version: ">=0.1.26"
     kind: ns.dependency
     meta:
-      comment: Declarative agent CLI drivers and the drivers library; the host binds activation to chestor.autocode.drivers:activation and supplies its own environment storages.
+      comment: Declarative CLI drivers, activated for Autocode container runs.
     component: bee/drivers
+    parameters:
+      - {name: bee.drivers:activation, value: chestor.autocode.drivers:activation}
+      - {name: bee.drivers:host_environment, value: chestor.autocode.drivers:environment}
+      - {name: bee.drivers:entered_values, value: chestor.autocode.drivers:environment}
 
   - name: dep.kickside.contract
     version: "*"
