@@ -14,7 +14,6 @@ entries:
         - chestor.autocode.security.management:management_runtime
         - chestor.autocode.security.management:management_reads
         - chestor.autocode.security:module_access
-        - bee.drivers.security:host_access
     groups: []
     policy:
       resources:

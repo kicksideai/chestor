@@ -16,6 +16,7 @@ entries:
         - chestor.autocode.security:driver_activation
         - chestor.autocode.security:service_calls
         - chestor.autocode.security:task_calls
+        - bee.drivers.security:host_access
     groups: []
     policy:
       resources:
@@ -308,7 +309,7 @@ entries:
     kind: security.policy
     meta:
       private: true
-      comment: Reads the driver activation autocode declares; bee/drivers grants the rest through its access_scope requirement.
+      comment: Reads the Autocode-owned driver activation entry.
     groups: []
     policy:
       resources:

@@ -3,6 +3,14 @@ version: "1.0"
 namespace: chestor.autocode.drivers
 
 entries:
+  - name: environment
+    kind: env.storage.static
+    meta:
+      comment: Container images supply their CLI environment and Autocode delivers per-account credentials separately.
+    values: {}
+    lifecycle:
+      auto_start: true
+
   # chestor.autocode.drivers:activation
   - name: activation
     kind: registry.entry
