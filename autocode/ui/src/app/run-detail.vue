@@ -34,6 +34,11 @@ const copyError = ref('')
 const now = useRunClock()
 const longPrompt = computed(() => (run.value?.prompt.length ?? 0) > 500 || (run.value?.prompt.split('\n').length ?? 0) > 5)
 const longResult = computed(() => (run.value?.result.length ?? 0) > 1800 || (run.value?.result.split('\n').length ?? 0) > 10)
+const runErrorCode = computed(() => {
+  const code = run.value?.error_native?.details?.code
+  return typeof code === 'string' ? code : ''
+})
+const waitingForDocker = computed(() => run.value?.status === 'queued' && runErrorCode.value === 'autocode.docker_unavailable')
 let alive = true
 let following = true
 let linkTimer: ReturnType<typeof setTimeout> | undefined
@@ -236,7 +241,9 @@ function usageLine(usage: Run['usage']) {
         <p v-if="copyError" class="kx-err" role="alert">{{ copyError }}</p>
         <pre id="ac-result-text" class="ac-pre ac-result-text" :class="{ expanded: resultExpanded }" tabindex="0" aria-label="Result">{{ run.result }}</pre>
       </section>
-      <p v-if="run.error" class="kx-err" role="alert">{{ run.error }}</p>
+      <p v-if="run.error" :class="{ 'kx-err': !waitingForDocker }" :role="waitingForDocker ? 'status' : 'alert'">
+        {{ run.error }} <small v-if="runErrorCode"><code>{{ runErrorCode }}</code></small>
+      </p>
       <section class="ac-detail-section" aria-labelledby="ac-log-heading">
         <div class="ac-section-head"><h3 id="ac-log-heading">Log</h3><span class="ac-muted">{{ events.length }} events</span></div>
         <button v-if="hasEarlier" type="button" class="ac-link kx-focus-outline" :disabled="loadingEarlier" @click="loadEarlier">{{ loadingEarlier ? 'Loading…' : 'Load earlier' }}</button>
@@ -246,8 +253,8 @@ function usageLine(usage: Run['usage']) {
             <span class="ac-event-kind">{{ e.kind }}</span>
             <pre class="ac-event-text">{{ e.text }}</pre>
           </div>
-          <div v-if="active(run)" class="ac-muted ac-pulse">{{ run.status === 'queued' ? 'Waiting to start…' : 'Working…' }}</div>
-          <div v-else-if="!events.length" class="ac-muted">No log events.</div>
+          <div v-if="active(run) && !waitingForDocker" class="ac-muted ac-pulse">{{ run.status === 'queued' ? 'Waiting to start…' : 'Working…' }}</div>
+          <div v-else-if="!active(run) && !events.length" class="ac-muted">No log events.</div>
         </div>
       </section>
     </template>

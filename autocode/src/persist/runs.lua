@@ -295,10 +295,20 @@ end
 
 -- Commit before Docker creation. Expiry claims the same state before purging.
 function repo.begin_creation(id: string): (boolean?, error?)
-    local changed, err = execute([[UPDATE chestor_autocode_runs SET dispatch_state = 'creating'
+    local changed, err = execute([[UPDATE chestor_autocode_runs SET dispatch_state = 'creating', error = ''
         WHERE id = $1 AND status = 'queued' AND dispatch_state = 'waiting' AND pending_status = '']], {id})
     if err then return nil, err end
     return changed == 1, nil
+end
+
+-- Before creation, the public error can carry a waiting reason. Discard any
+-- gateway token from preparation since it never reached a container.
+function repo.record_run_wait(id: string, reason: string, native: Object): error?
+    local stored_error, error_err = job_outcome.store_error(reason, native)
+    if not stored_error then return error_err end
+    local _, err = execute([[UPDATE chestor_autocode_runs SET error = $1, gateway = '{}'
+        WHERE id = $2 AND status = 'queued' AND dispatch_state = 'waiting' AND pending_status = '']], {stored_error, id})
+    return err
 end
 
 -- Called only after Docker confirms absence while the runner owns the Jobs lease.

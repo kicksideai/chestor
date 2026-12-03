@@ -27,7 +27,7 @@ entries:
     meta:
       comment: The script a run's container executes around a bee/drivers launch.
     source: file://container.lua
-    modules: [json]
+    modules: [json, uuid]
     imports:
       settings: chestor.autocode.domain:settings
       drivers: bee.drivers:drivers

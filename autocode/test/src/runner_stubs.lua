@@ -180,6 +180,10 @@ function docker.run(args, opts)
             for i = 1, M.state.output_lines or 0 do if opts.on_line then opts.on_line("line " .. tostring(i)) end end
         elseif opts.on_line then
             opts.on_line(M.state.log_line or "log line")
+            if M.state.wrapper_timeout then
+                local marker = opts.stdin:match("AUTOCODE_RUN_DEADLINE_[%x%-]+")
+                if marker then opts.on_line(marker) end
+            end
             if M.state.after_output then M.state.after_output() end
         end
         if M.state.run.cancel_requested then

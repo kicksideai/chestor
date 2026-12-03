@@ -118,7 +118,7 @@ local function runtime(recipe: Recipe, log: Log, image_id: string, build_id: str
 for tool in dirname mkdir git timeout; do command -v "$tool" >/dev/null || exit 127; done
 mkdir -p "$1/work"
 test -w "$1" && test -w "$1/work"
-timeout -k 1 1 sh -c ':'
+timeout -k 1 --verbose 1 sh -c ':'
 ]]
     local args, clean_err = probe_args(recipe, image_id, build_id, deadline)
     if not args then return "probe cleanup: " .. tostring(clean_err), clean_err end

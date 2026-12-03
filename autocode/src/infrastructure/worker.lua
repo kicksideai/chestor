@@ -59,9 +59,37 @@ function M.spec(run_id: string, image: Image, workspace: Workspace?, workdir: st
         limits = image, mounts = workspace and {{source = workspace.host_path, target = workdir, readonly = not workspace.writable}} or {}}}
 end
 
+M.DOCKER_UNAVAILABLE = "autocode.docker_unavailable"
+
+-- Keep the recognizable Docker diagnostic without echoing context names,
+-- endpoints, paths or arbitrary text from the client or daemon.
+local function public_diagnostic(line: string): string?
+    if line:find("unable to resolve docker endpoint", 1, true) and line:find("context not found", 1, true) then
+        return "unable to resolve docker endpoint: context not found"
+    end
+    for _, message in ipairs({"unable to resolve docker endpoint", "permission denied while trying to connect to the Docker daemon",
+        "Cannot connect to the Docker daemon", "connection refused", "Error response from daemon", "Docker execution deadline exceeded"}) do
+        if line:find(message, 1, true) then return message end
+    end
+    return nil
+end
+
 function M.check_image(ref: string, deadline: string?): (boolean, error?)
-    local code, err = docker.run({"image", "inspect", "--format", "{{.Id}}", ref}, {deadline = deadline})
-    return code == 0, err
+    local missing = false
+    local diagnostic: string? = nil
+    local code, err = docker.run({"image", "inspect", "--format", "{{.Id}}", ref}, {deadline = deadline,
+        on_line = function(line: string)
+            if line == "Error response from daemon: No such image: " .. ref or line == "Error: No such image: " .. ref then
+                missing = true
+            else
+                diagnostic = diagnostic or public_diagnostic(line)
+            end
+        end})
+    if not err and code == 0 then return true, nil end
+    if not err and missing and not diagnostic then return false, nil end
+    local reason = (err and public_diagnostic(err:message())) or diagnostic or "Docker image inspection failed"
+    return false, errors.new({kind = errors.UNAVAILABLE, message = reason, retryable = true,
+        details = {code = M.DOCKER_UNAVAILABLE}})
 end
 
 -- Deliver warnings while create is in flight so the runner records them before settlement.
