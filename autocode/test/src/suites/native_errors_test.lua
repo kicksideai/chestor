@@ -36,6 +36,16 @@ local function cases()
             state.realtime_error = fault()
             check(live.notify("owner", "topic"))
         end)
+        test.it("preserves native error data in realtime refusals", function()
+            local state = stubs.reset()
+            state.realtime_result = {success = false, error = {kind = errors.UNAVAILABLE,
+                message = "delivery unavailable", retryable = true, details = {code = "delivery_failed"}}}
+            local err = live.notify("owner", "topic")
+            test.eq(err:kind(), errors.UNAVAILABLE)
+            test.eq(err:message(), "delivery unavailable")
+            test.is_true(err:retryable())
+            test.eq(err:details().code, "delivery_failed")
+        end)
     end)
 end
 local run_cases = test.run_cases(cases)

@@ -7,6 +7,7 @@ local stream = require("stream")
 local quote = require("quote")
 local time = require("time")
 local json = require("json")
+local error_envelope = require("error_envelope")
 
 type Mount = {source: string, target: string, readonly: boolean}
 type Network = {Id: string, Name: string}
@@ -235,7 +236,10 @@ function M.run(args: {string}, options: Options?): (integer?, error?)
         if problem then
             local remove_err = M.ensure_removed(created_id, time.now():add("30s"):utc():format("2006-01-02T15:04:05.999999999Z07:00"))
             if remove_err then
-                return nil, errors.new({kind = errors.UNAVAILABLE, message = tostring(problem) .. "; container removal failed: " .. tostring(remove_err)})
+                local failure = error_envelope.wrap(problem, "container removal failed", {cleanup_error = error_envelope.encode(remove_err)})
+                local data = error_envelope.encode(failure)
+                data.message = problem:message() .. " (container removal failed)"
+                return nil, errors.new(data)
             end
             return nil, problem
         end

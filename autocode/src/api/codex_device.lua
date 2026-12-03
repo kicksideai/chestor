@@ -49,8 +49,8 @@ local function handler(): ()
                 local refused = reconnect(id, user)
                 if refused then return nil, refused end
             end
-            local session, view = device.start(auth.request, now)
-            if not session then return view, nil end
+            local session, view, start_err = device.start(auth.request, now)
+            if not session or not view then return view, start_err end
             local ticket = uuid.v4()
             local stored = cache:set(user, {ticket = ticket, session = session, label = label, account_id = id}, session.expires - now + 60)
             if not stored then return nil, errors.new({kind = errors.UNAVAILABLE, message = "Could not start Codex sign-in."}) end
@@ -63,8 +63,11 @@ local function handler(): ()
         end
         local session = current.session :: device.Session
         local function save(secret: string): (string?, error?)
-            local deleted = cache:delete(user)
-            if not deleted then return nil, nil end
+            local deleted, delete_err = cache:delete(user)
+            if delete_err then return nil, delete_err end
+            if not deleted then
+                return nil, errors.new({kind = errors.NOT_FOUND, message = "The Codex sign-in session expired."})
+            end
             local id, label = current.account_id, current.label
             local saved: Object?, save_err: error?
             if type(id) == "string" then
@@ -72,23 +75,32 @@ local function handler(): ()
                 if refused then return nil, refused end
                 saved, save_err = auth.lock("chestor.autocode.codex.refresh." .. id, function(): (Object?, error?)
                     return accounts.update_account({id = id, secret = secret})
-                end, 16000)
+                end)
             else
                 saved, save_err = accounts.add_account({agent = "codex", label = label, credential_kind = auth.kind, secret = secret})
             end
             if not saved or type(saved.id) ~= "string" then return nil, save_err end
             return saved.id, nil
         end
-        local view = action == "cancel" and device.cancel(session) or device.poll(session, auth.request, save, now)
+        local view, poll_err
+        if action == "cancel" then
+            view = device.cancel(session)
+        else
+            view, poll_err = device.poll(session, auth.request, save, now)
+        end
+        if not view then return nil, poll_err end
         local ttl: integer = session.result and 60 or math.max(1, math.floor(session.expires - now + 60))
         local stored = cache:set(user, current, ttl)
-        if not stored and view.state ~= "ready" then
+        if not stored and view.state ~= "ready" and view.error_native == nil then
             return nil, errors.new({kind = errors.UNAVAILABLE, message = "Could not check Codex sign-in."})
         end
         return view, nil
     end)
-    if errors.is(err, errors.ALREADY_EXISTS) then
+    if errors.is(err, errors.CONFLICT) and err:details().code == "autocode.codex_lock_busy" then
         result, err = {state = "busy", retry_after = 1}, nil
+    end
+    if result and type(result.error_native) == "table" then
+        return web.fail_with(ctx.res, errors.new(result.error_native))
     end
     return web.respond(ctx.res, result, err, web.STATUS.OK)
 end

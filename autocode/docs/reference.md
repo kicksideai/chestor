@@ -21,7 +21,7 @@ and `dockerfile` (up to 65,536 bytes). A changed Dockerfile rebuilds; a changed
 reference without a Dockerfile requests a refresh. The last approved recipe and
 immutable image ID remain available to new and queued runs while a replacement
 builds, and after a failed replacement. An image without an approved generation
-shows preparing until its first success. Builds tag only their generation until
+shows unprepared until the worker publishes its first build status. Builds tag only their generation until
 runtime and agent probes pass, then publish the user reference. A label-only save
 keeps readiness. `image_build_timeout` defaults to `30m`, accepts `1m` through
 `168h`, and bounds the build and probes. Initial preparation
@@ -92,17 +92,22 @@ as `provider-id` and refreshes readiness on `connection-saved`.
 Bundled providers validate pasted credentials before storing them. The management
 connect endpoint checks supported API keys against the issuer's read-only API
 and saves only after acceptance. CLI imports and credentials for custom
-endpoints are format-checked. A task confirms those credentials with the provider.
+endpoints are format-checked. A task confirms those credentials with the provider. Provider transport errors retain their native kind.
 
 Codex owns ChatGPT device sign-in. The management endpoint starts, polls and
 cancels one short-lived authorization for the authenticated operator.
 Only the verification link, user code and opaque ticket go to the browser.
 An approved sign-in exchanges the authorization on the server and writes the
 official `chatgpt` auth cache through the account's encrypted private context.
+Sign-in and renewal return request encoding and provider transport errors
+with their native kinds.
+If saving the account fails, the endpoint returns the error's kind and message.
 A reconnect requires the existing Codex subscription account and its owner.
 The sign-in handler releases the per-owner lock if the runtime raises on denied store access.
+Sign-in and renewal return the native registry error if lock release fails.
 The runner serializes OAuth renewal by account, checks the stored revision
-when saving a rotated cache, and keeps the existing CLI writeback revision
+when saving a rotated cache, and returns a retryable conflict when renewal is
+already in progress. It keeps the CLI writeback revision
 check for login files. Claude Code guides users through its terminal
 `claude setup-token` flow and supports importing its CLI login file.
 
@@ -329,7 +334,7 @@ The module-owned `chestor_autocode_workspaces` row binds each component ID to it
 
 Registration records actor, timestamp and observed revision in the immutable admission row.
 
-Workspace and image kinds declare `meta.mutation: closed`. On Component 0.3.17 and newer, direct contract creation and public context, metadata or placement writes require exact-kind `component.kind.create`/`component.kind.update` authority. Autocode attaches those grants only to its workspace registration, image creation/update/preparation and revision-checked image-ready function entries; no member or management group receives them. Object access and module management admission still apply. Older Component versions ignore the field; direct mutation protection requires the newer platform.
+Workspace and image kinds declare `meta.mutation: closed`. On Component 0.3.17 and newer, direct contract creation and public context, metadata or placement writes require exact-kind `component.kind.create`/`component.kind.update` authority. Autocode attaches those grants only to its workspace registration, image creation/update and revision-checked image-ready function entries; no member or management group receives them. Object access and module management admission still apply. Older Component versions ignore the field; direct mutation protection requires the newer platform.
 
 Admission reports `autocode.workspace_approval_required` for readable workspaces without an admission row. Workspaces must be registered through Autocode; there is no in-place approval action or endpoint. Interrupted running jobs settle through recovery without relaunching; terminal runs remain terminal.
 
@@ -447,9 +452,8 @@ native lifecycle failure. Committed run settlement and workflow delivery do not
 notify retention. The retention worker owns job orchestration;
 its store bounds SQL pages and seeks the next unexpired row for its deadline.
 
-Images are registered `unprepared`. The image lifecycle publishes preparing
-state; a refused enqueue leaves the registered image unprepared and returns its
-identity with the build error, without a compensating component write.
+Image reads default to `unprepared` until the build job publishes a status. A
+refused enqueue returns the registered image ID with the build error.
 
 Image component teardown ignores `options.remove_ref`. With `options.remove=true`, it drains the component's build and removes only the reference in its own approved recipe; a component without an approved build removes no caller-selected reference. Generation-tag retirement remains scoped to the component ID. Teardown drains the worker, retires tags and removes the approved image before deleting its build row, retaining recovery information across either cleanup or final database failure.
 
@@ -471,6 +475,8 @@ several selected traits reaches each of them and must satisfy each schema. A key
 accepted by no selected trait is refused, including when no traits are selected.
 Traits without a context schema receive no declaration keys. Configuration UI
 metadata does not affect batch execution.
+A missing trait is invalid input. Trait lookup failures retain their native kind.
+
 A trait's `build_func_id` runs with the caller's actor and scope using Wippy's
 `(trait_prompt, context)` contract and the same attached function context. Trait
 defaults merge with that trait's selected declaration context for the build;
@@ -492,7 +498,7 @@ execution behavior, including delegates/options returned by builds.
 
 ### SPEC: Native error boundaries
 
-Native preparation/stream failures retain kind, retryability and details through durable pending outcomes, task reads, job output and Flow resumes. The private error TEXT stores a tagged `autocode.error/v1` envelope for native failures; old plain messages remain readable and public `error` remains a string. Image projection/job failures wrap their native cause. Gateway HTTP keeps its existing message/code and adds redacted native fields.
+Native preparation/stream failures retain kind, retryability and details through durable pending outcomes, task reads, job output and Flow resumes. The private error TEXT stores a tagged `autocode.error/v1` envelope for native failures; old plain messages remain readable and public `error` remains a string. Image projection/job failures wrap their native cause. When Docker isolation inspection and removal both fail, the inspection error keeps its kind and includes cleanup details. Gateway HTTP keeps its existing message/code and adds redacted native fields. A rollback failure adds details to the original transaction error.
 
 ### SPEC: Cancellation signals
 
@@ -504,7 +510,7 @@ The Block arm calls `kickside.blocks:authorize_arm` for the caller and pending p
 
 ### SPEC: Image render state
 
-Image lifecycle writes one complete public render snapshot: status, approved-generation usability, agents, last error and native error data. Requests publish preparation and workers publish terminal state. Image lists consume only component metadata; private build rows serve execution and build-log detail. Only revision-checked ready publication admits a candidate generation.
+Image lifecycle writes one complete public render snapshot: status, approved-generation usability, agents, last error and native error data. The build job projects preparing and terminal status from committed build rows. Image lists consume only component metadata; private build rows serve execution and build-log detail. Only revision-checked ready publication admits a candidate generation.
 
 ### SPEC: Profiles reconciliation
 
@@ -514,9 +520,11 @@ Profiles tracks profile and account/image/workspace component topics, subscribes
 
 Discovery list tools return at most 100 rows (25 by default), with `next_offset` for continuation. Component discovery reads one bounded candidate page, so filtered pages can be empty and still have a continuation. Profile discovery returns public summaries; `ReadCodingProfile`/`get_profile` reads selected full configuration. Older service calls omitting limit retain their complete DTO/list shape.
 
+The Limits endpoint preserves native Settings error kinds in its HTTP response.
+
 ### SPEC: Committed delivery failures
 
-Committed submissions keep their run ID and expose native Jobs wake, queue retention, and realtime failures as `notification_error`. MCP tool results keep action acceptance and report delivery failures in `_meta.notification_error`; hooks return `notification_error`. Post-tool activity-write failures use `_meta.activity_error`. Image requests surface a failed Jobs wake after the build generation commits. Jobs dispatches a committed Flow resume when the worker reports idle. Core retention receives the Jobs lease release when a recovered run parks.
+Committed submissions keep their run ID and expose the native kind and details of Jobs wake, queue retention, and realtime failures as `notification_error`. MCP tool results keep action acceptance and report delivery failures in `_meta.notification_error`. Hooks return `notification_error`. Post-tool activity-write failures use `_meta.activity_error`. Committed work nudges workers through Core Jobs, which owns durable reconciliation. Image requests surface a failed Jobs wake after the build generation commits. Jobs dispatches a committed Flow resume when the worker reports idle. Core retention receives the Jobs lease release when a recovered run parks.
 
 ### SPEC: User ownership vocabulary
 
@@ -536,7 +544,7 @@ Host command timeout classification requires a fresh private marker emitted only
 
 `workflow_delivery_timeout` (default **24h**, positive duration) bounds retries from `finished_at`. A worker at or beyond that deadline records expiry and completes without another Flow resume call. The existing `workflow_delivered` integer records **0 pending, 1 delivered, 2 expired**. Delivered or expired work is idempotent; a later acknowledgement cannot change expiry into delivery. Failed attempts within the window retain their native errors and retry through the existing Jobs slot. Both delivered and expired runs age from their original settlement time under `run_retention`; expiry preserves the complete run result and usage. No write-path retention notification is added. Known: a resume call already in flight when the window closes may complete under its existing Jobs execution deadline.
 
-Retention visits at most 500 candidates per callback, ordered by `(finished_at, id)`. A durable keyset on the existing admission singleton advances past active run or resume jobs, so a full blocked page cannot hide later eligible runs. Full pages continue even when nothing is deleted; reaching the end resets the cursor and parks, preventing an endless blocked-page continuation. Partial child/history cleanup retains the position before that candidate until its bounded pages drain. A run skipped while active, or inserted before the current cursor, is reconsidered on the next scan. The next age deadline still comes from one indexed seek among unexpired eligible rows.
+Retention visits at most 500 candidates per callback, ordered by `(finished_at, id)`. A durable keyset on the existing admission singleton advances past active run or resume jobs, so a full blocked page cannot hide later eligible runs. Full pages continue even when nothing is deleted; reaching the end resets the cursor and parks, preventing an endless blocked-page continuation. Core Jobs purges the run and resume slots. Partial child/history cleanup retains the position before that candidate until its bounded pages drain. A run skipped while active, or inserted before the current cursor, is reconsidered on the next scan. The next age deadline still comes from one indexed seek among unexpired eligible rows.
 
 
 ### SPEC: Pending admission and queue expiry

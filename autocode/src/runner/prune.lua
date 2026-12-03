@@ -1,7 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local store = require("store")
 local jobs = require("jobs")
-local slot_purge = require("slot_purge")
 local runs = require("runs")
 local job_outcome = require("job_outcome")
 type PruneProgress = {needs_continue: boolean, next_finished_at: string?}
@@ -28,7 +27,7 @@ local function prune_runs(before: string, limit: integer): (integer?, error?, Pr
         end
         if not active then
             for _, key in ipairs({"resume", "run"}) do
-                local _, purge_err = slot_purge.purge_slot({namespace = "chestor.autocode", scope = row.id, key = key})
+                local _, purge_err = jobs.purge_slot({namespace = "chestor.autocode", scope = row.id, key = key})
                 if purge_err then
                     if errors.is(purge_err, errors.CONFLICT) and purge_err:details().cleanup_pending == true then
                         needs_continue = needs_continue or purge_err:details().needs_continue == true
@@ -68,7 +67,7 @@ local function expire_queued(before: string, limit: integer): (boolean?, error?,
         local claimed, claim_err = store.claim_expiry(row.id, before)
         if claim_err then return nil, claim_err end
         if claimed then
-            local _, purge_err = slot_purge.purge_slot({namespace = "chestor.autocode", scope = row.id, key = "run"})
+            local _, purge_err = jobs.purge_slot({namespace = "chestor.autocode", scope = row.id, key = "run"})
             if purge_err then
                 if not errors.is(purge_err, errors.CONFLICT) or purge_err:details().cleanup_pending ~= true then return nil, purge_err end
                 needs_continue = needs_continue or purge_err:details().needs_continue == true

@@ -300,6 +300,7 @@ entries:
         - kickside.component.binding:component_service_impl
         - kickside.settings:settings
         - kickside.settings:settings_binding
+        - kickside.core.jobs:nudge_workers
         - kickside.core.jobs.persist:pool_nudge
         - kickside.mcp:credential_restriction
         - kickside.identity:link_get

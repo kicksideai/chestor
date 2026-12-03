@@ -37,6 +37,11 @@ local function cases()
             test.is_true(result.raised, "denied store key access raises")
             test.is_true(result.released, "the sign-in name is free after the raise")
         end)
+        test.it("returns the native lock release error after successful work", function()
+            local result, err = funcs.call("app:codex_lock_release_probe")
+            test.is_nil(result)
+            test.is_true(errors.is(err, errors.PERMISSION_DENIED))
+        end)
         test.it("keeps the device ID and official cache on the server and persists approval once", function()
             local f = setup()
             local session, shown = device.start(f.endpoint, f.now)
@@ -59,6 +64,59 @@ local function cases()
             test.is_true(string.find(f.requests[4].request, "code=auth%%20%%2B%%2F%%3D") ~= nil)
             test.eq(device.poll(session, f.endpoint, f.save, 120).state, "ready")
             test.eq(f.persisted, 1)
+        end)
+
+        test.it("keeps the account save error in the terminal result on subsequent polls", function()
+            local f = setup()
+            local session = device.start(f.endpoint, f.now)
+            f.poll_status, f.poll_body = 200, {authorization_code = "auth", code_verifier = "proof"}
+            local calls = 0
+            local function save()
+                calls = calls + 1
+                return nil, errors.new({kind = errors.PERMISSION_DENIED, message = "Account access was revoked.",
+                    retryable = false, details = {code = "account_access"}})
+            end
+            for _, now in ipairs({105, 106}) do
+                local result = device.poll(session, f.endpoint, save, now)
+                test.eq(result.state, "save_failed")
+                test.not_nil(result.error_native)
+                local err = errors.new(result.error_native)
+                test.eq(err:kind(), errors.PERMISSION_DENIED)
+                test.eq(err:message(), "Account access was revoked.")
+                test.is_false(err:retryable())
+                test.eq(err:details().code, "account_access")
+                test.eq(session.device_id, "")
+            end
+            test.eq(calls, 1)
+        end)
+
+        test.it("propagates transport errors during start, poll, exchange and refresh", function()
+            local f = setup()
+            local failure = errors.new({kind = errors.TIMEOUT, message = "OAuth transport timed out",
+                retryable = true, details = {code = "oauth_timeout"}})
+            local function offline() return nil, {}, {}, failure end
+            local session, _, start_err = device.start(offline, f.now)
+            test.is_nil(session)
+            test.eq(start_err, failure)
+
+            session = device.start(f.endpoint, f.now)
+            local poll = device.poll(session, offline, f.save, 105)
+            test.eq(poll.error_native.kind, errors.TIMEOUT)
+            test.eq(poll.error_native.details.code, "oauth_timeout")
+
+            session = device.start(f.endpoint, f.now)
+            f.poll_status, f.poll_body = 200, {authorization_code = "auth", code_verifier = "proof"}
+            local exchange = device.poll(session, function(path, body)
+                if path == "/oauth/token" then return offline() end
+                return f.endpoint(path, body)
+            end, f.save, 105)
+            test.eq(exchange.error_native.kind, errors.TIMEOUT)
+            test.is_true(exchange.error_native.retryable)
+            test.eq(f.persisted, 0)
+
+            local _, refresh_err = device.refresh(offline,
+                '{"auth_mode":"chatgpt","tokens":{"account_id":"acct","access_token":"access","refresh_token":"refresh"}}', f.now, 60)
+            test.eq(refresh_err, failure)
         end)
 
         test.it("honors poll limits and the provider retry interval", function()

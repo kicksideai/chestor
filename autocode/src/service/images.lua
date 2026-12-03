@@ -2,7 +2,6 @@
 -- The default agent image recipe, the decoder of image run settings, and the
 -- build request every image change goes through.
 local resources = require("resources")
-local image_state = require("image_state")
 local recipe = require("recipe")
 local values = require("values")
 local repo = require("repo")
@@ -139,10 +138,6 @@ function M.request_build(image_id: string, mode: repo.BuildMode): error?
     if not context then return context_err end
     local err = repo.request_image_build(image_id, row, mode, build_id, replaces, trace_context)
     if err then return err end
-    local build, read_err = repo.image_build(image_id)
-    if not build then return read_err end
-    local projection_err = resources.replace(image_id, image_state.fields(build), nil, context.revision)
-    if projection_err then return projection_err end
     local wake_err = deferred.nudge()
     if wake_err then return errors.wrap(wake_err, "image build committed; Jobs wake failed") end
     return nil

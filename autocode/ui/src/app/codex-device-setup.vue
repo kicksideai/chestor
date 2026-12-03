@@ -5,7 +5,7 @@ import { Icon } from '@iconify/vue'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
-import { autocode, type Account } from './api.ts'
+import { ApiError, autocode, type Account } from './api.ts'
 import type { deviceResult } from './codex-device-api.ts'
 import type { z } from 'zod'
 
@@ -19,6 +19,7 @@ const state = ref<Result['state'] | 'start' | 'starting' | 'cancelling'>('start'
 const active = computed(() => !!code.value)
 const valid = computed(() => !!label.value.trim() && new TextEncoder().encode(label.value.trim()).length <= (props.labelBytes ?? 200))
 const copyFeedback = ref('')
+const failureMessage = ref('')
 let timer: ReturnType<typeof setTimeout> | undefined
 let stopped = false
 let cancelRequested = false
@@ -34,6 +35,7 @@ const messages = {
 } as const
 
 const message = computed(() => {
+  if (failureMessage.value) return failureMessage.value
   const key = state.value
   return key in messages ? messages[key as keyof typeof messages] : ''
 })
@@ -64,10 +66,13 @@ async function check() {
     } else {
       finish(result.state)
     }
-  } catch {
+  } catch (err) {
     if (!stopped && code.value === current) {
       if (cancelRequested && action === 'poll') schedule(0)
-      else finish('unavailable')
+      else {
+        failureMessage.value = err instanceof ApiError ? err.message : ''
+        finish('unavailable')
+      }
     }
   } finally {
     checking = false
@@ -78,6 +83,7 @@ async function start() {
   if (stopped || !valid.value || state.value === 'starting' || active.value || state.value === 'rate_limited') return
   cancelRequested = false
   copyFeedback.value = ''
+  failureMessage.value = ''
   state.value = 'starting'
   emit('busy', true)
   try {
@@ -96,8 +102,11 @@ async function start() {
         timer = setTimeout(() => { state.value = 'start' }, result.retry_after * 1000)
       }
     }
-  } catch {
-    if (!stopped) finish('unavailable')
+  } catch (err) {
+    if (!stopped) {
+      failureMessage.value = err instanceof ApiError ? err.message : ''
+      finish('unavailable')
+    }
   }
 }
 

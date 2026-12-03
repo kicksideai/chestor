@@ -63,12 +63,14 @@ entries:
     meta: {comment: Codex device authorization state and official auth cache.}
     source: file://codex_device.lua
     modules: [base64, json, time]
+    imports:
+      error_envelope: kickside.contract:error_envelope
 
   - name: codex_auth
     kind: library.lua
     meta: {comment: Private Codex provider requests and serialized credential operations.}
     source: file://codex_auth.lua
-    modules: [http_client, json, process, time]
+    modules: [http_client, json, process]
     imports:
       device: chestor.autocode.drivers:codex_device
 

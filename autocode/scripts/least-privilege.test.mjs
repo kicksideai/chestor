@@ -44,11 +44,12 @@ test('closed workspace and image kinds grant mutation only on their own function
   }
   const targets = [
     ['src/api/workspaces/_index.yaml', 'workspaces_create', 'workspace'],
-    ...['images_create', 'images_update', 'images_prepare'].map(name => ['src/api/images/_index.yaml', name, 'image']),
+    ...['images_create', 'images_update'].map(name => ['src/api/images/_index.yaml', name, 'image']),
     ['src/service/_index.yaml', 'image_ready', 'image'],
   ]
   for (const [path, name, kind] of targets)
     assert.ok(entry(path, name).security.policies.includes(`chestor.autocode.security:${kind}_mutation`), name)
+  assert.ok(!entry('src/api/images/_index.yaml', 'images_prepare').security?.policies.includes('chestor.autocode.security:image_mutation'))
   for (const name of ['module_access', 'module_management']) {
     const policy = entry(name === 'module_access' ? 'src/security/_index.yaml' : 'src/security/management/_index.yaml', name)
     assert.ok(!policy.meta.includes.some(id => id.endsWith('_mutation')), name)

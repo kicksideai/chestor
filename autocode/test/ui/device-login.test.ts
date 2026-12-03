@@ -59,3 +59,22 @@ it('cancels a ChatGPT sign-in and stops polling after the server confirms', asyn
     vi.useRealTimers()
   }
 })
+
+it('shows the account save failure from the sign-in endpoint', async () => {
+  vi.useFakeTimers()
+  mocks.post.mockResolvedValueOnce(reply(waiting)).mockResolvedValueOnce({ data: {
+    success: false, kind: 'permission_denied', error: 'Account access was revoked.', retryable: false,
+  } })
+  const wrapper = mount(CodexDeviceSetup, { global: { plugins: [[PrimeVue, { unstyled: true }]] } })
+  try {
+    await wrapper.findAll('button').find(button => button.text() === 'Sign in with ChatGPT')!.trigger('click')
+    await flushPromises()
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(wrapper.text()).toContain('Account access was revoked.')
+    expect(wrapper.emitted('saved')).toBeUndefined()
+    expect(wrapper.text()).not.toContain(waiting.user_code)
+  } finally {
+    wrapper.unmount()
+    vi.useRealTimers()
+  }
+})
