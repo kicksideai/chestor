@@ -86,9 +86,10 @@ local function account(driver: drivers.Driver, account_id: string?, pool: {strin
         if not selected then return nil, nil, refuse(problem or "account is not usable") end
         local states, state_err = repo.account_states({selected.id})
         if not states then return nil, nil, state_err end
-        local reconnect = credentials.reconnect_reason(states[selected.id].last_error)
+        local state = states[selected.id]
+        local reconnect = credentials.reconnect_reason(state.last_error)
         if reconnect then return nil, nil, credentials.reconnect_error(reconnect) end
-        if states[selected.id].cooldown_until > repo.now() or limits.blocked(states[selected.id].rate_limits, repo.now()) then return nil, nil, refuse("account " .. selected.label .. " is cooling down") end
+        if state.cooldown_until > repo.now() or limits.blocked(state.rate_limits, repo.now()) then return nil, nil, refuse("account " .. selected.label .. " is cooling down") end
         return selected, {selected}, nil
     end
     local all, list_err = resources.list("account")
