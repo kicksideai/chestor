@@ -62,6 +62,7 @@ verify:
 	$(MAKE) lint WIPPY_LINT_ARGS=--strict-any
 	$(MAKE) typecheck build check ui-test
 	$(MAKE) $(TEST_TARGET)
+	$(MAKE) $(TEST_TARGET) WIPPY_TEST_ARGS="$(WIPPY_TEST_ARGS) --profile verdict_migration" TEST_ARGS=verdict_migration_test
 release-check: verify
 	wippy auth status
 	wippy publish --version "$(VERSION)" --dry-run --create --module-visibility $(VIS) --module-type $(TYPE) $(EMBED)

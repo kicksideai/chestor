@@ -208,6 +208,10 @@ local function cases()
             end
         end)
 
+        test.it("creates the run verdict column on a fresh install", function()
+            test.eq(#query("SELECT verdict FROM chestor_autocode_runs WHERE 1 = 0"), 0)
+        end)
+
         local function endpoints(policy_id: string): {string}
             local policy, err = registry.get(policy_id)
             test.is_nil(err)

@@ -67,6 +67,9 @@ An activated `harness.driver` binding can point `meta.component.create.view` to 
 
 ## Deployment
 
+Apply the pending Autocode migrations when upgrading through KickSide Hub.
+The run verdict migration preserves existing runs and verdicts.
+
 The host Docker client's configuration, socket, CLI plugins and credential helpers
 are administrator-owned. Keep them, their resolved targets and executable search
 paths outside every workspace root and every directory a container mounts.
@@ -101,6 +104,8 @@ make test-pg
 the maintenance connection and `RUNTIME_ARGS` for harness profile variables
 when using a different server. The default test server is local PostgreSQL
 on port 5433. Both engines run the same suites.
+The release checks also run the verdict migration suite with only migration 01
+applied at startup.
 Deletion tests wait for Component removal and Core Jobs settlement through the
 platform libraries.
 

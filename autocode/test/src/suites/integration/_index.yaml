@@ -52,6 +52,20 @@ entries:
       actor: { id: app:test_runner }
       policies: [app:test_runtime]
 
+  - name: verdict_migration_test
+    kind: function.lua
+    meta: {type: fixture, suite: autocode_verdict_migration, group: Autocode}
+    source: file://../../suites/verdict_migration_test.lua
+    method: run
+    modules: [funcs, registry, sql, uuid]
+    imports:
+      test: wippy.test:test
+      identity: app:identity
+      repo: chestor.autocode.persist:repo
+    security:
+      actor: {id: app:test_runner}
+      policies: [app:test_runtime]
+
   - name: access_test
     kind: function.lua
     meta:

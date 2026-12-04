@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
-import { manifestProblems, viewProblems, trackedFiles } from './module-rules.mjs'
+import { manifestProblems, releasedMigrationProblems, viewProblems, trackedFiles } from './module-rules.mjs'
 import { access, readFile, readdir, stat } from 'node:fs/promises'
 import { dirname, extname, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -170,7 +170,11 @@ for (const file of allFiles) {
 
 
 try {
-  for (const path of trackedFiles(root)) {
+  const tracked = trackedFiles(root)
+  if (tracked.length > 0) {
+    for (const problem of releasedMigrationProblems(root)) report(problem)
+  }
+  for (const path of tracked) {
     if (path === 'wippy.lock' || path.startsWith('.wippy/') || path.includes('/node_modules/')
         || path.endsWith('.wapp') || path.endsWith('.env') || path.endsWith('.map')) {
       report(`generated or sensitive file is tracked: ${path}`)
