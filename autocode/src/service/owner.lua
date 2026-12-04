@@ -43,7 +43,7 @@ local function prepare(args: {run_id: string}): ({[string]: unknown}?, error?)
         local states, state_err = repo.account_states({run.account_id})
         if not states then return nil, state_err end
         local state = states[run.account_id]
-        rebalance = not resources.flag(account.meta.enabled, true) or credentials.reconnect_reason(state.last_error) ~= nil
+        rebalance = not resources.flag(account.meta.enabled, true) or state.reconnect_reason ~= nil
             or state.cooldown_until > repo.now() or limits.blocked(state.rate_limits, repo.now())
         if rebalance then
             request.account_id = nil

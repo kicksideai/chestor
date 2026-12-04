@@ -48,7 +48,7 @@ describe('accounts', () => {
     const w = render(Accounts, { query: '', selectedAgent: '' })
     await flushPromises()
     expect(w.text()).toContain('Reconnect required')
-    expect(w.text()).toContain('OAuth session expired')
+    expect(w.text()).toContain('authentication_failed: OAuth session expired')
   })
   it('shows account loading until the initial list resolves', () => {
     mocks.get.mockReturnValue(new Promise(() => {}))

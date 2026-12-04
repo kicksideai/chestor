@@ -61,8 +61,8 @@ function M.list(request: Object, management: boolean?): (Object?, error?)
             if driver then admitted, reason = runs.usable(driver, account) end
             local state = {last_used_at = text(meta.last_used_at), cooldown_until = text(meta.cooldown_until), last_error = text(meta.last_error),
                 runs_day = math.floor(tonumber(meta.runs_day) or 0), failures_day = math.floor(tonumber(meta.failures_day) or 0)}
-            local reconnect = credentials.reconnect_reason(state.last_error)
-            if reconnect then admitted, reason = nil, credentials.reconnect_error(reconnect):message() end
+            local reconnect = resources.flag(meta.reconnect_required, false)
+            if reconnect then admitted, reason = nil, credentials.reconnect_error(state.last_error):message() end
             local base_url = text(meta.endpoint_base_url)
             local model = text(meta.endpoint_model)
             local reach: Endpoint? = nil
@@ -73,7 +73,7 @@ function M.list(request: Object, management: boolean?): (Object?, error?)
                 views[#views + 1] = {id = account.id, agent = agent, label = text(meta.title), credential_kind = text(meta.credential_kind),
                     subscription = resources.flag(meta.subscription, false), enabled = resources.flag(meta.enabled, true), endpoint = reach,
                     owner_user_id = account.owner_user_id, owner = account.owner_user_id, mine = account.owner_user_id == actor:id(), usable = admitted ~= nil,
-                    reconnect_required = reconnect ~= nil, unavailable_reason = not admitted and reason or nil, writable = resources.has(account.access, resources.ACCESS.WRITE),
+                    reconnect_required = reconnect, unavailable_reason = not admitted and reason or nil, writable = resources.has(account.access, resources.ACCESS.WRITE),
                     deletable = resources.has(account.access, resources.ACCESS.DELETE),
                     shareable = shareable, last_used_at = state.last_used_at,
                     rate_limits = type(meta.rate_limits) == "string" and meta.rate_limits ~= "" and json.decode(meta.rate_limits) or nil,

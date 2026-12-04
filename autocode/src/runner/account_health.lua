@@ -43,8 +43,8 @@ local function apply(run: repo.Run, raw: unknown): error?
     local account_err: error? = nil
     if terminal and terminal.outcome == "succeeded" then
         account_err = repo.settle_account(run.account_id, "", "", run.started_at)
-    elseif fault and fault.code == credentials.AUTH_REFUSAL_CODE then
-        account_err = repo.settle_account(run.account_id, credentials.AUTH_REFUSAL_PREFIX .. fault.message, "",
+    elseif fault and fault.code == "authentication_failed" then
+        account_err = repo.require_reconnect(run.account_id, fault.message,
             intent.credential_started_at or run.started_at)
     elseif fault and fault.retryable and fault.code == "rate_limit" and reset then
         account_err = repo.settle_account(run.account_id, fault.code .. ": " .. fault.message, reset, run.started_at)

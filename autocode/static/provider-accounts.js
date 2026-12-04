@@ -4,7 +4,7 @@ import { D as e, p as r } from "./driver-account-DMrg5zTI.js";
 import { define as n } from "@wippy-fe/proxy";
 class t extends e {
   static get vueConfig() {
-    return r(() => import("./provider-accounts-mount-B0cpQ2jd.js").then((o) => o.mountConfig));
+    return r(() => import("./provider-accounts-mount-Dv7bHUEj.js").then((o) => o.mountConfig));
   }
 }
 async function u() {

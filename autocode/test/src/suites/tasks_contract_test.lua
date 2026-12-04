@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local test = require("test")
+local funcs = require("funcs")
 local identity = require("identity")
 local registry = require("registry")
 local repo = require("repo")
@@ -147,24 +148,30 @@ local function cases()
             local id = store.create_run(user.id, actor, spec)
             local run = repo.stored_run(id)
             local health = require("account_health")
+            test.is_nil(repo.settle_account(account_id, "busy", "2999-01-01T00:00:00Z"))
             local intent = health.capture({outcome = "failed", error = {
                 code = "authentication_failed", message = "OAuth session expired", retryable = false,
             }}, nil, require("redact").new("fake-revoked-claude-token"), nil, health.timestamp())
             test.is_nil(health.apply(run, intent))
-            test.eq(repo.account_states({account_id})[account_id].last_error, "authentication_failed: OAuth session expired", "the worker stores the authentication refusal")
+            local state = repo.account_states({account_id})[account_id]
+            test.eq(state.reconnect_reason, "OAuth session expired")
+            test.eq(state.last_error, "OAuth session expired")
+            test.eq(state.cooldown_until, "")
             test.is_nil(repo.settle_account(account_id, "", ""))
             test.is_nil(repo.record_account_error(account_id, "could not read a refreshed login file"))
             local enabled, enable_err = call(user, "update_account", {id = account_id, enabled = true}, "chestor.autocode:accounts")
             test.is_nil(enable_err, enable_err and enable_err:message())
             test.is_nil(enabled.health_error, enabled.health_error and enabled.health_error.message)
-            test.eq(repo.account_states({account_id})[account_id].last_error, "authentication_failed: OAuth session expired", "enabling preserves the authentication refusal")
+            state = repo.account_states({account_id})[account_id]
+            test.eq(state.reconnect_reason, "OAuth session expired", "enabling preserves the authentication refusal")
+            test.eq(state.last_error, "OAuth session expired")
 
             local page = call(user, "list_accounts", {include_unavailable = true})
             local found
             for _, item in ipairs(page.accounts) do if item.id == account_id then found = item end end
             test.is_true(found.reconnect_required, "account list includes the provider refusal")
             test.is_false(found.usable)
-            test.eq(found.last_error, "authentication_failed: OAuth session expired")
+            test.eq(found.last_error, "OAuth session expired")
             local request = {agent = "claude", image_id = image, account_id = account_id, prompt = "new task"}
             for _, pinned in ipairs({true, false}) do
                 request.account_id = pinned and account_id or nil
@@ -201,10 +208,39 @@ local function cases()
             test.is_true(found.usable, "replacing the credential restores account eligibility")
             test.is_false(found.reconnect_required)
             test.eq(found.last_error, "")
+            test.is_nil(repo.account_states({account_id})[account_id].reconnect_reason)
             request.account_id, request.account_pool = account_id, nil
             local accepted, submit_err = call(user, "submit_task", request)
             test.is_nil(submit_err)
             test.not_nil(accepted.run_id)
+        end)
+        test.it("keeps an account eligible when an ordinary error resembles an authentication refusal", function()
+            local user = member()
+            local image = image_for(user)
+            local account = call(user, "add_account", {agent = "claude", credential_kind = "env:CLAUDE_CODE_OAUTH_TOKEN",
+                label = "Ordinary error", secret = "fake-claude-token"}, "chestor.autocode:accounts")
+            require("stubs").reset()
+            local store = require("run_store_subject")
+            local id, create_err = store.create_run(user.id, {actor_id = user.id, actor_context = "{}"},
+                {agent = "claude", account_id = account.id, image_id = image, options = {},
+                    unattended = false, repo_url = "", prompt = "task", timeout_ms = 60000})
+            test.is_nil(create_err)
+            local health = require("account_health")
+            local message = "authentication_failed: text in an ordinary credential write-back error"
+            local intent = health.capture(nil, message, require("redact").new("fake-claude-token"))
+            test.is_nil(health.apply(repo.stored_run(id), intent))
+            test.eq(repo.account_states({account.id})[account.id].last_error, message)
+            local _, project_err = funcs.call("chestor.autocode.persist:project_account", {account_id = account.id})
+            test.is_nil(project_err)
+            local page = call(user, "list_accounts", {include_unavailable = true})
+            local found
+            for _, item in ipairs(page.accounts) do if item.id == account.id then found = item end end
+            test.eq(found.last_error, message)
+            test.is_false(found.reconnect_required)
+            test.is_true(found.usable)
+            local submitted, err = call(user, "submit_task", {agent = "claude", image_id = image, account_id = account.id, prompt = "next task"})
+            test.is_nil(err)
+            test.not_nil(submitted.run_id)
         end)
         test.it("keeps object fields as JSON objects through the real HTTP endpoints and contracts", function()
             local user = identity.admin()

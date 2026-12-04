@@ -24,7 +24,8 @@ type Identity = {actor_id: string, actor_context: string}
 -- The balancing state of an account: when a run last started on it, until
 -- when a provider refusal keeps it out of balancing, and that refusal; the day
 -- counts cover the last 24 hours of runs on it.
-type AccountState = {rate_limits: Object?, reservation_order: integer, last_used_at: string, cooldown_until: string, last_error: string, runs_day: integer, failures_day: integer}
+type AccountState = {rate_limits: Object?, reservation_order: integer, last_used_at: string, cooldown_until: string,
+    last_error: string, reconnect_reason: string?, runs_day: integer, failures_day: integer}
 -- "initial" uses a local copy of a registry reference when one exists;
 -- "refresh" pulls it again.
 type BuildMode = "initial" | "refresh"
@@ -152,6 +153,11 @@ local function optional(columns: Columns, column: string): string?
     return value
 end
 
+local function nullable_text(columns: Columns, column: string): string?
+    if columns.row[column] == nil then return nil end
+    return text(columns, column)
+end
+
 local function decode<T>(rows: {Row}?, err: error?, decoder: (Columns) -> T): ({T}?, error?)
     if err then return nil, err end
     local result: {T} = {}
@@ -236,6 +242,7 @@ repo.flag = flag
 repo.strings = strings
 repo.object = object
 repo.optional = optional
+repo.nullable_text = nullable_text
 repo.decode = decode
 repo.first = first
 repo.encoded = encoded

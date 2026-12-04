@@ -15,18 +15,9 @@ type Kind = {id: string, label: string, hint: string, file: drivers.CredentialFi
 local M = {}
 
 M.MAX_BYTES = 65536
-M.AUTH_REFUSAL_CODE = "authentication_failed"
-M.AUTH_REFUSAL_PREFIX = M.AUTH_REFUSAL_CODE .. ": "
 
 function M.health_timestamp(): string
     return time.now():utc():format("2006-01-02T15:04:05.000000000Z")
-end
-
-function M.reconnect_reason(last_error: string): string?
-    if last_error:sub(1, #M.AUTH_REFUSAL_PREFIX) == M.AUTH_REFUSAL_PREFIX then
-        return last_error:sub(#M.AUTH_REFUSAL_PREFIX + 1)
-    end
-    return nil
 end
 
 function M.reconnect_error(reason: string): error

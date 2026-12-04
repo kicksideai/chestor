@@ -168,13 +168,13 @@ local function reserve_account(tx: sql.Transaction, candidates: {string}, now: s
     for _, account_id in ipairs(candidates) do
         local _, seed_err = tx:execute([[INSERT INTO chestor_autocode_account_state (account_id) VALUES ($1) ON CONFLICT (account_id) DO NOTHING]], {account_id})
         if seed_err then return nil, seed_err end
-        local rows, read_err = tx:query("SELECT reservation_order, cooldown_until, rate_limits, last_error FROM chestor_autocode_account_state WHERE account_id = $1", {account_id})
+        local rows, read_err = tx:query("SELECT reservation_order, cooldown_until, rate_limits, reconnect_reason FROM chestor_autocode_account_state WHERE account_id = $1", {account_id})
         if read_err then return nil, read_err end
         local state = rows and rows[1]
         if not state or type(state.reservation_order) ~= "number" or type(state.cooldown_until) ~= "string" then return nil, fail("invalid account reservation state") end
         local columns: Columns = {row = state, problem = nil}
         local reported = object(columns, "rate_limits")
-        local reason = credentials.reconnect_reason(text(columns, "last_error"))
+        local reason = db.nullable_text(columns, "reconnect_reason")
         if columns.problem then return nil, columns.problem end
         if reason then
             reconnect = reconnect or reason
@@ -188,7 +188,7 @@ local function reserve_account(tx: sql.Transaction, candidates: {string}, now: s
     end
     local changed, reserve_err = tx:execute([[UPDATE chestor_autocode_account_state
         SET reservation_order = (SELECT generation FROM chestor_autocode_admission_lock WHERE id = 1)
-        WHERE account_id = $1 AND substr(last_error, 1, length($2)) <> $2]], {best, credentials.AUTH_REFUSAL_PREFIX})
+        WHERE account_id = $1 AND reconnect_reason IS NULL]], {best})
     if reserve_err then return nil, reserve_err end
     if not changed or changed.rows_affected ~= 1 then return nil, credentials.reconnect_error("") end
     return best, nil

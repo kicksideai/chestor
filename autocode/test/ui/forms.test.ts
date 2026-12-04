@@ -233,7 +233,7 @@ describe('batch defaults', () => {
 describe('task account cooldown', () => {
   it('shows reconnect reasons and excludes the affected account from task starts', async () => {
     const reconnect = { ...account, agent: 'agent', label: 'Expired login', usable: false, reconnect_required: true,
-      last_error: 'authentication_failed: OAuth session expired' }
+      last_error: 'OAuth session expired' }
     const w = render(TaskForm, { accounts: [reconnect], images: [image], workspaces: [] })
     await w.get('textarea').setValue('Task')
     expect(w.text()).toContain('Reconnect required')

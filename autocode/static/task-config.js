@@ -9,7 +9,7 @@ class r extends a {
     return { propsSchema: i, hostCssKeys: ["themeConfigUrl"], inlineCss: e };
   }
   static get vueConfig() {
-    return p(() => import("./task-config-CCxlryRK.js").then((o) => ({ rootComponent: o.default })), { surface: "compact", loading: "Loading the task config…", failed: "Could not load the task config. Reload the page to try again.", delay: 200, timeout: 3e4 });
+    return p(() => import("./task-config-C5FeYKc0.js").then((o) => ({ rootComponent: o.default })), { surface: "compact", loading: "Loading the task config…", failed: "Could not load the task config. Reload the page to try again.", delay: 200, timeout: 3e4 });
   }
 }
 async function l() {

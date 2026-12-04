@@ -141,7 +141,7 @@ function Bn(e, n = Date.now()) {
   return e.reconnect_required ? "reconnect" : e.enabled ? e.rate_limits?.windows.some((t) => t.status === "rejected" && t.resets_at !== void 0 && t.resets_at * 1e3 > n) || e.cooldown_until && Date.parse(e.cooldown_until) > n ? "cooling" : e.usable ? "ready" : "unavailable" : "disabled";
 }
 function Hn(e) {
-  return e.last_error.replace(/^authentication_failed: /, "") || "The provider refused the credential.";
+  return e.last_error || "The provider refused the credential.";
 }
 function jn(e) {
   if (!e) return "";

@@ -12,7 +12,7 @@ export function accountState(a: Account, now = Date.now()): AccountState {
 }
 
 export function reconnectReason(account: Account) {
-  return account.last_error.replace(/^authentication_failed: /, '') || 'The provider refused the credential.'
+  return account.last_error || 'The provider refused the credential.'
 }
 
 export function shortTime(value: string): string {

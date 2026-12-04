@@ -8,7 +8,7 @@ class e extends r {
   }
   static get vueConfig() {
     return {
-      ...i(() => import("./admin-mount-CcdYkNcY.js").then((t) => t.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load Autocode settings. Reload the page to try again.", timeout: 3e4 })
+      ...i(() => import("./admin-mount-BVZ_CKc0.js").then((t) => t.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load Autocode settings. Reload the page to try again.", timeout: 3e4 })
     };
   }
 }

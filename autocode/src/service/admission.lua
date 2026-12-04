@@ -87,7 +87,7 @@ local function account(driver: drivers.Driver, account_id: string?, pool: {strin
         local states, state_err = repo.account_states({selected.id})
         if not states then return nil, nil, state_err end
         local state = states[selected.id]
-        local reconnect = credentials.reconnect_reason(state.last_error)
+        local reconnect = state.reconnect_reason
         if reconnect then return nil, nil, credentials.reconnect_error(reconnect) end
         if state.cooldown_until > repo.now() or limits.blocked(state.rate_limits, repo.now()) then return nil, nil, refuse("account " .. selected.label .. " is cooling down") end
         return selected, {selected}, nil
@@ -111,7 +111,7 @@ local function account(driver: drivers.Driver, account_id: string?, pool: {strin
     local now = repo.now()
     for _, candidate in ipairs(candidates) do
         local state = states[candidate.id]
-        local reason = credentials.reconnect_reason(state.last_error)
+        local reason = state.reconnect_reason
         if reason then
             reconnect = reconnect or reason
         elseif state.cooldown_until <= now and not limits.blocked(state.rate_limits, now) then
