@@ -11,11 +11,15 @@ override:
   "kickside.core.jobs:policy:meta.slot_retry.max_delay_ms": 1000
   "chestor.autocode:runtime_config:meta.workspace_roots": "${workspace_roots}"
   "app:fixture_workspace:meta.root": "${fixture_workspace_root}"
+  "app:docker:default_env.DOCKER_HOST": "${fixture_docker_host}"
+  "app:docker:default_env.DOCKER_BUILDKIT": "${fixture_docker_buildkit}"
   "app:db:file": "${sqlite_path}"
   "app:gateway:addr": ":${http_port}"
 vars:
   workspace_roots: /
   fixture_workspace_root: ""
+  fixture_docker_host: ""
+  fixture_docker_buildkit: ""
   sqlite_path: ./.wippy/autocode-test.db
   http_port: 19347
   pg_host: 127.0.0.1
