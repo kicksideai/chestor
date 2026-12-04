@@ -1,6 +1,13 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Changelog
 
+## [0.1.29](https://github.com/kicksideai/chestor/compare/autocode-v0.1.28...autocode-v0.1.29) (2026-12-04)
+
+
+### Bug Fixes
+
+* **autocode:** settle failed runs in the worker ([#114](https://github.com/kicksideai/chestor/issues/114)) ([7165293](https://github.com/kicksideai/chestor/commit/71652930ad1d022d395419778d28ea810af71d8b))
+
 ## [0.1.28](https://github.com/kicksideai/chestor/compare/autocode-v0.1.27...autocode-v0.1.28) (2026-12-04)
 
 
