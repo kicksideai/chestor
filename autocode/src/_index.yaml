@@ -267,6 +267,8 @@ entries:
     targets:
       - entry: chestor.autocode.migrations:01_create_tables
         path: .meta.target_db
+      - entry: chestor.autocode.migrations:02_add_run_verdict
+        path: .meta.target_db
       - entry: chestor.autocode.persist:db_config
         path: .meta.db_id
       - entry: chestor.autocode.security.workers:store

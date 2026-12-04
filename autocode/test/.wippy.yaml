@@ -22,6 +22,10 @@ vars:
   pg_username: kickside
   pg_password: kickside
 profiles:
+  verdict_migration:
+    override:
+      "chestor.autocode.migrations:02_add_run_verdict:meta.type": autocode.test.migration
+      "app:verdict_migration_test:meta.type": test
   postgres:
     override:
       "app:db:kind": db.sql.postgres
