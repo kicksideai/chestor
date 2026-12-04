@@ -1,6 +1,13 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Changelog
 
+## [0.1.30](https://github.com/kicksideai/chestor/compare/autocode-v0.1.29...autocode-v0.1.30) (2026-12-04)
+
+
+### Bug Fixes
+
+* **autocode:** support Claude setup tokens and account reconnection ([#117](https://github.com/kicksideai/chestor/issues/117)) ([40e3b96](https://github.com/kicksideai/chestor/commit/40e3b967e742120d4d7f8f2a224201ea9e6ac1a9))
+
 ## [0.1.29](https://github.com/kicksideai/chestor/compare/autocode-v0.1.28...autocode-v0.1.29) (2026-12-04)
 
 
