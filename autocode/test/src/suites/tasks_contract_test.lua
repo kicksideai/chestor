@@ -149,7 +149,7 @@ local function cases()
             local health = require("account_health")
             local intent = health.capture({outcome = "failed", error = {
                 code = "authentication_failed", message = "OAuth session expired", retryable = false,
-            }}, nil, require("redact").new("fake-revoked-claude-token"))
+            }}, nil, require("redact").new("fake-revoked-claude-token"), nil, health.timestamp())
             test.is_nil(health.apply(run, intent))
             test.eq(repo.account_states({account_id})[account_id].last_error, "authentication_failed: OAuth session expired", "the worker stores the authentication refusal")
             test.is_nil(repo.settle_account(account_id, "", ""))
@@ -178,6 +178,14 @@ local function cases()
             test.eq(reservation_err:details().code, "autocode.account_reconnect_required")
             local updated = call(user, "update_account", {id = account_id, secret = "fake-fresh-claude-token"}, "chestor.autocode:accounts")
             test.is_nil(updated.health_error)
+            local db = sql.get("app:db")
+            local rows, read_err = db:query("SELECT settled_at FROM chestor_autocode_account_state WHERE account_id = $1", {account_id})
+            db:release()
+            test.is_nil(read_err)
+            local settled_at = rows[1].settled_at
+            test.not_nil((settled_at:match("%.%d%d%d%d%d%d%d%d%dZ$")))
+            -- A run admitted at the start of the same second still holds the old credential.
+            intent.credential_started_at = settled_at:sub(1, 19) .. ".000000000Z"
             test.is_nil(health.apply(run, intent))
             page = call(user, "list_accounts", {})
             found = nil

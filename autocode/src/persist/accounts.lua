@@ -65,25 +65,25 @@ end
 
 -- Authentication refusals stay in last_error until the owner replaces the credential.
 function repo.settle_account(account_id: string, refusal: string, cooldown_until: string, started_at: string?): error?
-    local now = db.now()
+    local settled_at = credentials.health_timestamp()
     if credentials.reconnect_reason(refusal) then
         local _, err = execute([[UPDATE chestor_autocode_account_state
             SET cooldown_until = '', last_error = $1, settled_at = $2
-            WHERE account_id = $3 AND settled_at <= $4]], {refusal, now, account_id, started_at or now})
+            WHERE account_id = $3 AND settled_at < $4]], {refusal, settled_at, account_id, started_at or settled_at})
         return err
     end
     local _, err = execute([[UPDATE chestor_autocode_account_state
         SET cooldown_until = $1, last_error = $2, settled_at = $3
-        WHERE account_id = $4 AND ((settled_at <= $5 AND ($2 <> '' OR cooldown_until <= $3)) OR $1 > cooldown_until)
-        AND substr(last_error, 1, length($6)) <> $6]],
-        {cooldown_until, refusal, now, account_id, started_at or now, credentials.AUTH_REFUSAL_PREFIX})
+        WHERE account_id = $4 AND ((settled_at <= $5 AND ($2 <> '' OR cooldown_until <= $6)) OR $1 > cooldown_until)
+        AND substr(last_error, 1, length($7)) <> $7]],
+        {cooldown_until, refusal, settled_at, account_id, started_at or settled_at, db.now(), credentials.AUTH_REFUSAL_PREFIX})
     return err
 end
 
 function repo.record_account_error(account_id: string, message: string): error?
     local _, err = execute([[UPDATE chestor_autocode_account_state SET last_error = $1, settled_at = $2
         WHERE account_id = $3 AND substr(last_error, 1, length($4)) <> $4]],
-        {message, db.now(), account_id, credentials.AUTH_REFUSAL_PREFIX})
+        {message, credentials.health_timestamp(), account_id, credentials.AUTH_REFUSAL_PREFIX})
     return err
 end
 
@@ -92,7 +92,7 @@ function repo.clear_cooldown(account_id: string, credential_changed: boolean?): 
     local _, err = execute([[UPDATE chestor_autocode_account_state SET cooldown_until = '', last_error = '',
         settled_at = CASE WHEN $1 = 1 THEN $2 ELSE settled_at END
         WHERE account_id = $3 AND ($1 = 1 OR substr(last_error, 1, length($4)) <> $4)]],
-        {credential_changed and 1 or 0, db.now(), account_id, credentials.AUTH_REFUSAL_PREFIX})
+        {credential_changed and 1 or 0, credentials.health_timestamp(), account_id, credentials.AUTH_REFUSAL_PREFIX})
     return err
 end
 

@@ -169,7 +169,7 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
         local reset_err = repo.record_run_wait(run_id, run.error, run.error_native)
         if reset_err then return failure("run gateway reset", errors.UNAVAILABLE, reset_err) end
     end
-    local credential_started_at = repo.now()
+    local credential_started_at = account_health.timestamp()
     local prepared, owner, prepare_err = prepare(run)
     if not prepared or not owner then
         if prepare_err and not job_outcome.terminal(prepare_err) then

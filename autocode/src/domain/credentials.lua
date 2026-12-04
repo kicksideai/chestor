@@ -4,6 +4,7 @@
 -- import, the catalog and the runner all read the same choices.
 local drivers = require("drivers")
 local json = require("json")
+local time = require("time")
 
 -- A login file goes to `file` under HOME with the files it initializes beside
 -- it; a key or token goes to `variable`. A subscription credential is a
@@ -16,6 +17,10 @@ local M = {}
 M.MAX_BYTES = 65536
 M.AUTH_REFUSAL_CODE = "authentication_failed"
 M.AUTH_REFUSAL_PREFIX = M.AUTH_REFUSAL_CODE .. ": "
+
+function M.health_timestamp(): string
+    return time.now():utc():format("2006-01-02T15:04:05.000000000Z")
+end
 
 function M.reconnect_reason(last_error: string): string?
     if last_error:sub(1, #M.AUTH_REFUSAL_PREFIX) == M.AUTH_REFUSAL_PREFIX then

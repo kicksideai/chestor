@@ -21,8 +21,7 @@ entries:
     meta:
       comment: The credential choices a driver offers an account - its login files and key variables.
     source: file://credentials.lua
-    modules:
-      - json
+    modules: [json, time]
     imports:
       drivers: bee.drivers:drivers
 

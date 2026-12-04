@@ -68,4 +68,4 @@ local function apply(run: repo.Run, raw: unknown): error?
         if health_err then return health_err end
     end
 end
-return {capture = capture, apply = apply}
+return {capture = capture, apply = apply, timestamp = credentials.health_timestamp}

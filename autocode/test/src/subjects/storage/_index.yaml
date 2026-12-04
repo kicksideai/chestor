@@ -127,6 +127,7 @@ entries:
     modules: [time]
     imports:
       database: app:account_query_stub
+      credentials: chestor.autocode.domain:credentials
 
   - name: gateway_run_subject
     kind: library.lua
