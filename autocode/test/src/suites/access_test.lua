@@ -197,7 +197,7 @@ local function cases()
             local member = track(identity.member())
             local foreign = "autocode-foreign:" .. require("uuid").v7()
             references[#references + 1] = foreign
-            local code, tag_err = require("docker").run({"build", "-t", foreign, "-"}, {stdin = "FROM debian:bookworm-slim\n"})
+            local code, tag_err = require("docker").run({"build", "-t", foreign, "-"}, {stdin = "FROM scratch\nLABEL org.kickside.autocode.fixture=foreign-image\n"})
             test.is_nil(tag_err); test.eq(code, 0)
             local id = identity.call(member, "app:fixture_register", "image", {title = "owned", ref = "unbuilt:own", home = "/opt/agent"}, {})
             local deleted, delete_err = identity.call(member, "app:fixture_delete_component", {id = id, options = {remove_ref = foreign}})

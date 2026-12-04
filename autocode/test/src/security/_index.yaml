@@ -139,6 +139,13 @@ entries:
       actions: registry.get
       effect: allow
 
+  - name: fixture_workspace_read
+    kind: security.policy
+    policy:
+      resources: [app:fixture_workspace]
+      actions: [registry.get]
+      effect: allow
+
   - name: fixture_commands
     kind: security.policy
     policy:

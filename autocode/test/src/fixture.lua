@@ -9,9 +9,31 @@ local retention = require("retention")
 
 local function directory(name: string, remove: boolean?): (string?, error?)
     if not name:match("^[%w_-]+$") then return nil, errors.new({kind = errors.INVALID, message = "invalid fixture name"}) end
-    local cwd, read_err = host.run({"pwd"})
-    if not cwd then return nil, read_err end
-    local path = cwd .. "/.wippy/workspaces/" .. name
+    local config, config_err = require("registry").get("app:fixture_workspace")
+    if not config then return nil, config_err end
+    local root = config.meta and config.meta.root
+    if type(root) ~= "string" then
+        return nil, errors.new({kind = errors.INVALID, message = "fixture workspace root must be a string"})
+    end
+    if root == "" then
+        local cwd, read_err = host.run({"pwd"})
+        if not cwd then return nil, read_err end
+        root = cwd .. "/.wippy/workspaces"
+    else
+        root = root:gsub("/+$", "")
+        if root == "" or root:sub(1, 1) ~= "/" or root:find("//", 1, true)
+            or root:find("[,=\n\r%z]") then
+            return nil, errors.new({kind = errors.INVALID, message = "fixture workspace root must be a clean absolute directory"})
+        end
+        for segment in root:gmatch("[^/]+") do
+            if segment == "." or segment == ".." then
+                return nil, errors.new({kind = errors.INVALID, message = "fixture workspace root must be a clean absolute directory"})
+            end
+        end
+        local _, root_err = host.run({"test", "-d", root})
+        if root_err then return nil, root_err end
+    end
+    local path = root .. "/" .. name
     local _, make_err = host.run(remove and {"rm", "-rf", "--", path} or {"mkdir", "-p", "--", path})
     if make_err then return nil, make_err end
     return path, nil

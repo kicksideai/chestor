@@ -305,8 +305,13 @@ entries:
     imports:
       execution_identity: kickside.execution:execution_identity
 
+  - name: fixture_workspace
+    kind: registry.entry
+    meta: {root: ""}
+
   - name: fixture_directory
     kind: function.lua
+    modules: [registry]
     source: file://../fixture.lua
     method: directory
     imports:
@@ -317,7 +322,7 @@ entries:
       runs: chestor.autocode.service:runs
       repo: chestor.autocode.persist:repo
     security:
-      policies: [app:fixture_commands]
+      policies: [app:fixture_commands, app:fixture_workspace_read]
 
   - name: gateway_privileged_echo
     kind: function.lua
