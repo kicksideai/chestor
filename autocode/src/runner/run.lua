@@ -177,7 +177,7 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
     end
     local timeout_seconds = math.floor(run.timeout_ms / 1000)
     local script, script_err = container.script(prepared.kind, secret, prepared.image.home, prepared.workdir,
-        run.repo_url, prepared.launch, timeout_seconds, run.repo_ref, nil, report_outcome)
+        run.repo_url, prepared.launch, timeout_seconds, run.repo_ref, nil, report_outcome and prepared.agent == "codex")
     if not script then return fail(tostring(script_err), script_err) end
     if prepared.gateway_token then script.env.AUTOCODE_GATEWAY_TOKEN = prepared.gateway_token end
     local box = run_io.build(run_id, prepared, script.env)
@@ -249,7 +249,7 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
     local fault = terminal and terminal.error
     local answer = records.result(folder, terminal)
     if report_outcome and terminal then
-        local declared, summary = verdict.read(terminal.answer)
+        local declared, summary = verdict.read(prepared.agent, terminal.answer, terminal.structured_output)
         if declared then
             task_verdict = {outcome = declared.outcome, reason = redact.apply(redactor, declared.reason)}
         end

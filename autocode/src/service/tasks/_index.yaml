@@ -22,6 +22,7 @@ entries:
     accounts: chestor.autocode.service:accounts
     endpoint_url: chestor.autocode.domain:endpoint
     resource_dto: chestor.autocode.service:resource_dto
+    verdict: chestor.autocode.domain:verdict
 
 - name: list_accounts
   kind: function.lua

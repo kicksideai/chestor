@@ -41,6 +41,17 @@ local RUN_COLUMNS = [[workflow_delivered, account_health, tools, gateway, id, ow
     flow_signal_id, account_pool, endpoint, resolved, options, unattended, repo_url, prompt, timeout_ms, status, result, verdict, error, usage, cancel_requested,
     created_at, started_at, finished_at, pending_status, job_id, dispatch_state]]
 
+local function run_verdict(row: Columns): Verdict?
+    local stored = object(row, "verdict")
+    if next(stored) == nil then return nil end
+    local outcome, reason = stored.outcome, stored.reason
+    if (outcome == "passed" or outcome == "failed") and type(reason) == "string" then
+        return {outcome = outcome, reason = reason}
+    end
+    mismatch(row, "verdict", "a task verdict")
+    return nil
+end
+
 local function run(row: Columns): Run
     local status = text(row, "status")
     local dataflow_id = text(row, "flow_dataflow_id")
@@ -67,16 +78,7 @@ local function run(row: Columns): Run
             mismatch(row, "endpoint", "a complete endpoint")
         else endpoint = {protocol = reach.protocol, base_url = reach.base_url, model = reach.model :: string?} end
     end
-    local stored_verdict = object(row, "verdict")
-    local verdict: Verdict? = nil
-    if next(stored_verdict) ~= nil then
-        local outcome, reason = stored_verdict.outcome, stored_verdict.reason
-        if (outcome == "passed" or outcome == "failed") and type(reason) == "string" then
-            verdict = {outcome = outcome, reason = reason}
-        else
-            mismatch(row, "verdict", "a task verdict")
-        end
-    end
+    local verdict = run_verdict(row)
     local message, native, error_err = job_outcome.read_error(text(row, "error"))
     if error_err then row.problem = error_err end
     return {workflow_delivered = int(row, "workflow_delivered"), error_native = native, account_health = object(row, "account_health"), account_endpoint = reach.account_endpoint == true, tools = next(tools) and tools or nil, gateway = next(gateway) and gateway or nil, account_pool = pool,
@@ -91,12 +93,13 @@ local function run(row: Columns): Run
         started_at = text(row, "started_at"), finished_at = text(row, "finished_at"), dispatch_state = text(row, "dispatch_state")}
 end
 
+type TaskOutcome = "passed" | "failed"
 type RunSummary = {id: string, agent: string, account_id: string, image_id: string, workspace_id: string?,
-    status: RunStatus, workflow: boolean, cancel_requested: boolean, created_at: string, started_at: string, finished_at: string,
+    status: RunStatus, outcome: TaskOutcome?, workflow: boolean, cancel_requested: boolean, created_at: string, started_at: string, finished_at: string,
     prompt_summary: string, usage: Object}
 function repo.run_summaries(owner_user_id: string, limit: integer, before: string, before_id: string): ({RunSummary}?, error?)
     local rows, err = query([[SELECT id, agent, account_id, image_id, workspace_id, status, flow_dataflow_id,
-        cancel_requested, created_at, started_at, finished_at, usage, SUBSTR(prompt, 1, 300) AS prompt_summary
+        cancel_requested, created_at, started_at, finished_at, verdict, usage, SUBSTR(prompt, 1, 300) AS prompt_summary
         FROM chestor_autocode_runs WHERE owner_id = $1
         AND ($2 = '' OR created_at < $2 OR (created_at = $2 AND id < $3))
         ORDER BY created_at DESC, id DESC LIMIT $4]], {owner_user_id, before, before_id, limit})
@@ -106,10 +109,12 @@ function repo.run_summaries(owner_user_id: string, limit: integer, before: strin
             mismatch(row, "status", "a run status")
             status = "failed"
         end
+        local finished_at = text(row, "finished_at")
+        local verdict = finished_at ~= "" and run_verdict(row) or nil
         return {id = text(row, "id"), agent = text(row, "agent"), account_id = text(row, "account_id"), image_id = text(row, "image_id"),
-            workspace_id = optional(row, "workspace_id"), status = status, workflow = text(row, "flow_dataflow_id") ~= "",
+            workspace_id = optional(row, "workspace_id"), status = status, outcome = verdict and verdict.outcome, workflow = text(row, "flow_dataflow_id") ~= "",
             cancel_requested = flag(row, "cancel_requested"), created_at = text(row, "created_at"), started_at = text(row, "started_at"),
-            finished_at = text(row, "finished_at"), prompt_summary = text(row, "prompt_summary"), usage = object(row, "usage")}
+            finished_at = finished_at, prompt_summary = text(row, "prompt_summary"), usage = object(row, "usage")}
     end)
 end
 

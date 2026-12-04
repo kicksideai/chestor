@@ -297,12 +297,13 @@ answer on a new segment can therefore leave an older completed answer selected
 when the terminal carries no answer. The codec must preserve the initial
 `complete` and emit its continuation pieces as `append`.
 
-Set `options.report_outcome` to `true` for Codex to request a task verdict.
-Codex uses its final-response schema to declare `passed` or `failed` and give a
-one-line reason. The run page shows the verdict alongside the session status,
-or shows **no verdict** when the agent supplies no valid declaration. The run
-detail API includes `outcome` and `outcome_reason` for a declared verdict, and
-the task Block includes `outcome` so a workflow can branch on it.
+Set `options.report_outcome` to `true` to request a task verdict from Claude Code
+or Codex. The agent uses its structured final response to declare `passed` or
+`failed` and give a one-line reason. The run page labels the session status and
+task outcome and shows the reason below the outcome. An opted-in run shows
+**no verdict** when the driver supplies no valid declaration. A declared verdict
+appears in the task list, the run APIs expose `outcome`, and run detail includes
+`outcome_reason`. The task Block exposes `outcome` so a workflow can branch on it.
 
 Run usage preserves reported `input_tokens`, `output_tokens`, `cached_tokens`
 (cache reads), `cache_write_tokens`, `reasoning_tokens`, `cost_usd`,

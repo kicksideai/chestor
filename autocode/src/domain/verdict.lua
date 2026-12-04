@@ -19,29 +19,43 @@ M.schema = [[{
     "additionalProperties": false
 }]]
 
+local schema_options = {codex = "output_schema", claude = "json_schema"}
+
+function M.supports(agent: string): boolean
+    return schema_options[agent] ~= nil
+end
+
 function M.launch_options(agent: string, home: string, options: Object): (Object?, error?)
     local requested = options.report_outcome
     if requested == nil then return options, nil end
     if type(requested) ~= "boolean" then
         return nil, errors.new({kind = errors.INVALID, message = "report_outcome must be a boolean"})
     end
-    if requested and agent ~= "codex" then
-        return nil, errors.new({kind = errors.INVALID, message = "report_outcome is available for Codex tasks"})
-    end
-    if requested and options.output_schema ~= nil then
-        return nil, errors.new({kind = errors.INVALID, message = "report_outcome uses its own Codex output schema"})
+    local schema_option = schema_options[agent]
+    if requested and schema_option and options[schema_option] ~= nil then
+        return nil, errors.new({kind = errors.INVALID, message = "report_outcome supplies " .. schema_option})
     end
     local launch: Object = {}
     for key, value in pairs(options) do
         if key ~= "report_outcome" then launch[key] = value end
     end
-    if requested then launch.output_schema = home .. "/" .. M.file end
+    if requested and agent == "codex" then
+        launch.output_schema = home .. "/" .. M.file
+    elseif requested and agent == "claude" then
+        local schema, err = json.decode(M.schema)
+        if err then return nil, err end
+        launch.json_schema = schema
+    end
     return launch, nil
 end
 
-function M.read(answer: string?): (Verdict?, string?)
-    if not answer then return nil, nil end
-    local data = json.decode(answer)
+function M.read(agent: string, answer: string?, structured_output: unknown): (Verdict?, string?)
+    local data: unknown = nil
+    if agent == "claude" then
+        data = structured_output
+    elseif agent == "codex" and answer then
+        data = json.decode(answer)
+    end
     if type(data) ~= "table" or type(data.answer) ~= "string" then return nil, nil end
     local outcome, reason = data.outcome, data.reason
     if (outcome == "passed" or outcome == "failed") and type(reason) == "string"

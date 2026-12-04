@@ -119,7 +119,12 @@ function accountLabel(id: string) { return accounts.value.find((a) => a.id === i
       <li v-for="r in filtered" :key="r.id" class="ac-run">
         <button type="button" class="ac-run-main kx-focus-halo" @click="emit('open', r.id)">
           <span class="ac-run-copy">
-            <span class="ac-run-title-row"><span class="ac-run-title">{{ r.prompt_summary.split('\n')[0] }}</span><span class="kx-tag-sm ac-tone" :class="r.status">{{ r.status }}</span><span v-if="r.workflow" class="kx-tag-sm ac-tone">Workflow</span></span>
+            <span class="ac-run-title-row">
+              <span class="ac-run-title">{{ r.prompt_summary.split('\n')[0] }}</span>
+              <span class="kx-tag-sm ac-tone" :class="r.status">Session {{ r.status }}</span>
+              <span v-if="r.outcome" class="kx-tag-sm ac-tone" :class="r.outcome">Outcome: {{ r.outcome }}</span>
+              <span v-if="r.workflow" class="kx-tag-sm ac-tone">Workflow</span>
+            </span>
             <span class="ac-run-meta"><span><Icon :icon="agentIcon(r.agent, catalog.agents)" />{{ agentTitle(r.agent) }}</span><span>{{ accountLabel(r.account_id) }}</span><span>{{ imageLabel(r.image_id) }}</span><span :title="shortTime(r.started_at || r.created_at)">{{ relativeTime(r.started_at || r.created_at, now) }}</span><span v-if="r.started_at">{{ duration(r, now) }} {{ r.status === 'running' ? 'elapsed' : 'duration' }}</span></span>
           </span>
           <Icon icon="tabler:chevron-right" class="ac-run-chevron ac-muted" />

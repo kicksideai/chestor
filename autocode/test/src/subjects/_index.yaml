@@ -241,6 +241,7 @@ entries:
       resources: app:stub_resources
       drivers: app:stub_drivers
       credentials: chestor.autocode.domain:credentials
+      verdict: chestor.autocode.domain:verdict
       runs: app:stub_runs
       repo: app:stub_repo
       accounts: chestor.autocode.service:accounts

@@ -2737,7 +2737,7 @@ const _t = b({ kind: d(), message: d(), retryable: x().optional(), details: se.o
   created_at: d(),
   started_at: d(),
   finished_at: d()
-}), It = Pe.pick({ id: !0, agent: !0, account_id: !0, image_id: !0, workspace_id: !0, status: !0, workflow: !0, cancel_requested: !0, created_at: !0, started_at: !0, finished_at: !0 }).extend({ prompt_summary: d(), usage: $e.optional() }), Tt = b({ seq: w().int(), kind: q(["assistant", "reasoning", "tool", "tool_call", "hook", "tool_result", "tool_error", "system", "error", "log"]), text: d(), created_at: d() }), jt = b({ run: Pe, events: N(Tt), more: x(), next_seq: w().int().nonnegative() });
+}), It = Pe.pick({ id: !0, agent: !0, account_id: !0, image_id: !0, workspace_id: !0, status: !0, outcome: !0, workflow: !0, cancel_requested: !0, created_at: !0, started_at: !0, finished_at: !0 }).extend({ prompt_summary: d(), usage: $e.optional() }), Tt = b({ seq: w().int(), kind: q(["assistant", "reasoning", "tool", "tool_call", "hook", "tool_result", "tool_error", "system", "error", "log"]), text: d(), created_at: d() }), jt = b({ run: Pe, events: N(Tt), more: x(), next_seq: w().int().nonnegative() });
 export {
   yt as a,
   kt as b,

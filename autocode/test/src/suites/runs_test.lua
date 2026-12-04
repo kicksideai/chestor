@@ -176,7 +176,7 @@ USER node
             local_images = {}
         end)
 
-        test.it("projects only declared Codex task outcomes independently of status", function()
+        test.it("projects only declared task outcomes independently of session status", function()
             local admin = track(identity.admin())
             local ref = "autocode-outcomes:" .. admin.id
             local_images[#local_images + 1] = ref
@@ -204,11 +204,30 @@ RUN printf '%s\n' \
     'console.log(JSON.stringify({type: "item.completed", item: {id: "answer", type: "agent_message", text}}));' \
     'console.log(JSON.stringify({type: "turn.completed"}));' \
     > /usr/local/bin/codex && chmod +x /usr/local/bin/codex
+RUN printf '%s\n' \
+    '#!/usr/bin/env node' \
+    'const fs = require("node:fs");' \
+    'if (process.argv.includes("--version")) {' \
+    '    console.log("2.1.296 (Claude Code)");' \
+    '    process.exit(0);' \
+    '}' \
+    'if (process.argv.includes("--help")) {' \
+    '    console.log("--json-schema");' \
+    '    process.exit(0);' \
+    '}' \
+    'const prompt = (fs.readFileSync(0, "utf8") || process.argv.at(-1)).split("\n")[0];' \
+    'const flag = process.argv.indexOf("--json-schema");' \
+    'if (prompt === "unrequested" ? flag !== -1 : flag < 0) process.exit(10);' \
+    'if (flag !== -1 && !JSON.parse(process.argv[flag + 1]).properties.outcome.enum.includes("failed")) process.exit(11);' \
+    'const declaration = {outcome: prompt === "passed" ? "passed" : "failed", reason: "Checked the task.", answer: "Task summary."};' \
+    'console.log(JSON.stringify({type: "result", subtype: "success", result: JSON.stringify(declaration),' \
+    '    structured_output: prompt === "missing" ? undefined : declaration}));' \
+    > /usr/local/bin/claude && chmod +x /usr/local/bin/claude
 ]=], on_line = function(line) lines[#lines + 1] = line end})
             test.is_nil(build_err)
             test.eq(code, 0, table.concat(lines, "\n"))
 
-            local image = identity.request(admin, "POST", "/autocode/images", {ref = ref, home = "/opt/agent", network = "none", agents = {"codex"}})
+            local image = identity.request(admin, "POST", "/autocode/images", {ref = ref, home = "/opt/agent", network = "none", agents = {"codex", "claude"}})
             test.eq(image.status, 201, image.body)
             local image_id = image.json.id
             local deadline = time.now():add("180s")
@@ -231,24 +250,35 @@ RUN printf '%s\n' \
                 end
             end
 
-            local account = identity.request(admin, "POST", "/autocode/accounts",
-                {agent = "codex", credential_kind = "env:CODEX_API_KEY", label = "Outcome fixture", secret = "fixture-key"})
-            test.eq(account.status, 201, account.body)
-            for _, case in ipairs({{prompt = "failed", outcome = "failed"}, {prompt = "passed", outcome = "passed"},
-                {prompt = "missing"}, {prompt = "unrequested"}}) do
-                local submitted = identity.request(admin, "POST", "/autocode/runs", {
-                    agent = "codex", image_id = image_id, account_id = account.json.id, prompt = case.prompt,
-                    options = case.prompt ~= "unrequested" and {report_outcome = true} or nil,
+            for _, driver in ipairs({{id = "codex", credential = "env:CODEX_API_KEY", secret = "fixture-key"},
+                {id = "claude", credential = "env:CLAUDE_CODE_OAUTH_TOKEN", secret = SECRET}}) do
+                local account = identity.request(admin, "POST", "/autocode/accounts", {
+                    agent = driver.id, credential_kind = driver.credential, label = "Outcome fixture", secret = driver.secret,
                 })
-                test.eq(submitted.status, 201, submitted.body)
-                local run = settled(admin, submitted.json.run_id).json.run
-                test.eq(run.status, "succeeded", run.error)
-                test.eq(run.outcome, case.outcome)
-                test.eq(run.outcome_reason, case.outcome and "Checked the task." or nil)
-                if case.outcome then test.eq(run.result, "Task summary.") end
+                test.eq(account.status, 201, account.body)
+                for _, case in ipairs({{prompt = "failed", outcome = "failed"}, {prompt = "passed", outcome = "passed"},
+                    {prompt = "missing"}, {prompt = "unrequested"}}) do
+                    local submitted = identity.request(admin, "POST", "/autocode/runs", {
+                        agent = driver.id, image_id = image_id, account_id = account.json.id, prompt = case.prompt,
+                        options = case.prompt ~= "unrequested" and {report_outcome = true} or nil,
+                    })
+                    test.eq(submitted.status, 201, submitted.body)
+                    local id = submitted.json.run_id
+                    local run = settled(admin, id).json.run
+                    test.eq(run.status, "succeeded", run.error)
+                    test.eq(run.outcome, case.outcome)
+                    test.eq(run.outcome_reason, case.outcome and "Checked the task." or nil)
+                    if case.outcome then test.eq(run.result, "Task summary.") end
+
+                    local listed = identity.request(admin, "GET", "/autocode/runs")
+                    test.eq(listed.status, 200, listed.body)
+                    local summary
+                    for _, row in ipairs(listed.json.runs) do if row.id == id then summary = row end end
+                    test.not_nil(summary, listed.body)
+                    test.eq(summary.outcome, case.outcome)
+                end
+                test.eq(available[driver.id], "boolean")
             end
-            test.eq(available.codex, "boolean")
-            test.is_nil(available.claude)
             local removed = identity.request(admin, "DELETE", "/autocode/images/" .. image_id .. "?remove=1")
             test.eq(removed.status, 200, removed.body)
             local_images = {}

@@ -38,7 +38,7 @@ export const runStatus = z.enum(['queued', 'running', 'succeeded', 'failed', 'ca
 export const run = z.object({
   owner_user_id: z.string(), endpoint: endpoint.optional(), id: z.string(), agent: z.string(), account_id: z.string(), image_id: z.string(), workspace_id: z.string().optional(), options: values, unattended: z.boolean(), repo_url: z.string(), prompt: z.string(), status: runStatus, outcome: z.enum(['passed', 'failed']).optional(), outcome_reason: z.string().optional(), result: z.string(), error: z.string(), error_native: nativeError.optional(), usage, cancel_requested: z.boolean(), timeout_ms: z.number(), workflow: z.boolean(), created_at: z.string(), started_at: z.string(), finished_at: z.string(),
 })
-export const runSummary = run.pick({ id: true, agent: true, account_id: true, image_id: true, workspace_id: true, status: true, workflow: true, cancel_requested: true, created_at: true, started_at: true, finished_at: true }).extend({ prompt_summary: z.string(), usage: usage.optional() })
+export const runSummary = run.pick({ id: true, agent: true, account_id: true, image_id: true, workspace_id: true, status: true, outcome: true, workflow: true, cancel_requested: true, created_at: true, started_at: true, finished_at: true }).extend({ prompt_summary: z.string(), usage: usage.optional() })
 export const runEvent = z.object({ seq: z.number().int(), kind: z.enum(['assistant', 'reasoning', 'tool', 'tool_call', 'hook', 'tool_result', 'tool_error', 'system', 'error', 'log']), text: z.string(), created_at: z.string() })
 
 export const runPage = z.object({ run, events: z.array(runEvent), more: z.boolean(), next_seq: z.number().int().nonnegative() })

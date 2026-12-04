@@ -165,8 +165,8 @@ p.ac-hint { margin: 0; }
 .ac-detail-page { padding-top: 24px; }
 .ac-detail-back { margin-bottom: 20px; }
 .ac-detail { min-width: 0; gap: 20px; }
-.ac-detail-badges { display: flex; flex-wrap: wrap; gap: 6px; }
-.ac-outcome-reason { margin: 0; }
+.ac-detail-badges { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; }
+.ac-outcome-reason { margin: 4px 0 0; }
 .ac-detail-head { display: flex; flex-direction: column; gap: 8px; }
 .ac-detail-title { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
 .ac-detail-meta { row-gap: 4px; }

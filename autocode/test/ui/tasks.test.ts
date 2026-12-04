@@ -5,6 +5,18 @@ import { flushPromises } from '@vue/test-utils'
 import Tasks from '../../ui/src/app/tasks.vue'
 
 describe('tasks', () => {
+  it('shows a declared outcome alongside the session status in the task list', async () => {
+    normal()
+    mocks.get.mockImplementation(async path => ({ data: { success: true, ...(path.endsWith('/runs')
+      ? { runs: [{ ...summary, status: 'succeeded', outcome: 'failed' }, { ...summary, id: 'no-verdict', status: 'succeeded' }] }
+      : respond(path)) } }))
+    const w = render(Tasks, { query: '' })
+    await flushPromises()
+    const rows = w.findAll('.ac-run')
+    expect(rows[0]?.findAll('.ac-tone').map(badge => badge.text())).toEqual(['Session succeeded', 'Outcome: failed'])
+    expect(rows[1]?.findAll('.ac-tone').map(badge => badge.text())).toEqual(['Session succeeded'])
+  })
+
   it('refreshes an open run list when submission announces a queued run without a worker transition', async () => {
     normal()
     let submitted = false

@@ -44,7 +44,7 @@
         }
       },
       "additionalProperties": true,
-      "description": "Driver options from ListCodingAgents. Codex accepts report_outcome as a boolean opt-in to a task verdict. Task keys override matching profile keys and unattended presets; omitted keys inherit defaults."
+      "description": "Driver options from ListCodingAgents. Use the boolean report_outcome option to request a task verdict from Claude Code or Codex. Task keys override matching profile keys and unattended presets; omitted keys inherit defaults."
     },
     "unattended": {
       "type": "boolean",

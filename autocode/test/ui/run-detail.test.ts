@@ -16,9 +16,9 @@ describe('run detail', () => {
     const w = render(RunDetail, { runId: 'r', accounts: [], images: [], workspaces: [] })
     await flushPromises()
     const badges = w.findAll('.ac-card-head .ac-tone')
-    expect(badges.map(badge => badge.text())).toEqual(['succeeded', label])
+    expect(badges.map(badge => badge.text())).toEqual(['Session succeeded', `Outcome: ${label}`])
     if (outcome) expect(badges[1]?.classes()).toContain(outcome)
-    if (reason) expect(w.get('.ac-outcome-reason').text()).toBe(reason)
+    if (reason) expect(badges[1]?.element.nextElementSibling?.textContent).toBe(reason)
     else expect(w.find('.ac-outcome-reason').exists()).toBe(false)
   })
 

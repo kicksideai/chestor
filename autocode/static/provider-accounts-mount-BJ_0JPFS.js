@@ -1,5 +1,5 @@
 import { P as o } from "./wc-runtime-CvWl7e3g.js";
-import { _ as m } from "./provider-accounts.vue_vue_type_script_setup_true_lang-FGlKyCMI.js";
+import { _ as m } from "./provider-accounts.vue_vue_type_script_setup_true_lang-BS0vfFWM.js";
 const r = {
   rootComponent: m,
   plugins: [o]

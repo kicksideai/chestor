@@ -41,6 +41,13 @@
           "cancel_requested": {
             "type": "boolean"
           },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "failed"
+            ]
+          },
           "created_at": {
             "type": "string"
           },

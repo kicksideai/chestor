@@ -112,7 +112,11 @@ entries:
               type: object
               title: Driver options
               properties:
-                report_outcome: { type: boolean, description: Ask Codex to declare a task verdict. }
+                report_outcome:
+                  {
+                    type: boolean,
+                    description: Ask Claude Code or Codex to declare a task verdict.
+                  }
               additionalProperties: true
             repo_url: { type: string, maxLength: 2000, title: Git repository }
             repo_ref: { type: string, maxLength: 200, title: Repository branch or tag }

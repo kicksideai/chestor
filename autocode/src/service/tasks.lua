@@ -12,6 +12,7 @@ local registry = require("registry")
 local accounts = require("accounts")
 local resource_dto = require("resource_dto")
 local endpoint_url = require("endpoint_url")
+local verdict = require("verdict")
 
 type Object = {[string]: unknown}
 local M = {}
@@ -50,9 +51,9 @@ function M.list_agents(args: unknown): (Object?, error?)
             end
             options[#options + 1] = projected
         end
-        if driver.id == "codex" then
+        if verdict.supports(driver.id) then
             options[#options + 1] = {name = "report_outcome", type = "boolean", label = "Report task outcome", section = "advanced",
-                group = "", order = 0, description = "Ask Codex to declare whether the task met its goal."}
+                group = "", order = 0, description = "Ask the agent to declare whether the task met its goal."}
         end
         agents[#agents + 1] = {id = driver.id, title = driver.title, icon = icons[driver.id] or "tabler:terminal-2", credentials = choices,
             endpoints = values.array(driver.endpoints), capabilities = values.array(driver.capabilities), unattended = driver.unattended and values.object(driver.unattended), options = options}
