@@ -17,6 +17,7 @@ const config = computed<DriverAccountConfig | null>(() => decoded.value.success 
 const configError = computed(() => props.value.config && !decoded.value.success ? 'Account form configuration is invalid.' : '')
 const driver = computed(() => config.value?.driver ?? null)
 const account = computed(() => config.value?.account)
+const canSwitchKind = computed(() => driver.value?.id === 'claude')
 const needsSecret = computed(() => !account.value || kind.value !== account.value.credential_kind)
 
 const kind = ref('')
@@ -115,7 +116,7 @@ async function drop(event: DragEvent) {
   const limit = config.value?.limits?.secret_bytes
   if (limit && file.size > limit) { problem.value = `${file.name} exceeds the ${limit}-byte credential limit.`; return }
   const login = driver.value?.credentials.find(c => c.file && basename(c.file) === file.name)
-  if (account.value && login && login.id !== account.value.credential_kind) {
+  if (account.value && !canSwitchKind.value && login && login.id !== account.value.credential_kind) {
     problem.value = 'A different credential kind requires a new account.'
     return
   }
@@ -132,7 +133,7 @@ async function drop(event: DragEvent) {
   }
 }
 function pasteSecret(event: ClipboardEvent) {
-  if (!config.value?.guided || !event.clipboardData) return
+  if (!event.clipboardData) return
   event.preventDefault()
   secret.value = event.clipboardData.getData('text')
   editSecret()
@@ -145,7 +146,7 @@ function submit() {
   problem.value = ''
   const selectedDriver = driver.value
   const selectedKind = choice.value
-  if (account.value && kind.value !== account.value.credential_kind) {
+  if (account.value && !canSwitchKind.value && kind.value !== account.value.credential_kind) {
     problem.value = 'A different credential kind requires a new account.'
     return
   }
@@ -166,7 +167,7 @@ function submit() {
 
     <label class="da-field">
       <span class="da-lbl">Credential</span>
-      <select :disabled="config?.busy || !!account" v-model="kind" class="da-input kx-focus-halo"><option v-for="c in driver.credentials" :key="c.id" :value="c.id">{{ c.label }}</option></select>
+      <select :disabled="config?.busy || (!!account && !canSwitchKind)" v-model="kind" class="da-input kx-focus-halo"><option v-for="c in driver.credentials" :key="c.id" :value="c.id">{{ c.label }}</option></select>
     </label>
 
     <p v-if="choice?.subscription && !config?.guided" class="da-notice" role="note">
@@ -183,7 +184,7 @@ function submit() {
     </div>
     <label v-if="!dropped" class="da-field">
       <span class="da-lbl">{{ choice?.file ? 'Login file content' : config?.guided ? choice?.label : 'Value' }}<span v-if="account && !needsSecret" class="da-opt"> · leave empty to keep the credential</span></span>
-      <input v-if="config?.guided" :disabled="config.busy" v-model="secret" @paste="pasteSecret" @input="editSecret"
+      <input v-if="config?.guided || (canSwitchKind && kind === 'env:CLAUDE_CODE_OAUTH_TOKEN')" :disabled="config?.busy" v-model="secret" @paste="pasteSecret" @input="editSecret"
         type="password" autocomplete="new-password" spellcheck="false" class="da-input kx-focus-halo" :placeholder="choice?.hint" />
       <textarea v-else :disabled="config?.busy" v-model="secret" @input="editSecret" rows="4" class="da-input da-mono kx-focus-halo" :placeholder="choice?.hint" />
     </label>

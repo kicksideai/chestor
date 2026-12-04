@@ -126,11 +126,19 @@ function M.update_account(args: unknown): (Object?, error?)
     end
     if body.enabled ~= nil then fields.enabled = body.enabled end
     local credential: string? = nil
-    if body.secret ~= nil or body.endpoint ~= nil then
+    if body.secret ~= nil or body.endpoint ~= nil or body.credential_kind ~= nil then
         local driver, driver_err = drivers.get(text(account.meta.agent))
         if not driver then return nil, boundary.native(driver_err) end
-        local kind = credentials.kind(driver, text(account.meta.credential_kind))
-        if not kind then return nil, invalid("account credential kind is no longer supported") end
+        local current_kind = text(account.meta.credential_kind)
+        local kind_id = body.credential_kind == nil and current_kind or (values.text(body.credential_kind, 200) or "")
+        local kind = credentials.kind(driver, kind_id)
+        if not kind then return nil, invalid("select a credential kind for " .. driver.title) end
+        if kind.id ~= current_kind then
+            if driver.id ~= "claude" then return nil, invalid("a different credential kind requires a new account") end
+            if body.secret == nil then return nil, invalid("a new credential is required to change the credential kind") end
+            fields.credential_kind = kind.id
+            fields.subscription = kind.subscription
+        end
         if body.secret ~= nil then
             local checked, secret_err = secret(kind, body.secret)
             if not checked then return nil, secret_err end

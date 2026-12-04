@@ -168,7 +168,7 @@ function docker.run(args, opts)
         return 0
     elseif args[1] == "exec" then
         M.state.stop_signal = channel.new(1)
-        if M.state.on_attach then M.state.on_attach() end
+        if M.state.on_attach then M.state.on_attach(opts.stdin) end
         M.state.attached = true
         M.state.streaming = true
         if M.state.idle_stream then time.sleep(M.state.idle_stream) end

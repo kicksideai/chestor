@@ -1,6 +1,6 @@
-import { ref as k, provide as fn, inject as vn, computed as j, openBlock as a, createElementBlock as i, mergeProps as m, createElementVNode as p, renderSlot as A, createTextVNode as z, toDisplayString as c, resolveComponent as ft, resolveDirective as _t, withDirectives as ht, createBlock as P, resolveDynamicComponent as it, withCtx as L, createCommentVNode as d, normalizeClass as R, defineComponent as q, watch as vt, Fragment as F, createVNode as x, unref as u, onMounted as Rt, nextTick as Dt, onBeforeUnmount as yn, renderList as nt, withKeys as gt, withModifiers as pt, vModelText as Ft, Transition as kn, h as wn, onUnmounted as $n, createSlots as xn } from "vue";
+import { ref as k, provide as vn, inject as fn, computed as j, openBlock as a, createElementBlock as i, mergeProps as m, createElementVNode as h, renderSlot as A, createTextVNode as z, toDisplayString as c, resolveComponent as vt, resolveDirective as Vt, withDirectives as ht, createBlock as P, resolveDynamicComponent as it, withCtx as L, createCommentVNode as d, normalizeClass as R, defineComponent as q, watch as ft, Fragment as E, createVNode as x, unref as u, onMounted as Rt, nextTick as Dt, onBeforeUnmount as yn, renderList as nt, withKeys as gt, withModifiers as pt, vModelText as Et, Transition as kn, h as wn, onUnmounted as $n, createSlots as xn } from "vue";
 import { b as Mt, s as Ut, B as et, c as Kt, d as yt, e as ot, f as U, R as Ht, g as Cn } from "./wc-runtime-CvWl7e3g.js";
-import { c as Wt, s as Gt, a as M, e as rt, f as Ct, b as qt, d as Xt, _ as Sn, g as Et, h as Pn, u as An, l as zn, r as In, p as Bn } from "./Disclosure.vue_vue_type_script_setup_true_lang-BBb3t6fP.js";
+import { c as Wt, s as Gt, a as M, e as rt, f as Ct, b as qt, d as Xt, _ as Sn, g as Ft, h as Pn, u as An, l as zn, r as In, p as Bn } from "./Disclosure.vue_vue_type_script_setup_true_lang-BBb3t6fP.js";
 import { Icon as T } from "@iconify/vue";
 import { loadByTagName as Yt, host as Tn } from "@wippy-fe/proxy";
 import { a as On } from "./driver-account-types-Db5jK_TT.js";
@@ -15,10 +15,10 @@ function xa() {
       e.value = rt(b, "Could not load the agent catalog.");
     }
   }, t);
-  return fn("catalog", n), Mt(o), { catalog: n, error: e, load: o };
+  return vn("catalog", n), Mt(o), { catalog: n, error: e, load: o };
 }
-function Fn() {
-  const t = vn("catalog");
+function En() {
+  const t = fn("catalog");
   if (!t) throw new Error("Autocode catalog provider is missing.");
   return j(() => {
     if (!t.value) throw new Error("Autocode catalog is not loaded.");
@@ -29,8 +29,8 @@ var Zt = {
   name: "SpinnerIcon",
   extends: Ut
 };
-function En(t) {
-  return Vn(t) || Nn(t) || Ln(t) || jn();
+function Fn(t) {
+  return Nn(t) || _n(t) || Ln(t) || jn();
 }
 function jn() {
   throw new TypeError(`Invalid attempt to spread non-iterable instance.
@@ -43,10 +43,10 @@ function Ln(t, n) {
     return e === "Object" && t.constructor && (e = t.constructor.name), e === "Map" || e === "Set" ? Array.from(t) : e === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(e) ? kt(t, n) : void 0;
   }
 }
-function Nn(t) {
+function _n(t) {
   if (typeof Symbol < "u" && t[Symbol.iterator] != null || t["@@iterator"] != null) return Array.from(t);
 }
-function Vn(t) {
+function Nn(t) {
   if (Array.isArray(t)) return kt(t);
 }
 function kt(t, n) {
@@ -54,19 +54,19 @@ function kt(t, n) {
   for (var e = 0, o = Array(n); e < n; e++) o[e] = t[e];
   return o;
 }
-function _n(t, n, e, o, b, r) {
+function Vn(t, n, e, o, b, r) {
   return a(), i("svg", m({
     width: "14",
     height: "14",
     viewBox: "0 0 14 14",
     fill: "none",
     xmlns: "http://www.w3.org/2000/svg"
-  }, t.pti()), En(n[0] || (n[0] = [p("path", {
+  }, t.pti()), Fn(n[0] || (n[0] = [h("path", {
     d: "M6.99701 14C5.85441 13.999 4.72939 13.7186 3.72012 13.1832C2.71084 12.6478 1.84795 11.8737 1.20673 10.9284C0.565504 9.98305 0.165424 8.89526 0.041387 7.75989C-0.0826496 6.62453 0.073125 5.47607 0.495122 4.4147C0.917119 3.35333 1.59252 2.4113 2.46241 1.67077C3.33229 0.930247 4.37024 0.413729 5.4857 0.166275C6.60117 -0.0811796 7.76026 -0.0520535 8.86188 0.251112C9.9635 0.554278 10.9742 1.12227 11.8057 1.90555C11.915 2.01493 11.9764 2.16319 11.9764 2.31778C11.9764 2.47236 11.915 2.62062 11.8057 2.73C11.7521 2.78503 11.688 2.82877 11.6171 2.85864C11.5463 2.8885 11.4702 2.90389 11.3933 2.90389C11.3165 2.90389 11.2404 2.8885 11.1695 2.85864C11.0987 2.82877 11.0346 2.78503 10.9809 2.73C9.9998 1.81273 8.73246 1.26138 7.39226 1.16876C6.05206 1.07615 4.72086 1.44794 3.62279 2.22152C2.52471 2.99511 1.72683 4.12325 1.36345 5.41602C1.00008 6.70879 1.09342 8.08723 1.62775 9.31926C2.16209 10.5513 3.10478 11.5617 4.29713 12.1803C5.48947 12.7989 6.85865 12.988 8.17414 12.7157C9.48963 12.4435 10.6711 11.7264 11.5196 10.6854C12.3681 9.64432 12.8319 8.34282 12.8328 7C12.8328 6.84529 12.8943 6.69692 13.0038 6.58752C13.1132 6.47812 13.2616 6.41667 13.4164 6.41667C13.5712 6.41667 13.7196 6.47812 13.8291 6.58752C13.9385 6.69692 14 6.84529 14 7C14 8.85651 13.2622 10.637 11.9489 11.9497C10.6356 13.2625 8.85432 14 6.99701 14Z",
     fill: "currentColor"
   }, null, -1)])), 16);
 }
-Zt.render = _n;
+Zt.render = Vn;
 var Rn = `
     .p-badge {
         display: inline-flex;
@@ -894,7 +894,7 @@ function lt(t) {
     return n && typeof Symbol == "function" && n.constructor === Symbol && n !== Symbol.prototype ? "symbol" : typeof n;
   }, lt(t);
 }
-function V(t, n, e) {
+function N(t, n, e) {
   return (n = Xn(n)) in t ? Object.defineProperty(t, n, { value: e, enumerable: !0, configurable: !0, writable: !0 }) : t[n] = e, t;
 }
 function Xn(t) {
@@ -914,7 +914,7 @@ function Yn(t, n) {
 var Zn = {
   root: function(n) {
     var e = n.instance, o = n.props;
-    return ["p-button p-component", V(V(V(V(V(V(V(V(V({
+    return ["p-button p-component", N(N(N(N(N(N(N(N(N({
       "p-button-icon-only": e.hasIcon && !o.label && !o.badge,
       "p-button-vertical": (o.iconPos === "top" || o.iconPos === "bottom") && o.label,
       "p-button-loading": o.loading,
@@ -924,7 +924,7 @@ var Zn = {
   loadingIcon: "p-button-loading-icon",
   icon: function(n) {
     var e = n.props;
-    return ["p-button-icon", V({}, "p-button-icon-".concat(e.iconPos), e.label)];
+    return ["p-button-icon", N({}, "p-button-icon-".concat(e.iconPos), e.label)];
   },
   label: "p-button-label"
 }, Jn = et.extend({
@@ -1121,7 +1121,7 @@ var G = {
   }
 }, ee = ["data-p"], oe = ["data-p"];
 function ae(t, n, e, o, b, r) {
-  var C = ft("SpinnerIcon"), w = ft("Badge"), g = _t("ripple");
+  var C = vt("SpinnerIcon"), w = vt("Badge"), p = Vt("ripple");
   return t.asChild ? A(t.$slots, "default", {
     key: 1,
     class: R(t.cx("root")),
@@ -1170,7 +1170,7 @@ function ae(t, n, e, o, b, r) {
       })];
     }),
     _: 3
-  }, 16, ["class", "data-p"])), [[g]]);
+  }, 16, ["class", "data-p"])), [[p]]);
 }
 G.render = ae;
 const re = {
@@ -1191,30 +1191,30 @@ const re = {
     }
     return n({ show: () => {
       o.value = !0;
-    } }), vt(b, async (w) => {
+    } }), ft(b, async (w) => {
       if (w) {
         r.value = "";
         try {
           if (customElements.get("kickside-share") || await Yt("kickside-share", { timeoutMs: 8e3 }), b.value !== w) return;
-          const g = document.createElement("kickside-share");
-          g.setAttribute("config", JSON.stringify({
+          const p = document.createElement("kickside-share");
+          p.setAttribute("config", JSON.stringify({
             resource_id: e.id,
             title: e.title,
             access_url: `/api/v1/component-access/grants/${encodeURIComponent(e.id)}`,
             share_url: `/api/v1/component-access/share/${encodeURIComponent(e.id)}`
-          })), g.style.display = "block", g.addEventListener("close", C), w.appendChild(g);
-        } catch (g) {
-          r.value = rt(g, "Could not open sharing.");
+          })), p.style.display = "block", p.addEventListener("close", C), w.appendChild(p);
+        } catch (p) {
+          r.value = rt(p, "Could not open sharing.");
         }
       }
-    }), (w, g) => (a(), i(F, null, [
+    }), (w, p) => (a(), i(E, null, [
       t.hideButton ? d("", !0) : (a(), i("button", {
         key: 0,
         type: "button",
         class: "ac-icon-btn kx-focus-outline",
         title: "Share",
         "aria-label": "Share",
-        onClick: g[0] || (g[0] = (I) => o.value = !0)
+        onClick: p[0] || (p[0] = (I) => o.value = !0)
       }, [
         x(u(T), { icon: "tabler:share" })
       ])),
@@ -1241,22 +1241,22 @@ const re = {
   setup(t, { emit: n }) {
     const e = t, o = n, b = k(null);
     let r = null;
-    function C(g) {
-      g.preventDefault(), e.busy || o("close");
+    function C(p) {
+      p.preventDefault(), e.busy || o("close");
     }
-    function w(g) {
+    function w(p) {
       const I = b.value;
-      if (!I || g.target !== I) return;
-      const f = I.getBoundingClientRect();
-      (g.clientX < f.left || g.clientX > f.right || g.clientY < f.top || g.clientY > f.bottom) && C(g);
+      if (!I || p.target !== I) return;
+      const v = I.getBoundingClientRect();
+      (p.clientX < v.left || p.clientX > v.right || p.clientY < v.top || p.clientY > v.bottom) && C(p);
     }
     return Rt(async () => {
       await Dt();
-      const g = b.value;
-      !g || g.open || (r = g.getRootNode().activeElement, g.showModal());
+      const p = b.value;
+      !p || p.open || (r = p.getRootNode().activeElement, p.showModal());
     }), yn(() => {
       b.value?.open && b.value.close(), r?.isConnected && r.focus();
-    }), (g, I) => (a(), i("dialog", {
+    }), (p, I) => (a(), i("dialog", {
       ref_key: "dialog",
       ref: b,
       class: R(["ac-dialog", { "ac-dialog-wide": t.wide }]),
@@ -1264,17 +1264,17 @@ const re = {
       "aria-modal": "true",
       "aria-busy": t.busy || void 0,
       onCancel: C,
-      onClose: I[1] || (I[1] = (f) => !t.busy && o("close")),
+      onClose: I[1] || (I[1] = (v) => !t.busy && o("close")),
       onClick: w
     }, [
-      p("header", le, [
+      h("header", le, [
         t.icon ? (a(), i("span", de, [
           x(u(T), {
             icon: t.icon,
             "aria-hidden": "true"
           }, null, 8, ["icon"])
         ])) : d("", !0),
-        p("h2", {
+        h("h2", {
           class: R({ "kx-modal-head-title": t.icon })
         }, c(t.title), 3),
         x(u(G), {
@@ -1284,7 +1284,7 @@ const re = {
           severity: "secondary",
           "aria-label": "Close dialog",
           disabled: t.busy,
-          onClick: I[0] || (I[0] = (f) => o("close"))
+          onClick: I[0] || (I[0] = (v) => o("close"))
         }, {
           default: L(() => [
             x(u(T), {
@@ -1295,8 +1295,8 @@ const re = {
           _: 1
         }, 8, ["disabled"])
       ]),
-      p("div", ce, [
-        A(g.$slots, "default")
+      h("div", ce, [
+        A(p.$slots, "default")
       ])
     ], 42, se));
   }
@@ -1330,20 +1330,20 @@ function wt(t, n) {
   for (var e = 0, o = Array(n); e < n; e++) o[e] = t[e];
   return o;
 }
-function fe(t, n, e, o, b, r) {
+function ve(t, n, e, o, b, r) {
   return a(), i("svg", m({
     width: "14",
     height: "14",
     viewBox: "0 0 14 14",
     fill: "none",
     xmlns: "http://www.w3.org/2000/svg"
-  }, t.pti()), be(n[0] || (n[0] = [p("path", {
+  }, t.pti()), be(n[0] || (n[0] = [h("path", {
     d: "M8.01186 7.00933L12.27 2.75116C12.341 2.68501 12.398 2.60524 12.4375 2.51661C12.4769 2.42798 12.4982 2.3323 12.4999 2.23529C12.5016 2.13827 12.4838 2.0419 12.4474 1.95194C12.4111 1.86197 12.357 1.78024 12.2884 1.71163C12.2198 1.64302 12.138 1.58893 12.0481 1.55259C11.9581 1.51625 11.8617 1.4984 11.7647 1.50011C11.6677 1.50182 11.572 1.52306 11.4834 1.56255C11.3948 1.60204 11.315 1.65898 11.2488 1.72997L6.99067 5.98814L2.7325 1.72997C2.59553 1.60234 2.41437 1.53286 2.22718 1.53616C2.03999 1.53946 1.8614 1.61529 1.72901 1.74767C1.59663 1.88006 1.5208 2.05865 1.5175 2.24584C1.5142 2.43303 1.58368 2.61419 1.71131 2.75116L5.96948 7.00933L1.71131 11.2675C1.576 11.403 1.5 11.5866 1.5 11.7781C1.5 11.9696 1.576 12.1532 1.71131 12.2887C1.84679 12.424 2.03043 12.5 2.2219 12.5C2.41338 12.5 2.59702 12.424 2.7325 12.2887L6.99067 8.03052L11.2488 12.2887C11.3843 12.424 11.568 12.5 11.7594 12.5C11.9509 12.5 12.1346 12.424 12.27 12.2887C12.4053 12.1532 12.4813 11.9696 12.4813 11.7781C12.4813 11.5866 12.4053 11.403 12.27 11.2675L8.01186 7.00933Z",
     fill: "currentColor"
   }, null, -1)])), 16);
 }
-Qt.render = fe;
-var ve = {
+Qt.render = ve;
+var fe = {
   name: "BaseEditableHolder",
   extends: ot,
   emits: ["update:modelValue", "value-change"],
@@ -1527,7 +1527,7 @@ const Ce = {
   emits: ["update:modelValue"],
   setup(t) {
     return (n, e) => t.agents.length <= 6 ? (a(), i("div", Ce, [
-      (a(!0), i(F, null, nt(t.agents, (o) => (a(), i("button", {
+      (a(!0), i(E, null, nt(t.agents, (o) => (a(), i("button", {
         key: o.id,
         disabled: t.disabled,
         type: "button",
@@ -1549,7 +1549,7 @@ const Ce = {
       value: t.modelValue,
       onChange: e[0] || (e[0] = (o) => n.$emit("update:modelValue", o.target.value))
     }, [
-      (a(!0), i(F, null, nt(t.agents, (o) => (a(), i("option", {
+      (a(!0), i(E, null, nt(t.agents, (o) => (a(), i("option", {
         key: o.id,
         value: o.id
       }, c(o.title), 9, Ae))), 128))
@@ -1691,9 +1691,9 @@ var Ie = `
   style: Ie,
   classes: Te,
   inlineStyles: Be
-}), Fe = {
+}), Ee = {
   name: "BaseToggleSwitch",
-  extends: ve,
+  extends: fe,
   props: {
     trueValue: {
       type: null,
@@ -1741,7 +1741,7 @@ var Ie = `
   }
 }, tn = {
   name: "ToggleSwitch",
-  extends: Fe,
+  extends: Ee,
   inheritAttrs: !1,
   emits: ["change", "focus", "blur"],
   methods: {
@@ -1780,8 +1780,8 @@ var Ie = `
       });
     }
   }
-}, Ee = ["data-p-checked", "data-p-disabled", "data-p"], je = ["id", "checked", "tabindex", "disabled", "readonly", "aria-checked", "aria-labelledby", "aria-label", "aria-invalid"], Le = ["data-p"], Ne = ["data-p"];
-function Ve(t, n, e, o, b, r) {
+}, Fe = ["data-p-checked", "data-p-disabled", "data-p"], je = ["id", "checked", "tabindex", "disabled", "readonly", "aria-checked", "aria-labelledby", "aria-label", "aria-invalid"], Le = ["data-p"], _e = ["data-p"];
+function Ne(t, n, e, o, b, r) {
   return a(), i("div", m({
     class: t.cx("root"),
     style: t.sx("root")
@@ -1789,7 +1789,7 @@ function Ve(t, n, e, o, b, r) {
     "data-p-checked": r.checked,
     "data-p-disabled": t.disabled,
     "data-p": r.dataP
-  }), [p("input", m({
+  }), [h("input", m({
     id: t.inputId,
     type: "checkbox",
     role: "switch",
@@ -1812,20 +1812,20 @@ function Ve(t, n, e, o, b, r) {
     onChange: n[2] || (n[2] = function() {
       return r.onChange && r.onChange.apply(r, arguments);
     })
-  }, r.getPTOptions("input")), null, 16, je), p("div", m({
+  }, r.getPTOptions("input")), null, 16, je), h("div", m({
     class: t.cx("slider")
   }, r.getPTOptions("slider"), {
     "data-p": r.dataP
-  }), [p("div", m({
+  }), [h("div", m({
     class: t.cx("handle")
   }, r.getPTOptions("handle"), {
     "data-p": r.dataP
   }), [A(t.$slots, "handle", {
     checked: r.checked
-  })], 16, Ne)], 16, Le)], 16, Ee);
+  })], 16, _e)], 16, Le)], 16, Fe);
 }
-tn.render = Ve;
-var _e = `
+tn.render = Ne;
+var Ve = `
     .p-tag {
         display: inline-flex;
         align-items: center;
@@ -1895,7 +1895,7 @@ var _e = `
   label: "p-tag-label"
 }, De = et.extend({
   name: "tag",
-  style: _e,
+  style: Ve,
   classes: Re
 }), Me = {
   name: "BaseTag",
@@ -1964,7 +1964,7 @@ function Ge(t, n, e, o, b, r) {
   }, t.ptm("icon")), null, 16)) : d("", !0), t.value != null || t.$slots.default ? A(t.$slots, "default", {
     key: 2
   }, function() {
-    return [p("span", m({
+    return [h("span", m({
       class: t.cx("label")
     }, t.ptm("label")), c(t.value), 17)];
   }) : d("", !0)], 16, We);
@@ -2192,12 +2192,12 @@ const oo = {
   },
   setup(t) {
     return (n, e) => t.account.rate_limits?.windows.length ? (a(), i("div", oo, [
-      (a(!0), i(F, null, nt(t.account.rate_limits.windows, (o) => (a(), i("div", {
+      (a(!0), i(E, null, nt(t.account.rate_limits.windows, (o) => (a(), i("div", {
         key: o.window,
         class: "ac-usage-window"
       }, [
-        p("div", ao, [
-          p("span", null, c(u($t)(o.window)), 1),
+        h("div", ao, [
+          h("span", null, c(u($t)(o.window)), 1),
           o.resets_at ? (a(), i("span", ro, "Resets " + c(u(xt)(o.resets_at * 1e3)), 1)) : d("", !0)
         ]),
         o.utilization !== void 0 || o.status === "rejected" ? (a(), P(u(en), {
@@ -2219,10 +2219,10 @@ const oo = {
 }, po = { class: "ac-account-summary" }, ho = { class: "ac-muted" }, mo = {
   key: 0,
   class: "ac-hint"
-}, fo = {
+}, vo = {
   key: 1,
   class: "ac-hint"
-}, vo = { class: "ac-muted" }, yo = {
+}, fo = { class: "ac-muted" }, yo = {
   key: 0,
   class: "ac-account-menu"
 }, ko = { class: "ac-account-main" }, wo = { class: "ac-row-title" }, $o = ["onKeydown"], xo = {
@@ -2246,10 +2246,10 @@ const oo = {
 }, Oo = {
   key: 4,
   class: "ac-muted"
-}, Fo = {
+}, Eo = {
   key: 5,
   class: "ac-muted"
-}, Eo = {
+}, Fo = {
   key: 6,
   class: "kx-err ac-small"
 }, jo = { class: "ac-row-actions" }, Lo = /* @__PURE__ */ q({
@@ -2264,31 +2264,31 @@ const oo = {
   },
   emits: ["toggle", "rename", "remove", "edit"],
   setup(t, { emit: n }) {
-    const e = t, o = n, b = { ready: "ready", cooling: "cooling down", disabled: "disabled", unavailable: "unavailable" }, r = Xt(), C = j(() => Ct(e.account, r.value)), w = j(() => we(e.account, r.value)), g = j(() => ({ ready: "success", cooling: "warn", disabled: "secondary", unavailable: "warn", failed: "danger" })[w.value.state]), I = k(), f = k(), X = j(() => [
+    const e = t, o = n, b = { ready: "ready", cooling: "cooling down", disabled: "disabled", unavailable: "unavailable" }, r = Xt(), C = j(() => Ct(e.account, r.value)), w = j(() => we(e.account, r.value)), p = j(() => ({ ready: "success", cooling: "warn", disabled: "secondary", unavailable: "warn", failed: "danger" })[w.value.state]), I = k(), v = k(), X = j(() => [
       ...e.account.writable ? [
         { label: "Rename", icon: "tabler:pencil", command: K },
         ...e.editCredentials ? [{ label: e.nativeReconnect ? "Reconnect" : "Edit credential", icon: "tabler:key", command: () => o("edit") }] : [],
         { label: e.account.enabled ? "Disable" : "Enable", icon: "tabler:power", command: () => o("toggle") }
       ] : [],
-      ...e.account.shareable ? [{ label: "Share", icon: "tabler:share", command: () => f.value?.show() }] : [],
+      ...e.account.shareable ? [{ label: "Share", icon: "tabler:share", command: () => v.value?.show() }] : [],
       ...e.account.deletable ? [{ label: "Delete", icon: "tabler:trash", command: () => o("remove") }] : []
-    ]), Y = j(() => e.account.mine ? "" : e.management ? `Owned by ${e.ownerLabel}` : `Shared with you by ${e.ownerLabel}`), S = k(!1), D = k(""), N = k(null);
+    ]), Y = j(() => e.account.mine ? "" : e.management ? `Owned by ${e.ownerLabel}` : `Shared with you by ${e.ownerLabel}`), S = k(!1), D = k(""), _ = k(null);
     function K() {
-      D.value = e.account.label, S.value = !0, Dt(() => N.value?.select());
+      D.value = e.account.label, S.value = !0, Dt(() => _.value?.select());
     }
     function O() {
       if (!S.value) return;
       S.value = !1;
-      const E = D.value.trim();
-      E && E !== e.account.label && o("rename", E);
+      const F = D.value.trim();
+      F && F !== e.account.label && o("rename", F);
     }
-    return (E, $) => t.management ? (a(), i("li", lo, [
-      p("div", co, [
-        p("div", uo, [
+    return (F, $) => t.management ? (a(), i("li", lo, [
+      h("div", co, [
+        h("div", uo, [
           S.value ? ht((a(), i("input", {
             key: 0,
             ref_key: "input",
-            ref: N,
+            ref: _,
             "onUpdate:modelValue": $[0] || ($[0] = (y) => D.value = y),
             class: "ac-rename kx-focus-halo",
             "aria-label": "Account label",
@@ -2298,29 +2298,29 @@ const oo = {
             ],
             onBlur: O
           }, null, 40, bo)), [
-            [Ft, D.value]
+            [Et, D.value]
           ]) : (a(), i("span", go, c(t.account.label), 1))
         ]),
-        p("div", po, [
+        h("div", po, [
           x(u(nn), {
-            severity: g.value,
+            severity: p.value,
             value: w.value.label
           }, null, 8, ["severity", "value"]),
-          p("span", ho, [
+          h("span", ho, [
             z(c(t.kindLabel), 1),
-            Y.value ? (a(), i(F, { key: 0 }, [
+            Y.value ? (a(), i(E, { key: 0 }, [
               z(" · " + c(Y.value), 1)
             ], 64)) : d("", !0)
           ])
         ]),
         w.value.help ? (a(), i("p", mo, c(w.value.help), 1)) : d("", !0),
-        t.account.subscription ? (a(), i("p", fo, "A subscription login runs tasks for its owner.")) : d("", !0),
-        A(E.$slots, "usage", { account: t.account }, () => [
+        t.account.subscription ? (a(), i("p", vo, "A subscription login runs tasks for its owner.")) : d("", !0),
+        A(F.$slots, "usage", { account: t.account }, () => [
           x(so, { account: t.account }, null, 8, ["account"])
         ]),
-        p("span", vo, [
+        h("span", fo, [
           z(c(t.account.runs_day) + " " + c(t.account.runs_day === 1 ? "task" : "tasks") + " in the last 24 hours", 1),
-          t.account.failures_day ? (a(), i(F, { key: 0 }, [
+          t.account.failures_day ? (a(), i(E, { key: 0 }, [
             z(" · " + c(t.account.failures_day) + " failed", 1)
           ], 64)) : d("", !0)
         ]),
@@ -2330,7 +2330,7 @@ const oo = {
           label: "Technical details"
         }, {
           default: L(() => [
-            p("code", null, c(w.value.code), 1)
+            h("code", null, c(w.value.code), 1)
           ]),
           _: 1
         })) : d("", !0)
@@ -2374,7 +2374,7 @@ const oo = {
         t.account.shareable ? (a(), P(ie, {
           key: 0,
           ref_key: "share",
-          ref: f,
+          ref: v,
           id: t.account.id,
           title: t.account.label,
           "hide-button": ""
@@ -2384,15 +2384,15 @@ const oo = {
       key: 1,
       class: R(["ac-row ac-account ac-hover-actions", { off: !t.account.enabled || !t.account.usable }])
     }, [
-      p("div", ko, [
-        p("div", wo, [
-          p("span", {
+      h("div", ko, [
+        h("div", wo, [
+          h("span", {
             class: R(["kx-tag-sm ac-tone", C.value])
           }, c(b[C.value]), 3),
           S.value ? ht((a(), i("input", {
             key: 0,
             ref_key: "input",
-            ref: N,
+            ref: _,
             "onUpdate:modelValue": $[3] || ($[3] = (y) => D.value = y),
             class: "ac-rename kx-focus-halo",
             "aria-label": "Account label",
@@ -2402,15 +2402,15 @@ const oo = {
             ],
             onBlur: O
           }, null, 40, $o)), [
-            [Ft, D.value]
+            [Et, D.value]
           ]) : (a(), i("span", xo, c(t.account.label), 1)),
           t.account.subscription ? (a(), i("span", Co, "personal")) : d("", !0)
         ]),
-        p("div", So, [
+        h("div", So, [
           z(c(t.kindLabel) + " · " + c(t.account.runs_day) + " " + c(t.account.runs_day === 1 ? "task" : "tasks") + " in the last 24 hours · " + c(t.account.failures_day) + " " + c(t.account.failures_day === 1 ? "failure" : "failures") + " · ", 1),
           t.account.last_used_at ? (a(), i("span", {
             key: 0,
-            title: u(Et)(t.account.last_used_at)
+            title: u(Ft)(t.account.last_used_at)
           }, "last used " + c(u(Pn)(t.account.last_used_at, u(r))), 9, Po)) : (a(), i("span", Ao, "never used"))
         ]),
         Y.value ? (a(), i("div", zo, c(Y.value), 1)) : d("", !0),
@@ -2419,20 +2419,20 @@ const oo = {
           z(" " + c(t.account.unavailable_reason || "Account unavailable for tasks"), 1)
         ])),
         t.account.endpoint ? (a(), i("div", To, c(t.account.endpoint.protocol) + " · " + c(t.account.endpoint.base_url) + c(t.account.endpoint.model ? " · " + t.account.endpoint.model : ""), 1)) : d("", !0),
-        C.value === "cooling" && t.account.cooldown_until ? (a(), i("div", Oo, "Available at " + c(u(Et)(t.account.cooldown_until)), 1)) : d("", !0),
-        (a(!0), i(F, null, nt(t.account.rate_limits?.windows ?? [], (y) => (a(), i("div", {
+        C.value === "cooling" && t.account.cooldown_until ? (a(), i("div", Oo, "Available at " + c(u(Ft)(t.account.cooldown_until)), 1)) : d("", !0),
+        (a(!0), i(E, null, nt(t.account.rate_limits?.windows ?? [], (y) => (a(), i("div", {
           key: y.window,
           class: "ac-muted"
         }, [
           z(c(y.window.replace("seven_day", "7-day").replace("five_hour", "5-hour").replaceAll("_", " ")) + ": " + c(y.utilization === void 0 ? y.status : `${Math.round(y.utilization * 100)}% used`), 1),
-          y.resets_at ? (a(), i(F, { key: 0 }, [
+          y.resets_at ? (a(), i(E, { key: 0 }, [
             z(", resets " + c(new Date(y.resets_at * 1e3).toLocaleString(void 0, { weekday: "short", hour: "2-digit", minute: "2-digit" })), 1)
           ], 64)) : d("", !0)
         ]))), 128)),
-        t.account.rate_limits?.overage_status ? (a(), i("div", Fo, "Overage: " + c(t.account.rate_limits.overage_status) + c(t.account.rate_limits.overage_disabled_reason ? " · " + t.account.rate_limits.overage_disabled_reason : ""), 1)) : d("", !0),
-        t.account.last_error ? (a(), i("div", Eo, c(t.account.last_error), 1)) : d("", !0)
+        t.account.rate_limits?.overage_status ? (a(), i("div", Eo, "Overage: " + c(t.account.rate_limits.overage_status) + c(t.account.rate_limits.overage_disabled_reason ? " · " + t.account.rate_limits.overage_disabled_reason : ""), 1)) : d("", !0),
+        t.account.last_error ? (a(), i("div", Fo, c(t.account.last_error), 1)) : d("", !0)
       ]),
-      p("div", jo, [
+      h("div", jo, [
         t.account.writable ? (a(), P(u(tn), {
           key: 0,
           "model-value": t.account.enabled,
@@ -2473,7 +2473,7 @@ const oo = {
     ], 2));
   }
 });
-var No = `
+var _o = `
     .p-message {
         display: grid;
         grid-template-rows: 1fr;
@@ -2788,7 +2788,7 @@ var No = `
             grid-template-rows: 0fr;
         }
     }
-`, Vo = {
+`, No = {
   root: function(n) {
     var e = n.props;
     return ["p-message p-component p-message-" + e.severity, {
@@ -2804,10 +2804,10 @@ var No = `
   text: "p-message-text",
   closeButton: "p-message-close-button",
   closeIcon: "p-message-close-icon"
-}, _o = et.extend({
+}, Vo = et.extend({
   name: "message",
-  style: No,
-  classes: Vo
+  style: _o,
+  classes: No
 }), Ro = {
   name: "BaseMessage",
   extends: ot,
@@ -2845,7 +2845,7 @@ var No = `
       default: null
     }
   },
-  style: _o,
+  style: Vo,
   provide: function() {
     return {
       $pcMessage: this,
@@ -2926,7 +2926,7 @@ function bt(t) {
     return n && typeof Symbol == "function" && n.constructor === Symbol && n !== Symbol.prototype ? "symbol" : typeof n;
   }, bt(t);
 }
-function Nt(t, n) {
+function _t(t, n) {
   var e = Object.keys(t);
   if (Object.getOwnPropertySymbols) {
     var o = Object.getOwnPropertySymbols(t);
@@ -2936,12 +2936,12 @@ function Nt(t, n) {
   }
   return e;
 }
-function Vt(t) {
+function Nt(t) {
   for (var n = 1; n < arguments.length; n++) {
     var e = arguments[n] != null ? arguments[n] : {};
-    n % 2 ? Nt(Object(e), !0).forEach(function(o) {
+    n % 2 ? _t(Object(e), !0).forEach(function(o) {
       Uo(t, o, e[o]);
-    }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(t, Object.getOwnPropertyDescriptors(e)) : Nt(Object(e)).forEach(function(o) {
+    }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(t, Object.getOwnPropertyDescriptors(e)) : _t(Object(e)).forEach(function(o) {
       Object.defineProperty(t, o, Object.getOwnPropertyDescriptor(e, o));
     });
   }
@@ -2966,7 +2966,7 @@ function Ho(t, n) {
 }
 var Wo = ["data-p"], Go = ["data-p"], qo = ["data-p"], Xo = ["aria-label", "data-p"], Yo = ["data-p"];
 function Zo(t, n, e, o, b, r) {
-  var C = ft("TimesIcon"), w = _t("ripple");
+  var C = vt("TimesIcon"), w = Vt("ripple");
   return a(), P(kn, m({
     name: "p-message",
     appear: ""
@@ -2979,7 +2979,7 @@ function Zo(t, n, e, o, b, r) {
         "aria-live": "assertive",
         "aria-atomic": "true",
         "data-p": r.dataP
-      }, t.ptm("root")), [p("div", m({
+      }, t.ptm("root")), [h("div", m({
         class: t.cx("contentWrapper")
       }, t.ptm("contentWrapper")), [t.$slots.container ? A(t.$slots, "container", {
         key: 0,
@@ -3004,11 +3004,11 @@ function Zo(t, n, e, o, b, r) {
         class: t.cx("closeButton"),
         "aria-label": r.closeAriaLabel,
         type: "button",
-        onClick: n[0] || (n[0] = function(g) {
-          return r.close(g);
+        onClick: n[0] || (n[0] = function(p) {
+          return r.close(p);
         }),
         "data-p": r.dataP
-      }, Vt(Vt({}, t.closeButtonProps), t.ptm("closeButton"))), [A(t.$slots, "closeicon", {}, function() {
+      }, Nt(Nt({}, t.closeButtonProps), t.ptm("closeButton"))), [A(t.$slots, "closeicon", {}, function() {
         return [t.closeIcon ? (a(), i("i", m({
           key: 0,
           class: [t.cx("closeIcon"), t.closeIcon],
@@ -3076,16 +3076,16 @@ const Jo = { class: "ac-stack" }, Qo = {
   },
   emits: ["count", "changed"],
   setup(t, { expose: n, emit: e }) {
-    const o = Wt(), b = k([]), r = t, C = e, w = k(!1), g = j(() => W.value?.title), I = j(() => r.management && g.value ? f.value ? `Edit ${g.value} account` : `Add ${g.value} account` : f.value ? "Edit account" : "Add account"), f = k(null);
+    const o = Wt(), b = k([]), r = t, C = e, w = k(!1), p = j(() => W.value?.title), I = j(() => r.management && p.value ? v.value ? `Edit ${p.value} account` : `Add ${p.value} account` : v.value ? "Edit account" : "Add account"), v = k(null);
     function X() {
-      f.value = null, Q.value = "", J.value = "", w.value = !0;
+      v.value = null, Q.value = "", J.value = "", w.value = !0;
     }
     function Y(s) {
-      f.value = s, J.value = "", H.value = s.agent, Q.value = "", w.value = !0;
+      v.value = s, J.value = "", H.value = s.agent, Q.value = "", w.value = !0;
     }
     n({ open: X });
-    const S = Fn(), D = Xt(), N = k([]), K = k({}), O = k(""), E = k(""), $ = k(!1), y = k(""), at = k(!1), Z = k(!1), St = k(!1), J = k(""), Q = k(""), Pt = k(0), H = k(r.selectedAgent || S.value.agents[0]?.id || "");
-    vt(() => r.selectedAgent, (s) => {
+    const S = En(), D = Xt(), _ = k([]), K = k({}), O = k(""), F = k(""), $ = k(!1), y = k(""), at = k(!1), Z = k(!1), St = k(!1), J = k(""), Q = k(""), Pt = k(0), H = k(r.selectedAgent || S.value.agents[0]?.id || "");
+    ft(() => r.selectedAgent, (s) => {
       s && (H.value = s);
     });
     const W = j(() => {
@@ -3094,7 +3094,7 @@ const Jo = { class: "ac-stack" }, Qo = {
         ...l,
         ...zt(l)
       })) };
-    }), an = j(() => JSON.stringify({ driver: W.value, busy: Z.value, error: Q.value, saved: Pt.value, guided: r.management, initialKind: r.provider === "claude" ? "env:CLAUDE_CODE_OAUTH_TOKEN" : void 0, account: f.value ? { id: f.value.id, label: f.value.label, credential_kind: f.value.credential_kind, endpoint: f.value.endpoint } : void 0, limits: S.value.account_limits })), At = j(() => [...S.value.agents, ...[...new Set(N.value.map((s) => s.agent))].filter((s) => !S.value.agents.some((l) => l.id === s)).map((s) => ({ id: s, title: `Unavailable agent: ${s}`, icon: "tabler:terminal-2" }))].map((s) => ({ agent: s, accounts: N.value.filter((l) => l.agent === s.id && [l.label, s.title, l.credential_kind].join(" ").toLowerCase().includes(r.query.toLowerCase())) })).filter((s) => s.accounts.length)), rn = {
+    }), an = j(() => JSON.stringify({ driver: W.value, busy: Z.value, error: Q.value, saved: Pt.value, guided: r.management, initialKind: r.provider === "claude" ? "env:CLAUDE_CODE_OAUTH_TOKEN" : void 0, account: v.value ? { id: v.value.id, label: v.value.label, credential_kind: v.value.credential_kind, endpoint: v.value.endpoint } : void 0, limits: S.value.account_limits })), At = j(() => [...S.value.agents, ...[...new Set(_.value.map((s) => s.agent))].filter((s) => !S.value.agents.some((l) => l.id === s)).map((s) => ({ id: s, title: `Unavailable agent: ${s}`, icon: "tabler:terminal-2" }))].map((s) => ({ agent: s, accounts: _.value.filter((l) => l.agent === s.id && [l.label, s.title, l.credential_kind].join(" ").toLowerCase().includes(r.query.toLowerCase())) })).filter((s) => s.accounts.length)), rn = {
       ANTHROPIC: "Anthropic",
       CODEX: "OpenAI",
       DEEPSEEK: "DeepSeek",
@@ -3109,12 +3109,12 @@ const Jo = { class: "ac-stack" }, Qo = {
     function zt(s) {
       if (!r.management) return { label: s.label, hint: s.hint };
       if (s.file) return { label: "CLI login file", hint: s.hint };
-      if (s.subscription) return { label: "Subscription token", hint: "Paste the subscription token from the provider." };
-      const l = s.id.match(/^env:([A-Z]+)_API_KEY$/)?.[1], h = l && rn[l];
-      return { label: h ? `${h} API key` : s.label, hint: "Paste the key generated in the provider dashboard." };
+      if (s.subscription) return { label: "Subscription token", hint: s.id === "env:CLAUDE_CODE_OAUTH_TOKEN" ? s.hint : "Paste the subscription token from the provider." };
+      const l = s.id.match(/^env:([A-Z]+)_API_KEY$/)?.[1], g = l && rn[l];
+      return { label: g ? `${g} API key` : s.label, hint: "Paste the key generated in the provider dashboard." };
     }
     function sn(s) {
-      const l = S.value.agents.find((h) => h.id === s.agent)?.credentials.find((h) => h.id === s.credential_kind);
+      const l = S.value.agents.find((g) => g.id === s.agent)?.credentials.find((g) => g.id === s.credential_kind);
       return l ? zt(l).label : r.management ? "Saved credential" : s.credential_kind;
     }
     const It = (s) => r.provider === "codex" && s.mine && s.credential_kind === "file:.codex/auth.json", mt = q({
@@ -3125,23 +3125,23 @@ const Jo = { class: "ac-stack" }, Qo = {
       St.value = s;
     }
     async function dn() {
-      J.value = "The Codex account is ready to run tasks.", await _(), o() && C("changed");
+      J.value = "The Codex account is ready to run tasks.", await V(), o() && C("changed");
     }
     async function cn(s) {
-      const l = [...new Set(s.filter((v) => !v.mine).map((v) => v.owner_user_id))].filter((v) => !(v in K.value)), h = await Bn(l);
-      o() && (K.value = { ...K.value, ...h });
+      const l = [...new Set(s.filter((f) => !f.mine).map((f) => f.owner_user_id))].filter((f) => !(f in K.value)), g = await Bn(l);
+      o() && (K.value = { ...K.value, ...g });
     }
     async function un() {
       if (!r.management) return M.accounts();
       const s = r.providerId ? { provider_id: r.providerId } : { agent: r.selectedAgent }, l = await M.managedAccounts(s);
       return o() && l.agent && (H.value = l.agent), l.accounts;
     }
-    const _ = Gt(async () => {
+    const V = Gt(async () => {
       try {
-        const s = await In(un, (l) => l.map((h) => h.id), b, o, (l) => {
-          N.value = l, $.value = !0, O.value = "";
+        const s = await In(un, (l) => l.map((g) => g.id), b, o, (l) => {
+          _.value = l, $.value = !0, O.value = "";
         }, () => {
-          _();
+          V();
         });
         if (!o() || (await cn(s), !o())) return;
         $.value = !0, O.value = "";
@@ -3150,57 +3150,58 @@ const Jo = { class: "ac-stack" }, Qo = {
       }
     }, o);
     An(() => b.value, () => {
-      _();
+      V();
     });
     const bn = zn.runs(() => {
-      _();
+      V();
     });
-    $n(bn), Mt(_);
+    $n(bn), Mt(V);
     async function Bt(s, l) {
-      O.value = "", E.value = "";
+      O.value = "", F.value = "";
       try {
         if (await s(), !o()) return;
-        await _(), o() && C("changed");
-      } catch (h) {
-        o() && (O.value = rt(h, l));
+        await V(), o() && C("changed");
+      } catch (g) {
+        o() && (O.value = rt(g, l));
       }
     }
     async function gn(s) {
       if (!(s instanceof CustomEvent)) return;
       const l = On.safeParse(s.detail);
       if (Z.value) return;
-      if (!l.success || l.data.agent !== H.value || f.value && (!f.value.writable || l.data.credential_kind !== f.value.credential_kind)) {
+      if (!l.success || l.data.agent !== H.value || v.value && (!v.value.writable || v.value.agent !== "claude" && l.data.credential_kind !== v.value.credential_kind)) {
         Q.value = "Invalid account submission.";
         return;
       }
-      const h = l.data;
+      const g = l.data;
       Q.value = "", Z.value = !0;
       try {
-        if (f.value) {
-          const v = await M.updateAccount(f.value.id, {
-            label: h.label,
-            endpoint: h.endpoint ?? { base_url: "" },
-            ...h.secret ? { secret: h.secret } : {}
+        if (v.value) {
+          const f = await M.updateAccount(v.value.id, {
+            label: g.label,
+            endpoint: g.endpoint ?? { base_url: "" },
+            ...g.credential_kind !== v.value.credential_kind ? { credential_kind: g.credential_kind } : {},
+            ...g.secret ? { secret: g.secret } : {}
           });
           if (!o()) return;
-          E.value = v.health_error ? `Account saved, but its health could not be refreshed: ${v.health_error.message}` : "";
+          F.value = f.health_error ? `Account saved, but its health could not be refreshed: ${f.health_error.message}` : "";
         } else if (r.management) {
-          const v = await M.connectAccount(h);
-          o() && (J.value = v.checked ? "The provider accepted the credential. Your account is ready to run tasks." : "Credential saved. Run a task to confirm this account can connect to the provider.");
-        } else await M.createAccount(h);
+          const f = await M.connectAccount(g);
+          o() && (J.value = f.checked ? "The provider accepted the credential. Your account is ready to run tasks." : "Credential saved. Run a task to confirm this account can connect to the provider.");
+        } else await M.createAccount(g);
         if (!o()) return;
-        Pt.value++, (!r.management || f.value) && (w.value = !1), await _(), o() && C("changed");
-      } catch (v) {
-        o() && (Q.value = rt(v, "Could not save the account."));
+        Pt.value++, (!r.management || v.value) && (w.value = !1), await V(), o() && C("changed");
+      } catch (f) {
+        o() && (Q.value = rt(f, "Could not save the account."));
       } finally {
         o() && (Z.value = !1);
       }
     }
-    vt(N, (s) => C("count", s.length));
-    const Tt = (s, l, h) => Bt(async () => {
-      const v = await M.updateAccount(s.id, l);
-      o() && v.health_error && (E.value = `Account saved, but its health could not be refreshed: ${v.health_error.message}`);
-    }, h), pn = (s) => Tt(s, { enabled: !s.enabled }, "Could not update the account."), hn = (s, l) => Tt(s, { label: l }, "Could not rename the account.");
+    ft(_, (s) => C("count", s.length));
+    const Tt = (s, l, g) => Bt(async () => {
+      const f = await M.updateAccount(s.id, l);
+      o() && f.health_error && (F.value = `Account saved, but its health could not be refreshed: ${f.health_error.message}`);
+    }, g), pn = (s) => Tt(s, { enabled: !s.enabled }, "Could not update the account."), hn = (s, l) => Tt(s, { label: l }, "Could not rename the account.");
     async function mn(s) {
       const l = await Tn.confirm({
         header: "Delete account",
@@ -3227,17 +3228,17 @@ const Jo = { class: "ac-stack" }, Qo = {
     return Rt(Ot), (s, l) => (a(), i("div", Jo, [
       O.value ? (a(), i("p", Qo, [
         z(c(O.value) + " ", 1),
-        p("button", {
+        h("button", {
           type: "button",
           class: "ac-link kx-focus-outline",
           onClick: l[0] || (l[0] = //@ts-ignore
-          (...h) => u(_) && u(_)(...h))
+          (...g) => u(V) && u(V)(...g))
         }, "Retry")
       ])) : d("", !0),
-      E.value ? (a(), i("p", ta, c(E.value), 1)) : d("", !0),
+      F.value ? (a(), i("p", ta, c(F.value), 1)) : d("", !0),
       !$.value && !O.value ? (a(), i("div", na, "Loading accounts…")) : d("", !0),
       t.management && $.value && t.allowSetup ? (a(), i("div", ea, [
-        N.value.length ? d("", !0) : (a(), i("p", oa, "Add an account to let tasks use this provider.")),
+        _.value.length ? d("", !0) : (a(), i("p", oa, "Add an account to let tasks use this provider.")),
         x(u(G), {
           label: "Add account",
           disabled: !W.value,
@@ -3252,12 +3253,12 @@ const Jo = { class: "ac-stack" }, Qo = {
           _: 1
         }, 8, ["disabled"])
       ])) : d("", !0),
-      !t.management && $.value && !N.value.length ? (a(), i("div", aa, [
-        p("div", ra, [
+      !t.management && $.value && !_.value.length ? (a(), i("div", aa, [
+        h("div", ra, [
           x(u(T), { icon: "tabler:key" })
         ]),
-        l[4] || (l[4] = p("div", { class: "kx-empty-title" }, "No accounts yet", -1)),
-        l[5] || (l[5] = p("div", { class: "kx-empty-sub" }, "Add an API key, your own endpoint or a personal subscription login.", -1)),
+        l[4] || (l[4] = h("div", { class: "kx-empty-title" }, "No accounts yet", -1)),
+        l[5] || (l[5] = h("div", { class: "kx-empty-sub" }, "Add an API key, your own endpoint or a personal subscription login.", -1)),
         x(u(G), {
           label: "Add account",
           onClick: X
@@ -3268,35 +3269,35 @@ const Jo = { class: "ac-stack" }, Qo = {
           _: 1
         })
       ])) : !t.management && $.value && !At.value.length ? (a(), i("div", ia, [...l[6] || (l[6] = [
-        p("div", { class: "kx-empty-title" }, "No matches", -1),
-        p("div", { class: "kx-empty-sub" }, "Try another account or agent.", -1)
+        h("div", { class: "kx-empty-title" }, "No matches", -1),
+        h("div", { class: "kx-empty-sub" }, "Try another account or agent.", -1)
       ])])) : d("", !0),
-      (a(!0), i(F, null, nt(At.value, (h) => (a(), i("section", {
-        key: h.agent.id,
+      (a(!0), i(E, null, nt(At.value, (g) => (a(), i("section", {
+        key: g.agent.id,
         class: "ac-stack"
       }, [
         t.management ? d("", !0) : (a(), i("div", sa, [
-          p("h2", la, [
+          h("h2", la, [
             x(u(T), {
-              icon: u(qt)(h.agent.id, u(S).agents)
+              icon: u(qt)(g.agent.id, u(S).agents)
             }, null, 8, ["icon"]),
-            z(c(h.agent.title), 1)
+            z(c(g.agent.title), 1)
           ]),
-          p("span", da, c(h.accounts.filter((v) => v.usable && u(Ct)(v, u(D)) === "ready").length) + " of " + c(h.accounts.length) + " ready", 1)
+          h("span", da, c(g.accounts.filter((f) => f.usable && u(Ct)(f, u(D)) === "ready").length) + " of " + c(g.accounts.length) + " ready", 1)
         ])),
-        p("ul", ca, [
-          (a(!0), i(F, null, nt(h.accounts, (v) => (a(), P(Lo, {
-            key: v.id,
-            account: v,
-            "kind-label": sn(v),
-            "owner-label": K.value[v.owner_user_id] || v.owner_user_id,
+        h("ul", ca, [
+          (a(!0), i(E, null, nt(g.accounts, (f) => (a(), P(Lo, {
+            key: f.id,
+            account: f,
+            "kind-label": sn(f),
+            "owner-label": K.value[f.owner_user_id] || f.owner_user_id,
             management: t.management,
             "edit-credentials": t.allowSetup,
-            "native-reconnect": It(v),
-            onEdit: (tt) => Y(v),
-            onToggle: (tt) => pn(v),
-            onRename: (tt) => hn(v, tt),
-            onRemove: (tt) => mn(v)
+            "native-reconnect": It(f),
+            onEdit: (tt) => Y(f),
+            onToggle: (tt) => pn(f),
+            onRename: (tt) => hn(f, tt),
+            onRemove: (tt) => mn(f)
           }, xn({ _: 2 }, [
             s.$slots.usage ? {
               name: "usage",
@@ -3313,10 +3314,10 @@ const Jo = { class: "ac-stack" }, Qo = {
         title: I.value,
         busy: Z.value || St.value,
         icon: t.management ? W.value?.icon : void 0,
-        onClose: l[3] || (l[3] = (h) => w.value = !1)
+        onClose: l[3] || (l[3] = (g) => w.value = !1)
       }, {
         default: L(() => [
-          p("div", ua, [
+          h("div", ua, [
             at.value ? (a(), i("p", ba, "Loading the credential form…")) : y.value ? (a(), i("p", ga, [
               z(c(y.value) + " ", 1),
               x(u(G), {
@@ -3327,7 +3328,7 @@ const Jo = { class: "ac-stack" }, Qo = {
                 onClick: Ot
               })
             ])) : d("", !0),
-            J.value ? (a(), i(F, { key: 2 }, [
+            J.value ? (a(), i(E, { key: 2 }, [
               x(u(on), {
                 severity: "success",
                 closable: !1,
@@ -3338,32 +3339,32 @@ const Jo = { class: "ac-stack" }, Qo = {
                 ]),
                 _: 1
               }),
-              p("div", pa, [
+              h("div", pa, [
                 x(u(G), {
                   label: "Done",
-                  onClick: l[1] || (l[1] = (h) => w.value = !1)
+                  onClick: l[1] || (l[1] = (g) => w.value = !1)
                 })
               ])
-            ], 64)) : t.management && (!f.value || It(f.value)) ? A(s.$slots, "setup", {
-              account: f.value ?? void 0,
+            ], 64)) : t.management && (!v.value || It(v.value)) ? A(s.$slots, "setup", {
+              account: v.value ?? void 0,
               labelBytes: u(S).account_limits?.label_bytes,
               busy: ln,
               saved: dn,
               credential: u(mt)
             }, () => [
               A(s.$slots, "guide", {}, () => [
-                l[7] || (l[7] = p("p", { class: "ac-hint" }, "Add a credential from the provider dashboard or from the CLI on a machine that is already signed in.", -1))
+                l[7] || (l[7] = h("p", { class: "ac-hint" }, "Add a credential from the provider dashboard or from the CLI on a machine that is already signed in.", -1))
               ]),
               W.value && !y.value && !at.value ? (a(), P(it(u(mt)), { key: 0 })) : d("", !0)
-            ], void 0, 3) : (a(), i(F, { key: 4 }, [
-              !f.value && !t.management ? (a(), P(ze, {
+            ], void 0, 3) : (a(), i(E, { key: 4 }, [
+              !v.value && !t.management ? (a(), P(ze, {
                 key: 0,
                 disabled: Z.value,
                 modelValue: H.value,
-                "onUpdate:modelValue": l[2] || (l[2] = (h) => H.value = h),
+                "onUpdate:modelValue": l[2] || (l[2] = (g) => H.value = g),
                 agents: u(S).agents
               }, null, 8, ["disabled", "modelValue", "agents"])) : d("", !0),
-              !f.value && !t.management ? (a(), i("p", ha, "Tasks balance across your ready accounts automatically.")) : d("", !0),
+              !v.value && !t.management ? (a(), i("p", ha, "Tasks balance across your ready accounts automatically.")) : d("", !0),
               W.value && !y.value && !at.value ? (a(), P(it(u(mt)), { key: 2 })) : W.value ? d("", !0) : (a(), i("p", ma, "Install this account’s agent to edit its credential."))
             ], 64))
           ])
@@ -3383,9 +3384,9 @@ export {
   xa as f,
   so as g,
   on as h,
-  ve as i,
+  fe as i,
   ze as j,
   xe as p,
   G as s,
-  Fn as u
+  En as u
 };

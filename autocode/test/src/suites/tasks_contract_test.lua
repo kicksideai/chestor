@@ -74,6 +74,35 @@ local function cases()
             local expected = prompt .. "\n\nInput:\n" .. input
             test.eq(prepared.launch.argv[#prepared.launch.argv], expected)
         end)
+        test.it("replaces a Claude login file with a write-only setup token through the account API", function()
+            local user = identity.admin()
+            users[#users + 1] = user
+            local image = image_for(user)
+            local fake = "fake-claude-setup-token-for-test"
+            local file, token = "file:.claude/.credentials.json", "env:CLAUDE_CODE_OAUTH_TOKEN"
+            local created = identity.request(user, "POST", "/autocode/accounts", {
+                agent = "claude", credential_kind = file, label = "Switch login", secret = '{"token":"fake-file-login"}'})
+            local id = created.json.id
+            local route = "/autocode/accounts/" .. id
+            local refused = identity.request(user, "PUT", route, {credential_kind = token})
+            test.eq(refused.status, 400)
+            local updated = identity.request(user, "PUT", route, {credential_kind = token, secret = fake})
+            test.eq(updated.status, 200)
+            test.is_nil((updated.body:find(fake, 1, true)))
+            local listed = identity.request(user, "GET", "/autocode/accounts")
+            test.is_nil((listed.body:find(fake, 1, true)))
+            local found
+            for _, item in ipairs(listed.json.accounts) do if item.id == id then found = item end end
+            test.eq(found.credential_kind, token)
+            test.is_true(found.subscription)
+            local run_id = require("run_store_subject").create_run(user.id, {actor_id = user.id, actor_context = "{}"},
+                {agent = "claude", account_id = id, account_pinned = true, image_id = image, options = {},
+                    unattended = false, repo_url = "", prompt = "task", timeout_ms = 60000})
+            local prepared, err = identity.call(user, "chestor.autocode.service:prepare", {run_id = run_id})
+            test.is_nil(err)
+            test.eq(prepared.kind.id, token)
+            test.is_true(prepared.secret == fake)
+        end)
         test.it("rebalances unpinned queued accounts and keeps caller-pinned accounts fixed", function()
             for _, unavailable in ipairs({"disabled", "cooldown"}) do
                 for _, pinned in ipairs({false, true}) do

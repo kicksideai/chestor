@@ -23,8 +23,14 @@ wippy install
 
 Apply host bindings and migrations through the application install plan.
 Administrators prepare images and register workspaces; members add accounts
-and start tasks. Claude Code uses a subscription login through its CLI login file
-or an OAuth token. Use a driver that offers API keys or custom endpoints for
+and start tasks. For a Claude Code account, run `claude setup-token` in your
+terminal, select **Subscription token**, and paste the long-lived token. You can
+also import `~/.claude/.credentials.json`. To switch an existing account between
+the two, edit its credential and enter the new value. The account API accepts
+`credential_kind: "env:CLAUDE_CODE_OAUTH_TOKEN"` with the write-only `secret`
+on creation or replacement. Bee receives the token through its declared
+`CLAUDE_CODE_OAUTH_TOKEN` variable. Login file accounts keep their normal refresh
+behavior. Use a driver that offers API keys or custom endpoints for
 production or multiple users. Account grants allow grantees to run with the stored
 credential, including subscription logins.
 

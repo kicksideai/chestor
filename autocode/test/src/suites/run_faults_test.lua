@@ -320,6 +320,26 @@ local function cases()
                 test.is_true(mounted, table.concat(state.commands, "\n"))
             end
         end)
+        test.it("supplies the Claude subscription variable to the CLI without reading a refreshed file", function()
+            local state = stubs.reset()
+            local variable, fake = "CLAUDE_CODE_OAUTH_TOKEN", "fake-claude-setup-token-for-test"
+            state.prepared = stubs.preparation(state.run)
+            state.prepared.kind.id = "env:" .. variable
+            state.prepared.secret = fake
+            state.terminal = {outcome = "succeeded"}
+            local has_token, has_login_file = false, false
+            state.on_attach = function(stdin)
+                has_token = stdin:find("export " .. variable .. "=" .. fake .. "\n", 1, true) ~= nil
+                has_login_file = stdin:find("AUTOCODE_CREDENTIAL", 1, true) ~= nil
+            end
+            test.is_true(runner.main({payload = {run_id = "run"}}).ok)
+            test.is_true(state.attached)
+            test.is_true(has_token)
+            test.is_false(has_login_file)
+            test.is_nil(state.credential_reads)
+            test.is_nil(state.kept_credential)
+            for _, command in ipairs(state.commands) do test.is_nil((command:find(fake, 1, true))) end
+        end)
         test.it("redacts a gateway token from streamed events and the terminal result", function()
             local state = stubs.reset()
             local token = "opaque-gateway-fixture-value"
