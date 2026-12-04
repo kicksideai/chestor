@@ -59,13 +59,14 @@ describe('run detail', () => {
     await flushPromises()
     expect(w.get('[aria-label="Task log"]').text()).toBe(text)
   })
-  it('shows the failed attempt on a queued run with no retry scheduled', async () => {
+  it('shows the recorded reason on a failed run with no log events', async () => {
     normal()
-    const error = 'Last worker attempt failed. No retry is scheduled. query: no such column: verdict'
-    mocks.get.mockResolvedValue({ data: { success: true, run: { ...run, status: 'queued', error }, events: [], more: false, next_seq: 0 } })
+    const error = 'run read: query: no such column: verdict'
+    mocks.get.mockResolvedValue({ data: { success: true, run: { ...run, status: 'failed', error }, events: [], more: false, next_seq: 0 } })
     const w = render(RunDetail, { runId: 'r', accounts: [], images: [], workspaces: [] })
     await flushPromises()
     expect(w.get('[role="alert"]').text()).toBe(error)
+    expect(w.text()).toContain('Session failed')
     expect(w.get('[aria-label="Task log"]').text()).toBe('No log events.')
     expect(w.text()).not.toContain('Waiting to start…')
   })

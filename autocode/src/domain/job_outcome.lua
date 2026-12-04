@@ -3,6 +3,11 @@ local json = require("json")
 local job_types = require("job_types")
 type Outcome = {ok: boolean, output: {[string]: unknown}?, error_native: unknown?}
 local M = {data = job_types.error_to_data}
+
+function M.terminal(err: error): boolean
+    return err:retryable() == false or job_types.is_deterministic_kind(err:kind())
+end
+
 -- The module's private TEXT columns retain old messages and tagged native envelopes.
 function M.store_error(message: string, native: {[string]: unknown}?): (string?, error?)
     if not native then return message, nil end

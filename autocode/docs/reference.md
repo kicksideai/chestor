@@ -511,7 +511,7 @@ execution behavior, including delegates/options returned by builds.
 
 Native preparation/stream failures retain kind, retryability and details through durable pending outcomes, task reads, job output and Flow resumes. The private error TEXT stores a tagged `autocode.error/v1` envelope for native failures; old plain messages remain readable and public `error` remains a string. Image projection/job failures wrap their native cause. When Docker isolation inspection and removal both fail, the inspection error keeps its kind and includes cleanup details. Gateway HTTP keeps its existing message/code and adds redacted native fields. A rollback failure adds details to the original transaction error.
 
-When Core Jobs parks a queued session's worker after an unsuccessful attempt, the run detail uses the job's diagnostic in `error` if the run has no recorded error. The session stays queued and the page shows that no retry is scheduled.
+The worker settles a run as `failed` with its native error before returning a non-retryable job failure. Run detail and workflow results report the stored error, and run lists show the failed status. A retryable failure before dispatch keeps the run queued for Core Jobs to reschedule.
 
 ### SPEC: Cancellation signals
 

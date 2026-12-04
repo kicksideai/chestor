@@ -26,6 +26,7 @@ profiles:
     override:
       "chestor.autocode.migrations:02_add_run_verdict:meta.type": autocode.test.migration
       "app:verdict_migration_test:meta.type": test
+      "chestor.autocode:runtime_config:meta.docker_context": autocode-harness-missing-context
   postgres:
     override:
       "app:db:kind": db.sql.postgres

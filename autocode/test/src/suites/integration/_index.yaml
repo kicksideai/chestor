@@ -61,6 +61,7 @@ entries:
     imports:
       test: wippy.test:test
       identity: app:identity
+      build_fixture: app:build_fixture
       repo: chestor.autocode.persist:repo
       jobs: kickside.core.jobs:jobs
     security:

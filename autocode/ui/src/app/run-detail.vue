@@ -259,8 +259,8 @@ function usageLine(usage: Run['usage']) {
             <span class="ac-event-kind">{{ e.kind }}</span>
             <pre class="ac-event-text">{{ e.text }}</pre>
           </div>
-          <div v-if="active(run) && (run.status !== 'queued' || !run.error)" class="ac-muted ac-pulse">{{ run.status === 'queued' ? 'Waiting to start…' : 'Working…' }}</div>
-          <div v-else-if="!waitingForDocker && !events.length" class="ac-muted">No log events.</div>
+          <div v-if="active(run) && !waitingForDocker" class="ac-muted ac-pulse">{{ run.status === 'queued' ? 'Waiting to start…' : 'Working…' }}</div>
+          <div v-else-if="!active(run) && !events.length" class="ac-muted">No log events.</div>
         </div>
       </section>
     </template>
