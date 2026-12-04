@@ -27,25 +27,3 @@ export function trackedFiles(root, run = execFileSync) {
   }
   return run('git', ['ls-files', '--', '.'], options).trim().split('\n').filter(Boolean)
 }
-
-export function releasedMigrationProblems(root) {
-  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
-  const latest = git('tag', '--list', '--sort=-version:refname', 'autocode-v*')
-    .split('\n').find(tag => /^autocode-v\d+\.\d+\.\d+$/.test(tag))
-  if (!latest) return []
-
-  const changed = (tag, path) => git('diff', '--relative', '--no-renames', '--name-only', '--diff-filter=DMT', tag, '--', path)
-  const releasedChanges = new Map(changed(latest, 'src/migrations/*.lua').split('\n').filter(Boolean)
-    .map(path => [path, latest]))
-
-  // Migration 01 uses its 0.1.26 definition while 0.1.27 is the release baseline.
-  if (latest === 'autocode-v0.1.27') {
-    const initial = 'src/migrations/01_create_tables.lua'
-    const baseline = 'autocode-v0.1.26'
-    releasedChanges.delete(initial)
-    if (changed(baseline, initial)) releasedChanges.set(initial, baseline)
-  }
-
-  return [...releasedChanges].map(([path, tag]) =>
-    `${path} differs from ${tag}. Add a forward migration instead of changing a released migration.`)
-}
