@@ -57,11 +57,12 @@ entries:
     meta: {type: fixture, suite: autocode_verdict_migration, group: Autocode}
     source: file://../../suites/verdict_migration_test.lua
     method: run
-    modules: [funcs, registry, sql, uuid]
+    modules: [funcs, registry, sql, uuid, time]
     imports:
       test: wippy.test:test
       identity: app:identity
       repo: chestor.autocode.persist:repo
+      jobs: kickside.core.jobs:jobs
     security:
       actor: {id: app:test_runner}
       policies: [app:test_runtime]

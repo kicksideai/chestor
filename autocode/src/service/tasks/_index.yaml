@@ -19,6 +19,8 @@ entries:
     credentials: chestor.autocode.domain:credentials
     runs: chestor.autocode.service:runs
     repo: chestor.autocode.persist:repo
+    jobs: kickside.core.jobs:jobs
+    redact: chestor.autocode.runner:redact
     accounts: chestor.autocode.service:accounts
     endpoint_url: chestor.autocode.domain:endpoint
     resource_dto: chestor.autocode.service:resource_dto

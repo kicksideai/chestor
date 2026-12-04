@@ -6,6 +6,8 @@ local drivers = require("drivers")
 local credentials = require("credentials")
 local runs = require("runs")
 local repo = require("repo")
+local jobs = require("jobs")
+local redact = require("redact")
 local security = require("security")
 local ctx = require("ctx")
 local registry = require("registry")
@@ -196,6 +198,14 @@ function M.get_run(args: unknown): (Object?, error?)
     local run, read_err = repo.run(actor:id(), id)
     if read_err then return nil, boundary.native(read_err) end
     if not run then return nil, boundary.error(errors.NOT_FOUND, "autocode.run_not_found", "run not found") end
+    local job_id = run.job_id
+    if run.status == "queued" and run.error == "" and job_id and job_id ~= "" then
+        local job, job_err = jobs.get_job(job_id)
+        if job_err then return nil, boundary.native(job_err) end
+        if job and job.status == "pending" and not job.scheduled_at and type(job.last_error) == "string" and job.last_error ~= "" then
+            run.error = "Last worker attempt failed. No retry is scheduled. " .. redact.apply(redact.new(""), job.last_error)
+        end
+    end
     local after = type(request.after_seq) == "number" and math.floor(request.after_seq) or 0
     local limit = type(request.limit) == "number" and math.floor(request.limit) or repo.EVENTS_PAGE
     local before = type(request.before_seq) == "number" and math.floor(request.before_seq) or nil

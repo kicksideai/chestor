@@ -244,6 +244,8 @@ entries:
       verdict: chestor.autocode.domain:verdict
       runs: app:stub_runs
       repo: app:stub_repo
+      jobs: app:stub_jobs
+      redact: chestor.autocode.runner:redact
       accounts: chestor.autocode.service:accounts
       endpoint_url: chestor.autocode.domain:endpoint
       resource_dto: chestor.autocode.service:resource_dto

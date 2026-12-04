@@ -3,8 +3,10 @@ local funcs = require("funcs")
 local registry = require("registry")
 local sql = require("sql")
 local uuid = require("uuid")
+local time = require("time")
 local identity = require("identity")
 local repo = require("repo")
+local jobs = require("jobs")
 local test = require("test")
 
 local INITIAL = "chestor.autocode.migrations:01_create_tables"
@@ -92,6 +94,41 @@ local function cases()
             test.eq(after.outcome, "passed")
             test.eq(after.outcome_reason, "verified")
             identity.release(member)
+        end)
+
+        test.it("shows the failed worker attempt after restoring the verdict column", function()
+            migrate(VERDICT, "down", 1)
+            local member = identity.member()
+            local id, create_err = repo.create_run(member.id, {actor_id = member.id, actor_context = "{}"},
+                {agent = "claude", account_id = uuid.v7(), image_id = uuid.v7(), options = {}, unattended = true,
+                    repo_url = "", prompt = "existing run", timeout_ms = 60000})
+            test.is_nil(create_err)
+            local job_id = query("SELECT job_id FROM chestor_autocode_runs WHERE id = $1", {id})[1].job_id
+            local _, wake_err = jobs.nudge_workers()
+            test.is_nil(wake_err)
+            local deadline = time.now():add("10s")
+            local job
+            repeat
+                local read_err
+                job, read_err = jobs.get_job(job_id)
+                test.is_nil(read_err)
+                if job.last_error and job.last_error:find("verdict", 1, true) then break end
+                time.sleep("50ms")
+            until time.now():after(deadline)
+            test.eq(job.status, "pending")
+            test.eq(job.attempts, 1)
+            test.is_nil(job.scheduled_at)
+            test.is_true(job.last_error and job.last_error:find("verdict", 1, true) ~= nil)
+
+            migrate(VERDICT, "up", 1)
+            local response = identity.request(member, "GET", "/autocode/runs/" .. id)
+            identity.release(member)
+            test.eq(response.status, 200, response.body)
+            test.eq(response.json.run.status, "queued")
+            test.eq(response.json.run.started_at, "")
+            test.eq(response.json.run.finished_at, "")
+            test.eq(#response.json.events, 0)
+            test.eq(response.json.run.error, "Last worker attempt failed. No retry is scheduled. " .. job.last_error)
         end)
     end)
 end
