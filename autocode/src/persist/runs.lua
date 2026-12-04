@@ -139,6 +139,16 @@ function repo.stored_run(id: string): (Run?, error?)
     return first(rows, err, run)
 end
 
+type RunSettlement = {owner_user_id: string, status: string, dispatch_state: string}
+
+-- A worker can settle a run even when its execution fields cannot be read.
+function repo.run_for_settlement(id: string): (RunSettlement?, error?)
+    local rows, err = query("SELECT owner_id, status, dispatch_state FROM chestor_autocode_runs WHERE id = $1", {id})
+    return first(rows, err, function(row: Columns): RunSettlement
+        return {owner_user_id = text(row, "owner_id"), status = text(row, "status"), dispatch_state = text(row, "dispatch_state")}
+    end)
+end
+
 function repo.find_submission(owner_user_id: string, submission: Submission): (string?, error?)
     local rows, err = query("SELECT run_id, canonical FROM chestor_autocode_submissions WHERE owner_id = $1 AND key = $2",
         {owner_user_id, submission.key})
@@ -319,7 +329,7 @@ end
 
 -- Before creation, the public error can carry a waiting reason. Discard any
 -- gateway token from preparation since it never reached a container.
-function repo.record_run_wait(id: string, reason: string, native: Object): error?
+function repo.record_run_wait(id: string, reason: string, native: Object?): error?
     local stored_error, error_err = job_outcome.store_error(reason, native)
     if not stored_error then return error_err end
     local _, err = execute([[UPDATE chestor_autocode_runs SET error = $1, gateway = '{}'

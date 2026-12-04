@@ -211,6 +211,7 @@ end
 function repo.append_event(_, kind, text) if M.state.event_error then return M.state.event_error end; table.insert(M.state.events, {kind = kind, text = text}) end
 function repo.finish_run(_, status, result, reason, usage, _, native)
     M.state.run.status, M.state.run.result, M.state.run.error, M.state.run.usage = status, result, reason, usage
+    M.state.run.error_native = native
     M.state.settlements = (M.state.settlements or 0) + 1
     return true
 end

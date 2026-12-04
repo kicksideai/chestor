@@ -35,6 +35,14 @@ type Prepared = transport.Prepared
 
 local failure = job_outcome.failure
 
+local function redacted_error(redactor: redact.Redactor, cause: error): ({[string]: unknown}?, error?)
+    local encoded, encode_err = json.encode(job_outcome.data(cause))
+    if not encoded then return nil, encode_err end
+    local decoded, decode_err = json.decode(redact.apply(redactor, encoded))
+    if decode_err then return nil, decode_err end
+    return decoded :: {[string]: unknown}, nil
+end
+
 local function time_limit(seconds: integer): string
     if seconds % 3600 == 0 then return tostring(math.floor(seconds / 3600)) .. "h" end
     if seconds % 60 == 0 then return tostring(math.floor(seconds / 60)) .. "m" end
@@ -62,7 +70,7 @@ local function prepare(run: repo.Run): (Prepared?, Caller?, error?)
     return prepared, owner :: Caller, nil
 end
 
-local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {[string]: unknown}?): Outcome
+local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {[string]: unknown}?, redactor: redact.Redactor): Outcome
     local deadline = type(job.deadline) == "string" and job.deadline or nil
     local run_id = run.id
     local health = run.account_health
@@ -70,7 +78,6 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
     local task_verdict: verdict.Verdict? = nil
     local event_error: error? = nil
     local persist_err: string? = nil
-    local redactor = redact.new("")
     local notification_err: error? = nil
     local function changed(topic: string)
         local notify_err = live.notify(run.owner_user_id, topic)
@@ -100,11 +107,9 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
         local shown_answer, shown_reason = redact.apply(redactor, answer), redact.apply(redactor, reason)
         local native: {[string]: unknown}? = nil
         if cause then
-            local encoded, encode_err = json.encode(job_outcome.data(cause))
-            if not encoded then return failure("run error encoding", errors.INTERNAL, encode_err) end
-            local decoded, decode_err = json.decode(redact.apply(redactor, encoded))
-            if decode_err then return failure("run error decoding", errors.INTERNAL, decode_err) end
-            native = decoded :: {[string]: unknown}
+            local redact_err
+            native, redact_err = redacted_error(redactor, cause)
+            if redact_err then return failure("run error redaction", errors.INTERNAL, redact_err) end
         end
         if run.pending_status then
             native = run.error_native
@@ -122,6 +127,7 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
         if cleanup_failure then return cleanup_failure end
         local settled, err = repo.finish_run(run_id, status, shown_answer, shown_reason, usage, trace_context, native)
         if err then return failure("run status write", errors.UNAVAILABLE, err) end
+        run.status = status
         if not settled then return {ok = true, output = {run_id = run_id, status = status, error_native = native}} end
         changed(live.run_topic(run_id))
         changed(live.RUNS_TOPIC)
@@ -158,20 +164,20 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
         local queue_err = settings.check_queue(run.created_at)
         if queue_err then return fail(queue_err:message(), queue_err) end
     end
-    local details = run.error_native and run.error_native.details
-    local retrying_docker = run.dispatch_state == "waiting" and type(details) == "table" and details.code == worker.DOCKER_UNAVAILABLE
-    -- A retry may have stopped during preparation before handing off the token.
-    if retrying_docker and run.gateway and run.error_native then
+    -- Preparation can issue a gateway token before the container receives it.
+    if attempt > 1 and run.dispatch_state == "waiting" and run.gateway then
         local reset_err = repo.record_run_wait(run_id, run.error, run.error_native)
-        if reset_err then return failure("Docker wait write", errors.UNAVAILABLE, reset_err) end
+        if reset_err then return failure("run gateway reset", errors.UNAVAILABLE, reset_err) end
     end
     local prepared, owner, prepare_err = prepare(run)
     if not prepared or not owner then
-        return fail(tostring(prepare_err), prepare_err)
+        if prepare_err and not job_outcome.terminal(prepare_err) then
+            return failure("run preparation", errors.UNAVAILABLE, prepare_err)
+        end
+        return fail(prepare_err and prepare_err:message() or "run preparation failed", prepare_err)
     end
-    if attempt > 1 and not retrying_docker then return fail("the runner stopped before the run settled") end
     local secret = prepared.secret
-    redactor = redact.new(secret)
+    redactor.needles = redact.new(secret).needles
     if prepared.gateway_token then
         for _, needle in ipairs(redact.new(prepared.gateway_token).needles) do redactor.needles[#redactor.needles + 1] = needle end
     end
@@ -186,7 +192,7 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
         return repo.cancel_requested(run_id)
     end
     local initial_cancel, initial_err = cancelled()
-    if initial_err then return fail("cancellation read: " .. tostring(initial_err), initial_err) end
+    if initial_err then return failure("cancellation read", errors.UNAVAILABLE, initial_err) end
     if initial_cancel then return finish("cancelled", "", "cancelled by user", {}) end
     local available, inspect_err = worker.check_image(prepared.image.ref, deadline)
     if inspect_err then
@@ -205,6 +211,7 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
             message = "run queue window expired before execution started", retryable = false,
             details = {code = "autocode.queue_expired"}}))
     end
+    run.dispatch_state = "creating"
     local handle, _, create_err, create_output = worker.admit(run_id, {create = box.create, isolation = box.isolation},
         deadline, function(line: string) emit("system", line) end)
     if not handle then
@@ -278,19 +285,66 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
     return finish("failed", answer, fault and fault.message or ("agent exited with code " .. tostring(code)), usage)
 end
 
+local function active(status: string): boolean
+    return status == "queued" or status == "running"
+end
+
+-- A deterministic job failure parks its slot, so the run settles before the worker returns it.
+local function settle_worker_failure(run_id: string, run: repo.Run?, result: Outcome,
+    deadline: string?, trace_context: {[string]: unknown}?, redactor: redact.Redactor): Outcome
+    local cause = job_outcome.native(result.error_native)
+    if not job_outcome.terminal(cause) then return result end
+
+    local native, redact_err = redacted_error(redactor, cause)
+    local function retry(message: string, err: error): Outcome
+        local secondary = redacted_error(redactor, err)
+        return {ok = false, error_native = job_outcome.data(errors.new({kind = errors.UNAVAILABLE, retryable = true,
+            message = message, details = {run_error = native, settlement_error = secondary}}))}
+    end
+    if redact_err then return retry("worker failure redaction", redact_err) end
+    local reason = redact.apply(redactor, cause:message())
+    local failed = {ok = false, error_native = native}
+    local target: repo.RunSettlement? = run
+    if not target then
+        local read_err
+        target, read_err = repo.run_for_settlement(run_id)
+        if read_err then return retry("worker failure settlement read", read_err) end
+    end
+    if not target or not active(target.status) then return failed end
+    if target.dispatch_state == "creating" or target.status == "running" then
+        local cleanup_err = worker.remove(run_id, deadline)
+        if cleanup_err then return retry("worker failure cleanup", cleanup_err) end
+    end
+    local settled, finish_err = repo.finish_run(run_id, "failed", run and run.result or "", reason,
+        run and run.usage or {}, trace_context, native)
+    if finish_err then return retry("worker failure settlement write", finish_err) end
+    if settled then
+        local notify_err = live.notify(target.owner_user_id, live.run_topic(run_id)) or live.notify(target.owner_user_id, live.RUNS_TOPIC)
+        if notify_err then return retry("worker failure notification", notify_err) end
+    end
+    return failed
+end
+
 local function main(input: {[string]: unknown}): Outcome
     local payload = type(input.payload) == "table" and input.payload or {}
     local job = type(input.job) == "table" and input.job or {}
     local run_id = type(payload.run_id) == "string" and payload.run_id or ""
+    local trace_context = type(input.trace_context) == "table" and input.trace_context or nil
+    local deadline = type(job.deadline) == "string" and job.deadline or nil
+    local redactor = redact.new("")
     local run, run_err = repo.stored_run(run_id)
-    if run_err then return failure("run read", errors.UNAVAILABLE, run_err) end
+    if run_err then
+        return settle_worker_failure(run_id, nil, failure("run read", errors.UNAVAILABLE, run_err), deadline, trace_context, redactor)
+    end
     if not run then return failure("run " .. run_id .. " not found", errors.NOT_FOUND) end
-    if run.status ~= "queued" and run.status ~= "running" then
+    if not active(run.status) then
         local notify_err = live.notify(run.owner_user_id, live.run_topic(run_id)) or live.notify(run.owner_user_id, live.RUNS_TOPIC) or live.account(run.account_id)
         if notify_err then return failure("committed run notification", errors.UNAVAILABLE, notify_err) end
         return {ok = true, output = {run_id = run_id, status = run.status, error_native = run.error_native}}
     end
-    return execute(run :: repo.Run, job, type(input.trace_context) == "table" and input.trace_context or nil)
+    local result = execute(run, job, trace_context, redactor)
+    if result.ok or not active(run.status) then return result end
+    return settle_worker_failure(run_id, run, result, deadline, trace_context, redactor)
 end
 
 return { main = main }
