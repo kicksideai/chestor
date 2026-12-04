@@ -42,7 +42,9 @@ local function prepare(args: {run_id: string}): ({[string]: unknown}?, error?)
         if not account then return nil, account_err end
         local states, state_err = repo.account_states({run.account_id})
         if not states then return nil, state_err end
-        rebalance = not resources.flag(account.meta.enabled, true) or states[run.account_id].cooldown_until > repo.now() or limits.blocked(states[run.account_id].rate_limits, repo.now())
+        local state = states[run.account_id]
+        rebalance = not resources.flag(account.meta.enabled, true) or credentials.reconnect_reason(state.last_error) ~= nil
+            or state.cooldown_until > repo.now() or limits.blocked(state.rate_limits, repo.now())
         if rebalance then
             request.account_id = nil
             if run.account_endpoint then request.endpoint = nil end

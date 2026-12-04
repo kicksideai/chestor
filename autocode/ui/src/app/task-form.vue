@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
 import Disclosure from '@kickside/ui-kit/Disclosure.vue'
-import { accountState, errorText, shortTime } from './presentation.ts'
+import { accountState, errorText, reconnectReason, shortTime } from './presentation.ts'
 import { useRequiredCatalog } from './catalog.ts'
 import { ref, computed, watch, onMounted } from 'vue'
 import { Icon } from '@iconify/vue'
@@ -58,6 +58,8 @@ function field(name: 'account_id' | 'image_id' | 'workspace_id' | 'repo_url' | '
   return computed({ get: () => target.value[name] ?? '', set: value => set({ [name]: value }) })
 }
 const accountId = field('account_id')
+const reconnectAccounts = computed(() => props.accounts.filter(a => a.agent === agentId.value && a.reconnect_required))
+const pinnedReconnect = computed(() => reconnectAccounts.value.some(a => a.id === accountId.value))
 const imageId = field('image_id')
 const workspaceId = field('workspace_id')
 const repoUrl = field('repo_url')
@@ -82,7 +84,7 @@ watch([profileId, agentId, accountId, imageId, workspaceId, repoUrl, repoRef, ti
 }, { deep: true, flush: 'sync' })
 
 async function start() {
-  if (starting.value || invalidTraits.value) return
+  if (starting.value || invalidTraits.value || pinnedReconnect.value) return
   error.value = ''
   starting.value = true
   emit('busy', true)
@@ -117,7 +119,13 @@ async function start() {
     <label class="ac-field ac-composer"><span>Prompt</span><textarea v-model="prompt" autofocus rows="8" class="kx-focus-halo" placeholder="What should the agent do?" /></label>
     <label class="ac-field"><span>Profile</span><select v-model="profileId" aria-label="Profile" class="kx-focus-halo" @change="chooseProfile"><option value="">Custom task</option><option v-for="p in profiles" :key="p.id" :value="p.id">{{ p.title }}</option></select></label>
     <div class="ac-field"><span>Agent</span><AgentPicker v-model="agentId" :agents="catalog.agents" /></div>
-    <p v-if="agentId && !agentAccounts.length" class="ac-muted">
+    <div v-if="reconnectAccounts.length" class="ac-muted">
+      <p v-for="account in reconnectAccounts" :key="account.id">
+        <strong>{{ account.label }} · Reconnect required</strong><br />{{ reconnectReason(account) }}
+      </p>
+      <button class="ac-link kx-focus-outline" type="button" @click="emit('goto', 'accounts', agentId)">Manage accounts</button>
+    </div>
+    <p v-else-if="agentId && !agentAccounts.length" class="ac-muted">
       No {{ driver?.title }} accounts you can run on. <button class="ac-link kx-focus-outline" type="button" @click="emit('goto', 'accounts', agentId)">Add an account</button>
     </p>
     <p v-if="!readyImages.length" class="ac-muted">
@@ -168,7 +176,7 @@ async function start() {
     <p v-if="error" class="kx-err" role="alert">{{ error }}</p>
     <footer class="ac-dialog-foot"><button type="button" class="ac-btn kx-focus-halo" @click="emit('cancel')">Cancel</button>
     <button type="button" class="ac-btn primary kx-focus-halo"
-      :disabled="starting || invalidTraits || invalidOptions > 0 || (!profileId && (!agentId || !(accountId || ready.length) || !imageId)) || !prompt.trim()" @click="start">
+      :disabled="starting || invalidTraits || pinnedReconnect || invalidOptions > 0 || (!profileId && (!agentId || !(accountId || ready.length) || !imageId)) || !prompt.trim()" @click="start">
       <Icon icon="tabler:player-play" /> {{ starting ? 'Starting…' : 'Start' }}
     </button>
     </footer>

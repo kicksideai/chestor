@@ -34,6 +34,12 @@ behavior. Use a driver that offers API keys or custom endpoints for
 production or multiple users. Account grants allow grantees to run with the stored
 credential, including subscription logins.
 
+When the provider rejects an account’s authentication, Autocode shows
+**Reconnect required** and the provider’s reason in Accounts and on the new
+task form. Edit the account and replace its credential to resume starting tasks
+with it. Automatic selection uses other eligible accounts. Submitting against
+a blocked account returns `autocode.account_reconnect_required`.
+
 ## Requirements
 
 Wippy v0.3.59a or newer; validation uses v0.3.60a. The host needs Docker and an `exec.native`

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import type { Account } from './dto.ts'
-import { accountState } from './presentation.ts'
+import { accountState, reconnectReason } from './presentation.ts'
 
 const resetTime = new Intl.DateTimeFormat(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })
 
@@ -14,6 +14,7 @@ export const resetLabel = (value: number) => resetTime.format(value)
 
 export function accountHealth(account: Account, now: number) {
   const state = accountState(account, now)
+  if (state === 'reconnect') return { state, label: 'Reconnect required', help: reconnectReason(account) }
   if (state === 'disabled') return { state, label: 'Disabled', help: 'Enable this account to run tasks with it.' }
   if (state === 'unavailable') {
     return { state, label: 'Needs attention', help: 'Check that the provider is installed and that you have access to this account.' }

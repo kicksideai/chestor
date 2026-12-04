@@ -1,8 +1,8 @@
-import { api as X, on as B } from "@wippy-fe/proxy";
-import { f as re, o as i, n as P, l as C, s, g as Y, h as he, d as f, i as fe, w as me, j as ve, c as ae, k as ee, m as ge, p as ye, q as be, r as j, u as q, v as Ae, x as $e, y as Pe } from "./dto-BQF7WOdp.js";
-import { watch as Ce, onUnmounted as z, nextTick as we, readonly as Te, ref as ke, openBlock as u, createElementBlock as $, mergeProps as d, createElementVNode as T, createBlock as h, Transition as Ie, withCtx as m, withDirectives as ce, resolveDynamicComponent as g, renderSlot as y, vShow as _e, createCommentVNode as D, normalizeClass as k, resolveDirective as xe, resolveComponent as H, Fragment as Se, renderList as De, createVNode as w, toDisplayString as ie, defineComponent as Ue, useModel as Ee, unref as x, createTextVNode as Le, mergeModels as Ke } from "vue";
-import { s as V, B as L, e as K, R as Ne, f as Be, h as He, Q as ne, z as Re } from "./wc-runtime-CvWl7e3g.js";
-const Fe = re([
+import { api as X, on as R } from "@wippy-fe/proxy";
+import { f as re, o as i, n as P, l as C, s, g as Y, h as he, d as f, i as fe, w as me, j as ve, c as ae, k as ee, m as ge, p as ye, q as be, r as F, u as q, v as Ae, x as $e, y as Pe } from "./dto-CyJsc16v.js";
+import { watch as Ce, onUnmounted as z, nextTick as we, readonly as Te, ref as ke, openBlock as u, createElementBlock as $, mergeProps as d, createElementVNode as T, createBlock as h, Transition as Ie, withCtx as m, withDirectives as ce, resolveDynamicComponent as g, renderSlot as y, vShow as _e, createCommentVNode as D, normalizeClass as k, resolveDirective as xe, resolveComponent as B, Fragment as Se, renderList as De, createVNode as w, toDisplayString as ie, defineComponent as Ue, useModel as Ee, unref as x, createTextVNode as Le, mergeModels as Ke } from "vue";
+import { s as V, B as L, e as K, R as Ne, f as Re, h as Be, Q as ne, z as He } from "./wc-runtime-CvWl7e3g.js";
+const je = re([
   i({
     state: C("waiting"),
     ticket: s(),
@@ -14,7 +14,7 @@ const Fe = re([
   i({ state: Y(["waiting", "rate_limited", "busy"]), retry_after: P().int().positive() }),
   i({ state: C("ready"), account_id: s() }),
   i({ state: Y(["expired", "denied", "cancelled", "unavailable", "save_failed"]) })
-]), je = "/api/v1/autocode", U = i({ kind: s().optional(), code: s().optional(), retryable: ae().optional(), details: j(q()).optional() }), Me = U.extend({ success: C(!1), error: re([s(), U.extend({ message: s() })]) });
+]), Fe = "/api/v1/autocode", U = i({ kind: s().optional(), code: s().optional(), retryable: ae().optional(), details: F(q()).optional() }), Me = U.extend({ success: C(!1), error: re([s(), U.extend({ message: s() })]) });
 class te extends Error {
   kind;
   code;
@@ -49,14 +49,14 @@ async function E(e, n, t, o) {
   }
 }
 function c(e, n, t, o) {
-  return E(e, je + n, t, o);
+  return E(e, Fe + n, t, o);
 }
 async function Un(e) {
   if (!e.length) return {};
   const n = await E("post", "/api/v1/principals/resolve", i({ principals: f(i({ id: s(), label: s() })) }), { refs: e.map((t) => ({ type: "user", id: t })) });
   return Object.fromEntries(n.principals.map((t) => [t.id, t.label]));
 }
-const A = i({ id: s() }), oe = A.extend({ build_error: U.extend({ message: s() }).optional() }), We = i({ id: s(), title: s(), description: s(), web_component: s().optional(), context_schema: i({ properties: j(j(q())).optional(), required: f(s()).optional() }).passthrough().optional() }), En = {
+const A = i({ id: s() }), oe = A.extend({ build_error: U.extend({ message: s() }).optional() }), We = i({ id: s(), title: s(), description: s(), web_component: s().optional(), context_schema: i({ properties: F(F(q())).optional(), required: f(s()).optional() }).passthrough().optional() }), En = {
   traits: () => E("get", "/api/v1/agents/traits", i({ traits: f(We) })).then((e) => e.traits),
   toolSurface: (e, n) => c("post", "/tool-surface", i({ count: P().int().nonnegative(), limit: P().int().positive() }), { agent: e, tools: n }),
   profiles: () => c("get", "/profiles", i({ profiles: f(be) })).then((e) => e.profiles),
@@ -71,7 +71,7 @@ const A = i({ id: s() }), oe = A.extend({ build_error: U.extend({ message: s() }
     "/management/accounts" + (e ? "?" + new URLSearchParams(e).toString() : ""),
     i({ accounts: f(ee), providers: f(ge), agent: s().optional() })
   ),
-  codexDevice: (e) => c("post", "/management/accounts/codex/device", Fe, e),
+  codexDevice: (e) => c("post", "/management/accounts/codex/device", je, e),
   accounts: () => c("get", "/accounts", i({ accounts: f(ee) })).then((e) => e.accounts),
   connectAccount: (e) => c("post", "/management/accounts/connect", A.extend({ checked: ae() }), e),
   createAccount: (e) => c("post", "/accounts", A, e),
@@ -92,9 +92,9 @@ const A = i({ id: s() }), oe = A.extend({ build_error: U.extend({ message: s() }
   startRun: (e) => c("post", "/runs", i({ run_id: s(), notification_error: he.optional() }), e),
   cancelRun: (e) => c("post", `/runs/${encodeURIComponent(e)}/cancel`, b)
 }, qe = {
-  runs: (e) => B("chestor.autocode.runs", e),
-  run: (e, n) => B(`chestor.autocode.run.${e}`, n),
-  component: (e, n) => B(`component.${e}`, n)
+  runs: (e) => R("chestor.autocode.runs", e),
+  run: (e, n) => R(`chestor.autocode.run.${e}`, n),
+  component: (e, n) => R(`component.${e}`, n)
 };
 function Ln(e, n = () => !0) {
   let t = null, o = !1;
@@ -131,16 +131,19 @@ function Nn(e, n) {
     t.clear();
   });
 }
-function Bn() {
+function Rn() {
   let e = !0;
   return z(() => {
     e = !1;
   }), () => e;
 }
-function Hn(e, n = Date.now()) {
-  return e.enabled ? e.rate_limits?.windows.some((t) => t.status === "rejected" && t.resets_at !== void 0 && t.resets_at * 1e3 > n) || e.cooldown_until && Date.parse(e.cooldown_until) > n ? "cooling" : e.usable ? "ready" : "unavailable" : "disabled";
+function Bn(e, n = Date.now()) {
+  return e.reconnect_required ? "reconnect" : e.enabled ? e.rate_limits?.windows.some((t) => t.status === "rejected" && t.resets_at !== void 0 && t.resets_at * 1e3 > n) || e.cooldown_until && Date.parse(e.cooldown_until) > n ? "cooling" : e.usable ? "ready" : "unavailable" : "disabled";
 }
-function Rn(e) {
+function Hn(e) {
+  return e.last_error.replace(/^authentication_failed: /, "") || "The provider refused the credential.";
+}
+function jn(e) {
   if (!e) return "";
   const n = new Date(e);
   return Number.isNaN(n.getTime()) ? e : n.toLocaleString(void 0, { dateStyle: "short", timeStyle: "short" });
@@ -148,19 +151,19 @@ function Rn(e) {
 function Fn(e, n) {
   return e instanceof Error && e.message ? e.message : n;
 }
-const R = ke(Date.now());
-let F = 0, S;
-function jn() {
-  return F++, S === void 0 && (R.value = Date.now(), S = setInterval(() => {
-    R.value = Date.now();
+const H = ke(Date.now());
+let j = 0, S;
+function Mn() {
+  return j++, S === void 0 && (H.value = Date.now(), S = setInterval(() => {
+    H.value = Date.now();
   }, 1e3)), z(() => {
-    F--, F || (clearInterval(S), S = void 0);
-  }), Te(R);
+    j--, j || (clearInterval(S), S = void 0);
+  }), Te(H);
 }
-function Mn(e, n) {
+function On(e, n) {
   return n.find((t) => t.id === e)?.icon || "tabler:terminal-2";
 }
-function On(e, n = Date.now()) {
+function Wn(e, n = Date.now()) {
   const t = Math.max(0, Math.floor((n - Date.parse(e)) / 1e3));
   return Number.isFinite(t) ? t < 60 ? "just now" : t < 3600 ? `${Math.floor(t / 60)}m ago` : t < 86400 ? `${Math.floor(t / 3600)}h ago` : `${Math.floor(t / 86400)}d ago` : "";
 }
@@ -171,12 +174,12 @@ function de(e) {
   const t = Math.floor(n / 60);
   return t < 60 ? `${t}m ${String(n % 60).padStart(2, "0")}s` : `${Math.floor(t / 60)}h ${String(t % 60).padStart(2, "0")}m`;
 }
-function Wn(e, n = Date.now()) {
+function qn(e, n = Date.now()) {
   if (!e.started_at) return "—";
   const o = e.status === "running" || e.status === "queued" ? n - Date.parse(e.started_at) : Date.parse(e.finished_at) - Date.parse(e.started_at);
   return de(o);
 }
-function qn(e) {
+function zn(e) {
   return `${de(e).replace(/ 00[ms]$/, "")} timeout`;
 }
 var le = {
@@ -476,7 +479,7 @@ var mn = {
       return n?.closest('[data-pc-name="accordionpanel"]');
     },
     findHeader: function(n) {
-      return Re(n, '[data-pc-name="accordionheader"]');
+      return He(n, '[data-pc-name="accordionheader"]');
     },
     findNextPanel: function(n) {
       var t = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : !1, o = t ? n : n.nextElementSibling;
@@ -496,7 +499,7 @@ var mn = {
       this.$pcAccordion.updateValue(this.$pcAccordionPanel.value);
     },
     changeFocusedPanel: function(n, t) {
-      He(this.findHeader(t));
+      Be(this.findHeader(t));
     }
   },
   computed: {
@@ -536,7 +539,7 @@ var mn = {
       };
     },
     dataP: function() {
-      return Be({
+      return Re({
         active: this.$pcAccordionPanel.active
       });
     }
@@ -932,7 +935,7 @@ var Cn = `
   }
 };
 function In(e, n, t, o, a, r) {
-  var v = H("AccordionHeader"), I = H("AccordionContent"), _ = H("AccordionPanel");
+  var v = B("AccordionHeader"), I = B("AccordionContent"), _ = B("AccordionPanel");
   return u(), $("div", d({
     class: e.cx("root")
   }, e.ptmi("root")), [r.hasAccordionTab ? (u(!0), $(Se, {
@@ -996,7 +999,7 @@ function In(e, n, t, o, a, r) {
   })], 16);
 }
 pe.render = In;
-const zn = /* @__PURE__ */ Ue({
+const Vn = /* @__PURE__ */ Ue({
   __name: "Disclosure",
   props: /* @__PURE__ */ Ke({
     label: {}
@@ -1040,20 +1043,21 @@ const zn = /* @__PURE__ */ Ue({
 });
 export {
   te as A,
-  zn as _,
+  Vn as _,
   En as a,
-  Mn as b,
-  Bn as c,
-  jn as d,
+  On as b,
+  Rn as c,
+  Mn as d,
   Fn as e,
   Hn as f,
-  Rn as g,
-  On as h,
+  Bn as g,
+  jn as h,
   Wn as i,
+  qn as j,
   qe as l,
   Un as p,
   Kn as r,
   Ln as s,
-  qn as t,
+  zn as t,
   Nn as u
 };

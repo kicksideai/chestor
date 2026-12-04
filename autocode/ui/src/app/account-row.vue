@@ -18,17 +18,17 @@ import { relativeTime, useRunClock, accountState, shortTime } from './presentati
 const props = withDefaults(defineProps<{ account: Account; kindLabel: string; ownerLabel: string; management?: boolean; editCredentials?: boolean; nativeReconnect?: boolean }>(), { editCredentials: true })
 const emit = defineEmits<{ toggle: []; rename: [label: string]; remove: []; edit: [] }>()
 
-const STATE_LABEL = { ready: 'ready', cooling: 'cooling down', disabled: 'disabled', unavailable: 'unavailable' } as const
+const STATE_LABEL = { reconnect: 'Reconnect required', ready: 'ready', cooling: 'cooling down', disabled: 'disabled', unavailable: 'unavailable' } as const
 const now = useRunClock()
 const state = computed(() => accountState(props.account, now.value))
 const health = computed(() => accountHealth(props.account, now.value))
-const severity = computed(() => ({ ready: 'success', cooling: 'warn', disabled: 'secondary', unavailable: 'warn', failed: 'danger' })[health.value.state])
+const severity = computed(() => ({ reconnect: 'danger', ready: 'success', cooling: 'warn', disabled: 'secondary', unavailable: 'warn', failed: 'danger' })[health.value.state])
 const actions = ref<InstanceType<typeof Menu>>()
 const share = ref<InstanceType<typeof ShareControl>>()
 const items = computed<MenuItem[]>(() => [
   ...(props.account.writable ? [
     { label: 'Rename', icon: 'tabler:pencil', command: startRename },
-    ...(props.editCredentials ? [{ label: props.nativeReconnect ? 'Reconnect' : 'Edit credential', icon: 'tabler:key', command: () => emit('edit') }] : []),
+    ...(props.editCredentials ? [{ label: props.nativeReconnect || props.account.reconnect_required ? 'Reconnect' : 'Edit credential', icon: 'tabler:key', command: () => emit('edit') }] : []),
     { label: props.account.enabled ? 'Disable' : 'Enable', icon: 'tabler:power', command: () => emit('toggle') },
   ] : []),
   ...(props.account.shareable ? [{ label: 'Share', icon: 'tabler:share', command: () => share.value?.show() }] : []),
@@ -100,7 +100,7 @@ function finishRename() {
         · <span v-if="account.last_used_at" :title="shortTime(account.last_used_at)">last used {{ relativeTime(account.last_used_at, now) }}</span><span v-else>never used</span>
       </div>
       <div v-if="ownership" class="ac-muted">{{ ownership }}</div>
-      <div v-if="!account.usable" class="ac-muted ac-strong"><Icon icon="tabler:lock" /> {{ account.unavailable_reason || 'Account unavailable for tasks' }}</div>
+      <div v-if="!account.usable && state !== 'reconnect'" class="ac-muted ac-strong"><Icon icon="tabler:lock" /> {{ account.unavailable_reason || 'Account unavailable for tasks' }}</div>
       <div v-else-if="account.subscription" class="ac-muted">Subscription login: personal use only</div>
       <div v-if="account.endpoint" class="ac-muted ac-mono">{{ account.endpoint.protocol }} · {{ account.endpoint.base_url }}{{ account.endpoint.model ? ' · ' + account.endpoint.model : '' }}</div>
       <div v-if="state === 'cooling' && account.cooldown_until" class="ac-muted">Available at {{ shortTime(account.cooldown_until) }}</div>
@@ -108,7 +108,7 @@ function finishRename() {
           {{ window.window.replace('seven_day', '7-day').replace('five_hour', '5-hour').replaceAll('_', ' ') }}: {{ window.utilization === undefined ? window.status : `${Math.round(window.utilization * 100)}% used` }}<template v-if="window.resets_at">, resets {{ new Date(window.resets_at * 1000).toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) }}</template>
         </div>
         <div v-if="account.rate_limits?.overage_status" class="ac-muted">Overage: {{ account.rate_limits.overage_status }}{{ account.rate_limits.overage_disabled_reason ? ' · ' + account.rate_limits.overage_disabled_reason : '' }}</div>
-        <div v-if="account.last_error" class="kx-err ac-small">{{ account.last_error }}</div>
+        <div v-if="account.last_error" class="kx-err ac-small">{{ state === 'reconnect' ? health.help : account.last_error }}</div>
 
     </div>
     <div class="ac-row-actions">

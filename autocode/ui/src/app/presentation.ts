@@ -2,12 +2,17 @@
 import type { Account, AgentInfo, Run } from './dto.ts'
 import { onUnmounted, readonly, ref } from 'vue'
 
-export type AccountState = 'ready' | 'cooling' | 'disabled' | 'unavailable'
+export type AccountState = 'ready' | 'cooling' | 'disabled' | 'unavailable' | 'reconnect'
 export function accountState(a: Account, now = Date.now()): AccountState {
+  if (a.reconnect_required) return 'reconnect'
   if (!a.enabled) return 'disabled'
   if (a.rate_limits?.windows.some(w => w.status === 'rejected' && w.resets_at !== undefined && w.resets_at * 1000 > now)) return 'cooling'
   if (a.cooldown_until && Date.parse(a.cooldown_until) > now) return 'cooling'
   return a.usable ? 'ready' : 'unavailable'
+}
+
+export function reconnectReason(account: Account) {
+  return account.last_error.replace(/^authentication_failed: /, '') || 'The provider refused the credential.'
 }
 
 export function shortTime(value: string): string {

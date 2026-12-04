@@ -231,6 +231,18 @@ describe('batch defaults', () => {
 
 
 describe('task account cooldown', () => {
+  it('shows reconnect reasons and excludes the affected account from task starts', async () => {
+    const reconnect = { ...account, agent: 'agent', label: 'Expired login', usable: false, reconnect_required: true,
+      last_error: 'authentication_failed: OAuth session expired' }
+    const w = render(TaskForm, { accounts: [reconnect], images: [image], workspaces: [] })
+    await w.get('textarea').setValue('Task')
+    expect(w.text()).toContain('Reconnect required')
+    expect(w.text()).toContain('OAuth session expired')
+    expect(w.get<HTMLButtonElement>('button.primary').element.disabled).toBe(true)
+    await w.setProps({ accounts: [reconnect, { ...account, id: 'ready', agent: 'agent', label: 'Ready', usable: true }] })
+    expect(w.text()).toContain('Auto (1 ready)')
+    expect(w.get<HTMLButtonElement>('button.primary').element.disabled).toBe(false)
+  })
   it('enables Start when cooldown expires without another account response', async () => {
     vi.useFakeTimers()
     try {

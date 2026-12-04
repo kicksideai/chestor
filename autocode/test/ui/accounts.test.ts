@@ -41,6 +41,15 @@ describe('accounts', () => {
       w.unmount()
     }
   })
+  it('shows a provider refusal as Reconnect required', async () => {
+    normal()
+    mocks.get.mockResolvedValue({ data: { success: true, accounts: [{ ...account, usable: false,
+      reconnect_required: true, last_error: 'authentication_failed: OAuth session expired' }] } })
+    const w = render(Accounts, { query: '', selectedAgent: '' })
+    await flushPromises()
+    expect(w.text()).toContain('Reconnect required')
+    expect(w.text()).toContain('OAuth session expired')
+  })
   it('shows account loading until the initial list resolves', () => {
     mocks.get.mockReturnValue(new Promise(() => {}))
     const w = render(Accounts, { query: '', selectedAgent: '' })

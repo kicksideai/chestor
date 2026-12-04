@@ -195,6 +195,8 @@ entries:
       stubs: app:runner_stubs
       jobs: kickside.core.jobs:jobs
       component: kickside.component:component
+      account_health: chestor.autocode.runner:account_health
+      redact: chestor.autocode.runner:redact
       repo: chestor.autocode.persist:repo
     security:
       actor: {id: app:test_runner}

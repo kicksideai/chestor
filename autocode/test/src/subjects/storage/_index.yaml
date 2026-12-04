@@ -108,6 +108,7 @@ entries:
       settings: app:stub_settings
       trace: kickside.execution:trace
       database: chestor.autocode.persist:database
+      credentials: chestor.autocode.domain:credentials
       limits: chestor.autocode.domain:limits
       job_outcome: chestor.autocode.domain:job_outcome
       jobs: app:stub_jobs
@@ -245,6 +246,7 @@ entries:
       settings: app:stub_settings
       trace: kickside.execution:trace
       database: chestor.autocode.persist:database
+      credentials: chestor.autocode.domain:credentials
       limits: chestor.autocode.domain:limits
       job_outcome: chestor.autocode.domain:job_outcome
       jobs: app:scheduled_jobs

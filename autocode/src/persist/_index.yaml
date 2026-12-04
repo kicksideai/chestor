@@ -37,6 +37,7 @@ entries:
     modules: [time]
     imports:
       database: chestor.autocode.persist:database
+      credentials: chestor.autocode.domain:credentials
 
   - name: builds
     kind: library.lua
@@ -58,6 +59,7 @@ entries:
       settings: chestor.autocode.domain:settings
       trace: kickside.execution:trace
       database: chestor.autocode.persist:database
+      credentials: chestor.autocode.domain:credentials
       limits: chestor.autocode.domain:limits
       job_outcome: chestor.autocode.domain:job_outcome
       jobs: kickside.core.jobs:jobs

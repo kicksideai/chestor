@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local job_outcome = require("job_outcome")
+local credentials = require("credentials")
 local db = require("database")
 local limits = require("limits")
 local settings = require("settings")
@@ -163,23 +164,33 @@ end
 local function reserve_account(tx: sql.Transaction, candidates: {string}, now: string): (string?, error?)
     local best: string? = nil
     local best_order = 0
+    local reconnect: string? = nil
     for _, account_id in ipairs(candidates) do
         local _, seed_err = tx:execute([[INSERT INTO chestor_autocode_account_state (account_id) VALUES ($1) ON CONFLICT (account_id) DO NOTHING]], {account_id})
         if seed_err then return nil, seed_err end
-        local rows, read_err = tx:query("SELECT reservation_order, cooldown_until, rate_limits FROM chestor_autocode_account_state WHERE account_id = $1", {account_id})
+        local rows, read_err = tx:query("SELECT reservation_order, cooldown_until, rate_limits, last_error FROM chestor_autocode_account_state WHERE account_id = $1", {account_id})
         if read_err then return nil, read_err end
         local state = rows and rows[1]
         if not state or type(state.reservation_order) ~= "number" or type(state.cooldown_until) ~= "string" then return nil, fail("invalid account reservation state") end
         local columns: Columns = {row = state, problem = nil}
         local reported = object(columns, "rate_limits")
+        local reason = credentials.reconnect_reason(text(columns, "last_error"))
         if columns.problem then return nil, columns.problem end
-        if state.cooldown_until <= now and not limits.blocked(reported, now) and (not best or state.reservation_order < best_order or (state.reservation_order == best_order and account_id < best)) then
+        if reason then
+            reconnect = reconnect or reason
+        elseif state.cooldown_until <= now and not limits.blocked(reported, now) and (not best or state.reservation_order < best_order or (state.reservation_order == best_order and account_id < best)) then
             best, best_order = account_id, state.reservation_order
         end
     end
-    if not best then return nil, errors.new({kind = errors.CONFLICT, message = "no account is available outside its cooldown"}) end
-    local _, reserve_err = tx:execute("UPDATE chestor_autocode_account_state SET reservation_order = (SELECT generation FROM chestor_autocode_admission_lock WHERE id = 1) WHERE account_id = $1", {best})
+    if not best then
+        if reconnect then return nil, credentials.reconnect_error(reconnect) end
+        return nil, errors.new({kind = errors.CONFLICT, message = "no account is available outside its cooldown"})
+    end
+    local changed, reserve_err = tx:execute([[UPDATE chestor_autocode_account_state
+        SET reservation_order = (SELECT generation FROM chestor_autocode_admission_lock WHERE id = 1)
+        WHERE account_id = $1 AND substr(last_error, 1, length($2)) <> $2]], {best, credentials.AUTH_REFUSAL_PREFIX})
     if reserve_err then return nil, reserve_err end
+    if not changed or changed.rows_affected ~= 1 then return nil, credentials.reconnect_error("") end
     return best, nil
 end
 

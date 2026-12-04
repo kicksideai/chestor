@@ -133,6 +133,63 @@ local function cases()
                 end
             end
         end)
+        test.it("refuses tasks after a provider authentication failure until credentials are replaced", function()
+            local user = member()
+            local image = image_for(user)
+            local created = identity.request(user, "POST", "/autocode/accounts", {agent = "claude",
+                credential_kind = "env:CLAUDE_CODE_OAUTH_TOKEN", label = "Reconnect test", secret = "fake-revoked-claude-token"})
+            local account_id = created.json.id
+            require("stubs").reset()
+            local store = require("run_store_subject")
+            local actor = {actor_id = user.id, actor_context = "{}"}
+            local spec = {agent = "claude", account_id = account_id, image_id = image, options = {},
+                unattended = false, repo_url = "", prompt = "task", timeout_ms = 60000}
+            local id = store.create_run(user.id, actor, spec)
+            local run = repo.stored_run(id)
+            local health = require("account_health")
+            local intent = health.capture({outcome = "failed", error = {
+                code = "authentication_failed", message = "OAuth session expired", retryable = false,
+            }}, nil, require("redact").new("fake-revoked-claude-token"))
+            test.is_nil(health.apply(run, intent))
+            test.eq(repo.account_states({account_id})[account_id].last_error, "authentication_failed: OAuth session expired", "the worker stores the authentication refusal")
+            test.is_nil(repo.settle_account(account_id, "", ""))
+            test.is_nil(repo.record_account_error(account_id, "could not read a refreshed login file"))
+            local enabled, enable_err = call(user, "update_account", {id = account_id, enabled = true}, "chestor.autocode:accounts")
+            test.is_nil(enable_err, enable_err and enable_err:message())
+            test.is_nil(enabled.health_error, enabled.health_error and enabled.health_error.message)
+            test.eq(repo.account_states({account_id})[account_id].last_error, "authentication_failed: OAuth session expired", "enabling preserves the authentication refusal")
+
+            local page = call(user, "list_accounts", {include_unavailable = true})
+            local found
+            for _, item in ipairs(page.accounts) do if item.id == account_id then found = item end end
+            test.is_true(found.reconnect_required, "account list includes the provider refusal")
+            test.is_false(found.usable)
+            test.eq(found.last_error, "authentication_failed: OAuth session expired")
+            local request = {agent = "claude", image_id = image, account_id = account_id, prompt = "new task"}
+            for _, pinned in ipairs({true, false}) do
+                request.account_id = pinned and account_id or nil
+                local result, err = call(user, "submit_task", request)
+                test.is_nil(result)
+                test.is_true(errors.is(err, errors.INVALID), err and err:message())
+                test.eq(err:details().code, "autocode.account_reconnect_required")
+            end
+            local reserved, reservation_err = store.create_run(user.id, actor, spec)
+            test.is_nil(reserved)
+            test.eq(reservation_err:details().code, "autocode.account_reconnect_required")
+            local updated = call(user, "update_account", {id = account_id, secret = "fake-fresh-claude-token"}, "chestor.autocode:accounts")
+            test.is_nil(updated.health_error)
+            test.is_nil(health.apply(run, intent))
+            page = call(user, "list_accounts", {})
+            found = nil
+            for _, item in ipairs(page.accounts) do if item.id == account_id then found = item end end
+            test.is_true(found.usable, "replacing the credential restores account eligibility")
+            test.is_false(found.reconnect_required)
+            test.eq(found.last_error, "")
+            request.account_id = account_id
+            local accepted, submit_err = call(user, "submit_task", request)
+            test.is_nil(submit_err)
+            test.not_nil(accepted.run_id)
+        end)
         test.it("keeps object fields as JSON objects through the real HTTP endpoints and contracts", function()
             local user = identity.admin()
             users[#users + 1] = user

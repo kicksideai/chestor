@@ -14,6 +14,20 @@ type Kind = {id: string, label: string, hint: string, file: drivers.CredentialFi
 local M = {}
 
 M.MAX_BYTES = 65536
+M.AUTH_REFUSAL_CODE = "authentication_failed"
+M.AUTH_REFUSAL_PREFIX = M.AUTH_REFUSAL_CODE .. ": "
+
+function M.reconnect_reason(last_error: string): string?
+    if last_error:sub(1, #M.AUTH_REFUSAL_PREFIX) == M.AUTH_REFUSAL_PREFIX then
+        return last_error:sub(#M.AUTH_REFUSAL_PREFIX + 1)
+    end
+    return nil
+end
+
+function M.reconnect_error(reason: string): error
+    local message = reason ~= "" and ("Reconnect required: " .. reason) or "Reconnect required"
+    return errors.new({kind = errors.INVALID, message = message, details = {code = "autocode.account_reconnect_required"}})
+end
 
 function M.kinds(driver: drivers.Driver): {Kind}
     local result: {Kind} = {}
