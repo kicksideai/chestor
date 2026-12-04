@@ -1,6 +1,13 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Changelog
 
+## [0.1.27](https://github.com/kicksideai/chestor/compare/autocode-v0.1.26...autocode-v0.1.27) (2026-12-04)
+
+
+### Bug Fixes
+
+* **autocode:** report structured task outcomes ([#110](https://github.com/kicksideai/chestor/issues/110)) ([4c47ef9](https://github.com/kicksideai/chestor/commit/4c47ef92261572b272f13701c7b0ac396895252f))
+
 ## [0.1.26](https://github.com/kicksideai/chestor/compare/autocode-v0.1.25...autocode-v0.1.26) (2026-12-03)
 
 
