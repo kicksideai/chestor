@@ -168,11 +168,19 @@ local function cases()
             local request = {agent = "claude", image_id = image, account_id = account_id, prompt = "new task"}
             for _, pinned in ipairs({true, false}) do
                 request.account_id = pinned and account_id or nil
+                request.account_pool = not pinned and {account_id} or nil
                 local result, err = call(user, "submit_task", request)
                 test.is_nil(result)
                 test.is_true(errors.is(err, errors.INVALID), err and err:message())
                 test.eq(err:details().code, "autocode.account_reconnect_required")
             end
+            local standby = call(user, "add_account", {agent = "claude", credential_kind = "env:CLAUDE_CODE_OAUTH_TOKEN",
+                label = "Ready account", secret = "fake-standby-claude-token"}, "chestor.autocode:accounts")
+            request.account_pool = {account_id, standby.id}
+            local balanced, balance_err = call(user, "submit_task", request)
+            test.is_nil(balance_err, balance_err and balance_err:message())
+            test.eq(repo.stored_run(balanced.run_id).account_id, standby.id)
+
             local reserved, reservation_err = store.create_run(user.id, actor, spec)
             test.is_nil(reserved)
             test.eq(reservation_err:details().code, "autocode.account_reconnect_required")
@@ -193,7 +201,7 @@ local function cases()
             test.is_true(found.usable, "replacing the credential restores account eligibility")
             test.is_false(found.reconnect_required)
             test.eq(found.last_error, "")
-            request.account_id = account_id
+            request.account_id, request.account_pool = account_id, nil
             local accepted, submit_err = call(user, "submit_task", request)
             test.is_nil(submit_err)
             test.not_nil(accepted.run_id)
