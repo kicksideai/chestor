@@ -15,7 +15,13 @@
     },
     "enabled": {
       "type": "boolean",
-      "description": "Whether the account can be selected for tasks. Explicitly enabling it clears cooldown and the last reported error."
+      "description": "Whether the account can be selected for tasks. Explicitly enabling it clears ordinary cooldowns. An authentication refusal requires a new secret."
+    },
+    "credential_kind": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Claude Code credential kind from ListCodingAgents. Changing it requires a new secret."
     },
     "secret": {
       "type": "string",

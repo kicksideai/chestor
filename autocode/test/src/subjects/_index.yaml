@@ -276,6 +276,7 @@ entries:
     modules: [time]
     imports:
       repo: app:stub_repo
+      credentials: chestor.autocode.domain:credentials
       limits: chestor.autocode.domain:limits
       drivers: app:stub_drivers
       redact: chestor.autocode.runner:redact
@@ -424,6 +425,7 @@ entries:
       job_outcome: chestor.autocode.domain:job_outcome
       trace: kickside.execution:trace
       database: chestor.autocode.persist:database
+      credentials: chestor.autocode.domain:credentials
       limits: chestor.autocode.domain:limits
       jobs: app:delivery_jobs
 

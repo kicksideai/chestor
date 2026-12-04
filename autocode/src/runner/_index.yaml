@@ -41,6 +41,7 @@ entries:
     modules: [time]
     imports:
       repo: chestor.autocode.persist:repo
+      credentials: chestor.autocode.domain:credentials
       drivers: bee.drivers:drivers
       redact: chestor.autocode.runner:redact
       settings: chestor.autocode.domain:settings

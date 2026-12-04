@@ -12,6 +12,7 @@ local test = require("test")
 
 local INITIAL = "chestor.autocode.migrations:01_create_tables"
 local VERDICT = "chestor.autocode.migrations:02_add_run_verdict"
+local RECONNECT = "chestor.autocode.migrations:03_add_account_reconnect_reason"
 
 local function query(statement, params)
     local db, open_err = sql.get("app:db")
@@ -95,6 +96,22 @@ local function cases()
             test.eq(after.outcome, "passed")
             test.eq(after.outcome_reason, "verified")
             identity.release(member)
+        end)
+
+        test.it("upgrades account health from 0.1.29 and preserves ordinary error text", function()
+            test.eq(#query("SELECT id FROM _migrations WHERE id = $1", {VERDICT}), 1)
+            test.eq(#query("SELECT id FROM _migrations WHERE id = $1", {RECONNECT}), 0)
+            local id = uuid.v7()
+            local message = "authentication_failed: existing diagnostic text"
+            execute([[INSERT INTO chestor_autocode_account_state (account_id, last_error, reservation_order)
+                VALUES ($1, $2, 7)]], {id, message})
+            migrate(RECONNECT, "up", 1)
+            migrate(RECONNECT, "up", 0)
+            local states, err = repo.account_states({id})
+            test.is_nil(err)
+            test.eq(states[id].last_error, message)
+            test.eq(states[id].reservation_order, 7)
+            test.is_nil(states[id].reconnect_reason)
         end)
 
         test.it("settles a deterministic read failure before dispatch", function()

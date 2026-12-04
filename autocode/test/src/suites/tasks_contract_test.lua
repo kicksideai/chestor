@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local test = require("test")
+local funcs = require("funcs")
 local identity = require("identity")
 local registry = require("registry")
 local repo = require("repo")
@@ -74,6 +75,35 @@ local function cases()
             local expected = prompt .. "\n\nInput:\n" .. input
             test.eq(prepared.launch.argv[#prepared.launch.argv], expected)
         end)
+        test.it("replaces a Claude login file with a write-only setup token through the account API", function()
+            local user = identity.admin()
+            users[#users + 1] = user
+            local image = image_for(user)
+            local fake = "fake-claude-setup-token-for-test"
+            local file, token = "file:.claude/.credentials.json", "env:CLAUDE_CODE_OAUTH_TOKEN"
+            local created = identity.request(user, "POST", "/autocode/accounts", {
+                agent = "claude", credential_kind = file, label = "Switch login", secret = '{"token":"fake-file-login"}'})
+            local id = created.json.id
+            local route = "/autocode/accounts/" .. id
+            local refused = identity.request(user, "PUT", route, {credential_kind = token})
+            test.eq(refused.status, 400)
+            local updated = identity.request(user, "PUT", route, {credential_kind = token, secret = fake})
+            test.eq(updated.status, 200)
+            test.is_nil((updated.body:find(fake, 1, true)))
+            local listed = identity.request(user, "GET", "/autocode/accounts")
+            test.is_nil((listed.body:find(fake, 1, true)))
+            local found
+            for _, item in ipairs(listed.json.accounts) do if item.id == id then found = item end end
+            test.eq(found.credential_kind, token)
+            test.is_true(found.subscription)
+            local run_id = require("run_store_subject").create_run(user.id, {actor_id = user.id, actor_context = "{}"},
+                {agent = "claude", account_id = id, account_pinned = true, image_id = image, options = {},
+                    unattended = false, repo_url = "", prompt = "task", timeout_ms = 60000})
+            local prepared, err = identity.call(user, "chestor.autocode.service:prepare", {run_id = run_id})
+            test.is_nil(err)
+            test.eq(prepared.kind.id, token)
+            test.is_true(prepared.secret == fake)
+        end)
         test.it("rebalances unpinned queued accounts and keeps caller-pinned accounts fixed", function()
             for _, unavailable in ipairs({"disabled", "cooldown"}) do
                 for _, pinned in ipairs({false, true}) do
@@ -103,6 +133,114 @@ local function cases()
                     end
                 end
             end
+        end)
+        test.it("refuses tasks after a provider authentication failure until credentials are replaced", function()
+            local user = member()
+            local image = image_for(user)
+            local created = identity.request(user, "POST", "/autocode/accounts", {agent = "claude",
+                credential_kind = "env:CLAUDE_CODE_OAUTH_TOKEN", label = "Reconnect test", secret = "fake-revoked-claude-token"})
+            local account_id = created.json.id
+            require("stubs").reset()
+            local store = require("run_store_subject")
+            local actor = {actor_id = user.id, actor_context = "{}"}
+            local spec = {agent = "claude", account_id = account_id, image_id = image, options = {},
+                unattended = false, repo_url = "", prompt = "task", timeout_ms = 60000}
+            local id = store.create_run(user.id, actor, spec)
+            local run = repo.stored_run(id)
+            local health = require("account_health")
+            test.is_nil(repo.settle_account(account_id, "busy", "2999-01-01T00:00:00Z"))
+            local intent = health.capture({outcome = "failed", error = {
+                code = "authentication_failed", message = "OAuth session expired", retryable = false,
+            }}, nil, require("redact").new("fake-revoked-claude-token"), nil, health.timestamp())
+            test.is_nil(health.apply(run, intent))
+            local state = repo.account_states({account_id})[account_id]
+            test.eq(state.reconnect_reason, "OAuth session expired")
+            test.eq(state.last_error, "OAuth session expired")
+            test.eq(state.cooldown_until, "")
+            test.is_nil(repo.settle_account(account_id, "", ""))
+            test.is_nil(repo.record_account_error(account_id, "could not read a refreshed login file"))
+            local enabled, enable_err = call(user, "update_account", {id = account_id, enabled = true}, "chestor.autocode:accounts")
+            test.is_nil(enable_err, enable_err and enable_err:message())
+            test.is_nil(enabled.health_error, enabled.health_error and enabled.health_error.message)
+            state = repo.account_states({account_id})[account_id]
+            test.eq(state.reconnect_reason, "OAuth session expired", "enabling preserves the authentication refusal")
+            test.eq(state.last_error, "OAuth session expired")
+
+            local page = call(user, "list_accounts", {include_unavailable = true})
+            local found
+            for _, item in ipairs(page.accounts) do if item.id == account_id then found = item end end
+            test.is_true(found.reconnect_required, "account list includes the provider refusal")
+            test.is_false(found.usable)
+            test.eq(found.last_error, "OAuth session expired")
+            local request = {agent = "claude", image_id = image, account_id = account_id, prompt = "new task"}
+            for _, pinned in ipairs({true, false}) do
+                request.account_id = pinned and account_id or nil
+                request.account_pool = not pinned and {account_id} or nil
+                local result, err = call(user, "submit_task", request)
+                test.is_nil(result)
+                test.is_true(errors.is(err, errors.INVALID), err and err:message())
+                test.eq(err:details().code, "autocode.account_reconnect_required")
+            end
+            local standby = call(user, "add_account", {agent = "claude", credential_kind = "env:CLAUDE_CODE_OAUTH_TOKEN",
+                label = "Ready account", secret = "fake-standby-claude-token"}, "chestor.autocode:accounts")
+            request.account_pool = {account_id, standby.id}
+            local balanced, balance_err = call(user, "submit_task", request)
+            test.is_nil(balance_err, balance_err and balance_err:message())
+            test.eq(repo.stored_run(balanced.run_id).account_id, standby.id)
+
+            local reserved, reservation_err = store.create_run(user.id, actor, spec)
+            test.is_nil(reserved)
+            test.eq(reservation_err:details().code, "autocode.account_reconnect_required")
+            local updated = call(user, "update_account", {id = account_id, secret = "fake-fresh-claude-token"}, "chestor.autocode:accounts")
+            test.is_nil(updated.health_error)
+            local db = sql.get("app:db")
+            local rows, read_err = db:query("SELECT settled_at FROM chestor_autocode_account_state WHERE account_id = $1", {account_id})
+            db:release()
+            test.is_nil(read_err)
+            local settled_at = rows[1].settled_at
+            test.not_nil((settled_at:match("%.%d%d%d%d%d%d%d%d%dZ$")))
+            -- A run admitted at the start of the same second still holds the old credential.
+            intent.credential_started_at = settled_at:sub(1, 19) .. ".000000000Z"
+            test.is_nil(health.apply(run, intent))
+            page = call(user, "list_accounts", {})
+            found = nil
+            for _, item in ipairs(page.accounts) do if item.id == account_id then found = item end end
+            test.is_true(found.usable, "replacing the credential restores account eligibility")
+            test.is_false(found.reconnect_required)
+            test.eq(found.last_error, "")
+            test.is_nil(repo.account_states({account_id})[account_id].reconnect_reason)
+            request.account_id, request.account_pool = account_id, nil
+            local accepted, submit_err = call(user, "submit_task", request)
+            test.is_nil(submit_err)
+            test.not_nil(accepted.run_id)
+        end)
+        test.it("keeps an account eligible when an ordinary error resembles an authentication refusal", function()
+            local user = member()
+            local image = image_for(user)
+            local account = call(user, "add_account", {agent = "claude", credential_kind = "env:CLAUDE_CODE_OAUTH_TOKEN",
+                label = "Ordinary error", secret = "fake-claude-token"}, "chestor.autocode:accounts")
+            require("stubs").reset()
+            local store = require("run_store_subject")
+            local id, create_err = store.create_run(user.id, {actor_id = user.id, actor_context = "{}"},
+                {agent = "claude", account_id = account.id, image_id = image, options = {},
+                    unattended = false, repo_url = "", prompt = "task", timeout_ms = 60000})
+            test.is_nil(create_err)
+            local health = require("account_health")
+            local message = "authentication_failed: text in an ordinary credential write-back error"
+            local intent = health.capture(nil, message, require("redact").new("fake-claude-token"))
+            test.is_nil(health.apply(repo.stored_run(id), intent))
+            test.eq(repo.account_states({account.id})[account.id].last_error, message)
+            local _, project_err = funcs.call("chestor.autocode.persist:project_account", {account_id = account.id})
+            test.is_nil(project_err)
+            local page = call(user, "list_accounts", {include_unavailable = true})
+            local found
+            for _, item in ipairs(page.accounts) do if item.id == account.id then found = item end end
+            test.eq(found.last_error, message)
+            test.is_false(found.reconnect_required)
+            test.is_true(found.usable)
+            local submitted, err = call(user, "submit_task", {agent = "claude", image_id = image, account_id = account.id, prompt = "next task"})
+            test.is_nil(err)
+            test.not_nil(submitted.run_id)
         end)
         test.it("keeps object fields as JSON objects through the real HTTP endpoints and contracts", function()
             local user = identity.admin()

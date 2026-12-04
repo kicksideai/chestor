@@ -168,7 +168,7 @@ function docker.run(args, opts)
         return 0
     elseif args[1] == "exec" then
         M.state.stop_signal = channel.new(1)
-        if M.state.on_attach then M.state.on_attach() end
+        if M.state.on_attach then M.state.on_attach(opts.stdin) end
         M.state.attached = true
         M.state.streaming = true
         if M.state.idle_stream then time.sleep(M.state.idle_stream) end
@@ -316,6 +316,10 @@ function repo.record_account_limits(_, value)
     M.state.account_limits = value
 end
 function repo.settle_account(_, refusal, cooldown) M.state.account_settlement = {refusal = refusal, cooldown = cooldown}; return M.state.account_health_error end
+function repo.require_reconnect(_, reason)
+    M.state.account_reconnect_reason = reason
+    return M.state.account_health_error
+end
 function component.query(options)
     M.state.query_options = options
     if M.state.query_error then return nil, M.state.query_error end

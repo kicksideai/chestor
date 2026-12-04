@@ -2680,6 +2680,7 @@ const _t = b({ kind: d(), message: d(), retryable: x().optional(), details: se.o
   credential_kind: d(),
   subscription: x(),
   enabled: x(),
+  reconnect_required: x().optional(),
   rate_limits: xt.optional(),
   endpoint: ae.optional(),
   owner_user_id: d(),

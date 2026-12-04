@@ -27,3 +27,15 @@ entries:
     imports:
       migration: wippy.migration:migration
     method: migrate
+
+  - name: 03_add_account_reconnect_reason
+    kind: function.lua
+    meta:
+      type: migration
+      comment: Store the account reconnect reason.
+      timestamp: "2026-12-04T15:00:00Z"
+    source: file://03_add_account_reconnect_reason.lua
+    modules: [sql]
+    imports:
+      migration: wippy.migration:migration
+    method: migrate

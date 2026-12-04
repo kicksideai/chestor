@@ -98,6 +98,20 @@ describe('credential selection', () => {
     expect(w.text()).not.toContain('API key')
     expect(w.text()).not.toContain('Custom endpoint')
   })
+  it('switches a saved Claude login file to an empty, masked token field', async () => {
+    const claude = { ...claudeLike, id: 'claude', title: 'Claude Code' }
+    mocks.props.value.config = { driver: claude, account: {
+      id: 'claude-account', label: 'Claude', credential_kind: claude.credentials[0]!.id,
+    } }
+    const w = render(DriverAccount)
+    await w.get('select').setValue(claude.credentials[1]!.id)
+    const token = w.get<HTMLInputElement>('input[type=password]')
+    expect(token.element.value).toBe('')
+    expect(w.get<HTMLButtonElement>('.da-btn').element.disabled).toBe(true)
+    await token.setValue('fake-claude-setup-token-for-test')
+    await w.get('.da-btn').trigger('click')
+    expect(mocks.emit).toHaveBeenCalledWith('submit', expect.objectContaining({ credential_kind: claude.credentials[1]!.id }))
+  })
   it('clears secrets and endpoints on a credential-kind change', async () => {
     const w = card()
     await w.get('textarea').setValue('old secret')
@@ -217,6 +231,18 @@ describe('batch defaults', () => {
 
 
 describe('task account cooldown', () => {
+  it('shows reconnect reasons and excludes the affected account from task starts', async () => {
+    const reconnect = { ...account, agent: 'agent', label: 'Expired login', usable: false, reconnect_required: true,
+      last_error: 'OAuth session expired' }
+    const w = render(TaskForm, { accounts: [reconnect], images: [image], workspaces: [] })
+    await w.get('textarea').setValue('Task')
+    expect(w.text()).toContain('Reconnect required')
+    expect(w.text()).toContain('OAuth session expired')
+    expect(w.get<HTMLButtonElement>('button.primary').element.disabled).toBe(true)
+    await w.setProps({ accounts: [reconnect, { ...account, id: 'ready', agent: 'agent', label: 'Ready', usable: true }] })
+    expect(w.text()).toContain('Auto (1 ready)')
+    expect(w.get<HTMLButtonElement>('button.primary').element.disabled).toBe(false)
+  })
   it('enables Start when cooldown expires without another account response', async () => {
     vi.useFakeTimers()
     try {

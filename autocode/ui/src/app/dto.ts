@@ -16,7 +16,7 @@ export const rateLimits = z.object({ windows: z.array(z.object({ window: z.strin
 export type Profile = z.infer<typeof profile>
 export type ProfileInput = Omit<Profile, 'id' | 'owner_user_id' | 'owner' | 'writable' | 'deletable'>
 export const account = z.object({
-  id: z.string(), agent: z.string(), label: z.string(), credential_kind: z.string(), subscription: z.boolean(), enabled: z.boolean(),
+  id: z.string(), agent: z.string(), label: z.string(), credential_kind: z.string(), subscription: z.boolean(), enabled: z.boolean(), reconnect_required: z.boolean().optional(),
   rate_limits: rateLimits.optional(), endpoint: endpoint.optional(), owner_user_id: z.string(), owner: z.string(), mine: z.boolean(), usable: z.boolean(), unavailable_reason: z.string().optional(),
   writable: z.boolean(), deletable: z.boolean(), shareable: z.boolean().optional(), last_used_at: z.string(), cooldown_until: z.string(), last_error: z.string(), runs_day: z.number().int(), failures_day: z.number().int(),
 })

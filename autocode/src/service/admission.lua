@@ -86,7 +86,10 @@ local function account(driver: drivers.Driver, account_id: string?, pool: {strin
         if not selected then return nil, nil, refuse(problem or "account is not usable") end
         local states, state_err = repo.account_states({selected.id})
         if not states then return nil, nil, state_err end
-        if states[selected.id].cooldown_until > repo.now() or limits.blocked(states[selected.id].rate_limits, repo.now()) then return nil, nil, refuse("account " .. selected.label .. " is cooling down") end
+        local state = states[selected.id]
+        local reconnect = state.reconnect_reason
+        if reconnect then return nil, nil, credentials.reconnect_error(reconnect) end
+        if state.cooldown_until > repo.now() or limits.blocked(state.rate_limits, repo.now()) then return nil, nil, refuse("account " .. selected.label .. " is cooling down") end
         return selected, {selected}, nil
     end
     local all, list_err = resources.list("account")
@@ -104,14 +107,20 @@ local function account(driver: drivers.Driver, account_id: string?, pool: {strin
     if not states then return nil, nil, state_err end
     local eligible: {Account} = {}
     local selected: Account? = nil
+    local reconnect: string? = nil
     local now = repo.now()
     for _, candidate in ipairs(candidates) do
-        if states[candidate.id].cooldown_until <= now and not limits.blocked(states[candidate.id].rate_limits, now) then
+        local state = states[candidate.id]
+        local reason = state.reconnect_reason
+        if reason then
+            reconnect = reconnect or reason
+        elseif state.cooldown_until <= now and not limits.blocked(state.rate_limits, now) then
             eligible[#eligible + 1] = candidate
             selected = selected or candidate
         end
     end
     if not selected then
+        if reconnect then return nil, nil, credentials.reconnect_error(reconnect) end
         return nil, nil, refuse("no " .. driver.title .. " account is available: add one, enable one, or wait for a cooldown to end")
     end
     return selected, eligible, nil

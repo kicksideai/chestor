@@ -23,10 +23,23 @@ wippy install
 
 Apply host bindings and migrations through the application install plan.
 Administrators prepare images and register workspaces; members add accounts
-and start tasks. Claude Code uses a subscription login through its CLI login file
-or an OAuth token. Use a driver that offers API keys or custom endpoints for
+and start tasks. For a Claude Code account, run `claude setup-token` in your
+terminal, select **Subscription token**, and paste the long-lived token. You can
+also import `~/.claude/.credentials.json`. To switch an existing account between
+the two, edit its credential and enter the new value. The account API accepts
+`credential_kind: "env:CLAUDE_CODE_OAUTH_TOKEN"` with the write-only `secret`
+on creation or replacement. Bee receives the token through its declared
+`CLAUDE_CODE_OAUTH_TOKEN` variable. Login file accounts keep their normal refresh
+behavior. Use a driver that offers API keys or custom endpoints for
 production or multiple users. Account grants allow grantees to run with the stored
 credential, including subscription logins.
+
+When the provider rejects an account’s authentication, Autocode shows
+**Reconnect required** and the provider’s reason in Accounts and on the new
+task form. Edit the account and replace its credential to resume starting tasks
+with it. Automatic selection uses other eligible accounts. Submitting against
+a blocked account returns `autocode.account_reconnect_required`. Reconnect
+state comes from the driver's `authentication_failed` fault code.
 
 ## Requirements
 
@@ -69,6 +82,7 @@ An activated `harness.driver` binding can point `meta.component.create.view` to 
 
 Apply the pending Autocode migrations when upgrading through KickSide Hub.
 The run verdict migration preserves existing runs and verdicts.
+The account reconnect migration preserves existing account health messages.
 
 The host Docker client's configuration, socket, CLI plugins and credential helpers
 are administrator-owned. Keep them, their resolved targets and executable search
@@ -104,8 +118,8 @@ make test-pg
 the maintenance connection and `RUNTIME_ARGS` for harness profile variables
 when using a different server. The default test server is local PostgreSQL
 on port 5433. Both engines run the same suites.
-The release checks also run the verdict migration suite with only migration 01
-applied at startup.
+The release checks also exercise the run verdict and 0.1.29 account health
+upgrades with only migration 01 applied at startup.
 Deletion tests wait for Component removal and Core Jobs settlement through the
 platform libraries.
 

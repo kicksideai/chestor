@@ -61,6 +61,8 @@ function M.list(request: Object, management: boolean?): (Object?, error?)
             if driver then admitted, reason = runs.usable(driver, account) end
             local state = {last_used_at = text(meta.last_used_at), cooldown_until = text(meta.cooldown_until), last_error = text(meta.last_error),
                 runs_day = math.floor(tonumber(meta.runs_day) or 0), failures_day = math.floor(tonumber(meta.failures_day) or 0)}
+            local reconnect = resources.flag(meta.reconnect_required, false)
+            if reconnect then admitted, reason = nil, credentials.reconnect_error(state.last_error):message() end
             local base_url = text(meta.endpoint_base_url)
             local model = text(meta.endpoint_model)
             local reach: Endpoint? = nil
@@ -71,7 +73,7 @@ function M.list(request: Object, management: boolean?): (Object?, error?)
                 views[#views + 1] = {id = account.id, agent = agent, label = text(meta.title), credential_kind = text(meta.credential_kind),
                     subscription = resources.flag(meta.subscription, false), enabled = resources.flag(meta.enabled, true), endpoint = reach,
                     owner_user_id = account.owner_user_id, owner = account.owner_user_id, mine = account.owner_user_id == actor:id(), usable = admitted ~= nil,
-                    unavailable_reason = not admitted and reason or nil, writable = resources.has(account.access, resources.ACCESS.WRITE),
+                    reconnect_required = reconnect, unavailable_reason = not admitted and reason or nil, writable = resources.has(account.access, resources.ACCESS.WRITE),
                     deletable = resources.has(account.access, resources.ACCESS.DELETE),
                     shareable = shareable, last_used_at = state.last_used_at,
                     rate_limits = type(meta.rate_limits) == "string" and meta.rate_limits ~= "" and json.decode(meta.rate_limits) or nil,
@@ -126,11 +128,19 @@ function M.update_account(args: unknown): (Object?, error?)
     end
     if body.enabled ~= nil then fields.enabled = body.enabled end
     local credential: string? = nil
-    if body.secret ~= nil or body.endpoint ~= nil then
+    if body.secret ~= nil or body.endpoint ~= nil or body.credential_kind ~= nil then
         local driver, driver_err = drivers.get(text(account.meta.agent))
         if not driver then return nil, boundary.native(driver_err) end
-        local kind = credentials.kind(driver, text(account.meta.credential_kind))
-        if not kind then return nil, invalid("account credential kind is no longer supported") end
+        local current_kind = text(account.meta.credential_kind)
+        local kind_id = body.credential_kind == nil and current_kind or (values.text(body.credential_kind, 200) or "")
+        local kind = credentials.kind(driver, kind_id)
+        if not kind then return nil, invalid("select a credential kind for " .. driver.title) end
+        if kind.id ~= current_kind then
+            if driver.id ~= "claude" then return nil, invalid("a different credential kind requires a new account") end
+            if body.secret == nil then return nil, invalid("a new credential is required to change the credential kind") end
+            fields.credential_kind = kind.id
+            fields.subscription = kind.subscription
+        end
         if body.secret ~= nil then
             local checked, secret_err = secret(kind, body.secret)
             if not checked then return nil, secret_err end
@@ -149,7 +159,7 @@ function M.update_account(args: unknown): (Object?, error?)
     local err = resources.replace(id, fields, credential and {credential = credential} or nil, context.revision)
     if err then return nil, boundary.native(err) end
     if credential or fields.enabled == true or body.endpoint ~= nil then
-        local clear_err = repo.clear_cooldown(id)
+        local clear_err = repo.clear_cooldown(id, credential ~= nil)
         if clear_err then
             return {id = id, health_error = boundary.partial(clear_err)}, nil
         end

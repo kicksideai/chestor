@@ -320,6 +320,26 @@ local function cases()
                 test.is_true(mounted, table.concat(state.commands, "\n"))
             end
         end)
+        test.it("supplies the Claude subscription variable to the CLI without reading a refreshed file", function()
+            local state = stubs.reset()
+            local variable, fake = "CLAUDE_CODE_OAUTH_TOKEN", "fake-claude-setup-token-for-test"
+            state.prepared = stubs.preparation(state.run)
+            state.prepared.kind.id = "env:" .. variable
+            state.prepared.secret = fake
+            state.terminal = {outcome = "succeeded"}
+            local has_token, has_login_file = false, false
+            state.on_attach = function(stdin)
+                has_token = stdin:find("export " .. variable .. "=" .. fake .. "\n", 1, true) ~= nil
+                has_login_file = stdin:find("AUTOCODE_CREDENTIAL", 1, true) ~= nil
+            end
+            test.is_true(runner.main({payload = {run_id = "run"}}).ok)
+            test.is_true(state.attached)
+            test.is_true(has_token)
+            test.is_false(has_login_file)
+            test.is_nil(state.credential_reads)
+            test.is_nil(state.kept_credential)
+            for _, command in ipairs(state.commands) do test.is_nil((command:find(fake, 1, true))) end
+        end)
         test.it("redacts a gateway token from streamed events and the terminal result", function()
             local state = stubs.reset()
             local token = "opaque-gateway-fixture-value"
@@ -355,6 +375,17 @@ local function cases()
             test.is_true(runner.main({payload = {run_id = "run"}}).ok)
             local reset = time.parse(time.RFC3339, state.account_settlement.cooldown):unix()
             test.is_true(reset >= started + 120 and reset <= started + 125)
+        end)
+        test.it("settles a provider authentication refusal as a failed run and redacts the credential", function()
+            local state = stubs.reset()
+            state.prepared = stubs.preparation(state.run)
+            state.terminal = {outcome = "failed", error = {code = "authentication_failed",
+                message = "Provider refused " .. state.prepared.secret, retryable = false}}
+            test.is_true(runner.main({payload = {run_id = "run"}}).ok)
+            test.eq(state.run.status, "failed")
+            test.eq(state.run.error, "Provider refused [redacted]")
+            test.eq(state.account_reconnect_reason, "Provider refused [redacted]")
+            test.not_nil((state.run.account_health.credential_started_at:match("%.%d%d%d%d%d%d%d%d%dZ$")))
         end)
         test.it("receives cancellation signals and stops a noisy container once", function()
             local state = stubs.reset()

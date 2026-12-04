@@ -169,6 +169,7 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
         local reset_err = repo.record_run_wait(run_id, run.error, run.error_native)
         if reset_err then return failure("run gateway reset", errors.UNAVAILABLE, reset_err) end
     end
+    local credential_started_at = account_health.timestamp()
     local prepared, owner, prepare_err = prepare(run)
     if not prepared or not owner then
         if prepare_err and not job_outcome.terminal(prepare_err) then
@@ -250,7 +251,7 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
     local was_cancelled, final_read_err = cancelled()
     if final_read_err then stream_err = stream_err or ("cancellation read: " .. tostring(final_read_err)) end
     was_cancelled = was_cancelled or streamed.cancel_seen
-    health = account_health.capture(terminal, refresh_error, redactor, records.limits(folder, terminal))
+    health = account_health.capture(terminal, refresh_error, redactor, records.limits(folder, terminal), credential_started_at)
     local health_notify_err = live.account(run.account_id)
     notification_err = notification_err or health_notify_err
     local fault = terminal and terminal.error

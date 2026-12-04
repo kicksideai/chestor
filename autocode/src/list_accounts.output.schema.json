@@ -63,6 +63,10 @@
             "type": "boolean",
             "description": "Eligible for tasks apart from cooldown_until."
           },
+          "reconnect_required": {
+            "type": "boolean",
+            "description": "The provider refused authentication. Replace the account credential to start new tasks."
+          },
           "unavailable_reason": {
             "type": "string"
           },
@@ -156,6 +160,7 @@
           "owner",
           "mine",
           "usable",
+          "reconnect_required",
           "writable",
           "deletable",
           "last_used_at",

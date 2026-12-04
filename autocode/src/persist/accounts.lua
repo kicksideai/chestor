@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local db = require("database")
+local credentials = require("credentials")
 local time = require("time")
 
 type Columns = db.Columns
@@ -14,7 +15,8 @@ local repo = {}
 
 local function account_state(row: Columns): AccountState
     return {rate_limits = db.object(row, "rate_limits"), reservation_order = int(row, "reservation_order"), last_used_at = text(row, "last_used_at"), cooldown_until = text(row, "cooldown_until"),
-        last_error = text(row, "last_error"), runs_day = int(row, "runs_day"), failures_day = int(row, "failures_day")}
+        last_error = text(row, "last_error"), reconnect_reason = db.nullable_text(row, "reconnect_reason"),
+        runs_day = int(row, "runs_day"), failures_day = int(row, "failures_day")}
 end
 
 local function day_ago(): string
@@ -39,6 +41,7 @@ function repo.account_states(ids: {string}): ({[string]: AccountState}?, error?)
         FROM chestor_autocode_runs WHERE created_at >= $1 AND account_id IN (]] .. list .. [[) GROUP BY account_id)
         SELECT ids.account_id, COALESCE(s.reservation_order, 0) AS reservation_order, COALESCE(s.last_used_at, '') AS last_used_at,
         COALESCE(s.rate_limits, '{}') AS rate_limits, COALESCE(s.cooldown_until, '') AS cooldown_until, COALESCE(s.last_error, '') AS last_error,
+        s.reconnect_reason,
         COALESCE(r.runs_day, 0) AS runs_day, COALESCE(r.failures_day, 0) AS failures_day
         FROM (SELECT account_id FROM chestor_autocode_account_state WHERE account_id IN (]] .. list .. [[)
             UNION SELECT account_id FROM chestor_autocode_runs WHERE account_id IN (]] .. list .. [[)) ids
@@ -62,26 +65,37 @@ function repo.record_account_limits(account_id: string, value: db.Object): error
     return err
 end
 
--- settle_account records how a run on the account ended: an empty refusal
--- clears the account's error; a cooldown keeps it out of balancing until then.
-function repo.settle_account(account_id: string, refusal: string, cooldown_until: string, started_at: string?): error?
-    local now = db.now()
+-- Authentication refusals block new runs until the owner replaces the credential.
+function repo.require_reconnect(account_id: string, reason: string, started_at: string): error?
+    local _, err = execute([[UPDATE chestor_autocode_account_state
+        SET cooldown_until = '', last_error = $1, reconnect_reason = $1, settled_at = $2
+        WHERE account_id = $3 AND settled_at < $4]], {reason, credentials.health_timestamp(), account_id, started_at})
+    return err
+end
+
+function repo.settle_account(account_id: string, message: string, cooldown_until: string, started_at: string?): error?
+    local settled_at = credentials.health_timestamp()
     local _, err = execute([[UPDATE chestor_autocode_account_state
         SET cooldown_until = $1, last_error = $2, settled_at = $3
-        WHERE account_id = $4 AND ((settled_at <= $5 AND ($2 <> '' OR cooldown_until <= $3))
-        OR $1 > cooldown_until)]], {cooldown_until, refusal, now, account_id, started_at or now})
+        WHERE account_id = $4 AND ((settled_at <= $5 AND ($2 <> '' OR cooldown_until <= $6)) OR $1 > cooldown_until)
+        AND reconnect_reason IS NULL]],
+        {cooldown_until, message, settled_at, account_id, started_at or settled_at, db.now()})
     return err
 end
 
 function repo.record_account_error(account_id: string, message: string): error?
     local _, err = execute([[UPDATE chestor_autocode_account_state SET last_error = $1, settled_at = $2
-        WHERE account_id = $3]], {message, db.now(), account_id})
+        WHERE account_id = $3 AND reconnect_reason IS NULL]],
+        {message, credentials.health_timestamp(), account_id})
     return err
 end
 
--- clear_cooldown takes an account back into balancing.
-function repo.clear_cooldown(account_id: string): error?
-    local _, err = execute("UPDATE chestor_autocode_account_state SET cooldown_until = '', last_error = '' WHERE account_id = $1", {account_id})
+-- A credential replacement clears a refusal and fences settlement from older runs.
+function repo.clear_cooldown(account_id: string, credential_changed: boolean?): error?
+    local _, err = execute([[UPDATE chestor_autocode_account_state SET cooldown_until = '', last_error = '', reconnect_reason = NULL,
+        settled_at = CASE WHEN $1 = 1 THEN $2 ELSE settled_at END
+        WHERE account_id = $3 AND ($1 = 1 OR reconnect_reason IS NULL)]],
+        {credential_changed and 1 or 0, credentials.health_timestamp(), account_id})
     return err
 end
 

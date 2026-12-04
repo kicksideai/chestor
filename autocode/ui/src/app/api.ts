@@ -84,7 +84,7 @@ export const autocode = {
   accounts: () => call('get', '/accounts', z.object({ accounts: z.array(dto.account) })).then(r => r.accounts),
   connectAccount: (body: DriverAccountSubmit) => call('post', '/management/accounts/connect', idResponse.extend({ checked: z.boolean() }), body),
   createAccount: (body: DriverAccountSubmit) => call('post', '/accounts', idResponse, body),
-  updateAccount: (id: string, body: { label?: string; enabled?: boolean; secret?: string; endpoint?: { base_url: string; protocol?: string; model?: string } }) => call('put', `/accounts/${encodeURIComponent(id)}`, idResponse.extend({ health_error: errorFields.extend({ message: z.string() }).optional() }), body),
+  updateAccount: (id: string, body: { label?: string; enabled?: boolean; credential_kind?: string; secret?: string; endpoint?: { base_url: string; protocol?: string; model?: string } }) => call('put', `/accounts/${encodeURIComponent(id)}`, idResponse.extend({ health_error: errorFields.extend({ message: z.string() }).optional() }), body),
   deleteAccount: (id: string) => call('delete', `/accounts/${encodeURIComponent(id)}`, success),
   images: () => call('get', '/images', z.object({ images: z.array(dto.image) })).then(r => r.images),
   image: (id: string) => call('get', `/images/${encodeURIComponent(id)}`, dto.imageDetail),

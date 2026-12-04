@@ -89,7 +89,7 @@ const keyIssuers: Record<string, string> = {
 function credentialCopy(credential: { id: string; label: string; hint?: string; file?: string; subscription?: boolean }) {
   if (!props.management) return { label: credential.label, hint: credential.hint }
   if (credential.file) return { label: 'CLI login file', hint: credential.hint }
-  if (credential.subscription) return { label: 'Subscription token', hint: 'Paste the subscription token from the provider.' }
+  if (credential.subscription) return { label: 'Subscription token', hint: credential.id === 'env:CLAUDE_CODE_OAUTH_TOKEN' ? credential.hint : 'Paste the subscription token from the provider.' }
   const prefix = credential.id.match(/^env:([A-Z]+)_API_KEY$/)?.[1]
   const issuer = prefix && keyIssuers[prefix]
   return { label: issuer ? `${issuer} API key` : credential.label, hint: 'Paste the key generated in the provider dashboard.' }
@@ -165,7 +165,7 @@ async function submit(event: Event) {
   if (!(event instanceof CustomEvent)) return
   const decoded = accountSubmission.safeParse(event.detail)
   if (saving.value) return
-  if (!decoded.success || decoded.data.agent !== agent.value || (editing.value && (!editing.value.writable || decoded.data.credential_kind !== editing.value.credential_kind))) { saveError.value = 'Invalid account submission.'; return }
+  if (!decoded.success || decoded.data.agent !== agent.value || (editing.value && (!editing.value.writable || (editing.value.agent !== 'claude' && decoded.data.credential_kind !== editing.value.credential_kind)))) { saveError.value = 'Invalid account submission.'; return }
   const account = decoded.data
   saveError.value = ''
   saving.value = true
@@ -173,6 +173,7 @@ async function submit(event: Event) {
     if (editing.value) {
       const updated = await autocode.updateAccount(editing.value.id, {
         label: account.label, endpoint: account.endpoint ?? { base_url: '' },
+        ...(account.credential_kind !== editing.value.credential_kind ? { credential_kind: account.credential_kind } : {}),
         ...(account.secret ? { secret: account.secret } : {}),
       })
       if (!alive()) return
