@@ -73,7 +73,7 @@ wippy-loading, wippy-error { height: 100%; }
 .ac-row-actions { display: flex; gap: 2px; flex: none; }
 /* Status tones on kx-tag-sm pills. */
 .ac-tone { background: var(--kx-overlay-hover); color: var(--p-text-muted-color); }
-.ac-tone.ready, .ac-tone.succeeded { background: var(--kx-wash-success); color: var(--p-success-color); }
+.ac-tone.ready, .ac-tone.succeeded, .ac-tone.passed { background: var(--kx-wash-success); color: var(--p-success-color); }
 .ac-tone.running, .ac-tone.preparing, .ac-tone.queued { background: var(--kx-wash-primary); color: var(--p-primary-color); }
 .ac-tone.cooling { background: var(--kx-wash-warn); color: var(--p-warn-color); }
 .ac-tone.failed { background: var(--kx-wash-danger); color: var(--p-danger-color); }
@@ -165,6 +165,8 @@ p.ac-hint { margin: 0; }
 .ac-detail-page { padding-top: 24px; }
 .ac-detail-back { margin-bottom: 20px; }
 .ac-detail { min-width: 0; gap: 20px; }
+.ac-detail-badges { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; }
+.ac-outcome-reason { margin: 4px 0 0; }
 .ac-detail-head { display: flex; flex-direction: column; gap: 8px; }
 .ac-detail-title { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
 .ac-detail-meta { row-gap: 4px; }

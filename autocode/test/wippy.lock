@@ -3,8 +3,8 @@ directories:
     src: ./src
 modules:
     - name: bee/drivers
-      version: 0.1.26
-      hash: 4d92a28a4f8403f3cbf82b4e68fc37dcea4da1da5fe2eed35501d158068487bb
+      version: 0.1.28
+      hash: f5b0387ddf4f8075243f555e36b57e0ef63f9589d1101176579e65c2d8ca6449
     - name: chestor/autocode
       version: 0.0.0
     - name: kickside/agents

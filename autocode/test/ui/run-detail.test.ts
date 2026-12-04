@@ -5,6 +5,23 @@ import { flushPromises } from '@vue/test-utils'
 import RunDetail from '../../ui/src/app/run-detail.vue'
 
 describe('run detail', () => {
+
+  it.each([
+    { outcome: 'passed', reason: 'All checks passed.', label: 'passed' },
+    { outcome: 'failed', reason: 'The check failed.', label: 'failed' },
+    { outcome: undefined, reason: undefined, label: 'no verdict' },
+  ])('shows $label next to the session status on opted-in runs', async ({ outcome, reason, label }) => {
+    normal()
+    mocks.get.mockResolvedValue({ data: { success: true, run: { ...run, status: 'succeeded', options: { report_outcome: true }, outcome, outcome_reason: reason }, events: [], more: false, next_seq: 0 } })
+    const w = render(RunDetail, { runId: 'r', accounts: [], images: [], workspaces: [] })
+    await flushPromises()
+    const badges = w.findAll('.ac-card-head .ac-tone')
+    expect(badges.map(badge => badge.text())).toEqual(['Session succeeded', `Outcome: ${label}`])
+    if (outcome) expect(badges[1]?.classes()).toContain(outcome)
+    if (reason) expect(badges[1]?.element.nextElementSibling?.textContent).toBe(reason)
+    else expect(w.find('.ac-outcome-reason').exists()).toBe(false)
+  })
+
   it.each(['queued', 'running'])('confirms cancellation of a %s task before sending the request', async status => {
     normal()
     mocks.get.mockResolvedValue({ data: { success: true, run: { ...run, status }, events: [], more: false, next_seq: 0 } })

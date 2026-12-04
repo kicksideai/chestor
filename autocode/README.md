@@ -47,13 +47,17 @@ Assign the `chestor.autocode.security.management:module_management` policy to Au
 
 The optional per-run gateway uses the host-installed `kickside/agents` tools contract; ordinary runs add no Agents, Connection, Uploads or Relay bindings.
 
-The module depends on `bee/drivers` 0.1.26 or newer, `kickside/component` 0.3.23 or newer, `kickside/contract`,
+The module depends on `bee/drivers` 0.1.28 or newer, `kickside/component` 0.3.23 or newer, `kickside/contract`,
 `kickside/jobs`, `kickside/execution`, `kickside/settings`, `kickside/blocks`,
 and `wippy/migration`. Autocode supplies the Bee driver activation and an
 isolated driver environment. Container images provide the CLI paths, and each
 run receives credentials from its selected Autocode account. Autocode's member
 access policy includes the Bee driver grants. The package declares
 no storage file paths. The normalized tool catalog is supplied by `kickside/agents`; bind its transitive HTTP, storage and relay requirements through the host install plan, as shown in the standalone harness.
+
+Set `options.report_outcome` to `true` to request a structured task verdict from Claude Code or Codex.
+Run details show the session status alongside the task outcome and the agent's reason. An opted-in
+run without a valid verdict shows “no verdict.” The task Block exposes `outcome` for workflow branching.
 
 ## System settings
 

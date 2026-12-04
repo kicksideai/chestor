@@ -15,6 +15,7 @@ type Submission = db.Submission
 type RunSpec = db.RunSpec
 type RunStatus = db.RunStatus
 type Run = db.Run
+type Verdict = db.Verdict
 type FlowSignal = db.FlowSignal
 local fail = db.fail
 local query = db.query
@@ -37,8 +38,19 @@ local SETTLE_MARGIN_MS = 600000
 -- transition names the status it moves from.
 
 local RUN_COLUMNS = [[workflow_delivered, account_health, tools, gateway, id, owner_id, actor_id, actor_context, agent, account_id, account_pinned, input, repo_ref, image_id, workspace_id, flow_dataflow_id,
-    flow_signal_id, account_pool, endpoint, resolved, options, unattended, repo_url, prompt, timeout_ms, status, result, error, usage, cancel_requested,
+    flow_signal_id, account_pool, endpoint, resolved, options, unattended, repo_url, prompt, timeout_ms, status, result, verdict, error, usage, cancel_requested,
     created_at, started_at, finished_at, pending_status, job_id, dispatch_state]]
+
+local function run_verdict(row: Columns): Verdict?
+    local stored = object(row, "verdict")
+    if next(stored) == nil then return nil end
+    local outcome, reason = stored.outcome, stored.reason
+    if (outcome == "passed" or outcome == "failed") and type(reason) == "string" then
+        return {outcome = outcome, reason = reason}
+    end
+    mismatch(row, "verdict", "a task verdict")
+    return nil
+end
 
 local function run(row: Columns): Run
     local status = text(row, "status")
@@ -66,6 +78,7 @@ local function run(row: Columns): Run
             mismatch(row, "endpoint", "a complete endpoint")
         else endpoint = {protocol = reach.protocol, base_url = reach.base_url, model = reach.model :: string?} end
     end
+    local verdict = run_verdict(row)
     local message, native, error_err = job_outcome.read_error(text(row, "error"))
     if error_err then row.problem = error_err end
     return {workflow_delivered = int(row, "workflow_delivered"), error_native = native, account_health = object(row, "account_health"), account_endpoint = reach.account_endpoint == true, tools = next(tools) and tools or nil, gateway = next(gateway) and gateway or nil, account_pool = pool,
@@ -75,17 +88,18 @@ local function run(row: Columns): Run
         agent = text(row, "agent"), account_id = text(row, "account_id"), image_id = text(row, "image_id"),
         workspace_id = optional(row, "workspace_id"), flow = flow, options = object(row, "options"),
         unattended = flag(row, "unattended"), repo_url = text(row, "repo_url"), prompt = text(row, "prompt"),
-        timeout_ms = int(row, "timeout_ms"), status = status, result = text(row, "result"), error = message or "",
+        timeout_ms = int(row, "timeout_ms"), status = status, result = text(row, "result"), verdict = verdict, error = message or "",
         usage = object(row, "usage"), cancel_requested = flag(row, "cancel_requested"), created_at = text(row, "created_at"),
         started_at = text(row, "started_at"), finished_at = text(row, "finished_at"), dispatch_state = text(row, "dispatch_state")}
 end
 
+type TaskOutcome = "passed" | "failed"
 type RunSummary = {id: string, agent: string, account_id: string, image_id: string, workspace_id: string?,
-    status: RunStatus, workflow: boolean, cancel_requested: boolean, created_at: string, started_at: string, finished_at: string,
+    status: RunStatus, outcome: TaskOutcome?, workflow: boolean, cancel_requested: boolean, created_at: string, started_at: string, finished_at: string,
     prompt_summary: string, usage: Object}
 function repo.run_summaries(owner_user_id: string, limit: integer, before: string, before_id: string): ({RunSummary}?, error?)
     local rows, err = query([[SELECT id, agent, account_id, image_id, workspace_id, status, flow_dataflow_id,
-        cancel_requested, created_at, started_at, finished_at, usage, SUBSTR(prompt, 1, 300) AS prompt_summary
+        cancel_requested, created_at, started_at, finished_at, verdict, usage, SUBSTR(prompt, 1, 300) AS prompt_summary
         FROM chestor_autocode_runs WHERE owner_id = $1
         AND ($2 = '' OR created_at < $2 OR (created_at = $2 AND id < $3))
         ORDER BY created_at DESC, id DESC LIMIT $4]], {owner_user_id, before, before_id, limit})
@@ -95,10 +109,12 @@ function repo.run_summaries(owner_user_id: string, limit: integer, before: strin
             mismatch(row, "status", "a run status")
             status = "failed"
         end
+        local finished_at = text(row, "finished_at")
+        local verdict = finished_at ~= "" and run_verdict(row) or nil
         return {id = text(row, "id"), agent = text(row, "agent"), account_id = text(row, "account_id"), image_id = text(row, "image_id"),
-            workspace_id = optional(row, "workspace_id"), status = status, workflow = text(row, "flow_dataflow_id") ~= "",
+            workspace_id = optional(row, "workspace_id"), status = status, outcome = verdict and verdict.outcome, workflow = text(row, "flow_dataflow_id") ~= "",
             cancel_requested = flag(row, "cancel_requested"), created_at = text(row, "created_at"), started_at = text(row, "started_at"),
-            finished_at = text(row, "finished_at"), prompt_summary = text(row, "prompt_summary"), usage = object(row, "usage")}
+            finished_at = finished_at, prompt_summary = text(row, "prompt_summary"), usage = object(row, "usage")}
     end)
 end
 
@@ -338,15 +354,17 @@ function repo.start_run(id: string): (boolean?, error?)
 end
 
 -- The pending outcome survives cleanup retries while the run remains unsettled.
-function repo.record_run_outcome(id: string, status: RunStatus, result: string, error_text: string, usage: Object, health: Object?, native: Object?): error?
+function repo.record_run_outcome(id: string, status: RunStatus, result: string, error_text: string, usage: Object, health: Object?, native: Object?, verdict: Verdict?): error?
     local usage_json, usage_err = encode_object(usage, "usage")
     if not usage_json then return usage_err end
     local stored_error, error_err = job_outcome.store_error(error_text, native)
     if not stored_error then return error_err end
     local health_json, health_err = encode_object(health or {}, "account health")
     if not health_json then return health_err end
-    local _, err = execute([[UPDATE chestor_autocode_runs SET pending_status = $1, result = $2, error = $3, usage = $4, account_health = $5
-        WHERE id = $6 AND status IN ('queued', 'running') AND pending_status = '']], {status, result, stored_error, usage_json, health_json, id})
+    local verdict_json, verdict_err = encode_object(verdict and {outcome = verdict.outcome, reason = verdict.reason} or {}, "task verdict")
+    if not verdict_json then return verdict_err end
+    local _, err = execute([[UPDATE chestor_autocode_runs SET pending_status = $1, result = $2, error = $3, usage = $4, account_health = $5, verdict = $6
+        WHERE id = $7 AND status IN ('queued', 'running') AND pending_status = '']], {status, result, stored_error, usage_json, health_json, verdict_json, id})
     return err
 end
 

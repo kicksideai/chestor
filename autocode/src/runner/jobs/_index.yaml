@@ -24,6 +24,7 @@ entries:
       account_health: chestor.autocode.runner:account_health
       execution_identity: kickside.execution:execution_identity
       transport: chestor.autocode.service:transport
+      verdict: chestor.autocode.domain:verdict
       job_outcome: chestor.autocode.domain:job_outcome
     security:
       actor:

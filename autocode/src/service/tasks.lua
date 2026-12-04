@@ -12,6 +12,7 @@ local registry = require("registry")
 local accounts = require("accounts")
 local resource_dto = require("resource_dto")
 local endpoint_url = require("endpoint_url")
+local verdict = require("verdict")
 
 type Object = {[string]: unknown}
 local M = {}
@@ -49,6 +50,10 @@ function M.list_agents(args: unknown): (Object?, error?)
                 projected.default = values.object(option.default)
             end
             options[#options + 1] = projected
+        end
+        if verdict.supports(driver.id) then
+            options[#options + 1] = {name = "report_outcome", type = "boolean", label = "Report task outcome", section = "advanced",
+                group = "", order = 0, description = "Ask the agent to declare whether the task met its goal."}
         end
         agents[#agents + 1] = {id = driver.id, title = driver.title, icon = icons[driver.id] or "tabler:terminal-2", credentials = choices,
             endpoints = values.array(driver.endpoints), capabilities = values.array(driver.capabilities), unattended = driver.unattended and values.object(driver.unattended), options = options}
@@ -175,9 +180,11 @@ function M.submit_task(args: unknown): (Object?, error?)
     return {run_id = id, notification_error = notification_err and boundary.partial(notification_err) or nil}, nil
 end
 local function run_view(run: repo.Run): Object
+    local verdict = run.finished_at ~= "" and run.verdict or nil
     return {id = run.id, owner_user_id = run.owner_user_id, endpoint = run.endpoint, agent = run.agent, account_id = run.account_id, image_id = run.image_id, workspace_id = run.workspace_id,
         options = values.object(run.options), unattended = run.unattended, repo_url = run.repo_url, prompt = run.prompt,
         timeout_ms = run.timeout_ms, workflow = run.flow ~= nil, status = run.status, result = run.result, error = run.error, error_native = run.error_native,
+        outcome = verdict and verdict.outcome, outcome_reason = verdict and verdict.reason,
         usage = values.object(run.usage), cancel_requested = run.cancel_requested, created_at = run.created_at, started_at = run.started_at, finished_at = run.finished_at}
 end
 function M.get_run(args: unknown): (Object?, error?)

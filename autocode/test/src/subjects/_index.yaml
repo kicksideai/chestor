@@ -128,6 +128,7 @@ entries:
       execution_identity: app:stub_execution_identity
       transport: chestor.autocode.service:transport
       job_outcome: chestor.autocode.domain:job_outcome
+      verdict: chestor.autocode.domain:verdict
 
   - name: docker_subject
     kind: library.lua
@@ -240,6 +241,7 @@ entries:
       resources: app:stub_resources
       drivers: app:stub_drivers
       credentials: chestor.autocode.domain:credentials
+      verdict: chestor.autocode.domain:verdict
       runs: app:stub_runs
       repo: app:stub_repo
       accounts: chestor.autocode.service:accounts
@@ -331,6 +333,7 @@ entries:
       execution_identity: app:stub_execution_identity
       transport: chestor.autocode.service:transport
       job_outcome: chestor.autocode.domain:job_outcome
+      verdict: chestor.autocode.domain:verdict
 
   - name: durability_probe
     kind: process.lua

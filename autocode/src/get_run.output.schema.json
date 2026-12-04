@@ -53,6 +53,16 @@
             "cancelled"
           ]
         },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed"
+          ]
+        },
+        "outcome_reason": {
+          "type": "string"
+        },
         "result": {
           "type": "string"
         },

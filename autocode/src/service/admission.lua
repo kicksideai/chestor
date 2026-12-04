@@ -8,6 +8,7 @@ local endpoint_url = require("endpoint_url")
 local repo = require("repo")
 local resources = require("resources")
 local drivers = require("drivers")
+local verdict = require("verdict")
 local credentials = require("credentials")
 local workspaces = require("workspaces")
 local settings = require("settings")
@@ -259,8 +260,10 @@ function M.admit(request: Request, launching: boolean?): (Admitted?, error?)
     if launching and request.input and request.input ~= "" then brief = brief .. "\n\nInput:\n" .. request.input end
     local surface, surface_err = gateway.resolve(request.tools, driver.id)
     if surface_err then return nil, surface_err end
+    local launch_options, options_err = verdict.launch_options(driver.id, chosen.home, options)
+    if not launch_options then return nil, options_err end
     local launch_request: drivers.LaunchRequest = {profile_id = "batch", brief = brief, home = chosen.home,
-        unattended = false, options = options, placement = placement(chosen, mounted),
+        unattended = false, options = launch_options, placement = placement(chosen, mounted),
         endpoint = reach, instructions = surface and surface.instructions or nil}
     local launch, launch_err = drivers.launch(driver.id, launch_request)
     if not launch then return nil, launch_err end

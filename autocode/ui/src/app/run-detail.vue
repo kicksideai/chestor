@@ -208,7 +208,13 @@ function usageLine(usage: Run['usage']) {
     <template v-else-if="run">
       <header class="ac-detail-head">
         <div class="ac-card-head">
-          <span class="kx-tag-sm ac-tone" :class="run.status">{{ run.status }}</span>
+          <div class="ac-detail-badges">
+            <span class="kx-tag-sm ac-tone" :class="run.status">Session {{ run.status }}</span>
+            <div v-if="run.options.report_outcome === true && !active(run)">
+              <span class="kx-tag-sm ac-tone" :class="run.outcome">Outcome: {{ run.outcome ?? 'no verdict' }}</span>
+              <p v-if="run.outcome_reason" class="ac-muted ac-outcome-reason">{{ run.outcome_reason }}</p>
+            </div>
+          </div>
           <button type="button" class="ac-btn kx-focus-halo" aria-live="polite" @click="copyLink"><Icon :icon="linkCopied ? 'tabler:check' : 'tabler:link'" />{{ linkCopied ? 'Link copied' : 'Copy link' }}</button>
           <button v-if="active(run)" type="button" class="ac-btn danger kx-focus-halo" :disabled="run.cancel_requested" @click="cancel"><Icon icon="tabler:player-stop" /> {{ run.cancel_requested ? 'Cancelling…' : 'Cancel' }}</button>
         </div>

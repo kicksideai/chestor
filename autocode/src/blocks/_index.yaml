@@ -108,7 +108,16 @@ entries:
               }
             include_input: { type: boolean, title: Pass the node input to the agent, default: true }
             unattended: { type: boolean, title: Unattended }
-            options: { type: object, title: Driver options, additionalProperties: true }
+            options:
+              type: object
+              title: Driver options
+              properties:
+                report_outcome:
+                  {
+                    type: boolean,
+                    description: Ask Claude Code or Codex to declare a task verdict.
+                  }
+              additionalProperties: true
             repo_url: { type: string, maxLength: 2000, title: Git repository }
             repo_ref: { type: string, maxLength: 200, title: Repository branch or tag }
             run_timeout:
@@ -126,6 +135,12 @@ entries:
           properties:
             run_id: { type: string }
             status: { type: string, enum: [ succeeded, failed, cancelled ] }
+            outcome:
+              {
+                type: string,
+                enum: [ passed, failed ],
+                description: Verdict declared by an opted-in agent.
+              }
             answer: { type: string }
             error: { type: string }
             usage:

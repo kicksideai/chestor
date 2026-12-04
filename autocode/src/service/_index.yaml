@@ -155,6 +155,7 @@ entries:
   source: file://admission.lua
   modules: [security, time, funcs]
   imports:
+    verdict: chestor.autocode.domain:verdict
     gateway: chestor.autocode.service:gateway
     endpoint_url: chestor.autocode.domain:endpoint
     profiles: chestor.autocode.service:profiles
@@ -259,6 +260,7 @@ entries:
   source: file://profiles.lua
   modules: [time]
   imports:
+    verdict: chestor.autocode.domain:verdict
     boundary: chestor.autocode.service:boundary
     values: chestor.autocode.service:values
     resources: chestor.autocode.components:resources

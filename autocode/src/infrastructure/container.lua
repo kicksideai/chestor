@@ -10,6 +10,7 @@ local drivers = require("drivers")
 local credentials = require("credentials")
 local quote = require("quote")
 local settings = require("settings")
+local verdict = require("verdict")
 
 type Script = {env: {[string]: string}, timeout_marker: string}
 
@@ -29,7 +30,7 @@ end
 -- later if necessary. Its diagnostic identifies expiry independently of the
 -- command's exit code.
 function M.script(kind: credentials.Kind, secret: string, home: string, workdir: string, repo_url: string,
-                  launch: drivers.Launch, timeout_seconds: integer, repo_ref: string?, clone_depth: integer?): (Script?, error?)
+                  launch: drivers.Launch, timeout_seconds: integer, repo_ref: string?, clone_depth: integer?, report_outcome: boolean?): (Script?, error?)
     local env: {[string]: string} = {HOME = home}
     for name, value in pairs(launch.environment) do env[name] = value end
     local lines: {string} = {"exec 2>&1", "set -e", "umask 077", "unset AUTOCODE_SCRIPT"}
@@ -67,6 +68,7 @@ function M.script(kind: credentials.Kind, secret: string, home: string, workdir:
         end
     end
 
+    if report_outcome then write("AUTOCODE_OUTCOME_SCHEMA", verdict.schema, verdict.file) end
     lines[#lines + 1] = "umask 022"
     lines[#lines + 1] = "mkdir -p " .. quote.posix(workdir)
     lines[#lines + 1] = "cd " .. quote.posix(workdir)
