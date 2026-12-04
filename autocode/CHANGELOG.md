@@ -1,6 +1,13 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Changelog
 
+## [0.1.28](https://github.com/kicksideai/chestor/compare/autocode-v0.1.27...autocode-v0.1.28) (2026-12-04)
+
+
+### Bug Fixes
+
+* **autocode:** add a forward migration for run verdicts ([#112](https://github.com/kicksideai/chestor/issues/112)) ([2c58475](https://github.com/kicksideai/chestor/commit/2c5847580c03e14b0e47283886e315c2920bab15))
+
 ## [0.1.27](https://github.com/kicksideai/chestor/compare/autocode-v0.1.26...autocode-v0.1.27) (2026-12-04)
 
 
