@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.12](https://github.com/kicksideai/chestor/compare/journal-v0.3.11...journal-v0.3.12) (2026-12-06)
+
+
+### Bug Fixes
+
+* **journal:** refresh native test dependencies independently ([#119](https://github.com/kicksideai/chestor/issues/119)) ([e762773](https://github.com/kicksideai/chestor/commit/e762773f3fc1d3143bbc6755ed10688d8c3f1cb8))
+
 ## [0.3.11](https://github.com/kicksideai/chestor/compare/journal-v0.3.10...journal-v0.3.11) (2026-11-26)
 
 
