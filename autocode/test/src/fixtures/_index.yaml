@@ -297,6 +297,24 @@ entries:
     prompt: Use the bound board when answering.
     tools: [app:gateway_echo]
 
+  # A test-owned driver keeps the negative MCP contract independent of the
+  # capabilities added to real drivers in newer Bee releases.
+  - name: gateway_no_mcp_profiles
+    kind: registry.entry
+    driver:
+      profiles:
+        - id: batch
+
+  - name: gateway_no_mcp_driver
+    kind: contract.binding
+    meta:
+      type: harness.driver
+      driver_id: autocode_test_no_mcp
+      profiles_ref: app:gateway_no_mcp_profiles
+    contracts:
+      - contract: kickside.contract:component
+        methods: {get_status: 'app:gateway_foreign_status'}
+
   - name: gateway_seed
     kind: function.lua
     source: file://../gateway_seed.lua
