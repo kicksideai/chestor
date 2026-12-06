@@ -22,8 +22,12 @@ publish: build
 .PHONY: typecheck
 typecheck: ui-kit
 	cd ui && npm run typecheck
+.PHONY: lockrefresh lockrefresh-test
 lockrefresh:
 	cd build-inputs && wippy update $(WIPPY_UPDATE_ARGS)
+	$(MAKE) lockrefresh-test
+
+lockrefresh-test:
 	cd test && wippy update $(WIPPY_UPDATE_ARGS)
 
 .PHONY: ui-test
