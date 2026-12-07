@@ -451,10 +451,20 @@ function M.apply(entry_id, commands)
     if rerr then return nil, rerr end
     local _, verr = M.validate_and_fold(raw or M.empty_state(), events)
     if verr then return nil, verr end
-    local _, aerr = c:append_events({ thread_id = tid, events = events })
+    local appended, aerr = c:append_events({ thread_id = tid, events = events })
     if aerr then return nil, aerr end
-    cerr = catch_up(c, tid)
-    if cerr then return nil, cerr end
+    if not appended or not appended.token then
+        return nil, errors.new({ kind = errors.INTERNAL, message = "schema append returned no freshness token" })
+    end
+    local coverage, await_err = c:await_projection({
+        thread_id = tid,
+        kind = types.PROJECTION_KIND,
+        token = appended.token,
+    })
+    if await_err then return nil, await_err end
+    if not coverage or not coverage.covered then
+        return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "schema projection is pending" })
+    end
     raw, rerr = read_raw(tid)
     if rerr then return nil, rerr end
     local s = M.build(raw)

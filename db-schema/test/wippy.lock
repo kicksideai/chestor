@@ -10,19 +10,20 @@ modules:
       version: 0.1.18
       hash: 9f01942ef27832e7e13864c3efda3d605fe4bb01c9667a086be3d4006bac8743
     - name: kickside/component
-      version: 0.1.65
-      hash: 4dad9c740b6369aa05f9f5f8d584c146531e9aacc112cf594e30b44f095661f3
+      version: 0.3.36
+      hash: 7ba32d6cc4d10a071d019be97dfe7e98eed42aa54b2014f49c9be113600c2241
     - name: kickside/contract
-      version: 0.1.52
-      hash: ea4aeaa38732f7cb2be2e3a8372da6e3322556e58ea29eab0867694f24e3c81f
+      version: 0.3.13
+      hash: a13d0a4d5f949d6d75aeaaf2fa9d14b25fb95acdaca31d03df56ff193ed4ac57
     - name: kickside/core
-      version: 0.1.125
-      hash: a548914d5a1ed440197db9afb674f594b86bc903610d9347774408a920f38b74
+      version: 0.3.62
+      hash: 5da4598916f7a9c3766ae1fbfdff011ce3e90e8bc0c0db27e87e3aa63fb0281f
     - name: kickside/execution
       version: 0.1.34
       hash: 9f8a484ee39af41bdbcbd58d602e44b6a28e01b6c98484b918ced9fff603c52c
     - name: kickside/jobs
-      version: 0.1.76
+      version: 0.1.104
+      hash: a9ee53cbad7f5d80ad19730054a7f000878b1bf0bd30b2a61c6e17509af7cc84
     - name: kickside/realtime-dispatch
       version: 0.1.1
       hash: 6f0fa3625683510a1565afff3b40b6726ea5604b940b1627b787f6615683264d

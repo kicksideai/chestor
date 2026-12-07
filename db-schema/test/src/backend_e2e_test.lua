@@ -139,6 +139,35 @@ end
 
 local function define_tests()
     test.describe("DB Schema backend E2E", function()
+        test.it("acknowledges an edit with its committed rename and column removal", function()
+            local user_id = "schema-owner-" .. uuid()
+            local entry_id = schema_component(user_id, "Inventory DB")
+            local created = call_probe(user_id, "apply", {
+                entry_id = entry_id,
+                commands = {
+                    command(EVENT.TABLE_ADDED, { id = "items", name = "items" }),
+                    command(EVENT.COLUMN_ADDED, { id = "legacy", table_id = "items", name = "legacy", col_type = "text" }),
+                },
+            })
+            test.is_true(created.ok, tostring(created.err))
+            test.eq(#created.schema.tables[1].columns, 1)
+
+            local edited = call_probe(user_id, "apply", {
+                entry_id = entry_id,
+                commands = {
+                    command(EVENT.TABLE_UPDATED, { id = "items", name = "inventory" }),
+                    command(EVENT.COLUMN_REMOVED, { id = "legacy" }),
+                },
+            })
+            test.is_true(edited.ok, tostring(edited.err))
+            test.eq(edited.schema.entry_id, entry_id)
+            test.eq(edited.schema.thread_id, entry_id)
+            test.eq(#edited.schema.tables, 1)
+            test.eq(edited.schema.tables[1].name, "inventory")
+            test.eq(#edited.schema.tables[1].columns, 0)
+            test.eq(count_rows("chestor_schema_columns", entry_id), 0)
+        end)
+
         test.it("appends through the real thread contract and reads normalized schema tables", function()
             local user_id = "schema-owner-" .. uuid()
             local entry_id = schema_component(user_id, "Customer DB")
