@@ -82,7 +82,7 @@ entries:
       type: test
       suite: chestor_graph
       group: Chestor Graph
-      comment: Graph backend E2E — command append, projection catch-up, read binding, invalid batches, and purge.
+      comment: Graph backend E2E — command append, write token coverage, read binding, invalid batches, and purge.
     source: file://backend_e2e_test.lua
     modules:
       - funcs
@@ -180,7 +180,7 @@ entries:
 
   - name: dep.kickside.core
     kind: ns.dependency
-    version: '*'
+    version: '>=0.3.62'
     meta:
       comment: Core thread log and projection engine used by graph backend E2E tests.
     component: kickside/core

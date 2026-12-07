@@ -187,7 +187,7 @@ entries:
 
   - name: dep.kickside.core
     kind: ns.dependency
-    version: '*'
+    version: '>=0.3.62'
     meta:
       comment: Core thread log and projection engine used by db-schema backend E2E tests.
     component: kickside/core

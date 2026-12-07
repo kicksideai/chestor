@@ -3,9 +3,9 @@ local registry = require("registry")
 local security = require("security")
 local types = require("types")
 
--- Module declarations never pin a version; the application lock resolves them.
+-- Module declarations use ranges; the application lock resolves them.
 local DEPENDENCIES = {
-    ["kickside/core"] = "*",
+    ["kickside/core"] = ">=0.3.62",
     ["kickside/contract"] = "*",
     ["wippy/migration"] = "*",
 }

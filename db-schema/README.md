@@ -19,8 +19,8 @@ Install with `chestor/workspace`. This module describes a schema; it does not pr
 
 ## Requirements
 
-Wippy 0.3.x; repository validation uses 0.3.47a. Use current Hub dependencies
-for the contracts declared by the module.
+Wippy 0.3.x and `kickside/core` 0.3.62 or newer. Schema edits wait for their
+committed batch to reach the read model before returning the schema.
 The standalone harness uses SQLite and declares a PostgreSQL test profile.
 Frontend development also uses Node.js 22, npm, and Make.
 

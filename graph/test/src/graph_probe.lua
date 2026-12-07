@@ -6,10 +6,11 @@ local workspace = require("workspace")
 
 local M = {}
 
-local function pack(key: string, value: any, err: any): any
+local function pack(key: string, value: any, err: any, token: string?): any
     local out: any = {
         ok = err == nil and value ~= nil,
         err = err and tostring(err) or nil,
+        token = token,
     }
     out[key] = value
     return out
@@ -34,8 +35,8 @@ function M.handle(req: any): any
     end
 
     if op == "apply" then
-        local value, err = graph.apply(tostring(input.entry_id or ""), input.commands)
-        return pack("graph", value, err)
+        local value, err, token = graph.apply(tostring(input.entry_id or ""), input.commands)
+        return pack("graph", value, err, token)
     end
 
     if op == "state" then
@@ -44,13 +45,13 @@ function M.handle(req: any): any
     end
 
     if op == "undo" then
-        local value, err = graph.undo(tostring(input.entry_id or ""))
-        return pack("graph", value, err)
+        local value, err, token = graph.undo(tostring(input.entry_id or ""))
+        return pack("graph", value, err, token)
     end
 
     if op == "redo" then
-        local value, err = graph.redo(tostring(input.entry_id or ""))
-        return pack("graph", value, err)
+        local value, err, token = graph.redo(tostring(input.entry_id or ""))
+        return pack("graph", value, err, token)
     end
 
     if op == "nodes" then
@@ -82,17 +83,6 @@ function M.handle(req: any): any
             limit = tonumber(input.limit) or 100,
         })
         return pack("result", value, lerr)
-    end
-
-    if op == "catch_up" then
-        local c, err = threads()
-        if not c then return pack("result", nil, err) end
-        local value, cerr = c:catch_up_projection({
-            thread_id = tostring(input.thread_id or ""),
-            kind = types.PROJECTION_KIND,
-            max_ticks = tonumber(input.max_ticks) or 50,
-        })
-        return pack("result", value, cerr)
     end
 
     if op == "destroy" then

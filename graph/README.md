@@ -19,8 +19,9 @@ Install with `chestor/workspace`. Graph components append events to their thread
 
 ## Requirements
 
-Wippy 0.3.x; repository validation uses 0.3.47a. Use current Hub dependencies
-for the contracts declared by the module.
+Wippy 0.3.x and `kickside/core` 0.3.62 or newer.
+The Graph Lua library returns a Core write token as the third result of
+`apply`, `undo`, and `redo` so callers can wait for that write before reading.
 The standalone harness uses SQLite and declares a PostgreSQL test profile.
 Frontend development also uses Node.js 22, npm, and Make.
 
