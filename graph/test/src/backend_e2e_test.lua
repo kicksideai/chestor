@@ -88,45 +88,25 @@ local function list_children(user_id: string, parent_id: string): any
     return res.components or {}
 end
 
-local function settle_projection(user_id: string, thread_id: string)
-    local detail = "projection cursor is absent"
-    for _ = 1, 500 do
-        local listed, err = threads(user_id):list_projections({ thread_id = thread_id })
-        test.is_nil(err)
-        test.not_nil(listed)
-        local target = tonumber((listed :: any).event_count) or 0
-        for _, cursor in ipairs((listed :: any).cursors or {}) do
-            if tostring(cursor.kind) == "chestor.graph:state" then
-                local status = tostring(cursor.status or "")
-                detail = status .. ": " .. tostring(cursor.last_error or "")
-                test.is_false(status == "invalid" or status == "paused", detail)
-                if (tonumber(cursor.last_seq) or 0) >= target then return end
-            end
-        end
-        time.sleep("20ms")
-    end
-    test.is_true(false, "graph projection does not reach the thread head: " .. detail)
+local function await_write(user_id: string, thread_id: string, token: any)
+    test.eq(type(token), "string", "graph command returns its Core write token")
+    local coverage, err = threads(user_id):await_projection({
+        thread_id = thread_id,
+        kind = "chestor.graph:state",
+        token = token,
+        deadline = time.now():add(10 * time.SECOND):utc():format(time.RFC3339),
+    })
+    test.is_nil(err)
+    test.not_nil(coverage)
+    test.is_true(coverage.covered, "graph projection covers the command's write")
 end
 
 local function call_probe(user_id: string, op: string, input: any): any
-    -- Production reads serve the latest committed projection and never drive its
-    -- cursor. Tests that assert normalized read-model contents advance the async
-    -- worker explicitly at the harness boundary first.
-    local materialized_read = op == "nodes" or op == "edges" or op == "materials" or op == "schema"
-    if materialized_read and type(input) == "table" and tostring((input :: any).entry_id or "") ~= "" then
-        local caught, catch_err = threads(user_id):catch_up_projection({
-            thread_id = tostring((input :: any).entry_id),
-            kind = "chestor.graph:state",
-            max_ticks = 1000,
-        })
-        test.is_nil(catch_err)
-        test.not_nil(caught)
-    end
     local result, err = executor(user_id):call(PROBE, { op = op, input = input })
     test.is_nil(err)
     test.not_nil(result)
     if (op == "apply" or op == "undo" or op == "redo") and result.ok then
-        settle_projection(user_id, tostring(result.graph.thread_id))
+        await_write(user_id, result.graph.thread_id, result.token)
     end
     return result
 end
@@ -229,7 +209,7 @@ end
 
 local function define_tests()
     test.describe("Graph backend E2E", function()
-        test.it("appends through the real thread contract, catches up the projection, and reads the graph", function()
+        test.it("appends through the real thread contract and reads the graph after its write is covered", function()
             local user_id = "graph-owner-" .. uuid()
             local entry_id = graph_component(user_id, "Architecture Graph", nil)
             local commands = {
@@ -253,10 +233,6 @@ local function define_tests()
             test.eq(#events.result.events, #commands)
             test.eq(events.result.events[1].type, EVENT.NODE_ADDED)
             test.eq(events.result.events[#events.result.events].type, EVENT.LAYOUT_POSITION_SET)
-
-            local caught = call_probe(user_id, "catch_up", { thread_id = applied.graph.thread_id })
-            test.is_true(caught.ok, tostring(caught.err))
-            test.eq(tonumber(caught.result.event_count), #commands)
 
             local state = call_probe(user_id, "state", { entry_id = entry_id })
             test.is_true(state.ok, tostring(state.err))
@@ -340,8 +316,6 @@ local function define_tests()
             test.is_true(applied.ok, tostring(applied.err))
             test.eq((applied.graph.counts :: any).nodes, 250)
             local thread_id = tostring(applied.graph.thread_id)
-            local caught = call_probe(user_id, "catch_up", { thread_id = thread_id })
-            test.is_true(caught.ok, tostring(caught.err))
             test.eq(count_rows("chestor_graph_nodes", thread_id), 250)
 
             local body = projection_body(user_id, thread_id)
@@ -860,16 +834,6 @@ local function define_tests()
             test.is_true(second.ok, tostring(second.err))
             test.eq((second.graph.counts :: any).edges, 1)
 
-            -- Public reads intentionally do not advance the projection cursor.
-            -- Move the async worker at the harness boundary before asserting the
-            -- normalized read model produced by the two accepted writes.
-            local caught, catch_err = threads(user_id):catch_up_projection({
-                thread_id = entry_id,
-                kind = "chestor.graph:state",
-                max_ticks = 1000,
-            })
-            test.is_nil(catch_err)
-            test.not_nil(caught)
             local fresh = call_probe(user_id, "state", { entry_id = entry_id })
             test.is_true(fresh.ok, tostring(fresh.err))
             test.eq((fresh.graph.counts :: any).nodes, 2)
@@ -1002,23 +966,17 @@ local function define_tests()
             })
             test.is_true(detached.ok, tostring(detached.err))
             test.eq((detached.graph.counts :: any).materials, 0)
-            local caught = call_probe(user_id, "catch_up", { thread_id = thread_id })
-            test.is_true(caught.ok, tostring(caught.err))
             test.eq(count_rows("chestor_graph_materials", thread_id), 0)
 
             local undone = call_probe(user_id, "undo", { entry_id = entry_id })
             test.is_true(undone.ok, tostring(undone.err))
             test.eq((undone.graph.counts :: any).materials, 1)
-            caught = call_probe(user_id, "catch_up", { thread_id = thread_id })
-            test.is_true(caught.ok, tostring(caught.err))
             local mat = material_row(thread_id, "mat")
             test.eq(mat.source_upload_id, "up-1")
 
             local redone = call_probe(user_id, "redo", { entry_id = entry_id })
             test.is_true(redone.ok, tostring(redone.err))
             test.eq((redone.graph.counts :: any).materials, 0)
-            caught = call_probe(user_id, "catch_up", { thread_id = thread_id })
-            test.is_true(caught.ok, tostring(caught.err))
             test.eq(count_rows("chestor_graph_materials", thread_id), 0)
         end)
 
@@ -1474,9 +1432,16 @@ local function define_tests()
             test.eq(loaded.graph.thread_id, entry_id)
             test.eq((loaded.graph.counts :: any).nodes, 0)
 
-            local caught = call_probe(user_id, "catch_up", { thread_id = entry_id })
-            test.is_true(caught.ok, tostring(caught.err))
-            test.eq(tonumber(caught.result.event_count), 0)
+            local observed, observe_err = threads(user_id):observe_projection({
+                thread_id = entry_id,
+                kind = "chestor.graph:state",
+            })
+            test.is_nil(observe_err)
+            test.not_nil(observed)
+            test.eq(type(observed.token), "string")
+            local events = call_probe(user_id, "list_events", { thread_id = entry_id })
+            test.is_true(events.ok, tostring(events.err))
+            test.eq(#events.result.events, 0)
 
             local children = list_children(user_id, entry_id)
             test.eq(#children, 0)

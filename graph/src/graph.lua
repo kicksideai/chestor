@@ -896,7 +896,7 @@ function M.schema(entry_id: string, options: any): (any?, error?)
     end)
 end
 
-local function append_validated(entry_id: string, events: { any }): (any?, error?, string?, any?, number?)
+local function append_validated(entry_id: string, events: { any }): (any?, error?, string?, any?, number?, string?)
     local c, err = threads()
     if not c then return nil, err end
     local tid, terr = thread_id_for(c, entry_id)
@@ -923,7 +923,7 @@ local function append_validated(entry_id: string, events: { any }): (any?, error
     graph.thread_id = tid
     local herr = attach_history_flags(graph, tid)
     if herr then return nil, herr end
-    return graph, nil, tid, pre_raw, stack_seq
+    return graph, nil, tid, pre_raw, stack_seq, (appended :: any).token
 end
 
 local function normalize_commands(commands: any): ({ any }?, error?)
@@ -942,10 +942,10 @@ local function normalize_commands(commands: any): ({ any }?, error?)
     return events, nil
 end
 
-function M.apply(entry_id: string, commands: any): (any?, error?)
+function M.apply(entry_id: string, commands: any): (any?, error?, string?)
     local events, nerr = normalize_commands(commands)
     if not events then return nil, nerr end
-    local graph, err, tid, raw, stack_seq = append_validated(entry_id, events)
+    local graph, err, tid, raw, stack_seq, token = append_validated(entry_id, events)
     if err or not graph or not tid then return nil, err end
     local inverse = build_inverse(raw or M.empty_state(), events)
     local hid, herr = history_id()
@@ -956,10 +956,10 @@ function M.apply(entry_id: string, commands: any): (any?, error?)
     db:release()
     if record_err then return nil, record_err end
     attach_history_flags(graph, tid)
-    return graph
+    return graph, nil, token
 end
 
-local function apply_history(entry_id: string, from_stack: string, to_stack: string, event_key: string): (any?, error?)
+local function apply_history(entry_id: string, from_stack: string, to_stack: string, event_key: string): (any?, error?, string?)
     local c, err = threads()
     if not c then return nil, err end
     local tid, terr = thread_id_for(c, entry_id)
@@ -974,7 +974,7 @@ local function apply_history(entry_id: string, from_stack: string, to_stack: str
     if type(events) ~= "table" or #events == 0 then
         return nil, errors.new({ kind = errors.INTERNAL, message = "history entry is empty" })
     end
-    local graph, aerr, _, _, stack_seq = append_validated(entry_id, events :: { any })
+    local graph, aerr, _, _, stack_seq, token = append_validated(entry_id, events :: { any })
     if aerr or not graph then return nil, aerr end
     db, db_err = materializer.open_db()
     if not db then return nil, db_err end
@@ -982,14 +982,14 @@ local function apply_history(entry_id: string, from_stack: string, to_stack: str
     db:release()
     if merr then return nil, merr end
     attach_history_flags(graph, tid)
-    return graph
+    return graph, nil, token
 end
 
-function M.undo(entry_id: string): (any?, error?)
+function M.undo(entry_id: string): (any?, error?, string?)
     return apply_history(entry_id, "undo", "redo", "inverse_events")
 end
 
-function M.redo(entry_id: string): (any?, error?)
+function M.redo(entry_id: string): (any?, error?, string?)
     return apply_history(entry_id, "redo", "undo", "forward_events")
 end
 
