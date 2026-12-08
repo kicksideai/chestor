@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.6](https://github.com/kicksideai/chestor/compare/roadmap-v0.2.5...roadmap-v0.2.6) (2026-12-08)
+
+
+### Bug Fixes
+
+* migrate projection callers to coverage tokens ([#125](https://github.com/kicksideai/chestor/issues/125)) ([646202d](https://github.com/kicksideai/chestor/commit/646202d26286232773b02b22e32cabe9f5375aec))
+
 ## [0.2.5](https://github.com/kicksideai/chestor/compare/roadmap-v0.2.4...roadmap-v0.2.5) (2026-11-18)
 
 

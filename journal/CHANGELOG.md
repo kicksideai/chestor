@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.13](https://github.com/kicksideai/chestor/compare/journal-v0.3.12...journal-v0.3.13) (2026-12-08)
+
+
+### Bug Fixes
+
+* migrate projection callers to coverage tokens ([#125](https://github.com/kicksideai/chestor/issues/125)) ([646202d](https://github.com/kicksideai/chestor/commit/646202d26286232773b02b22e32cabe9f5375aec))
+
 ## [0.3.12](https://github.com/kicksideai/chestor/compare/journal-v0.3.11...journal-v0.3.12) (2026-12-06)
 
 
