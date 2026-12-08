@@ -89,17 +89,21 @@ local function cmd(user_id, op, journal_id, args)
 end
 
 local function sync(user_id, journal_id)
-    local progress, err = threads(user_id):catch_up_projection({
-        thread_id = journal_id,
-        kind = STATE_PROJECTION,
-        max_ticks = 500,
-        deadline = time.now():add(10 * time.SECOND):utc():format(time.RFC3339),
+    local c = threads(user_id)
+    local deadline = time.now():add(10 * time.SECOND):utc():format(time.RFC3339)
+    local observation = assert(c:observe_projection({
+        thread_id = journal_id, kind = STATE_PROJECTION, projection_key = "state", cursor_key = "state", through = "head",
+    }))
+    local progress, err = c:await_projection({
+        thread_id = journal_id, token = observation.token, deadline = deadline,
     })
     test.is_nil(err, tostring(err))
     test.not_nil(progress)
-    test.is_true(progress.done, "state projection did not reach the thread head")
-    test.eq(progress.status, "active")
-    test.is_true(progress.last_seq >= progress.event_count)
+    test.is_true(progress.covered, "state projection did not reach the thread head")
+    local projection = assert(c:get_projection_cursor({
+        thread_id = journal_id, kind = STATE_PROJECTION, projection_key = "state", cursor_key = "state",
+    }))
+    test.eq(projection.cursor.status, "active")
 end
 
 local function with_db(fn)

@@ -13,7 +13,7 @@ local VIEW_ID = "chestor.roadmap:renderer_view"
 local ENDPOINT_ACCESS = "chestor.roadmap.security:roadmap_endpoint_access"
 
 local DEPENDENCIES = {
-    ["kickside/core"] = "*",
+    ["kickside/core"] = ">=0.3.64",
     ["kickside/contract"] = "*",
     ["kickside/component"] = "*",
     ["wippy/migration"] = "*",

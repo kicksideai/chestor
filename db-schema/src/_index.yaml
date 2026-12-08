@@ -10,7 +10,7 @@ entries:
 
   - name: dep.kickside.core
     kind: ns.dependency
-    version: '>=0.3.62'
+    version: '>=0.3.64'
     component: kickside/core
 
   - name: dep.kickside.contract
@@ -103,7 +103,7 @@ entries:
     kind: library.lua
     meta: { name: schema_state, comment: "Thread-backed schema API: append typed events and read normalized schema materialization tables." }
     source: file://schema_state.lua
-    modules: [contract, registry, json, security]
+    modules: [contract, registry, json, security, time]
     imports:
       types: chestor.db_schema:types
       materializer: chestor.db_schema:materializer

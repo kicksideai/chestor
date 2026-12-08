@@ -79,15 +79,18 @@ function M.handle(req: any): any
         return pack("result", value, lerr)
     end
 
-    if op == "catch_up" then
+    if op == "await_head" then
         local c, err = threads()
         if not c then return pack("result", nil, err) end
-        local value, cerr = c:catch_up_projection({
-            thread_id = tostring(input.thread_id or ""),
-            kind = types.PROJECTION_KIND,
-            max_ticks = tonumber(input.max_ticks) or 50,
+        local tid = tostring(input.thread_id or "")
+        local observation, observe_err = c:observe_projection({
+            thread_id = tid, kind = types.PROJECTION_KIND, through = "head",
         })
-        return pack("result", value, cerr)
+        if observe_err then return pack("result", nil, observe_err) end
+        local coverage, wait_err = c:await_projection({thread_id = tid, token = observation.token})
+        if wait_err then return pack("result", nil, wait_err) end
+        if not coverage.covered then return pack("result", nil, "roadmap projection is pending") end
+        return pack("result", coverage, nil)
     end
 
     if op == "destroy" then

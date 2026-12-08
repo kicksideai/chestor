@@ -75,19 +75,23 @@ local function call(user_id: string, ref: string, input: any, groups: { string }
     return value
 end
 
-local function catch_up(user_id: string, journal_id: string, kind: string): any
-    local progress, err = threads(user_id):catch_up_projection({
-        thread_id = journal_id,
-        kind = kind,
-        max_ticks = 500,
-        deadline = time.now():add(10 * time.SECOND):utc():format(time.RFC3339),
+local function await_head(user_id: string, journal_id: string, kind: string)
+    local c = threads(user_id)
+    local deadline = time.now():add(10 * time.SECOND):utc():format(time.RFC3339)
+    local key = kind == STATE_PROJECTION and "state" or "graph_state"
+    local observation = assert(c:observe_projection({
+        thread_id = journal_id, kind = kind, projection_key = key, cursor_key = key, through = "head",
+    }))
+    local progress, err = c:await_projection({
+        thread_id = journal_id, token = observation.token, deadline = deadline,
     })
     test.is_nil(err, tostring(err))
     test.not_nil(progress)
-    test.is_true(progress.done, "projection did not reach the thread head")
-    test.eq(progress.status, "active")
-    test.is_true(progress.last_seq >= progress.event_count)
-    return progress
+    test.is_true(progress.covered, "projection did not reach the thread head")
+    local projection = assert(c:get_projection_cursor({
+        thread_id = journal_id, kind = kind, projection_key = key, cursor_key = key,
+    }))
+    test.eq(projection.cursor.status, "active")
 end
 
 local function find_graph(graphs: any, graph_id: string): any
@@ -102,8 +106,8 @@ local function define_tests()
         test.it("continues materializing journals with stored process worker references", function()
             local owner = "journal-process-ref-" .. uuid()
             local journal_id = create_journal(owner)
-            catch_up(owner, journal_id, STATE_PROJECTION)
-            catch_up(owner, journal_id, GRAPH_PROJECTION)
+            await_head(owner, journal_id, STATE_PROJECTION)
+            await_head(owner, journal_id, GRAPH_PROJECTION)
             local db, db_err = sql.get("app:db")
             test.is_nil(db_err)
             test.not_nil(db)
@@ -128,8 +132,8 @@ local function define_tests()
                 data = { event_type = "decision", title = "Stored process fold", body = "Retain the configured worker." },
             })
             test.is_true(recorded.success, tostring(recorded.error))
-            catch_up(owner, journal_id, STATE_PROJECTION)
-            catch_up(owner, journal_id, GRAPH_PROJECTION)
+            await_head(owner, journal_id, STATE_PROJECTION)
+            await_head(owner, journal_id, GRAPH_PROJECTION)
             local tail = call(owner, TOOL.read, { journal_id = journal_id, view = "tail" })
             test.is_true(tail.success, tostring(tail.error))
             test.eq(#tail.events, 1)
@@ -140,7 +144,7 @@ local function define_tests()
         test.it("runs journal health and embedding workers from the Jobs actor", function()
             local owner = "journal-background-" .. uuid()
             local journal_id = create_journal(owner)
-            catch_up(owner, journal_id, STATE_PROJECTION)
+            await_head(owner, journal_id, STATE_PROJECTION)
             for _, ref in ipairs({ "chestor.journal.health:writer", "chestor.journal.embedding:worker" }) do
                 local result, err = executor("kickside.core.jobs:worker_runner", {}):call(ref, {
                     payload = { journal_id = journal_id },
@@ -180,8 +184,8 @@ local function define_tests()
             })
             test.is_true(task.success, tostring(task.error))
 
-            catch_up(user_id, journal_id, STATE_PROJECTION)
-            catch_up(user_id, journal_id, GRAPH_PROJECTION)
+            await_head(user_id, journal_id, STATE_PROJECTION)
+            await_head(user_id, journal_id, GRAPH_PROJECTION)
 
             local tail = call(user_id, TOOL.read, { journal_id = journal_id, view = "tail" })
             test.is_true(tail.success, tostring(tail.error))
@@ -218,8 +222,8 @@ local function define_tests()
                 },
             })
             test.is_true(completed.success, tostring(completed.error))
-            catch_up(user_id, journal_id, STATE_PROJECTION)
-            catch_up(user_id, journal_id, GRAPH_PROJECTION)
+            await_head(user_id, journal_id, STATE_PROJECTION)
+            await_head(user_id, journal_id, GRAPH_PROJECTION)
 
             local completed_tasks = call(user_id, TOOL.read, {
                 journal_id = journal_id,
@@ -291,7 +295,7 @@ local function define_tests()
                 maintainer = { mode = "deterministic" },
             })
             test.is_true(configured.success, "generic configure: " .. tostring(configured.error))
-            catch_up(user_id, journal_id, GRAPH_PROJECTION)
+            await_head(user_id, journal_id, GRAPH_PROJECTION)
 
             local operation_id = "ops:" .. uuid()
             local applied = call(user_id, TOOL.apply_graph, {
@@ -311,7 +315,7 @@ local function define_tests()
                 }},
             })
             test.is_true(applied.success, "generic apply: " .. tostring(applied.error))
-            catch_up(user_id, journal_id, GRAPH_PROJECTION)
+            await_head(user_id, journal_id, GRAPH_PROJECTION)
 
             local architecture = call(user_id, TOOL.query_graph, {
                 journal_id = journal_id,
@@ -342,7 +346,7 @@ local function define_tests()
                 }},
             })
             test.is_true(repeated.success, tostring(repeated.error))
-            catch_up(user_id, journal_id, GRAPH_PROJECTION)
+            await_head(user_id, journal_id, GRAPH_PROJECTION)
             local unchanged = call(user_id, TOOL.query_graph, {
                 journal_id = journal_id,
                 graph_id = "architecture",
@@ -367,7 +371,7 @@ local function define_tests()
                 })
                 test.is_true(written.success)
             end
-            catch_up(user_id, journal_id, STATE_PROJECTION)
+            await_head(user_id, journal_id, STATE_PROJECTION)
             local first = call(user_id, TOOL.read, { journal_id = journal_id, view = "frontier", limit = 1 }).frontier
             test.eq(#first.actionable, 1)
             test.not_nil(first.next_cursor)
@@ -382,7 +386,7 @@ local function define_tests()
                 })
                 test.is_true(written.success)
             end
-            catch_up(user_id, journal_id, STATE_PROJECTION)
+            await_head(user_id, journal_id, STATE_PROJECTION)
             local authority = call(user_id, TOOL.read, { journal_id = journal_id, view = "authority", limit = 1 }).authority
             test.eq(#authority.resumable, 1)
             test.not_nil(authority.next_cursor)
@@ -417,7 +421,7 @@ local function define_tests()
                 data = { task_id = task_id },
             })
             test.is_true(fact.success, tostring(fact.error))
-            catch_up(user_id, journal_id, STATE_PROJECTION)
+            await_head(user_id, journal_id, STATE_PROJECTION)
 
             local authority = call(user_id, TOOL.read, {
                 journal_id = journal_id, view = "authority", limit = 5,
@@ -449,7 +453,7 @@ local function define_tests()
                 data = { task_id = task_id },
             })
             test.is_true(huge.success, tostring(huge.error))
-            catch_up(user_id, journal_id, STATE_PROJECTION)
+            await_head(user_id, journal_id, STATE_PROJECTION)
             local huge_branch = call(user_id, TOOL.read, { journal_id = journal_id, view = "branch", task_id = task_id, detail = "full" })
             test.is_true(huge_branch.success, tostring(huge_branch.error))
             local huge_fact = huge_branch.branch.facts[1]
@@ -481,7 +485,7 @@ local function define_tests()
                 data = { id = "other-task", title = "Other task", description = long_body, status = "open" },
             })
             test.is_true(another_task.success)
-            catch_up(user_id, journal_id, STATE_PROJECTION)
+            await_head(user_id, journal_id, STATE_PROJECTION)
             local task_page = call(user_id, TOOL.read, {
                 journal_id = journal_id, view = "tasks", task_status = "all", limit = 1,
             })
@@ -526,8 +530,8 @@ local function define_tests()
                 })
                 test.is_true(created.success, tostring(created.error))
             end
-            catch_up(user_id, journal_id, STATE_PROJECTION)
-            catch_up(user_id, journal_id, GRAPH_PROJECTION)
+            await_head(user_id, journal_id, STATE_PROJECTION)
+            await_head(user_id, journal_id, GRAPH_PROJECTION)
 
             local brief = call(user_id, TOOL.read, { journal_id = journal_id, view = "brief" })
             test.is_true(brief.success, tostring(brief.error))
@@ -589,7 +593,7 @@ local function define_tests()
                 maintainer = { mode = "deterministic" },
             })
             test.is_true(configured.success, "generic configure: " .. tostring(configured.error))
-            catch_up(user_id, journal_id, GRAPH_PROJECTION)
+            await_head(user_id, journal_id, GRAPH_PROJECTION)
 
             local applied = call(user_id, TOOL.apply_graph, {
                 journal_id = journal_id,
@@ -616,7 +620,7 @@ local function define_tests()
                 },
             })
             test.is_true(applied.success, "generic apply: " .. tostring(applied.error))
-            catch_up(user_id, journal_id, GRAPH_PROJECTION)
+            await_head(user_id, journal_id, GRAPH_PROJECTION)
 
             local linked = call(user_id, TOOL.record, {
                 journal_id = journal_id,
@@ -635,8 +639,8 @@ local function define_tests()
             test.is_true(linked.success, tostring(linked.error))
             test.eq(linked.graph_id, graph_id)
             test.eq(linked.node_id, "paper:event-sourcing")
-            catch_up(user_id, journal_id, STATE_PROJECTION)
-            catch_up(user_id, journal_id, GRAPH_PROJECTION)
+            await_head(user_id, journal_id, STATE_PROJECTION)
+            await_head(user_id, journal_id, GRAPH_PROJECTION)
 
             local decision = call(user_id, TOOL.record, {
                 journal_id = journal_id,
@@ -657,8 +661,8 @@ local function define_tests()
                 },
             })
             test.is_true(decision.success, tostring(decision.error))
-            catch_up(user_id, journal_id, STATE_PROJECTION)
-            catch_up(user_id, journal_id, GRAPH_PROJECTION)
+            await_head(user_id, journal_id, STATE_PROJECTION)
+            await_head(user_id, journal_id, GRAPH_PROJECTION)
 
             local refs = call(user_id, TOOL.read, {
                 journal_id = journal_id, view = "references",
@@ -782,7 +786,7 @@ local function define_tests()
             local user_id = "journal-generic-cursor-" .. uuid()
             local journal_id = create_journal(user_id)
             local graph_id = "research:" .. uuid()
-            catch_up(user_id, journal_id, GRAPH_PROJECTION)
+            await_head(user_id, journal_id, GRAPH_PROJECTION)
             local configured = call(user_id, TOOL.graph, {
                 journal_id = journal_id, action = "create", graph_id = graph_id,
                 request_id = "config:" .. uuid(), title = "Formal design exploration",
@@ -791,7 +795,7 @@ local function define_tests()
             })
             test.is_true(configured.success, "generic configure: " .. tostring(configured.error))
             test.eq(configured.expected_config_revision, 0)
-            catch_up(user_id, journal_id, GRAPH_PROJECTION)
+            await_head(user_id, journal_id, GRAPH_PROJECTION)
             local reconfigured = call(user_id, TOOL.graph, {
                 journal_id = journal_id, action = "configure", graph_id = graph_id,
                 title = "Formal design exploration", kind = "research",
@@ -800,7 +804,7 @@ local function define_tests()
             })
             test.is_true(reconfigured.success, "safe generic reconfigure: " .. tostring(reconfigured.error))
             test.eq(reconfigured.expected_config_revision, 1)
-            catch_up(user_id, journal_id, GRAPH_PROJECTION)
+            await_head(user_id, journal_id, GRAPH_PROJECTION)
             local applied = call(user_id, TOOL.graph, {
                 journal_id = journal_id, action = "apply", graph_id = graph_id,
                 request_id = "ops:" .. uuid(), expected_revision = 0,
@@ -813,7 +817,7 @@ local function define_tests()
                 },
             })
             test.is_true(applied.success, "generic apply: " .. tostring(applied.error))
-            catch_up(user_id, journal_id, GRAPH_PROJECTION)
+            await_head(user_id, journal_id, GRAPH_PROJECTION)
 
             local opened = call(user_id, TOOL.context, {
                 journal_id = journal_id, op = "open", agent_id = "proof-agent",
@@ -828,7 +832,7 @@ local function define_tests()
             test.eq(opened.handle:sub(1, 3), "jc_")
             test.eq(opened.address.graph_id, graph_id)
             test.eq(opened.address.node_id, "evidence:a")
-            catch_up(user_id, journal_id, STATE_PROJECTION)
+            await_head(user_id, journal_id, STATE_PROJECTION)
 
             local resumed = call(user_id, TOOL.context, {
                 handle = opened.handle, op = "resume",
@@ -888,7 +892,7 @@ local function define_tests()
             test.eq(mutation.verify.mode, "request")
             test.eq(mutation.verify.handle, opened.handle)
             test.not_nil(mutation.expected_revision, "graph mutation must retain expected revision")
-            catch_up(user_id, journal_id, GRAPH_PROJECTION)
+            await_head(user_id, journal_id, GRAPH_PROJECTION)
 
             local verified = call(user_id, TOOL.query, {
                 continuation = mutation.verify,
@@ -900,7 +904,7 @@ local function define_tests()
 
             -- The event feed reads the state projection, so wait for the facts
             -- and graph requests appended above to be folded into it.
-            catch_up(user_id, journal_id, STATE_PROJECTION)
+            await_head(user_id, journal_id, STATE_PROJECTION)
             local event_page = call(user_id, TOOL.query, {
                 handle = opened.handle,
                 continuation = { mode = "events", since_seq = 0, scope = "journal", limit = 2 },
@@ -929,7 +933,7 @@ local function define_tests()
             })
             test.is_true(checkpointed.success, "checkpoint continuation: " .. tostring(checkpointed.error))
             test.eq(checkpointed.revision, opened.revision + 1)
-            catch_up(user_id, journal_id, STATE_PROJECTION)
+            await_head(user_id, journal_id, STATE_PROJECTION)
 
             local memory = call(user_id, TOOL.query, {
                 handle = opened.handle, mode = "memory", query = "Witness cannot be reconstructed",
@@ -982,7 +986,7 @@ local function define_tests()
                 .. " code=" .. tostring(moved.code) .. " detail=" .. tostring(moved.detail))
             test.eq(moved.address.node_id, "candidate:a")
 
-            catch_up(user_id, journal_id, STATE_PROJECTION)
+            await_head(user_id, journal_id, STATE_PROJECTION)
             local child = call(user_id, TOOL.context, {
                 op = "open", parent_handle = opened.handle, agent_id = "proof-child",
                 address = { graph_id = graph_id, node_id = "candidate:a" },
@@ -994,7 +998,7 @@ local function define_tests()
             })
             test.is_true(child.success, "child handle open: " .. tostring(child.error))
             test.eq(child.parent_handle, opened.handle)
-            catch_up(user_id, journal_id, STATE_PROJECTION)
+            await_head(user_id, journal_id, STATE_PROJECTION)
             local child_context = call(user_id, TOOL.context, { handle = child.handle })
             test.is_true(child_context.success, "child handle resume: " .. tostring(child_context.error))
             test.eq(child_context.parent_context.handle, opened.handle)
@@ -1008,7 +1012,7 @@ local function define_tests()
             })
             test.is_true(checkpointed.success,
                 "child checkpoint: " .. tostring(checkpointed.error))
-            catch_up(user_id, journal_id, STATE_PROJECTION)
+            await_head(user_id, journal_id, STATE_PROJECTION)
             local after_checkpoint = call(user_id, TOOL.context, {
                 handle = child.handle, op = "resume",
             })
@@ -1108,8 +1112,8 @@ local function define_tests()
                 },
             })
             test.is_true(decision.success, tostring(decision.error))
-            catch_up(user_id, journal_id, STATE_PROJECTION)
-            catch_up(user_id, journal_id, GRAPH_PROJECTION)
+            await_head(user_id, journal_id, STATE_PROJECTION)
+            await_head(user_id, journal_id, GRAPH_PROJECTION)
 
             local triggered = call(user_id, TOOL.graph, {
                 action = "assemble", journal_id = journal_id, graph_id = "map",

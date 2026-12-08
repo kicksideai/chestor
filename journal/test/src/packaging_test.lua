@@ -5,7 +5,7 @@ local types = require("types")
 local json = require("json")
 
 local DEPENDENCIES = {
-    ["kickside/core"] = ">=0.1.120",
+    ["kickside/core"] = ">=0.3.64",
     ["kickside/contract"] = ">=0.2.4",
     ["kickside/component"] = "*",
     ["kickside/jobs"] = ">=0.1.53",

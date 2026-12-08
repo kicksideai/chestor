@@ -139,6 +139,19 @@ end
 
 local function define_tests()
     test.describe("DB Schema backend E2E", function()
+        test.it("reads a table committed directly to the thread", function()
+            local user_id = "schema-owner-" .. uuid()
+            local entry_id = schema_component(user_id, "Inventory DB")
+            assert(threads(user_id):append_events({
+                thread_id = entry_id,
+                events = {command(EVENT.TABLE_ADDED, {id = "items", name = "Items"})},
+            }))
+
+            local listed = call_probe(user_id, "tables", {entry_id = entry_id})
+            test.is_true(listed.ok, tostring(listed.err))
+            test.eq(listed.result.tables[1].id, "items")
+        end)
+
         test.it("acknowledges an edit with its committed rename and column removal", function()
             local user_id = "schema-owner-" .. uuid()
             local entry_id = schema_component(user_id, "Inventory DB")

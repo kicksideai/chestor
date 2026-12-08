@@ -8,6 +8,7 @@ local contract = require("contract")
 local crypto = require("crypto")
 local registry = require("registry")
 local security = require("security")
+local time = require("time")
 local types = require("types")
 local records = require("records")
 local state = require("state")
@@ -124,21 +125,14 @@ end
 -- thread head before accepting a new batch. Public reads and post-write responses
 -- never drive the projection; the background runner remains the sole read-model
 -- materializer after append.
-local function prepare_command_state(c: any, tid: string): any?
-    local result, err = c:catch_up_projection({
-        thread_id = tid,
-        kind = types.PROJECTION_KIND,
-        max_ticks = 1000,
-    })
+local function await_head(c: any, tid: string, token: string, deadline: string?): error?
+    local result, err = c:await_projection({thread_id = tid, token = token, deadline = deadline})
     if err then return errors.wrap(err, "roadmap command state preparation failed") end
-    if type(result) ~= "table" then return "roadmap command state preparation returned no result" end
-    local last_seq = tonumber((result :: any).last_seq) or 0
-    local target_seq = tonumber((result :: any).target_seq) or tonumber((result :: any).event_count) or 0
-    if last_seq < target_seq then
-        return "roadmap command state is not ready"
-            .. ": last_seq=" .. tostring(last_seq)
-            .. " target_seq=" .. tostring(target_seq)
-            .. " reason=" .. tostring((result :: any).reason or (result :: any).error or "")
+    if type(result) ~= "table" then
+        return errors.new({kind = errors.INTERNAL, message = "roadmap command state preparation returned no result"})
+    end
+    if not result.covered then
+        return errors.new({kind = errors.UNAVAILABLE, retryable = true, message = "roadmap command state is not ready"})
     end
     return nil
 end
@@ -158,10 +152,14 @@ end
 local function append_validated(entry_id: string, events: { any }): (any?, any?, string?, any?, number?)
     local c, tid, err = open_roadmap(entry_id, ACCESS.WRITE)
     if err or not c or not tid then return nil, err end
-    local prepare_err = prepare_command_state(c, tid)
+    local observation, observe_err = c:observe_projection({thread_id = tid, kind = types.PROJECTION_KIND, through = "head"})
+    if observe_err then return nil, errors.wrap(observe_err, "roadmap command state preparation failed") end
+    local prepare_err = await_head(c, tid, observation.token)
     if prepare_err then return nil, prepare_err end
     local raw, rerr = read_raw(tid)
     if rerr then return nil, rerr end
+    local check_err = await_head(c, tid, observation.token, time.now():utc():format(time.RFC3339))
+    if check_err then return nil, check_err end
     local pre_raw = raw or records.empty_state()
     local next_raw, verr = state.validate_and_fold(pre_raw, events)
     if verr then return nil, verr end

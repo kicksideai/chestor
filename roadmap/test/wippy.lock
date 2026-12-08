@@ -9,28 +9,29 @@ modules:
     - name: chestor/workspace
       version: 0.0.0
     - name: kickside/component
-      version: 0.1.65
-      hash: 4dad9c740b6369aa05f9f5f8d584c146531e9aacc112cf594e30b44f095661f3
+      version: 0.3.39
+      hash: 2cb7e658bfe84cee498013f13e07f84c7eb5aa5bf1c233d2481d5faa9695f74b
     - name: kickside/contract
-      version: 0.1.52
-      hash: ea4aeaa38732f7cb2be2e3a8372da6e3322556e58ea29eab0867694f24e3c81f
+      version: 0.3.14
+      hash: 0efd75d7d665e8ef67bf2ebdf18521e208fbb302eb85747300fa9946fcf3302f
     - name: kickside/core
-      version: 0.1.125
-      hash: a548914d5a1ed440197db9afb674f594b86bc903610d9347774408a920f38b74
+      version: 0.3.64
+      hash: a1d9ece4b7f836d738441311ee1bb5d7ea9cb55b24fba55ec797b8c2815d9638
     - name: kickside/execution
-      version: 0.1.34
-      hash: 9f8a484ee39af41bdbcbd58d602e44b6a28e01b6c98484b918ced9fff603c52c
+      version: 0.2.13
+      hash: 3c7e5c09236fe6890387438922886289ac77a06c76af298533ed5e656b7413ba
     - name: kickside/jobs
-      version: 0.1.76
+      version: 0.1.107
+      hash: e0734b53f0ba4f035ed19889118d876b6efdfbc3c33896fb3e7e4a0350209833
     - name: kickside/realtime-dispatch
       version: 0.1.1
       hash: 6f0fa3625683510a1565afff3b40b6726ea5604b940b1627b787f6615683264d
     - name: kickside/renderers
-      version: 0.1.31
-      hash: e62812796b7b06b58da33fa688f455ad7ee85b09cb8908e2e9e3ceec83d1672f
+      version: 0.1.44
+      hash: 230619ec8fbdffa7668df4f8c3fb46ad6fbe95695fc39ce0e6bcf3dce92e279e
     - name: kickside/widgets
-      version: 0.1.45
-      hash: 02ed78a1ccdce3b45f0f374cf181536469da9984c6915222434bfc6e49bfa443
+      version: 0.1.78
+      hash: 19a69b7a51d186581ca9c6bf1a976a57d8d861235a90c6c806422e65f92aa0af
     - name: wippy/bootloader
       version: 0.3.18
       hash: c7e71b358539b450b49b55e725f60f2dac8218e1c596cf3a473ce71e36b10a9b

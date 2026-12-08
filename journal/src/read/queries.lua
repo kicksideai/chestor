@@ -381,8 +381,8 @@ function M.authority(journal_id: string, opts: any?): (any?, any?)
     end)
 end
 
--- State serves the latest committed read-model snapshot. It deliberately never
--- calls catch_up_projection; the background projection runner owns its cursor.
+-- State serves the latest committed read-model snapshot. The background
+-- projection runner owns its cursor.
 -- opts.limit bounds the event tail: a caller asking for the last two records
 -- receives two, newest first, not the whole log.
 function M.state(journal_id: string, opts: any?): (any?, any?)

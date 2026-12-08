@@ -68,17 +68,15 @@ local function roadmap_component(user_id: string, title: string): string
     return tostring((registration :: any).component_id or (registration :: any).thread_id)
 end
 
-local function catch_up(user_id: string, entry_id: string)
-    -- Production reads serve the latest committed projection and never drive its
-    -- cursor. A test that asserts read-model contents advances the async worker
-    -- explicitly, at the harness boundary.
-    local caught, err = threads(user_id):catch_up_projection({
-        thread_id = entry_id,
-        kind = types.PROJECTION_KIND,
-        max_ticks = 1000,
-    })
+local function await_head(user_id: string, entry_id: string)
+    local c = threads(user_id)
+    local observation = assert(c:observe_projection({
+        thread_id = entry_id, kind = types.PROJECTION_KIND, through = "head",
+    }))
+    local coverage, err = c:await_projection({thread_id = entry_id, token = observation.token})
     test.is_nil(err)
-    test.not_nil(caught)
+    test.not_nil(coverage)
+    test.is_true(coverage.covered)
 end
 
 local function probe(user_id: string, op: string, input: any): any
@@ -173,12 +171,28 @@ local function seeded_roadmap(user_id: string, title: string): string
     local entry_id = roadmap_component(user_id, title)
     local applied = probe(user_id, "apply", { entry_id = entry_id, commands = seed_commands() })
     test.is_true((applied :: any).ok, tostring((applied :: any).err))
-    catch_up(user_id, entry_id)
+    await_head(user_id, entry_id)
     return entry_id
 end
 
 local function define_tests()
     test.describe("Roadmap backend E2E", function()
+        test.it("validates an initiative against a layer committed directly to the thread", function()
+            local user_id = "roadmap-owner-" .. uuid()
+            local entry_id = roadmap_component(user_id, "Platform Roadmap")
+            assert(threads(user_id):append_events({
+                thread_id = entry_id,
+                events = {command(E.LAYER_ADDED, {id = "platform", title = "Platform"})},
+            }))
+
+            local applied = probe(user_id, "apply", {
+                entry_id = entry_id,
+                commands = {command(E.INITIATIVE_ADDED, {id = "auth", title = "Auth", layer_id = "platform"})},
+            })
+            test.is_true(applied.ok, tostring(applied.err))
+            test.eq(applied.roadmap.initiatives[1].layer_id, "platform")
+        end)
+
         test.it("appends through the real thread, materializes the read model, and serves it over http", function()
             local user_id = "roadmap-owner-" .. uuid()
             local entry_id = roadmap_component(user_id, "Platform Roadmap")
@@ -197,7 +211,7 @@ local function define_tests()
             test.eq(#(events :: any).result.events, #commands)
             test.eq((events :: any).result.events[1].type, E.SETTINGS_UPDATED)
 
-            catch_up(user_id, entry_id)
+            await_head(user_id, entry_id)
             test.eq(count_rows("chestor_roadmap_layers", entry_id), 2)
             test.eq(count_rows("chestor_roadmap_initiatives", entry_id), 3)
             test.eq(count_rows("chestor_roadmap_dependencies", entry_id), 1)
@@ -261,7 +275,7 @@ local function define_tests()
             test.contains(applied_text, "\"tags\":[]")
             test.contains(applied_text, "\"initiative_ids\":[\"auth\",\"billing\"]")
 
-            catch_up(user_id, entry_id)
+            await_head(user_id, entry_id)
             local _, reread = http_get(entry_id, token)
             local reread_text = tostring((reread :: any).body)
             test.contains(reread_text, "\"timeline\":{\"zoom\":3}")
@@ -514,7 +528,7 @@ local function define_tests()
             end
             test.eq(written_periods.console, "2027-Q1")
             test.eq(written_periods.auth, "2026-Q3")
-            catch_up(user_id, entry_id)
+            await_head(user_id, entry_id)
             local after = probe(user_id, "state", { entry_id = entry_id })
             test.is_true((after :: any).ok, tostring((after :: any).err))
             for _, initiative in ipairs((after :: any).roadmap.initiatives) do

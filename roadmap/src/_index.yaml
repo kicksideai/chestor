@@ -10,7 +10,7 @@ entries:
 
   - name: dep.kickside.core
     kind: ns.dependency
-    version: '*'
+    version: '>=0.3.64'
     component: kickside/core
 
   - name: dep.kickside.contract
@@ -217,7 +217,7 @@ entries:
       name: roadmap
       comment: "Thread-backed roadmap API: append typed events, validate invariants, and read the normalized materialization."
     source: file://roadmap.lua
-    modules: [contract, crypto, registry, security, ctx]
+    modules: [contract, crypto, registry, security, ctx, time]
     imports:
       component: kickside.component:component
       types: chestor.roadmap:types

@@ -261,7 +261,7 @@ entries:
 
   - name: dep.kickside.core
     kind: ns.dependency
-    version: '*'
+    version: '>=0.3.64'
     meta:
       comment: Core thread log and projection engine used by the roadmap suites.
     component: kickside/core

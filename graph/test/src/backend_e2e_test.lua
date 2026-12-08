@@ -209,6 +209,25 @@ end
 
 local function define_tests()
     test.describe("Graph backend E2E", function()
+        test.it("validates a child against a parent committed directly to the thread", function()
+            local user_id = "graph-owner-" .. uuid()
+            local entry_id = graph_component(user_id, "Parent Graph", nil)
+            assert(threads(user_id):append_events({
+                thread_id = entry_id,
+                events = {
+                    command(EVENT.NODE_TYPE_REGISTERED, {id = "concept", title = "Concept"}),
+                    command(EVENT.NODE_ADDED, {id = "root", type = "concept", name = "Root"}),
+                },
+            }))
+
+            local applied = call_probe(user_id, "apply", {
+                entry_id = entry_id,
+                commands = {command(EVENT.NODE_ADDED, {id = "child", type = "concept", name = "Child", parent_id = "root"})},
+            })
+            test.is_true(applied.ok, tostring(applied.err))
+            test.eq(applied.graph.nodes[1].children[1].id, "child")
+        end)
+
         test.it("appends through the real thread contract and reads the graph after its write is covered", function()
             local user_id = "graph-owner-" .. uuid()
             local entry_id = graph_component(user_id, "Architecture Graph", nil)

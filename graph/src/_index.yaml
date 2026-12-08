@@ -10,7 +10,7 @@ entries:
 
   - name: dep.kickside.core
     kind: ns.dependency
-    version: '>=0.3.62'
+    version: '>=0.3.64'
     component: kickside/core
 
   - name: dep.kickside.contract
@@ -140,7 +140,7 @@ entries:
       name: graph
       comment: "Thread-backed graph API: append typed events, validate graph invariants, and read the normalized graph materialization."
     source: file://graph.lua
-    modules: [contract, crypto, registry, json, security]
+    modules: [contract, crypto, registry, json, security, time]
     imports:
       types: chestor.graph:types
       materializer: chestor.graph:materializer
