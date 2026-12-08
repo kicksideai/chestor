@@ -10,6 +10,7 @@ local contract = require("contract")
 local registry = require("registry")
 local json = require("json")
 local security = require("security")
+local time = require("time")
 local types = require("types")
 local materializer = require("materializer")
 
@@ -315,54 +316,32 @@ function M.build(state)
     return { tables = tables, relations = relations, indexes = indexes, viewport = state.viewport }
 end
 
-local CATCH_UP_TICKS = 1000
-local CATCH_UP_CALLS = 20
-
-local function catch_up_error(result: any): error
-    if type(result) ~= "table" then
-        return errors.new({ kind = errors.INTERNAL, message = "projection catch-up returned no result" })
+local function await_head(c: any, tid: string, token: string, deadline: string?): error?
+    local coverage, err = c:await_projection({thread_id = tid, token = token, deadline = deadline})
+    if err then return err end
+    if type(coverage) ~= "table" then
+        return errors.new({kind = errors.INTERNAL, message = "schema projection wait returned no result"})
     end
-    return errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "projection catch-up did not reach thread head"
-        .. ": last_seq=" .. tostring((result :: any).last_seq)
-        .. " target_seq=" .. tostring((result :: any).target_seq)
-        .. " event_count=" .. tostring((result :: any).event_count)
-        .. " ticks=" .. tostring((result :: any).ticks)
-        .. " max_ticks=" .. tostring((result :: any).max_ticks)
-        .. " reason=" .. tostring((result :: any).reason or (result :: any).error or "") })
+    if not coverage.covered then
+        return errors.new({kind = errors.UNAVAILABLE, retryable = true, message = "schema projection is pending"})
+    end
+    return nil
 end
 
-local function caught_up(result: any): boolean
-    if type(result) ~= "table" then return false end
-    local last_seq = tonumber((result :: any).last_seq) or 0
-    local target_seq = tonumber((result :: any).target_seq) or tonumber((result :: any).event_count) or 0
-    return last_seq >= target_seq
-end
-
-local function catch_up(c, tid)
-    local last: any = nil
-    for _ = 1, CATCH_UP_CALLS do
-        local result, err = c:catch_up_projection({
-            thread_id = tid,
-            kind = types.PROJECTION_KIND,
-            max_ticks = CATCH_UP_TICKS,
-        })
-        if err then return err end
-        last = result
-        if caught_up(result) then return nil end
-        if type(result) == "table" then
-            if (result :: any).done == true
-                and (result :: any).skipped ~= true
-                and (result :: any).stale ~= true
-                and (result :: any).obsolete ~= true
-                and (result :: any).dead ~= true then
-                return nil
-            end
-            if (result :: any).skipped == true or (result :: any).obsolete == true or (result :: any).dead == true then
-                return catch_up_error(result)
-            end
-        end
-    end
-    return catch_up_error(last)
+local function read_at_head(c: any, tid: string, reader: (any, string) -> (any?, error?)): (any?, error?)
+    local observation, err = c:observe_projection({thread_id = tid, kind = types.PROJECTION_KIND, through = "head"})
+    if err then return nil, err end
+    local wait_err = await_head(c, tid, observation.token)
+    if wait_err then return nil, wait_err end
+    local db, db_err = materializer.open_db()
+    if not db then return nil, db_err end
+    local value, read_err = reader(db, tid)
+    db:release()
+    if read_err then return nil, read_err end
+    -- Verify the same cursor generation after the read without waiting again.
+    local check_err = await_head(c, tid, observation.token, time.now():utc():format(time.RFC3339))
+    if check_err then return nil, check_err end
+    return value, nil
 end
 
 local function read_raw(tid)
@@ -378,12 +357,7 @@ local function read_materialized(entry_id: string, result_key: string, reader: (
     if not c then return nil, err end
     local tid, terr = thread_id_for(c, entry_id)
     if not tid then return nil, terr end
-    local cerr = catch_up(c, tid)
-    if cerr then return nil, cerr end
-    local db, db_err = materializer.open_db()
-    if not db then return nil, db_err end
-    local value, rerr = reader(db, tid)
-    db:release()
+    local value, rerr = read_at_head(c, tid, reader)
     if rerr then return nil, rerr end
     local out: any = { entry_id = entry_id, thread_id = tid }
     out[result_key] = value
@@ -400,9 +374,7 @@ function M.state(entry_id)
     local tid, terr = thread_id_for(c, entry_id)
     if not tid then empty.entry_id = entry_id; return empty, terr end
 
-    local cerr = catch_up(c, tid)
-    if cerr then empty.thread_id = tid; return empty, cerr end
-    local raw, rerr = read_raw(tid)
+    local raw, rerr = read_at_head(c, tid, materializer.raw_state)
     if rerr then empty.thread_id = tid; return empty, rerr end
     local s = M.build(raw or M.empty_state())
     s.entry_id = entry_id
@@ -445,9 +417,7 @@ function M.apply(entry_id, commands)
     if not c then return nil, err end
     local tid, terr = thread_id_for(c, entry_id)
     if not tid then return nil, terr end
-    local cerr = catch_up(c, tid)
-    if cerr then return nil, cerr end
-    local raw, rerr = read_raw(tid)
+    local raw, rerr = read_at_head(c, tid, materializer.raw_state)
     if rerr then return nil, rerr end
     local _, verr = M.validate_and_fold(raw or M.empty_state(), events)
     if verr then return nil, verr end

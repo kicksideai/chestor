@@ -4,7 +4,7 @@ local security = require("security")
 local types = require("types")
 
 local DEPENDENCIES = {
-    ["kickside/core"] = ">=0.3.62",
+    ["kickside/core"] = ">=0.3.64",
     ["kickside/contract"] = "*",
     ["wippy/migration"] = "*",
     ["kickside/widgets"] = "*",

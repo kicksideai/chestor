@@ -5,41 +5,41 @@ modules:
     - name: chestor/journal
       version: 0.0.0
     - name: chestor/workspace
-      version: 0.2.6
-      hash: f71161c9510595dc8a089d66a88c341ab1418c09944f419dd2bd8533358255c1
+      version: 0.2.10
+      hash: 951b98d57f3f03e13398694d9dc049f243a148b3cf6849f5da52da9129a9b065
     - name: kickside/component
-      version: 0.3.21
-      hash: b198d4120e3e745985222815251f03ce8493c9d1fe6fb4162217f810e4294399
+      version: 0.3.39
+      hash: 2cb7e658bfe84cee498013f13e07f84c7eb5aa5bf1c233d2481d5faa9695f74b
     - name: kickside/contract
-      version: 0.3.8
-      hash: c297c02ca276a5963bd688b6b022e54fcfe03450e30cf496481c14f963ae8134
+      version: 0.3.14
+      hash: 0efd75d7d665e8ef67bf2ebdf18521e208fbb302eb85747300fa9946fcf3302f
     - name: kickside/core
-      version: 0.3.20
-      hash: c58d7036447b01a921be2b90888f56f84aa192c2aa6cf3f0cbc8fb14f6a26c1b
+      version: 0.3.64
+      hash: a1d9ece4b7f836d738441311ee1bb5d7ea9cb55b24fba55ec797b8c2815d9638
     - name: kickside/execution
-      version: 0.2.8
-      hash: 7ffa847541cce7d03424bad43828fb08e9b077b6a08b3fe857cd0a22fa589e97
+      version: 0.2.13
+      hash: 3c7e5c09236fe6890387438922886289ac77a06c76af298533ed5e656b7413ba
     - name: kickside/jobs
-      version: 0.1.81
-      hash: 72c601d2a1338a2d28533b2dd45e00c362d07893cad2753d88f80d30a6e5808a
+      version: 0.1.107
+      hash: e0734b53f0ba4f035ed19889118d876b6efdfbc3c33896fb3e7e4a0350209833
     - name: kickside/realtime-dispatch
       version: 0.1.1
       hash: 6f0fa3625683510a1565afff3b40b6726ea5604b940b1627b787f6615683264d
     - name: kickside/renderers
-      version: 0.1.38
-      hash: 7b762ff9007a8703a6f39130458a86fc8ad847d5cc9887035fca0b7f9a8f6b87
+      version: 0.1.44
+      hash: 230619ec8fbdffa7668df4f8c3fb46ad6fbe95695fc39ce0e6bcf3dce92e279e
     - name: kickside/widgets
-      version: 0.1.62
-      hash: 6bb7b0da246b1ae262f079440a9553b0d33037f6a9d150958d1cedfea5580efe
+      version: 0.1.78
+      hash: 19a69b7a51d186581ca9c6bf1a976a57d8d861235a90c6c806422e65f92aa0af
     - name: wippy/agent
-      version: 0.5.13
-      hash: 857b603fc6f036b053380bf6c8f00f42f6eb2720fe3df5f8fcb436a35dfdddf1
+      version: 0.5.17
+      hash: 63c7ee60b2cb5bed2e56f7e1fea5111b578b470e3a2d09bcd059e6720d1f77ff
     - name: wippy/bootloader
       version: 0.3.18
       hash: c7e71b358539b450b49b55e725f60f2dac8218e1c596cf3a473ce71e36b10a9b
     - name: wippy/llm
-      version: 0.5.20
-      hash: 7e998e27a8d543adcff7f77b99d9f71325124479251c46ce9f4933fcb028f473
+      version: 0.5.30
+      hash: 47ac0bc2848f98ccc0342be5fd4410c65f532f40e18c746f92455509bd195b49
     - name: wippy/migration
       version: 0.3.26
       hash: cf4848ad3f8ba8d31d944b2f3a7274bc2b7cf2888dd80f0db63b2c71a85f89c1

@@ -7,6 +7,7 @@ local crypto = require("crypto")
 local registry = require("registry")
 local json = require("json")
 local security = require("security")
+local time = require("time")
 local types = require("types")
 local materializer = require("materializer")
 
@@ -468,23 +469,14 @@ end
 -- thread head before accepting a new batch. Public reads and post-write responses
 -- never drive the projection; the background runner remains the sole read-model
 -- materializer after append.
-local function prepare_command_state(c: any, tid: string): error?
-    local result, err = c:catch_up_projection({
-        thread_id = tid,
-        kind = types.PROJECTION_KIND,
-        max_ticks = 1000,
-    })
+local function await_head(c: any, tid: string, token: string, deadline: string?): error?
+    local result, err = c:await_projection({thread_id = tid, token = token, deadline = deadline})
     if err then return err end
     if type(result) ~= "table" then
         return errors.new({ kind = errors.INTERNAL, message = "graph command state preparation returned no result" })
     end
-    local last_seq = tonumber((result :: any).last_seq) or 0
-    local target_seq = tonumber((result :: any).target_seq) or tonumber((result :: any).event_count) or 0
-    if last_seq < target_seq then
-        return errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "graph command state is not ready"
-            .. ": last_seq=" .. tostring(last_seq)
-            .. " target_seq=" .. tostring(target_seq)
-            .. " reason=" .. tostring((result :: any).reason or (result :: any).error or "") })
+    if not result.covered then
+        return errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "graph command state is not ready" })
     end
     return nil
 end
@@ -901,10 +893,14 @@ local function append_validated(entry_id: string, events: { any }): (any?, error
     if not c then return nil, err end
     local tid, terr = thread_id_for(c, entry_id)
     if not tid then return nil, terr end
-    local prepare_err = prepare_command_state(c, tid)
+    local observation, observe_err = c:observe_projection({thread_id = tid, kind = types.PROJECTION_KIND, through = "head"})
+    if observe_err then return nil, observe_err end
+    local prepare_err = await_head(c, tid, observation.token)
     if prepare_err then return nil, prepare_err end
     local raw, rerr = read_raw(tid)
     if rerr then return nil, rerr end
+    local check_err = await_head(c, tid, observation.token, time.now():utc():format(time.RFC3339))
+    if check_err then return nil, check_err end
     raw = raw or M.empty_state()
     local pre_raw = copy_tree(raw)
     local next_raw, verr = M.validate_and_fold(raw, events)

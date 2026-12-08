@@ -45,8 +45,9 @@ local function roadmap_component(user_id: string, title: string): string
     return tostring((registration :: any).component_id or (registration :: any).thread_id)
 end
 
-local function catch_up(user_id: string, entry_id: string)
-    probe(user_id, "catch_up", { thread_id = entry_id, max_ticks = 200 })
+local function await_head(user_id: string, entry_id: string)
+    local result = probe(user_id, "await_head", { thread_id = entry_id })
+    test.is_true(result.ok, tostring(result.err))
 end
 
 local function define_tests()
@@ -108,7 +109,7 @@ local function define_tests()
             local events = probe(OWNER, "list_events", { thread_id = entry_id })
             test.eq(#(events :: any).result.events, 2)
 
-            catch_up(OWNER, entry_id)
+            await_head(OWNER, entry_id)
             local read = probe(OWNER, "state", { entry_id = entry_id })
             test.is_true((read :: any).ok)
             test.eq((read :: any).roadmap.counts.initiatives, 1)
@@ -179,7 +180,7 @@ local function define_tests()
                     { type = types.EVENT.DEPENDENCY_ADDED, body = { id = "d1", from_id = "a", to_id = "b" } },
                 },
             })
-            catch_up(OWNER, entry_id)
+            await_head(OWNER, entry_id)
 
             local listed = probe(OWNER, "initiatives", { entry_id = entry_id, options = { layer = "platform" } })
             test.is_true((listed :: any).ok)
@@ -221,7 +222,7 @@ local function define_tests()
                 entry_id = entry_id,
                 commands = { { type = types.EVENT.LAYER_ADDED, body = { id = "platform", title = "Platform" } } },
             })
-            catch_up(OWNER, entry_id)
+            await_head(OWNER, entry_id)
 
             local destroyed = probe(OWNER, "destroy", { entry_id = entry_id })
             test.is_true((destroyed :: any).ok)

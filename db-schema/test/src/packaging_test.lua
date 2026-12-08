@@ -5,7 +5,7 @@ local types = require("types")
 
 -- Module declarations use ranges; the application lock resolves them.
 local DEPENDENCIES = {
-    ["kickside/core"] = ">=0.3.62",
+    ["kickside/core"] = ">=0.3.64",
     ["kickside/contract"] = "*",
     ["wippy/migration"] = "*",
 }

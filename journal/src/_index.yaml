@@ -10,7 +10,7 @@ entries:
 
   - name: dep.kickside.core
     kind: ns.dependency
-    version: '>=0.1.120'
+    version: '>=0.3.64'
     component: kickside/core
 
   - name: dep.kickside.contract
