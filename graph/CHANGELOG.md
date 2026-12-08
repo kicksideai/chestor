@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.5](https://github.com/kicksideai/chestor/compare/graph-v0.2.4...graph-v0.2.5) (2026-12-07)
+
+
+### Bug Fixes
+
+* await committed projection writes ([#123](https://github.com/kicksideai/chestor/issues/123)) ([4d6343f](https://github.com/kicksideai/chestor/commit/4d6343f681b2a060ba35190698deb06b4adfdfa3))
+
 ## [0.2.4](https://github.com/kicksideai/chestor/compare/graph-v0.2.3...graph-v0.2.4) (2026-11-18)
 
 
