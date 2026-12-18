@@ -1,29 +1,29 @@
-import { s as $e, B as Tt, R as xe, a as _t, f as lt, b as Se, c as Ue, u as Ve, d as We, P as He } from "./wc-runtime-2ob_4l37.js";
-import { openBlock as s, createElementBlock as p, mergeProps as S, createElementVNode as g, resolveComponent as Yt, resolveDirective as Ce, createBlock as y, Transition as Ke, withCtx as Q, renderSlot as q, normalizeClass as H, resolveDynamicComponent as At, createCommentVNode as f, withDirectives as te, createTextVNode as D, toDisplayString as v, defineComponent as K, createVNode as I, unref as d, createSlots as Ye, useId as Je, ref as A, Fragment as j, renderList as E, computed as $, useModel as Ge, withKeys as Qe, vModelText as Ze, shallowRef as it, watch as Vt, onMounted as je, onBeforeUnmount as Te, isRef as le, nextTick as Xe } from "vue";
+import { s as xe, B as Tt, R as Se, a as _t, f as lt, b as Ce, c as We, u as He, d as Ke, P as Ge } from "./wc-runtime-2ob_4l37.js";
+import { openBlock as s, createElementBlock as p, mergeProps as S, createElementVNode as g, resolveComponent as Gt, resolveDirective as je, createBlock as y, Transition as Je, withCtx as Q, renderSlot as q, normalizeClass as H, resolveDynamicComponent as At, createCommentVNode as f, withDirectives as te, createTextVNode as D, toDisplayString as v, defineComponent as K, createVNode as I, unref as d, createSlots as Ye, useId as Qe, ref as A, Fragment as j, renderList as E, computed as $, useModel as Ze, withKeys as Xe, vModelText as tn, shallowRef as it, watch as Vt, onMounted as Te, onBeforeUnmount as _e, isRef as de, nextTick as en } from "vue";
 import { Icon as R } from "@iconify/vue";
-import { api as bt, on as tn } from "@wippy-fe/proxy";
-var _e = {
+import { api as bt, on as nn } from "@wippy-fe/proxy";
+var Ae = {
   name: "TimesIcon",
-  extends: $e
+  extends: xe
 };
-function en(t) {
-  return an(t) || rn(t) || on(t) || nn();
+function on(t) {
+  return ln(t) || sn(t) || an(t) || rn();
 }
-function nn() {
+function rn() {
   throw new TypeError(`Invalid attempt to spread non-iterable instance.
 In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`);
 }
-function on(t, e) {
+function an(t, e) {
   if (t) {
     if (typeof t == "string") return Jt(t, e);
     var n = {}.toString.call(t).slice(8, -1);
     return n === "Object" && t.constructor && (n = t.constructor.name), n === "Map" || n === "Set" ? Array.from(t) : n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n) ? Jt(t, e) : void 0;
   }
 }
-function rn(t) {
+function sn(t) {
   if (typeof Symbol < "u" && t[Symbol.iterator] != null || t["@@iterator"] != null) return Array.from(t);
 }
-function an(t) {
+function ln(t) {
   if (Array.isArray(t)) return Jt(t);
 }
 function Jt(t, e) {
@@ -31,20 +31,20 @@ function Jt(t, e) {
   for (var n = 0, o = Array(e); n < e; n++) o[n] = t[n];
   return o;
 }
-function sn(t, e, n, o, a, r) {
+function dn(t, e, n, o, a, r) {
   return s(), p("svg", S({
     width: "14",
     height: "14",
     viewBox: "0 0 14 14",
     fill: "none",
     xmlns: "http://www.w3.org/2000/svg"
-  }, t.pti()), en(e[0] || (e[0] = [g("path", {
+  }, t.pti()), on(e[0] || (e[0] = [g("path", {
     d: "M8.01186 7.00933L12.27 2.75116C12.341 2.68501 12.398 2.60524 12.4375 2.51661C12.4769 2.42798 12.4982 2.3323 12.4999 2.23529C12.5016 2.13827 12.4838 2.0419 12.4474 1.95194C12.4111 1.86197 12.357 1.78024 12.2884 1.71163C12.2198 1.64302 12.138 1.58893 12.0481 1.55259C11.9581 1.51625 11.8617 1.4984 11.7647 1.50011C11.6677 1.50182 11.572 1.52306 11.4834 1.56255C11.3948 1.60204 11.315 1.65898 11.2488 1.72997L6.99067 5.98814L2.7325 1.72997C2.59553 1.60234 2.41437 1.53286 2.22718 1.53616C2.03999 1.53946 1.8614 1.61529 1.72901 1.74767C1.59663 1.88006 1.5208 2.05865 1.5175 2.24584C1.5142 2.43303 1.58368 2.61419 1.71131 2.75116L5.96948 7.00933L1.71131 11.2675C1.576 11.403 1.5 11.5866 1.5 11.7781C1.5 11.9696 1.576 12.1532 1.71131 12.2887C1.84679 12.424 2.03043 12.5 2.2219 12.5C2.41338 12.5 2.59702 12.424 2.7325 12.2887L6.99067 8.03052L11.2488 12.2887C11.3843 12.424 11.568 12.5 11.7594 12.5C11.9509 12.5 12.1346 12.424 12.27 12.2887C12.4053 12.1532 12.4813 11.9696 12.4813 11.7781C12.4813 11.5866 12.4053 11.403 12.27 11.2675L8.01186 7.00933Z",
     fill: "currentColor"
   }, null, -1)])), 16);
 }
-_e.render = sn;
-var ln = `
+Ae.render = dn;
+var un = `
     .p-message {
         display: grid;
         grid-template-rows: 1fr;
@@ -359,7 +359,7 @@ var ln = `
             grid-template-rows: 0fr;
         }
     }
-`, dn = {
+`, cn = {
   root: function(e) {
     var n = e.props;
     return ["p-message p-component p-message-" + n.severity, {
@@ -375,11 +375,11 @@ var ln = `
   text: "p-message-text",
   closeButton: "p-message-close-button",
   closeIcon: "p-message-close-icon"
-}, un = Tt.extend({
+}, bn = Tt.extend({
   name: "message",
-  style: ln,
-  classes: dn
-}), cn = {
+  style: un,
+  classes: cn
+}), pn = {
   name: "BaseMessage",
   extends: _t,
   props: {
@@ -416,7 +416,7 @@ var ln = `
       default: null
     }
   },
-  style: un,
+  style: bn,
   provide: function() {
     return {
       $pcMessage: this,
@@ -432,14 +432,14 @@ function kt(t) {
     return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
   }, kt(t);
 }
-function de(t, e, n) {
-  return (e = bn(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
+function ue(t, e, n) {
+  return (e = gn(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
 }
-function bn(t) {
-  var e = pn(t, "string");
+function gn(t) {
+  var e = fn(t, "string");
   return kt(e) == "symbol" ? e : e + "";
 }
-function pn(t, e) {
+function fn(t, e) {
   if (kt(t) != "object" || !t) return t;
   var n = t[Symbol.toPrimitive];
   if (n !== void 0) {
@@ -451,7 +451,7 @@ function pn(t, e) {
 }
 var Bt = {
   name: "Message",
-  extends: cn,
+  extends: pn,
   inheritAttrs: !1,
   emits: ["close", "life-end"],
   timeout: null,
@@ -476,17 +476,17 @@ var Bt = {
       return this.$primevue.config.locale.aria ? this.$primevue.config.locale.aria.close : void 0;
     },
     dataP: function() {
-      return lt(de(de({
+      return lt(ue(ue({
         outlined: this.variant === "outlined",
         simple: this.variant === "simple"
       }, this.severity, this.severity), this.size, this.size));
     }
   },
   directives: {
-    ripple: xe
+    ripple: Se
   },
   components: {
-    TimesIcon: _e
+    TimesIcon: Ae
   }
 };
 function wt(t) {
@@ -497,7 +497,7 @@ function wt(t) {
     return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
   }, wt(t);
 }
-function ue(t, e) {
+function ce(t, e) {
   var n = Object.keys(t);
   if (Object.getOwnPropertySymbols) {
     var o = Object.getOwnPropertySymbols(t);
@@ -507,25 +507,25 @@ function ue(t, e) {
   }
   return n;
 }
-function ce(t) {
+function be(t) {
   for (var e = 1; e < arguments.length; e++) {
     var n = arguments[e] != null ? arguments[e] : {};
-    e % 2 ? ue(Object(n), !0).forEach(function(o) {
-      gn(t, o, n[o]);
-    }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(t, Object.getOwnPropertyDescriptors(n)) : ue(Object(n)).forEach(function(o) {
+    e % 2 ? ce(Object(n), !0).forEach(function(o) {
+      hn(t, o, n[o]);
+    }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(t, Object.getOwnPropertyDescriptors(n)) : ce(Object(n)).forEach(function(o) {
       Object.defineProperty(t, o, Object.getOwnPropertyDescriptor(n, o));
     });
   }
   return t;
 }
-function gn(t, e, n) {
-  return (e = fn(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
+function hn(t, e, n) {
+  return (e = vn(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
 }
-function fn(t) {
-  var e = hn(t, "string");
+function vn(t) {
+  var e = mn(t, "string");
   return wt(e) == "symbol" ? e : e + "";
 }
-function hn(t, e) {
+function mn(t, e) {
   if (wt(t) != "object" || !t) return t;
   var n = t[Symbol.toPrimitive];
   if (n !== void 0) {
@@ -535,10 +535,10 @@ function hn(t, e) {
   }
   return (e === "string" ? String : Number)(t);
 }
-var vn = ["data-p"], mn = ["data-p"], yn = ["data-p"], kn = ["aria-label", "data-p"], wn = ["data-p"];
-function $n(t, e, n, o, a, r) {
-  var u = Yt("TimesIcon"), i = Ce("ripple");
-  return s(), y(Ke, S({
+var yn = ["data-p"], kn = ["data-p"], wn = ["data-p"], $n = ["aria-label", "data-p"], xn = ["data-p"];
+function Sn(t, e, n, o, a, r) {
+  var u = Gt("TimesIcon"), i = je("ripple");
+  return s(), y(Je, S({
     name: "p-message",
     appear: ""
   }, t.ptmi("transition")), {
@@ -570,7 +570,7 @@ function $n(t, e, n, o, a, r) {
         key: 0,
         class: t.cx("text"),
         "data-p": r.dataP
-      }, t.ptm("text")), [q(t.$slots, "default")], 16, yn)) : f("", !0), t.closable ? te((s(), p("button", S({
+      }, t.ptm("text")), [q(t.$slots, "default")], 16, wn)) : f("", !0), t.closable ? te((s(), p("button", S({
         key: 1,
         class: t.cx("closeButton"),
         "aria-label": r.closeAriaLabel,
@@ -579,65 +579,65 @@ function $n(t, e, n, o, a, r) {
           return r.close(l);
         }),
         "data-p": r.dataP
-      }, ce(ce({}, t.closeButtonProps), t.ptm("closeButton"))), [q(t.$slots, "closeicon", {}, function() {
+      }, be(be({}, t.closeButtonProps), t.ptm("closeButton"))), [q(t.$slots, "closeicon", {}, function() {
         return [t.closeIcon ? (s(), p("i", S({
           key: 0,
           class: [t.cx("closeIcon"), t.closeIcon],
           "data-p": r.dataP
-        }, t.ptm("closeIcon")), null, 16, wn)) : (s(), y(u, S({
+        }, t.ptm("closeIcon")), null, 16, xn)) : (s(), y(u, S({
           key: 1,
           class: [t.cx("closeIcon"), t.closeIcon],
           "data-p": r.dataP
         }, t.ptm("closeIcon")), null, 16, ["class", "data-p"]))];
-      })], 16, kn)), [[i]]) : f("", !0)], 16, mn))], 16)], 16, vn)) : f("", !0)];
+      })], 16, $n)), [[i]]) : f("", !0)], 16, kn))], 16)], 16, yn)) : f("", !0)];
     }),
     _: 3
   }, 16);
 }
-Bt.render = $n;
-var Ae = {
+Bt.render = Sn;
+var Pe = {
   name: "SpinnerIcon",
-  extends: $e
+  extends: xe
 };
-function xn(t) {
-  return Tn(t) || jn(t) || Cn(t) || Sn();
+function Cn(t) {
+  return An(t) || _n(t) || Tn(t) || jn();
 }
-function Sn() {
+function jn() {
   throw new TypeError(`Invalid attempt to spread non-iterable instance.
 In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`);
 }
-function Cn(t, e) {
+function Tn(t, e) {
   if (t) {
-    if (typeof t == "string") return Gt(t, e);
+    if (typeof t == "string") return Yt(t, e);
     var n = {}.toString.call(t).slice(8, -1);
-    return n === "Object" && t.constructor && (n = t.constructor.name), n === "Map" || n === "Set" ? Array.from(t) : n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n) ? Gt(t, e) : void 0;
+    return n === "Object" && t.constructor && (n = t.constructor.name), n === "Map" || n === "Set" ? Array.from(t) : n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n) ? Yt(t, e) : void 0;
   }
 }
-function jn(t) {
+function _n(t) {
   if (typeof Symbol < "u" && t[Symbol.iterator] != null || t["@@iterator"] != null) return Array.from(t);
 }
-function Tn(t) {
-  if (Array.isArray(t)) return Gt(t);
+function An(t) {
+  if (Array.isArray(t)) return Yt(t);
 }
-function Gt(t, e) {
+function Yt(t, e) {
   (e == null || e > t.length) && (e = t.length);
   for (var n = 0, o = Array(e); n < e; n++) o[n] = t[n];
   return o;
 }
-function _n(t, e, n, o, a, r) {
+function Pn(t, e, n, o, a, r) {
   return s(), p("svg", S({
     width: "14",
     height: "14",
     viewBox: "0 0 14 14",
     fill: "none",
     xmlns: "http://www.w3.org/2000/svg"
-  }, t.pti()), xn(e[0] || (e[0] = [g("path", {
+  }, t.pti()), Cn(e[0] || (e[0] = [g("path", {
     d: "M6.99701 14C5.85441 13.999 4.72939 13.7186 3.72012 13.1832C2.71084 12.6478 1.84795 11.8737 1.20673 10.9284C0.565504 9.98305 0.165424 8.89526 0.041387 7.75989C-0.0826496 6.62453 0.073125 5.47607 0.495122 4.4147C0.917119 3.35333 1.59252 2.4113 2.46241 1.67077C3.33229 0.930247 4.37024 0.413729 5.4857 0.166275C6.60117 -0.0811796 7.76026 -0.0520535 8.86188 0.251112C9.9635 0.554278 10.9742 1.12227 11.8057 1.90555C11.915 2.01493 11.9764 2.16319 11.9764 2.31778C11.9764 2.47236 11.915 2.62062 11.8057 2.73C11.7521 2.78503 11.688 2.82877 11.6171 2.85864C11.5463 2.8885 11.4702 2.90389 11.3933 2.90389C11.3165 2.90389 11.2404 2.8885 11.1695 2.85864C11.0987 2.82877 11.0346 2.78503 10.9809 2.73C9.9998 1.81273 8.73246 1.26138 7.39226 1.16876C6.05206 1.07615 4.72086 1.44794 3.62279 2.22152C2.52471 2.99511 1.72683 4.12325 1.36345 5.41602C1.00008 6.70879 1.09342 8.08723 1.62775 9.31926C2.16209 10.5513 3.10478 11.5617 4.29713 12.1803C5.48947 12.7989 6.85865 12.988 8.17414 12.7157C9.48963 12.4435 10.6711 11.7264 11.5196 10.6854C12.3681 9.64432 12.8319 8.34282 12.8328 7C12.8328 6.84529 12.8943 6.69692 13.0038 6.58752C13.1132 6.47812 13.2616 6.41667 13.4164 6.41667C13.5712 6.41667 13.7196 6.47812 13.8291 6.58752C13.9385 6.69692 14 6.84529 14 7C14 8.85651 13.2622 10.637 11.9489 11.9497C10.6356 13.2625 8.85432 14 6.99701 14Z",
     fill: "currentColor"
   }, null, -1)])), 16);
 }
-Ae.render = _n;
-var An = `
+Pe.render = Pn;
+var In = `
     .p-badge {
         display: inline-flex;
         border-radius: dt('badge.border.radius');
@@ -712,12 +712,12 @@ var An = `
         min-width: dt('badge.xl.min.width');
         height: dt('badge.xl.height');
     }
-`, Pn = {
+`, zn = {
   root: function(e) {
     var n = e.props, o = e.instance;
     return ["p-badge p-component", {
-      "p-badge-circle": Ue(n.value) && String(n.value).length === 1,
-      "p-badge-dot": Se(n.value) && !o.$slots.default,
+      "p-badge-circle": We(n.value) && String(n.value).length === 1,
+      "p-badge-dot": Ce(n.value) && !o.$slots.default,
       "p-badge-sm": n.size === "small",
       "p-badge-lg": n.size === "large",
       "p-badge-xl": n.size === "xlarge",
@@ -729,11 +729,11 @@ var An = `
       "p-badge-contrast": n.severity === "contrast"
     }];
   }
-}, In = Tt.extend({
+}, On = Tt.extend({
   name: "badge",
-  style: An,
-  classes: Pn
-}), zn = {
+  style: In,
+  classes: zn
+}), Bn = {
   name: "BaseBadge",
   extends: _t,
   props: {
@@ -750,7 +750,7 @@ var An = `
       default: null
     }
   },
-  style: In,
+  style: On,
   provide: function() {
     return {
       $pcBadge: this,
@@ -766,14 +766,14 @@ function $t(t) {
     return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
   }, $t(t);
 }
-function be(t, e, n) {
-  return (e = On(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
+function pe(t, e, n) {
+  return (e = qn(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
 }
-function On(t) {
-  var e = Bn(t, "string");
+function qn(t) {
+  var e = Mn(t, "string");
   return $t(e) == "symbol" ? e : e + "";
 }
-function Bn(t, e) {
+function Mn(t, e) {
   if ($t(t) != "object" || !t) return t;
   var n = t[Symbol.toPrimitive];
   if (n !== void 0) {
@@ -783,29 +783,29 @@ function Bn(t, e) {
   }
   return (e === "string" ? String : Number)(t);
 }
-var Pe = {
+var Ie = {
   name: "Badge",
-  extends: zn,
+  extends: Bn,
   inheritAttrs: !1,
   computed: {
     dataP: function() {
-      return lt(be(be({
+      return lt(pe(pe({
         circle: this.value != null && String(this.value).length === 1,
         empty: this.value == null && !this.$slots.default
       }, this.severity, this.severity), this.size, this.size));
     }
   }
-}, qn = ["data-p"];
-function Mn(t, e, n, o, a, r) {
+}, Ln = ["data-p"];
+function En(t, e, n, o, a, r) {
   return s(), p("span", S({
     class: t.cx("root"),
     "data-p": r.dataP
   }, t.ptmi("root")), [q(t.$slots, "default", {}, function() {
     return [D(v(t.value), 1)];
-  })], 16, qn);
+  })], 16, Ln);
 }
-Pe.render = Mn;
-var Ln = `
+Ie.render = En;
+var Nn = `
     .p-button {
         display: inline-flex;
         cursor: pointer;
@@ -1464,14 +1464,14 @@ function xt(t) {
     return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
   }, xt(t);
 }
-function G(t, e, n) {
-  return (e = En(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
+function Y(t, e, n) {
+  return (e = Dn(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
 }
-function En(t) {
-  var e = Nn(t, "string");
+function Dn(t) {
+  var e = Fn(t, "string");
   return xt(e) == "symbol" ? e : e + "";
 }
-function Nn(t, e) {
+function Fn(t, e) {
   if (xt(t) != "object" || !t) return t;
   var n = t[Symbol.toPrimitive];
   if (n !== void 0) {
@@ -1481,10 +1481,10 @@ function Nn(t, e) {
   }
   return (e === "string" ? String : Number)(t);
 }
-var Dn = {
+var Rn = {
   root: function(e) {
     var n = e.instance, o = e.props;
-    return ["p-button p-component", G(G(G(G(G(G(G(G(G({
+    return ["p-button p-component", Y(Y(Y(Y(Y(Y(Y(Y(Y({
       "p-button-icon-only": n.hasIcon && !o.label && !o.badge,
       "p-button-vertical": (o.iconPos === "top" || o.iconPos === "bottom") && o.label,
       "p-button-loading": o.loading,
@@ -1494,14 +1494,14 @@ var Dn = {
   loadingIcon: "p-button-loading-icon",
   icon: function(e) {
     var n = e.props;
-    return ["p-button-icon", G({}, "p-button-icon-".concat(n.iconPos), n.label)];
+    return ["p-button-icon", Y({}, "p-button-icon-".concat(n.iconPos), n.label)];
   },
   label: "p-button-label"
-}, Fn = Tt.extend({
+}, Un = Tt.extend({
   name: "button",
-  style: Ln,
-  classes: Dn
-}), Rn = {
+  style: Nn,
+  classes: Rn
+}), Vn = {
   name: "BaseButton",
   extends: _t,
   props: {
@@ -1590,7 +1590,7 @@ var Dn = {
       default: null
     }
   },
-  style: Fn,
+  style: Un,
   provide: function() {
     return {
       $pcButton: this,
@@ -1607,13 +1607,13 @@ function St(t) {
   }, St(t);
 }
 function N(t, e, n) {
-  return (e = Un(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
+  return (e = Wn(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
 }
-function Un(t) {
-  var e = Vn(t, "string");
+function Wn(t) {
+  var e = Hn(t, "string");
   return St(e) == "symbol" ? e : e + "";
 }
-function Vn(t, e) {
+function Hn(t, e) {
   if (St(t) != "object" || !t) return t;
   var n = t[Symbol.toPrimitive];
   if (n !== void 0) {
@@ -1625,7 +1625,7 @@ function Vn(t, e) {
 }
 var ee = {
   name: "Button",
-  extends: Rn,
+  extends: Vn,
   inheritAttrs: !1,
   inject: {
     $pcFluid: {
@@ -1670,7 +1670,7 @@ var ee = {
       };
     },
     hasFluid: function() {
-      return Se(this.fluid) ? !!this.$pcFluid : this.fluid;
+      return Ce(this.fluid) ? !!this.$pcFluid : this.fluid;
     },
     dataP: function() {
       return lt(N(N(N(N(N(N(N(N(N(N({}, this.size, this.size), "icon-only", this.hasIcon && !this.label && !this.badge), "loading", this.loading), "fluid", this.hasFluid), "rounded", this.rounded), "raised", this.raised), "outlined", this.outlined || this.variant === "outlined"), "text", this.text || this.variant === "text"), "link", this.link || this.variant === "link"), "vertical", (this.iconPos === "top" || this.iconPos === "bottom") && this.label));
@@ -1683,15 +1683,15 @@ var ee = {
     }
   },
   components: {
-    SpinnerIcon: Ae,
-    Badge: Pe
+    SpinnerIcon: Pe,
+    Badge: Ie
   },
   directives: {
-    ripple: xe
+    ripple: Se
   }
-}, Wn = ["data-p"], Hn = ["data-p"];
-function Kn(t, e, n, o, a, r) {
-  var u = Yt("SpinnerIcon"), i = Yt("Badge"), l = Ce("ripple");
+}, Kn = ["data-p"], Gn = ["data-p"];
+function Jn(t, e, n, o, a, r) {
+  var u = Gt("SpinnerIcon"), i = Gt("Badge"), l = je("ripple");
   return t.asChild ? q(t.$slots, "default", {
     key: 1,
     class: H(t.cx("root")),
@@ -1723,13 +1723,13 @@ function Kn(t, e, n, o, a, r) {
             key: 0,
             class: [t.cx("icon"), t.icon, t.iconClass],
             "data-p": r.dataIconP
-          }, t.ptm("icon")), null, 16, Wn)) : f("", !0)];
+          }, t.ptm("icon")), null, 16, Kn)) : f("", !0)];
         }), t.label ? (s(), p("span", S({
           key: 2,
           class: t.cx("label")
         }, t.ptm("label"), {
           "data-p": r.dataLabelP
-        }), v(t.label), 17, Hn)) : f("", !0), t.badge ? (s(), y(i, {
+        }), v(t.label), 17, Gn)) : f("", !0), t.badge ? (s(), y(i, {
           key: 3,
           value: t.badge,
           class: H(t.badgeClass),
@@ -1742,8 +1742,8 @@ function Kn(t, e, n, o, a, r) {
     _: 3
   }, 16, ["class", "data-p"])), [[l]]);
 }
-ee.render = Kn;
-const Yn = { class: "kx-empty" }, Jn = { class: "kx-empty-ico" }, Gn = { class: "kx-empty-title" }, Qn = {
+ee.render = Jn;
+const Yn = { class: "kx-empty" }, Qn = { class: "kx-empty-ico" }, Zn = { class: "kx-empty-title" }, Xn = {
   key: 0,
   class: "kx-empty-sub"
 }, qt = /* @__PURE__ */ K({
@@ -1758,14 +1758,14 @@ const Yn = { class: "kx-empty" }, Jn = { class: "kx-empty-ico" }, Gn = { class: 
   emits: ["cta"],
   setup(t) {
     return (e, n) => (s(), p("div", Yn, [
-      g("div", Jn, [
+      g("div", Qn, [
         I(d(R), {
           icon: t.icon,
           "aria-hidden": "true"
         }, null, 8, ["icon"])
       ]),
-      g("div", Gn, v(t.title), 1),
-      t.hint || e.$slots.hint ? (s(), p("p", Qn, [
+      g("div", Zn, v(t.title), 1),
+      t.hint || e.$slots.hint ? (s(), p("p", Xn, [
         q(e.$slots, "hint", {}, () => [
           D(v(t.hint), 1)
         ])
@@ -1789,7 +1789,7 @@ const Yn = { class: "kx-empty" }, Jn = { class: "kx-empty-ico" }, Gn = { class: 
       ]), 1032, ["label"])) : f("", !0)
     ]));
   }
-}), Zn = ["aria-labelledby"], Xn = { class: "kx-railhead" }, to = ["id"], eo = { key: 0 }, no = { class: "kx-railhead-acts" }, oo = { class: "kx-rail-body" }, ro = /* @__PURE__ */ K({
+}), to = ["aria-labelledby"], eo = { class: "kx-railhead" }, no = ["id"], oo = { key: 0 }, ro = { class: "kx-railhead-acts" }, ao = { class: "kx-rail-body" }, so = /* @__PURE__ */ K({
   __name: "ListRail",
   props: {
     title: {},
@@ -1797,51 +1797,51 @@ const Yn = { class: "kx-empty" }, Jn = { class: "kx-empty-ico" }, Gn = { class: 
     settings: { type: Boolean }
   },
   setup(t) {
-    const e = Je();
+    const e = Qe();
     return (n, o) => (s(), p("aside", {
       class: H(["kx-rail", { "kx-settings-list-rail": t.settings }]),
       "aria-labelledby": d(e)
     }, [
-      g("div", Xn, [
+      g("div", eo, [
         g("span", {
           id: d(e),
           class: "kx-railhead-title"
         }, [
           D(v(t.title), 1),
-          t.count !== void 0 ? (s(), p("b", eo, v(t.count), 1)) : f("", !0)
-        ], 8, to),
-        g("div", no, [
+          t.count !== void 0 ? (s(), p("b", oo, v(t.count), 1)) : f("", !0)
+        ], 8, no),
+        g("div", ro, [
           q(n.$slots, "actions")
         ])
       ]),
       q(n.$slots, "toolbar"),
-      g("div", oo, [
+      g("div", ao, [
         q(n.$slots, "default")
       ])
-    ], 10, Zn));
+    ], 10, to));
   }
-}), ao = { class: "system-section-head" }, so = { class: "system-section-head-text" }, io = {
+}), io = { class: "system-section-head" }, lo = { class: "system-section-head-text" }, uo = {
   key: 0,
   class: "kx-head-actions"
-}, Ie = /* @__PURE__ */ K({
+}, ze = /* @__PURE__ */ K({
   __name: "SettingsSectionHead",
   props: {
     title: {},
     description: {}
   },
   setup(t) {
-    return (e, n) => (s(), p("header", ao, [
-      g("div", so, [
+    return (e, n) => (s(), p("header", io, [
+      g("div", lo, [
         g("h1", null, v(t.title), 1),
         g("p", null, v(t.description), 1)
       ]),
-      e.$slots.actions ? (s(), p("div", io, [
+      e.$slots.actions ? (s(), p("div", uo, [
         q(e.$slots, "actions")
       ])) : f("", !0)
     ]));
   }
 });
-var lo = `
+var co = `
     .p-tag {
         display: inline-flex;
         align-items: center;
@@ -1894,7 +1894,7 @@ var lo = `
         background: dt('tag.contrast.background');
         color: dt('tag.contrast.color');
     }
-`, uo = {
+`, bo = {
   root: function(e) {
     var n = e.props;
     return ["p-tag p-component", {
@@ -1909,11 +1909,11 @@ var lo = `
   },
   icon: "p-tag-icon",
   label: "p-tag-label"
-}, co = Tt.extend({
+}, po = Tt.extend({
   name: "tag",
-  style: lo,
-  classes: uo
-}), bo = {
+  style: co,
+  classes: bo
+}), go = {
   name: "BaseTag",
   extends: _t,
   props: {
@@ -1922,7 +1922,7 @@ var lo = `
     rounded: Boolean,
     icon: String
   },
-  style: co,
+  style: po,
   provide: function() {
     return {
       $pcTag: this,
@@ -1938,14 +1938,14 @@ function Ct(t) {
     return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
   }, Ct(t);
 }
-function po(t, e, n) {
-  return (e = go(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
+function fo(t, e, n) {
+  return (e = ho(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
 }
-function go(t) {
-  var e = fo(t, "string");
+function ho(t) {
+  var e = vo(t, "string");
   return Ct(e) == "symbol" ? e : e + "";
 }
-function fo(t, e) {
+function vo(t, e) {
   if (Ct(t) != "object" || !t) return t;
   var n = t[Symbol.toPrimitive];
   if (n !== void 0) {
@@ -1957,17 +1957,17 @@ function fo(t, e) {
 }
 var pt = {
   name: "Tag",
-  extends: bo,
+  extends: go,
   inheritAttrs: !1,
   computed: {
     dataP: function() {
-      return lt(po({
+      return lt(fo({
         rounded: this.rounded
       }, this.severity, this.severity));
     }
   }
-}, ho = ["data-p"];
-function vo(t, e, n, o, a, r) {
+}, mo = ["data-p"];
+function yo(t, e, n, o, a, r) {
   return s(), p("span", S({
     class: t.cx("root"),
     "data-p": r.dataP
@@ -1983,9 +1983,9 @@ function vo(t, e, n, o, a, r) {
     return [g("span", S({
       class: t.cx("label")
     }, t.ptm("label")), v(t.value), 17)];
-  }) : f("", !0)], 16, ho);
+  }) : f("", !0)], 16, mo);
 }
-pt.render = vo;
+pt.render = yo;
 const ne = "Task not loaded";
 function gt(t, e) {
   if (!t) return "";
@@ -1995,21 +1995,21 @@ function gt(t, e) {
 function oe(t) {
   return t ? new Date(t * 1e3).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "";
 }
-function mo(t, e) {
+function ko(t, e) {
   const n = new Date(t * 1e3), o = new Date(e * 1e3), a = new Date(o.getFullYear(), o.getMonth(), o.getDate()).getTime() / 1e3;
   if (t >= a) return "Today";
   const r = new Date(o.getFullYear(), o.getMonth(), o.getDate() - 1).getTime() / 1e3;
   return t >= r ? "Yesterday" : n.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
 }
-function ze(t) {
+function Oe(t) {
   const e = t.replace(/^.*:/, "").replace(/[._-]+/g, " ").trim();
   return e ? e.charAt(0).toUpperCase() + e.slice(1) : "";
 }
 function Lt(t) {
-  return ze(t) || "Note";
+  return Oe(t) || "Note";
 }
 function yt(t) {
-  return ze(t) || "Open";
+  return Oe(t) || "Open";
 }
 function Qt(t) {
   const e = String(t || "").toLowerCase();
@@ -2019,10 +2019,10 @@ function re(t) {
   const e = t.replace(/^.*:/, "").toLowerCase();
   return e === "blocker" || e === "risk" ? "danger" : e === "question" || e === "handoff" ? "warn" : e === "decision" || e === "milestone" ? "success" : "secondary";
 }
-const yo = ["aria-current"], ko = { class: "jr-row-main" }, wo = { class: "jr-row-line" }, $o = { class: "jr-row-title" }, xo = ["title"], So = {
+const wo = ["aria-current"], $o = { class: "jr-row-main" }, xo = { class: "jr-row-line" }, So = { class: "jr-row-title" }, Co = ["title"], jo = {
   key: 0,
   class: "jr-row-line"
-}, Co = {
+}, To = {
   key: 1,
   class: "jr-row-detail"
 }, Z = /* @__PURE__ */ K({
@@ -2045,60 +2045,60 @@ const yo = ["aria-current"], ko = { class: "jr-row-main" }, wo = { class: "jr-ro
       "aria-current": t.active ? "true" : void 0,
       onClick: n[0] || (n[0] = (o) => e.$emit("open"))
     }, [
-      g("span", ko, [
-        g("span", wo, [
-          g("span", $o, v(t.title), 1),
+      g("span", $o, [
+        g("span", xo, [
+          g("span", So, v(t.title), 1),
           t.at ? (s(), p("time", {
             key: 0,
             class: "jr-row-time",
             title: d(oe)(t.at)
-          }, v(d(gt)(t.at, t.now)), 9, xo)) : f("", !0)
+          }, v(d(gt)(t.at, t.now)), 9, Co)) : f("", !0)
         ]),
-        t.detail || t.tag ? (s(), p("span", So, [
+        t.detail || t.tag ? (s(), p("span", jo, [
           t.tag ? (s(), y(d(pt), {
             key: 0,
             value: t.tag,
             severity: t.severity || "secondary",
             class: "kx-tag-sm"
           }, null, 8, ["value", "severity"])) : f("", !0),
-          t.detail ? (s(), p("span", Co, v(t.detail), 1)) : f("", !0)
+          t.detail ? (s(), p("span", To, v(t.detail), 1)) : f("", !0)
         ])) : f("", !0)
       ])
-    ], 10, yo));
+    ], 10, wo));
   }
-}), pe = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i, ge = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-function jo(t) {
+}), ge = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i, fe = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function _o(t) {
   let e = 2166136261;
   for (let n = 0; n < t.length; n++)
     e ^= t.charCodeAt(n), e = Math.imul(e, 16777619) >>> 0;
-  return ge[e % 26] + ge[(e >>> 8) % 26];
+  return fe[e % 26] + fe[(e >>> 8) % 26];
 }
-function To(t) {
+function Ao(t) {
   const e = t.split(/\s+/).filter(Boolean);
   return e.length ? e.length === 1 ? e[0].slice(0, 2).toUpperCase() : (e[0][0] + e[1][0]).toUpperCase() : "??";
 }
 function Et(t) {
-  const e = (t || "").trim(), n = (e.replace(/[^a-z0-9]/gi, "").slice(-6) || "unknown").toUpperCase(), o = e.replace(pe, " ").replace(/[-_.:/]+/g, " ").replace(/\s+/g, " ").trim(), a = !o || pe.test(e), r = o.length > 24 ? `${o.slice(0, 23)}…` : o, u = r ? r.charAt(0).toUpperCase() + r.slice(1) : "";
+  const e = (t || "").trim(), n = (e.replace(/[^a-z0-9]/gi, "").slice(-6) || "unknown").toUpperCase(), o = e.replace(ge, " ").replace(/[-_.:/]+/g, " ").replace(/\s+/g, " ").trim(), a = !o || ge.test(e), r = o.length > 24 ? `${o.slice(0, 23)}…` : o, u = r ? r.charAt(0).toUpperCase() + r.slice(1) : "";
   return {
     label: u ? a ? `${u} ${n}` : u : `Agent ${n}`,
-    initials: a ? jo(e || n) : To(r)
+    initials: a ? _o(e || n) : Ao(r)
   };
 }
-const _o = 3600, Ao = 86400;
-function Po(t, e) {
+const Po = 3600, Io = 86400;
+function zo(t, e) {
   const n = e - t;
-  return n <= _o ? "now" : n <= Ao ? "today" : "older";
+  return n <= Po ? "now" : n <= Io ? "today" : "older";
 }
-function Io(t, e) {
+function Oo(t, e) {
   const n = (t || "").trim();
   if (n) return n;
   const o = (e || "").trim();
   return o ? `cursor:${o}` : "";
 }
-function zo(t) {
+function Bo(t) {
   return t === "auto" ? "Position tracked while working" : "Recorded position";
 }
-function Oo(t) {
+function qo(t) {
   return {
     id: t,
     agentId: "",
@@ -2116,17 +2116,17 @@ function Oo(t) {
     lastSeenSeq: 0
   };
 }
-function Bo(t, e) {
+function Mo(t, e) {
   t.agentId = t.agentId || e.agentId, t.cursorId = t.cursorId || e.cursorId, t.origin = t.origin || e.origin, t.lastActivityAt = Math.max(t.lastActivityAt, e.lastActivityAt), t.lastSeenSeq = Math.max(t.lastSeenSeq, e.lastSeenSeq), t.factCount += e.factCount, t.openSpans += e.openSpans, t.purpose = t.purpose || e.purpose, t.headline = t.headline || e.headline, e.lastTouch && e.lastTouch.seq > (t.lastTouch?.seq || 0) && (t.lastTouch = e.lastTouch), e.spanTask && e.spanTask.at > (t.spanTask?.at ?? -1) && (t.spanTask = e.spanTask);
 }
-function qo(t, e, n) {
+function Lo(t, e, n) {
   const o = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Map();
   function r(i, l) {
-    const c = [(i || "").trim(), l ? `cursor:${l.trim()}` : ""].filter(Boolean), b = Io(i, l) || `cursor:${o.size}`, w = [...new Set(c.map((P) => a.get(P)).filter(Boolean))], _ = w[0] || b, C = o.get(_) || Oo(_);
+    const c = [(i || "").trim(), l ? `cursor:${l.trim()}` : ""].filter(Boolean), b = Oo(i, l) || `cursor:${o.size}`, w = [...new Set(c.map((P) => a.get(P)).filter(Boolean))], _ = w[0] || b, C = o.get(_) || qo(_);
     o.set(_, C);
     for (const P of w.slice(1)) {
       const z = o.get(P);
-      z && (Bo(C, z), o.delete(P));
+      z && (Mo(C, z), o.delete(P));
       for (const [W, m] of a) m === P && a.set(W, _);
     }
     for (const P of c) a.set(P, _);
@@ -2146,18 +2146,18 @@ function qo(t, e, n) {
   }
   const u = [...o.values()];
   for (const i of u)
-    i.working = i.openSpans > 0, i.liveness = Po(i.lastActivityAt, n), i.purpose = i.purpose || i.headline || zo(i.origin);
+    i.working = i.openSpans > 0, i.liveness = zo(i.lastActivityAt, n), i.purpose = i.purpose || i.headline || Bo(i.origin);
   return u.sort((i, l) => l.lastActivityAt - i.lastActivityAt || i.label.localeCompare(l.label));
 }
-function Mo(t) {
+function Eo(t) {
   const e = { now: [], today: [], older: [] };
   for (const n of t) e[n.liveness].push(n);
   return e;
 }
-function Lo(t, e) {
+function No(t, e) {
   return t.spanTask?.id || e.get(t.lastTouch?.event_id || "") || "";
 }
-const Oe = {
+const Be = {
   "task.updated": "Updated",
   "task.closed": "Closed",
   "task.focused": "Made the current focus",
@@ -2182,27 +2182,27 @@ function Dt(t) {
 }
 function ae(t) {
   const e = Nt(t);
-  return !(e in Oe) && !Dt(e) && !!(t.title || t.body || "").trim();
+  return !(e in Be) && !Dt(e) && !!(t.title || t.body || "").trim();
 }
-function Eo(t) {
+function Do(t) {
   return t.task_id || Dt(Nt(t)) && t.linked_task_ids?.[0] || "";
 }
-function No(t) {
+function Fo(t) {
   return t.replace(/[._-]+/g, " ").trim().toLowerCase() || "relates to";
 }
-function Be(t, e) {
+function qe(t, e) {
   const n = Nt(t);
   if (Dt(n)) {
-    const [o, a] = t.linked_task_ids || [], r = No(String(t.metadata?.relation || "")), u = e(o), i = e(a);
+    const [o, a] = t.linked_task_ids || [], r = Fo(String(t.metadata?.relation || "")), u = e(o), i = e(a);
     return !u || !i ? n === "task.linked" ? "Two tasks were linked" : "Two tasks were unlinked" : n === "task.linked" ? `${u} now ${r} ${i}` : `${u} no longer ${r} ${i}`;
   }
-  return Oe[n] || Lt(t.event_type);
+  return Be[n] || Lt(t.event_type);
 }
 function se(t, e) {
   return ae(t) ? (t.title || t.body || "").trim().split(`
-`)[0] : Be(t, e);
+`)[0] : qe(t, e);
 }
-function fe(t) {
+function he(t) {
   const e = /* @__PURE__ */ new Map();
   let n = !1;
   for (const a of t) {
@@ -2220,7 +2220,7 @@ function fe(t) {
 function Zt(t) {
   return t.actor_id ? Et(t.actor_id).label : "";
 }
-function qe(t, e) {
+function Me(t, e) {
   const n = [], o = /* @__PURE__ */ new Map();
   for (const a of t) {
     const r = a.fresh === !0;
@@ -2228,7 +2228,7 @@ function qe(t, e) {
       n.push({ kind: "fact", key: a.id, event: a, fresh: r, at: a.ts });
       continue;
     }
-    const u = Eo(a), i = o.get(u);
+    const u = Do(a), i = o.get(u);
     if (i) {
       i.events.push(a), i.fresh = i.fresh || r, i.at = Math.max(i.at, a.ts);
       continue;
@@ -2238,10 +2238,10 @@ function qe(t, e) {
   }
   return n;
 }
-const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { class: "jr-row-line" }, Uo = { class: "jr-row-detail" }, Vo = { class: "jr-fold-task" }, Wo = ["title"], Ho = {
+const Ro = ["aria-expanded", "onClick"], Uo = { class: "jr-row-main" }, Vo = { class: "jr-row-line" }, Wo = { class: "jr-row-detail" }, Ho = { class: "jr-fold-task" }, Ko = ["title"], Go = {
   key: 0,
   class: "jr-fold-list"
-}, Ko = { key: 0 }, Yo = ["onClick"], Me = /* @__PURE__ */ K({
+}, Jo = { key: 0 }, Yo = ["onClick"], Le = /* @__PURE__ */ K({
   __name: "ChangeList",
   props: {
     entries: {},
@@ -2260,7 +2260,7 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
       return [Zt(u.event), e.showTask ? e.taskTitle(u.event.task_id) : ""].filter(Boolean).join(" · ");
     }
     function r(u) {
-      return e.showTask ? e.taskTitle(u.taskId) || "Other updates" : fe(u.events);
+      return e.showTask ? e.taskTitle(u.taskId) || "Other updates" : he(u.events);
     }
     return (u, i) => (s(!0), p(j, null, E(t.entries, (l) => (s(), p(j, {
       key: l.key
@@ -2290,12 +2290,12 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
             class: "jr-fold-chev",
             "aria-hidden": "true"
           }),
-          g("span", Fo, [
-            g("span", Ro, [
-              g("span", Uo, [
+          g("span", Uo, [
+            g("span", Vo, [
+              g("span", Wo, [
                 t.showTask ? (s(), p(j, { key: 0 }, [
-                  g("span", Vo, v(r(l)), 1),
-                  D(" · " + v(d(fe)(l.events)), 1)
+                  g("span", Ho, v(r(l)), 1),
+                  D(" · " + v(d(he)(l.events)), 1)
                 ], 64)) : (s(), p(j, { key: 1 }, [
                   D(v(r(l)), 1)
                 ], 64))
@@ -2303,18 +2303,18 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
               g("time", {
                 class: "jr-row-time",
                 title: d(oe)(l.at)
-              }, v(d(gt)(l.at, t.now)), 9, Wo)
+              }, v(d(gt)(l.at, t.now)), 9, Ko)
             ])
           ])
-        ], 10, Do),
-        n.value.has(l.key) ? (s(), p("ul", Ho, [
+        ], 10, Ro),
+        n.value.has(l.key) ? (s(), p("ul", Go, [
           (s(!0), p(j, null, E(l.events, (c) => (s(), p("li", {
             key: c.id
           }, [
-            g("span", null, v(d(Be)(c, t.taskTitle)), 1),
+            g("span", null, v(d(qe)(c, t.taskTitle)), 1),
             g("small", null, v([d(Zt)(c), d(gt)(c.ts, t.now)].filter(Boolean).join(" · ")), 1)
           ]))), 128)),
-          t.showTask && l.taskId && t.taskTitle(l.taskId) ? (s(), p("li", Ko, [
+          t.showTask && l.taskId && t.taskTitle(l.taskId) ? (s(), p("li", Jo, [
             g("button", {
               type: "button",
               class: "jr-link",
@@ -2325,10 +2325,10 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
       ], 2))
     ], 64))), 128));
   }
-}), Jo = {
+}), Qo = {
   class: "jr-section",
   "aria-labelledby": "jr-changes"
-}, he = 40, Go = /* @__PURE__ */ K({
+}, ve = 40, Zo = /* @__PURE__ */ K({
   __name: "Changes",
   props: {
     days: {},
@@ -2340,7 +2340,7 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
   },
   emits: ["open"],
   setup(t) {
-    const e = t, n = A(he), o = $(() => e.days.reduce((i, l) => i + l.entries.length, 0)), a = $(() => {
+    const e = t, n = A(ve), o = $(() => e.days.reduce((i, l) => i + l.entries.length, 0)), a = $(() => {
       let i = n.value;
       return e.days.flatMap((l) => {
         const c = i;
@@ -2349,8 +2349,8 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
         return b.length ? [{ day: l.day, entries: b }] : [];
       });
     }), r = $(() => a.value.reduce((i, l) => i + l.entries.length, 0) < o.value), u = $(() => o.value ? e.visited ? e.fresh ? `${e.fresh >= o.value && e.moreHistory ? `More than ${e.fresh}` : String(e.fresh)} new since your last visit.` : "Nothing new since your last visit." : "The latest facts recorded in this journal." : "Facts agents and people record appear here.");
-    return (i, l) => (s(), p("section", Jo, [
-      I(Ie, {
+    return (i, l) => (s(), p("section", Qo, [
+      I(ze, {
         id: "jr-changes",
         title: "What changed",
         description: u.value
@@ -2366,7 +2366,7 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
         class: "jr-block"
       }, [
         g("h2", null, v(c.day), 1),
-        I(Me, {
+        I(Le, {
           entries: c.entries,
           "task-title": t.taskTitle,
           "show-task": "",
@@ -2381,55 +2381,55 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
         severity: "secondary",
         text: "",
         size: "small",
-        onClick: l[1] || (l[1] = (c) => n.value += he)
+        onClick: l[1] || (l[1] = (c) => n.value += ve)
       })) : f("", !0)
     ]));
   }
-}), Qo = {
+}), Xo = {
   class: "jr-detail",
   "aria-live": "polite"
-}, Zo = { class: "jr-detail-head" }, Xo = { class: "jr-detail-titles" }, tr = {
+}, tr = { class: "jr-detail-head" }, er = { class: "jr-detail-titles" }, nr = {
   key: 0,
   class: "jr-path",
   "aria-label": "Part of"
-}, er = ["onClick"], nr = {
+}, or = ["onClick"], rr = {
   key: 1,
   class: "jr-path",
   "aria-label": "Task"
-}, or = { class: "jr-title-line" }, rr = {
+}, ar = { class: "jr-title-line" }, sr = {
   key: 2,
   class: "jr-meta"
-}, ar = {
+}, ir = {
   key: 3,
   class: "jr-meta"
-}, sr = {
-  key: 1,
-  class: "kx-loading"
-}, ir = {
-  key: 0,
-  class: "jr-body"
 }, lr = {
   key: 1,
-  class: "jr-block"
+  class: "kx-loading"
 }, dr = {
-  key: 2,
-  class: "jr-block"
+  key: 0,
+  class: "jr-body"
 }, ur = {
-  key: 3,
+  key: 1,
   class: "jr-block"
 }, cr = {
+  key: 2,
+  class: "jr-block"
+}, br = {
+  key: 3,
+  class: "jr-block"
+}, pr = {
   key: 4,
   class: "jr-block"
-}, br = { class: "jr-count" }, pr = { class: "jr-block" }, gr = {
+}, gr = { class: "jr-count" }, fr = { class: "jr-block" }, hr = {
   key: 0,
   class: "jr-list-empty"
-}, fr = {
+}, vr = {
   key: 0,
   class: "jr-tags"
-}, hr = {
+}, mr = {
   key: 1,
   class: "jr-body"
-}, vr = /* @__PURE__ */ K({
+}, yr = /* @__PURE__ */ K({
   __name: "ItemDetail",
   props: {
     detail: {},
@@ -2445,7 +2445,7 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
     const n = t, o = e, a = $(() => n.detail?.kind === "task" ? n.detail.branch : null), r = $(() => n.detail?.kind === "fact" ? n.detail.event : null), u = $(() => a.value?.task || null), i = $(() => (a.value?.deps?.incoming || []).filter((m) => m.kind === "blocks").map((m) => m.from_task_id)), l = $(() => (a.value?.deps?.outgoing || []).filter((m) => m.kind === "blocks").map((m) => m.to_task_id)), c = $(() => [
       ...(a.value?.deps?.outgoing || []).filter((m) => m.kind !== "blocks").map((m) => ({ id: m.to_task_id, kind: m.kind })),
       ...(a.value?.deps?.incoming || []).filter((m) => m.kind !== "blocks").map((m) => ({ id: m.from_task_id, kind: m.kind }))
-    ]), b = $(() => qe(a.value?.facts || [], "history")), w = $(() => u.value?.title || (r.value ? se(r.value, n.taskTitle) : "")), _ = $(() => u.value?.description || u.value?.digest || ""), C = $(() => {
+    ]), b = $(() => Me(a.value?.facts || [], "history")), w = $(() => u.value?.title || (r.value ? se(r.value, n.taskTitle) : "")), _ = $(() => u.value?.description || u.value?.digest || ""), C = $(() => {
       const m = (r.value?.body || "").trim();
       return m && m !== w.value ? m : "";
     }), M = $(() => {
@@ -2461,8 +2461,8 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
     function W() {
       n.canBack ? o("back") : o("close");
     }
-    return (m, x) => (s(), p("article", Qo, [
-      g("header", Zo, [
+    return (m, x) => (s(), p("article", Xo, [
+      g("header", tr, [
         t.compact || t.canBack ? (s(), p("button", {
           key: 0,
           type: "button",
@@ -2476,8 +2476,8 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
             "aria-hidden": "true"
           })
         ])) : f("", !0),
-        g("div", Xo, [
-          a.value && a.value.ancestors.length ? (s(), p("nav", tr, [
+        g("div", er, [
+          a.value && a.value.ancestors.length ? (s(), p("nav", nr, [
             (s(!0), p(j, null, E(a.value.ancestors, (h, O) => (s(), p(j, {
               key: h.id
             }, [
@@ -2489,15 +2489,15 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
               g("button", {
                 type: "button",
                 onClick: (nt) => z({ kind: "task", id: h.id })
-              }, v(h.title), 9, er)
+              }, v(h.title), 9, or)
             ], 64))), 128))
-          ])) : r.value?.task_id ? (s(), p("nav", nr, [
+          ])) : r.value?.task_id ? (s(), p("nav", rr, [
             g("button", {
               type: "button",
               onClick: x[0] || (x[0] = (h) => z({ kind: "task", id: r.value.task_id }))
             }, v(P(r.value.task_id)), 1)
           ])) : f("", !0),
-          g("div", or, [
+          g("div", ar, [
             g("h1", null, v(t.loading && !t.detail ? "Opening…" : w.value), 1),
             u.value ? (s(), y(d(pt), {
               key: 0,
@@ -2511,7 +2511,7 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
               class: "kx-tag-sm"
             }, null, 8, ["value", "severity"])) : f("", !0)
           ]),
-          r.value ? (s(), p("p", rr, v([d(Zt)(r.value), d(oe)(r.value.ts)].filter(Boolean).join(" · ")), 1)) : u.value ? (s(), p("p", ar, "Updated " + v(d(gt)(u.value.updated_at, t.now)), 1)) : f("", !0)
+          r.value ? (s(), p("p", sr, v([d(Zt)(r.value), d(oe)(r.value.ts)].filter(Boolean).join(" · ")), 1)) : u.value ? (s(), p("p", ir, "Updated " + v(d(gt)(u.value.updated_at, t.now)), 1)) : f("", !0)
         ]),
         t.compact ? f("", !0) : (s(), p("button", {
           key: 1,
@@ -2532,7 +2532,7 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
         icon: "tabler:alert-triangle",
         title: "This item could not be opened",
         hint: t.error
-      }, null, 8, ["hint"])) : t.loading && !t.detail ? (s(), p("div", sr, [
+      }, null, 8, ["hint"])) : t.loading && !t.detail ? (s(), p("div", lr, [
         I(d(R), {
           icon: "tabler:loader-2",
           class: "spin",
@@ -2540,8 +2540,8 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
         }),
         x[2] || (x[2] = D(" Loading…", -1))
       ])) : a.value && u.value ? (s(), p(j, { key: 2 }, [
-        _.value ? (s(), p("p", ir, v(_.value), 1)) : f("", !0),
-        i.value.length ? (s(), p("section", lr, [
+        _.value ? (s(), p("p", dr, v(_.value), 1)) : f("", !0),
+        i.value.length ? (s(), p("section", ur, [
           x[3] || (x[3] = g("h2", null, "Waiting on", -1)),
           (s(!0), p(j, null, E(i.value, (h) => (s(), y(Z, {
             key: h,
@@ -2550,7 +2550,7 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
             onOpen: (O) => z({ kind: "task", id: h })
           }, null, 8, ["title", "now", "onOpen"]))), 128))
         ])) : f("", !0),
-        l.value.length ? (s(), p("section", dr, [
+        l.value.length ? (s(), p("section", cr, [
           x[4] || (x[4] = g("h2", null, "Holds up", -1)),
           (s(!0), p(j, null, E(l.value, (h) => (s(), y(Z, {
             key: h,
@@ -2559,7 +2559,7 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
             onOpen: (O) => z({ kind: "task", id: h })
           }, null, 8, ["title", "now", "onOpen"]))), 128))
         ])) : f("", !0),
-        c.value.length ? (s(), p("section", ur, [
+        c.value.length ? (s(), p("section", br, [
           x[5] || (x[5] = g("h2", null, "Related", -1)),
           (s(!0), p(j, null, E(c.value, (h) => (s(), y(Z, {
             key: `${h.kind}:${h.id}`,
@@ -2569,10 +2569,10 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
             onOpen: (O) => z({ kind: "task", id: h.id })
           }, null, 8, ["title", "tag", "now", "onOpen"]))), 128))
         ])) : f("", !0),
-        a.value.children.length ? (s(), p("section", cr, [
+        a.value.children.length ? (s(), p("section", pr, [
           g("h2", null, [
             x[6] || (x[6] = D("Parts ", -1)),
-            g("span", br, v(a.value.children.length), 1)
+            g("span", gr, v(a.value.children.length), 1)
           ]),
           (s(!0), p(j, null, E(a.value.children, (h) => (s(), y(Z, {
             key: h.id,
@@ -2585,10 +2585,10 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
             onOpen: (O) => z({ kind: "task", id: h.id })
           }, null, 8, ["title", "at", "now", "tag", "severity", "detail", "onOpen"]))), 128))
         ])) : f("", !0),
-        g("section", pr, [
+        g("section", fr, [
           x[7] || (x[7] = g("h2", null, "History", -1)),
-          b.value.length ? f("", !0) : (s(), p("p", gr, "Nothing has been recorded on this task yet.")),
-          I(Me, {
+          b.value.length ? f("", !0) : (s(), p("p", hr, "Nothing has been recorded on this task yet.")),
+          I(Le, {
             entries: b.value,
             "task-title": t.taskTitle,
             "show-task": !1,
@@ -2601,7 +2601,7 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
         icon: "tabler:file-unknown",
         title: "This task is no longer in the journal"
       })) : r.value ? (s(), p(j, { key: 4 }, [
-        M.value || r.value.tags?.length ? (s(), p("div", fr, [
+        M.value || r.value.tags?.length ? (s(), p("div", vr, [
           M.value ? (s(), y(d(pt), {
             key: 0,
             value: M.value,
@@ -2615,16 +2615,16 @@ const Do = ["aria-expanded", "onClick"], Fo = { class: "jr-row-main" }, Ro = { c
             class: "kx-tag-sm"
           }, null, 8, ["value"]))), 128))
         ])) : f("", !0),
-        C.value ? (s(), p("p", hr, v(C.value), 1)) : f("", !0)
+        C.value ? (s(), p("p", mr, v(C.value), 1)) : f("", !0)
       ], 64)) : f("", !0)
     ]));
   }
-}), Le = 3 * 86400;
+}), Ee = 3 * 86400;
 function Xt(t, e) {
-  const n = Math.max(0, Math.floor(e - t)), o = n < 3600 ? "live" : n < Le ? "recent" : "dormant";
+  const n = Math.max(0, Math.floor(e - t)), o = n < 3600 ? "live" : n < Ee ? "recent" : "dormant";
   return { seconds: n, label: gt(t, e), tier: o };
 }
-const mr = /* @__PURE__ */ new Set([
+const kr = /* @__PURE__ */ new Set([
   "done",
   "closed",
   "completed",
@@ -2640,9 +2640,9 @@ const mr = /* @__PURE__ */ new Set([
   "superseded"
 ]);
 function Mt(t) {
-  return mr.has(String(t || "").toLowerCase());
+  return kr.has(String(t || "").toLowerCase());
 }
-function yr(t) {
+function wr(t) {
   const e = new Set(t.map((o) => o.id)), n = /* @__PURE__ */ new Map();
   for (const o of t) {
     const a = o.parent_task_id && o.parent_task_id !== o.id && e.has(o.parent_task_id) ? o.parent_task_id : "", r = n.get(a) || [];
@@ -2650,14 +2650,14 @@ function yr(t) {
   }
   return n;
 }
-const ve = /* @__PURE__ */ new WeakMap();
-function kr(t) {
-  const e = ve.get(t);
+const me = /* @__PURE__ */ new WeakMap();
+function $r(t) {
+  const e = me.get(t);
   if (e) return e;
-  const n = yr(t), o = { children: n, activity: $r(t, n) };
-  return ve.set(t, o), o;
+  const n = wr(t), o = { children: n, activity: Sr(t, n) };
+  return me.set(t, o), o;
 }
-function wr(t, e, n) {
+function xr(t, e, n) {
   const o = [], a = [...e.get(t.id) || []];
   for (; a.length; ) {
     const r = a.shift();
@@ -2665,7 +2665,7 @@ function wr(t, e, n) {
   }
   return o;
 }
-function $r(t, e) {
+function Sr(t, e) {
   const n = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Set(), a = [], r = (u) => {
     for (a.push({ task: u, opened: !1 }); a.length; ) {
       const i = a.pop(), l = i.task;
@@ -2686,13 +2686,13 @@ function $r(t, e) {
   for (const u of t) o.has(u.id) || r(u);
   return n;
 }
-function xr(t, e) {
-  const { children: n, activity: o } = kr(t), a = new Map(t.map((i) => [i.id, i])), r = (i) => Xt(o.get(i.id) ?? i.updated_at, e).tier === "dormant", u = [];
+function Cr(t, e) {
+  const { children: n, activity: o } = $r(t), a = new Map(t.map((i) => [i.id, i])), r = (i) => Xt(o.get(i.id) ?? i.updated_at, e).tier === "dormant", u = [];
   for (const i of t) {
     if (!r(i)) continue;
     const l = i.parent_task_id && i.parent_task_id !== i.id ? a.get(i.parent_task_id) : void 0;
     if (l && r(l)) continue;
-    const c = wr(i, n, /* @__PURE__ */ new Set([i.id])), b = o.get(i.id) ?? i.updated_at, w = {
+    const c = xr(i, n, /* @__PURE__ */ new Set([i.id])), b = o.get(i.id) ?? i.updated_at, w = {
       root: i,
       members: c,
       lastActivityAt: b,
@@ -2709,7 +2709,7 @@ function xr(t, e) {
   }
   return u.sort((i, l) => i.lastActivityAt - l.lastActivityAt || i.root.title.localeCompare(l.root.title));
 }
-function Sr(t, e) {
+function jr(t, e) {
   const n = new Map(t.map((r) => [r.id, r])), o = (r) => {
     let u = r;
     const i = /* @__PURE__ */ new Set();
@@ -2717,17 +2717,17 @@ function Sr(t, e) {
       i.add(u.id), u = n.get(u.parent_task_id);
     return u;
   }, a = /* @__PURE__ */ new Map();
-  for (const r of xr(t, e)) {
+  for (const r of Cr(t, e)) {
     if (!r.openCount && !r.blockedCount) continue;
     const u = o(r.root), i = a.get(u.id) || { root: u, tasks: 0, open: 0, lastActivityAt: 0 };
     i.tasks += r.members.length + 1, i.open += r.openCount + r.blockedCount, i.lastActivityAt = Math.max(i.lastActivityAt, r.lastActivityAt), a.set(u.id, i);
   }
   return [...a.values()].sort((r, u) => r.lastActivityAt - u.lastActivityAt);
 }
-const Cr = {
+const Tr = {
   class: "jr-section",
   "aria-labelledby": "jr-quiet"
-}, jr = /* @__PURE__ */ K({
+}, _r = /* @__PURE__ */ K({
   __name: "QuietList",
   props: {
     quiet: {},
@@ -2735,9 +2735,9 @@ const Cr = {
   },
   emits: ["open", "close"],
   setup(t) {
-    const e = Math.round(Le / 86400);
-    return (n, o) => (s(), p("section", Cr, [
-      I(Ie, {
+    const e = Math.round(Ee / 86400);
+    return (n, o) => (s(), p("section", Tr, [
+      I(ze, {
         id: "jr-quiet",
         title: "Gone quiet",
         description: `Open work nothing has touched for ${d(e)} days or more. Ask an agent to settle it after reading its history.`
@@ -2768,7 +2768,7 @@ const Cr = {
       }, null, 8, ["title", "detail", "at", "now", "onOpen"]))), 128))
     ]));
   }
-}), Tr = { class: "kx-search jr-search" }, me = /* @__PURE__ */ K({
+}), Ar = { class: "kx-search jr-search" }, ye = /* @__PURE__ */ K({
   __name: "SearchBox",
   props: {
     modelValue: { required: !0 },
@@ -2776,8 +2776,8 @@ const Cr = {
   },
   emits: ["update:modelValue"],
   setup(t, { expose: e }) {
-    const n = Ge(t, "modelValue"), o = A(null);
-    return e({ focus: () => o.value?.focus() }), (a, r) => (s(), p("div", Tr, [
+    const n = Ze(t, "modelValue"), o = A(null);
+    return e({ focus: () => o.value?.focus() }), (a, r) => (s(), p("div", Ar, [
       I(d(R), {
         icon: "tabler:search",
         class: "kx-search-ico",
@@ -2791,9 +2791,9 @@ const Cr = {
         type: "search",
         placeholder: "Find a task or fact",
         "aria-label": "Find a task or fact",
-        onKeydown: r[1] || (r[1] = Qe((u) => n.value = "", ["esc"]))
+        onKeydown: r[1] || (r[1] = Xe((u) => n.value = "", ["esc"]))
       }, null, 544), [
-        [Ze, n.value]
+        [tn, n.value]
       ]),
       n.value ? (s(), p("button", {
         key: 0,
@@ -2810,7 +2810,7 @@ const Cr = {
     ]));
   }
 });
-var _r = `
+var Pr = `
     .p-avatar {
         display: inline-flex;
         align-items: center;
@@ -2890,7 +2890,7 @@ var _r = `
     .p-avatar-group .p-avatar-xl + .p-avatar-xl {
         margin-inline-start: dt('avatar.xl.group.offset');
     }
-`, Ar = {
+`, Ir = {
   root: function(e) {
     var n = e.props;
     return ["p-avatar p-component", {
@@ -2902,11 +2902,11 @@ var _r = `
   },
   label: "p-avatar-label",
   icon: "p-avatar-icon"
-}, Pr = Tt.extend({
+}, zr = Tt.extend({
   name: "avatar",
-  style: _r,
-  classes: Ar
-}), Ir = {
+  style: Pr,
+  classes: Ir
+}), Or = {
   name: "BaseAvatar",
   extends: _t,
   props: {
@@ -2939,7 +2939,7 @@ var _r = `
       default: null
     }
   },
-  style: Pr,
+  style: zr,
   provide: function() {
     return {
       $pcAvatar: this,
@@ -2955,14 +2955,14 @@ function jt(t) {
     return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
   }, jt(t);
 }
-function ye(t, e, n) {
-  return (e = zr(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
+function ke(t, e, n) {
+  return (e = Br(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
 }
-function zr(t) {
-  var e = Or(t, "string");
+function Br(t) {
+  var e = qr(t, "string");
   return jt(e) == "symbol" ? e : e + "";
 }
-function Or(t, e) {
+function qr(t, e) {
   if (jt(t) != "object" || !t) return t;
   var n = t[Symbol.toPrimitive];
   if (n !== void 0) {
@@ -2972,9 +2972,9 @@ function Or(t, e) {
   }
   return (e === "string" ? String : Number)(t);
 }
-var Ee = {
+var Ne = {
   name: "Avatar",
-  extends: Ir,
+  extends: Or,
   inheritAttrs: !1,
   emits: ["error"],
   methods: {
@@ -2984,11 +2984,11 @@ var Ee = {
   },
   computed: {
     dataP: function() {
-      return lt(ye(ye({}, this.shape, this.shape), this.size, this.size));
+      return lt(ke(ke({}, this.shape, this.shape), this.size, this.size));
     }
   }
-}, Br = ["aria-labelledby", "aria-label", "data-p"], qr = ["data-p"], Mr = ["data-p"], Lr = ["src", "alt", "data-p"];
-function Er(t, e, n, o, a, r) {
+}, Mr = ["aria-labelledby", "aria-label", "data-p"], Lr = ["data-p"], Er = ["data-p"], Nr = ["src", "alt", "data-p"];
+function Dr(t, e, n, o, a, r) {
   return s(), p("div", S({
     class: t.cx("root"),
     "aria-labelledby": t.ariaLabelledby,
@@ -3001,7 +3001,7 @@ function Er(t, e, n, o, a, r) {
       class: t.cx("label")
     }, t.ptm("label"), {
       "data-p": r.dataP
-    }), v(t.label), 17, qr)) : t.$slots.icon ? (s(), y(At(t.$slots.icon), {
+    }), v(t.label), 17, Lr)) : t.$slots.icon ? (s(), y(At(t.$slots.icon), {
       key: 1,
       class: H(t.cx("icon"))
     }, null, 8, ["class"])) : t.icon ? (s(), p("span", S({
@@ -3009,7 +3009,7 @@ function Er(t, e, n, o, a, r) {
       class: [t.cx("icon"), t.icon]
     }, t.ptm("icon"), {
       "data-p": r.dataP
-    }), null, 16, Mr)) : t.image ? (s(), p("img", S({
+    }), null, 16, Er)) : t.image ? (s(), p("img", S({
       key: 3,
       src: t.image,
       alt: t.ariaLabel,
@@ -3018,29 +3018,29 @@ function Er(t, e, n, o, a, r) {
       })
     }, t.ptm("image"), {
       "data-p": r.dataP
-    }), null, 16, Lr)) : f("", !0)];
-  })], 16, Br);
+    }), null, 16, Nr)) : f("", !0)];
+  })], 16, Mr);
 }
-Ee.render = Er;
-const Nr = { class: "jr-list" }, Dr = {
+Ne.render = Dr;
+const Fr = { class: "jr-list" }, Rr = {
   key: 0,
-  class: "jr-list-empty"
-}, Fr = {
-  key: 1,
-  class: "jr-list-empty"
-}, Rr = {
-  key: 2,
   class: "jr-list-empty"
 }, Ur = {
+  key: 1,
+  class: "jr-list-empty"
+}, Vr = {
+  key: 2,
+  class: "jr-list-empty"
+}, Wr = {
   key: 3,
   class: "jr-list-empty"
-}, Vr = { class: "kx-settings-rail-group" }, Wr = {
+}, Hr = { class: "kx-settings-rail-group" }, Kr = {
   key: 0,
   class: "kx-count"
-}, Hr = {
+}, Gr = {
   key: 0,
   class: "jr-list-empty"
-}, Kr = { class: "kx-settings-rail-group" }, Yr = { class: "kx-count" }, Jr = { class: "kx-settings-rail-group" }, Gr = { class: "kx-count" }, Qr = { class: "jr-row-main" }, Zr = { class: "jr-row-line" }, Xr = { class: "jr-row-title" }, ta = { class: "jr-row-time" }, ea = { class: "jr-row-line" }, na = { class: "jr-row-detail" }, oa = ["aria-current"], ra = { class: "jr-row-title" }, ke = /* @__PURE__ */ K({
+}, Jr = { class: "kx-settings-rail-group" }, Yr = { class: "kx-count" }, Qr = { class: "kx-settings-rail-group" }, Zr = { class: "kx-count" }, Xr = { class: "jr-row-main" }, ta = { class: "jr-row-line" }, ea = { class: "jr-row-title" }, na = { class: "jr-row-time" }, oa = { class: "jr-row-line" }, ra = { class: "jr-row-detail" }, aa = ["aria-current"], sa = { class: "jr-row-title" }, we = /* @__PURE__ */ K({
   __name: "WorkList",
   props: {
     needs: {},
@@ -3077,10 +3077,10 @@ const Nr = { class: "jr-list" }, Dr = {
     function i(l) {
       return n.selected?.kind === l.kind && n.selected.id === l.id;
     }
-    return (l, c) => (s(), p("div", Nr, [
+    return (l, c) => (s(), p("div", Fr, [
       t.query.trim() ? (s(), p(j, { key: 0 }, [
         c[1] || (c[1] = g("div", { class: "kx-settings-rail-group" }, "Tasks", -1)),
-        t.matchedTasks.length ? f("", !0) : (s(), p("p", Dr, "No task matches.")),
+        t.matchedTasks.length ? f("", !0) : (s(), p("p", Rr, "No task matches.")),
         (s(!0), p(j, null, E(t.matchedTasks, (b) => (s(), y(Z, {
           key: `t:${b.id}`,
           title: b.title,
@@ -3093,7 +3093,7 @@ const Nr = { class: "jr-list" }, Dr = {
           onOpen: (w) => l.$emit("open", { kind: "task", id: b.id })
         }, null, 8, ["title", "detail", "at", "now", "tag", "severity", "active", "onOpen"]))), 128)),
         c[2] || (c[2] = g("div", { class: "kx-settings-rail-group" }, "Facts", -1)),
-        t.searching ? (s(), p("p", Fr, "Searching…")) : t.searchError ? (s(), p("p", Rr, v(t.searchError), 1)) : t.matchedFacts.length ? f("", !0) : (s(), p("p", Ur, "No fact matches.")),
+        t.searching ? (s(), p("p", Ur, "Searching…")) : t.searchError ? (s(), p("p", Vr, v(t.searchError), 1)) : t.matchedFacts.length ? f("", !0) : (s(), p("p", Wr, "No fact matches.")),
         (s(!0), p(j, null, E(t.matchedFacts, (b) => (s(), y(Z, {
           key: `f:${b.id}`,
           title: d(se)(b, t.taskTitle),
@@ -3106,11 +3106,11 @@ const Nr = { class: "jr-list" }, Dr = {
           onOpen: (w) => l.$emit("open", { kind: "fact", id: b.id })
         }, null, 8, ["title", "detail", "at", "now", "tag", "severity", "active", "onOpen"]))), 128))
       ], 64)) : (s(), p(j, { key: 1 }, [
-        g("div", Vr, [
+        g("div", Hr, [
           c[3] || (c[3] = D("Needs you ", -1)),
-          t.needs.length ? (s(), p("span", Wr, v(t.needs.length), 1)) : f("", !0)
+          t.needs.length ? (s(), p("span", Kr, v(t.needs.length), 1)) : f("", !0)
         ]),
-        t.needs.length ? f("", !0) : (s(), p("p", Hr, "Nothing needs you right now.")),
+        t.needs.length ? f("", !0) : (s(), p("p", Gr, "Nothing needs you right now.")),
         (s(!0), p(j, null, E(t.needs, (b) => (s(), y(Z, {
           key: `${b.ref.kind}:${b.ref.id}`,
           title: b.title,
@@ -3123,7 +3123,7 @@ const Nr = { class: "jr-list" }, Dr = {
           onOpen: (w) => l.$emit("open", b.ref)
         }, null, 8, ["title", "detail", "at", "now", "tag", "severity", "active", "onOpen"]))), 128)),
         t.working.length ? (s(), p(j, { key: 1 }, [
-          g("div", Kr, [
+          g("div", Jr, [
             c[4] || (c[4] = D("In progress ", -1)),
             g("span", Yr, v(t.working.length), 1)
           ]),
@@ -3138,9 +3138,9 @@ const Nr = { class: "jr-list" }, Dr = {
           }, null, 8, ["title", "detail", "at", "now", "active", "onOpen"]))), 128))
         ], 64)) : f("", !0),
         t.agents.length ? (s(), p(j, { key: 2 }, [
-          g("div", Jr, [
+          g("div", Qr, [
             c[5] || (c[5] = D("Agents now ", -1)),
-            g("span", Gr, v(t.agents.length), 1)
+            g("span", Zr, v(t.agents.length), 1)
           ]),
           (s(!0), p(j, null, E(t.agents, (b) => (s(), y(At(a(b) ? "button" : "div"), {
             key: b.id,
@@ -3149,18 +3149,18 @@ const Nr = { class: "jr-list" }, Dr = {
             onClick: (w) => r(b)
           }, {
             default: Q(() => [
-              I(d(Ee), {
+              I(d(Ne), {
                 label: b.initials,
                 shape: "circle",
                 class: H(["jr-avatar", { working: b.working }])
               }, null, 8, ["label", "class"]),
-              g("span", Qr, [
-                g("span", Zr, [
-                  g("span", Xr, v(b.label), 1),
-                  g("time", ta, v(d(gt)(b.lastActivityAt, t.now)), 1)
+              g("span", Xr, [
+                g("span", ta, [
+                  g("span", ea, v(b.label), 1),
+                  g("time", na, v(d(gt)(b.lastActivityAt, t.now)), 1)
                 ]),
-                g("span", ea, [
-                  g("span", na, v(t.taskTitle(a(b)) || b.headline || b.purpose), 1)
+                g("span", oa, [
+                  g("span", ra, v(t.taskTitle(a(b)) || b.headline || b.purpose), 1)
                 ])
               ])
             ]),
@@ -3178,16 +3178,30 @@ const Nr = { class: "jr-list" }, Dr = {
             icon: "tabler:moon",
             "aria-hidden": "true"
           }),
-          g("span", ra, v(t.quietCount) + " gone quiet", 1),
+          g("span", sa, v(t.quietCount) + " gone quiet", 1),
           I(d(R), {
             icon: "tabler:chevron-right",
             "aria-hidden": "true"
           })
-        ], 8, oa)) : f("", !0)
+        ], 8, aa)) : f("", !0)
       ], 64))
     ]));
   }
 });
+class ie extends Error {
+  constructor() {
+    super("This journal was deleted or is no longer shared with you."), this.name = "JournalGoneError";
+  }
+}
+function ia(t) {
+  const e = t, n = e?.response?.status ?? e?.status;
+  return typeof n == "number" ? n : void 0;
+}
+function De(t) {
+  if (t instanceof ie) return !0;
+  const e = ia(t);
+  return e === 404 || e === 403;
+}
 function Wt(t) {
   const e = new URLSearchParams();
   for (const [o, a] of Object.entries(t)) a !== void 0 && a !== "" && e.set(o, String(a));
@@ -3195,11 +3209,14 @@ function Wt(t) {
   return n ? `?${n}` : "";
 }
 function mt(t, e) {
+  return De(t) ? new ie() : new Error(la(t, e));
+}
+function la(t, e) {
   const n = t, o = n?.response?.data?.error ?? n?.data?.error;
   return typeof o == "string" && o ? o : typeof n?.message == "string" && n.message && !/status code|request failed/i.test(n.message) ? n.message : e;
 }
-const aa = 200;
-class sa {
+const da = 200;
+class ua {
   constructor(e) {
     this.journalId = e;
   }
@@ -3209,11 +3226,11 @@ class sa {
   /** Counts, the newest facts, agent positions, open spans and live editing sessions. */
   async state() {
     try {
-      const e = Wt({ limit: aa, cursor_limit: 200, span_limit: 200, task_limit: 1, graph_limit: 1, artifact_limit: 1 }), { data: n } = await bt.get(`${this.base()}${e}`);
+      const e = Wt({ limit: da, cursor_limit: 200, span_limit: 200, task_limit: 1, graph_limit: 1, artifact_limit: 1 }), { data: n } = await bt.get(`${this.base()}${e}`);
       if (!n.success) throw new Error(n.error || "failed to read the journal");
       return n.journal;
     } catch (e) {
-      throw new Error(mt(e, "Couldn’t read this journal."));
+      throw mt(e, "Couldn’t read this journal.");
     }
   }
   /**
@@ -3232,7 +3249,7 @@ class sa {
       };
       return r(o.tree?.children || []), { tasks: a, bounded: a.length >= e };
     } catch (o) {
-      throw new Error(mt(o, "Couldn’t read this journal’s work."));
+      throw mt(o, "Couldn’t read this journal’s work.");
     }
   }
   /** One task with its parents, children, dependencies and the facts recorded on it. */
@@ -3242,7 +3259,7 @@ class sa {
       if (!o.success) throw new Error(o.error || "failed to read the task");
       return o.branch;
     } catch (o) {
-      throw new Error(mt(o, "Couldn’t open this task."));
+      throw mt(o, "Couldn’t open this task.");
     }
   }
   async event(e) {
@@ -3251,7 +3268,7 @@ class sa {
       if (!n.success) throw new Error(n.error || "failed to read the fact");
       return n.event;
     } catch (n) {
-      throw new Error(mt(n, "Couldn’t open this fact."));
+      throw mt(n, "Couldn’t open this fact.");
     }
   }
   /** Facts across the whole journal that match by text or, when available, by meaning. */
@@ -3261,26 +3278,27 @@ class sa {
       if (!o.success) throw new Error(o.error || "search failed");
       return o.events || [];
     } catch (o) {
-      throw new Error(mt(o, "Couldn’t search this journal."));
+      throw mt(o, "Couldn’t search this journal.");
     }
   }
   async health() {
     try {
       const { data: e } = await bt.get(`${this.base()}/health`);
       return e.success ? e.health || {} : { status: "unknown" };
-    } catch {
+    } catch (e) {
+      if (De(e)) throw new ie();
       return { status: "unknown" };
     }
   }
 }
-const ia = { blocker: "blocker", question: "question" }, we = { blocked: 0, blocker: 1, question: 2, stalled: 3 };
-function la(t) {
+const ca = { blocker: "blocker", question: "question" }, $e = { blocked: 0, blocker: 1, question: 2, stalled: 3 };
+function ba(t) {
   return t.event_type.replace(/^.*:/, "").toLowerCase();
 }
-function da(t, e) {
+function pa(t, e) {
   return String(t.effective_state || t.lifecycle || "active").toLowerCase() === "active" && !t.superseded_by_event_id && !e.has(t.id);
 }
-function ua(t, e, n, o) {
+function ga(t, e, n, o) {
   const a = new Map(t.map((c) => [c.id, c])), r = new Set(e.map((c) => c.supersedes_event_id || "").filter(Boolean)), u = [], i = /* @__PURE__ */ new Set(), l = (c) => {
     const b = c?.parent_task_id ? a.get(c.parent_task_id) : void 0;
     return b ? b.title : "";
@@ -3288,8 +3306,8 @@ function ua(t, e, n, o) {
   for (const c of t)
     c.status === "blocked" && (i.add(c.id), u.push({ ref: { kind: "task", id: c.id }, reason: "blocked", title: c.title, detail: l(c), at: c.updated_at }));
   for (const c of e) {
-    const b = ia[la(c)], w = (c.title || c.body || "").trim();
-    if (!b || !w || !da(c, r)) continue;
+    const b = ca[ba(c)], w = (c.title || c.body || "").trim();
+    if (!b || !w || !pa(c, r)) continue;
     const _ = c.task_id ? a.get(c.task_id) : void 0;
     _ && Mt(_.status) || u.push({
       ref: { kind: "fact", id: c.id },
@@ -3305,9 +3323,9 @@ function ua(t, e, n, o) {
     const b = c.task_updated_at || a.get(c.task_id)?.updated_at || 0;
     Xt(b, o).tier !== "live" && (i.add(c.task_id), u.push({ ref: { kind: "task", id: c.task_id }, reason: "stalled", title: c.task_title || a.get(c.task_id)?.title || ne, detail: l(a.get(c.task_id)), at: b }));
   }
-  return u.sort((c, b) => we[c.reason] - we[b.reason] || b.at - c.at);
+  return u.sort((c, b) => $e[c.reason] - $e[b.reason] || b.at - c.at);
 }
-function ca(t, e, n) {
+function fa(t, e, n) {
   const o = new Set(e.filter((r) => r.ref.kind === "task").map((r) => r.ref.id)), a = /* @__PURE__ */ new Map();
   for (const r of t.leases)
     o.has(r.task_id) || a.has(r.task_id) || a.set(r.task_id, {
@@ -3318,18 +3336,18 @@ function ca(t, e, n) {
     });
   return [...a.values()].sort((r, u) => u.at - r.at);
 }
-function ba(t, e, n) {
+function ha(t, e, n) {
   const o = /* @__PURE__ */ new Map();
   for (const a of [...t].sort((r, u) => u.ts - r.ts || u.seq - r.seq)) {
-    const r = mo(a.ts, n), u = o.get(r) || [];
+    const r = ko(a.ts, n), u = o.get(r) || [];
     u.push({ ...a, fresh: e !== null && a.seq > e }), o.set(r, u);
   }
-  return [...o.entries()].map(([a, r]) => ({ day: a, entries: qe(r, a) }));
+  return [...o.entries()].map(([a, r]) => ({ day: a, entries: Me(r, a) }));
 }
-function pa(t) {
+function va(t) {
   return t.reduce((e, n) => e + n.entries.filter((o) => o.fresh).length, 0);
 }
-function ga(t, e, n = 20) {
+function ma(t, e, n = 20) {
   const o = e.toLowerCase().split(/\s+/).filter(Boolean);
   return o.length ? t.filter((a) => {
     const r = `${a.title} ${a.description || ""}`.toLowerCase();
@@ -3344,40 +3362,42 @@ const Ht = {
   limit: 100,
   has_more: !1
 };
-function Ne(t) {
+function Fe(t) {
   return `chestor.journal.seen:${t}`;
 }
-function fa(t) {
+function ya(t) {
   try {
-    const e = Number(localStorage.getItem(Ne(t)));
+    const e = Number(localStorage.getItem(Fe(t)));
     return Number.isFinite(e) && e > 0 ? e : null;
   } catch {
     return null;
   }
 }
-function ha(t, e) {
+function ka(t, e) {
   try {
-    e > 0 && localStorage.setItem(Ne(t), String(e));
+    e > 0 && localStorage.setItem(Fe(t), String(e));
   } catch {
   }
 }
 function Kt(t, e) {
   return t instanceof Error ? t.message : e;
 }
-function va(t) {
-  const e = $(() => new sa(t.value)), n = it([]), o = A(!1), a = it([]), r = A(!1), u = it(Ht), i = it([]), l = it([]), c = A({ status: "unknown" }), b = A(!0), w = A(!1), _ = A(""), C = A(null), M = A(Math.floor(Date.now() / 1e3)), P = A(""), z = it([]), W = A(!1), m = A(""), x = A(null), h = A([]), O = it(null), nt = A(!1), Y = A("");
+function wa(t) {
+  const e = $(() => new ua(t.value)), n = it([]), o = A(!1), a = it([]), r = A(!1), u = it(Ht), i = it([]), l = it([]), c = A({ status: "unknown" }), b = A(!0), w = A(!1), _ = A("");
+  A(!1);
+  const C = A(null), M = A(Math.floor(Date.now() / 1e3)), P = A(""), z = it([]), W = A(!1), m = A(""), x = A(null), h = A([]), O = it(null), nt = A(!1), G = A("");
   let F, dt, ut, J = 0, X = 0, B = 0;
-  const Pt = $(() => ua(n.value, a.value, u.value, M.value)), It = $(() => new Map(n.value.map((k) => [k.id, k])));
+  const Pt = $(() => ga(n.value, a.value, u.value, M.value)), It = $(() => new Map(n.value.map((k) => [k.id, k])));
   function zt(k) {
     return k && It.value.get(k)?.title || "";
   }
-  const Ft = $(() => ca(u.value, Pt.value, zt)), ft = $(() => ba(a.value, C.value, M.value)), ot = $(() => pa(ft.value)), Ot = $(() => qo(i.value, l.value, M.value)), ct = $(() => Mo(Ot.value)), rt = $(() => {
+  const Ft = $(() => fa(u.value, Pt.value, zt)), ft = $(() => ha(a.value, C.value, M.value)), ot = $(() => va(ft.value)), Ot = $(() => Lo(i.value, l.value, M.value)), ct = $(() => Eo(Ot.value)), rt = $(() => {
     const k = new Map(a.value.map((T) => [T.id, T.task_id]));
-    return new Map(Ot.value.map((T) => [T.id, Lo(T, k)]));
-  }), Rt = $(() => Sr(n.value, M.value)), tt = $(() => ga(n.value, P.value));
+    return new Map(Ot.value.map((T) => [T.id, No(T, k)]));
+  }), Rt = $(() => jr(n.value, M.value)), tt = $(() => ma(n.value, P.value));
   async function ht(k) {
     const [T, V, st] = await Promise.all([e.value.state(), e.value.tasks(), e.value.health()]);
-    k === B && (n.value = V.tasks, o.value = V.bounded, a.value = T.events || [], r.value = T.event_page?.has_more === !0, u.value = T.work_control || Ht, i.value = T.cursors?.items || [], l.value = T.spans?.items || [], c.value = st, w.value || (C.value = fa(t.value)), ha(t.value, T.stats?.last_seq || 0), w.value = !0);
+    k === B && (n.value = V.tasks, o.value = V.bounded, a.value = T.events || [], r.value = T.event_page?.has_more === !0, u.value = T.work_control || Ht, i.value = T.cursors?.items || [], l.value = T.spans?.items || [], c.value = st, w.value || (C.value = ya(t.value)), ka(t.value, T.stats?.last_seq || 0), w.value = !0);
   }
   async function vt() {
     const k = ++B;
@@ -3411,28 +3431,28 @@ function va(t) {
   }
   async function Ut(k, T = !1) {
     const V = ++X;
-    T || (nt.value = !0, Y.value = "");
+    T || (nt.value = !0, G.value = "");
     try {
       let st;
       if (k.kind === "task" ? st = { kind: "task", branch: await e.value.branch(k.id) } : st = { kind: "fact", event: L(k.id) || await e.value.event(k.id) }, V !== X) return;
-      O.value = st, Y.value = "";
+      O.value = st, G.value = "";
     } catch (st) {
-      V === X && !T && (Y.value = Kt(st, "Couldn’t open this item."));
+      V === X && !T && (G.value = Kt(st, "Couldn’t open this item."));
     } finally {
       V === X && (nt.value = !1);
     }
   }
-  function De(k, T = !1) {
+  function Re(k, T = !1) {
     h.value = T && x.value ? [...h.value, x.value] : [], et(), x.value = k, O.value = null, Ut(k);
   }
-  function Fe() {
+  function Ue() {
     const k = h.value[h.value.length - 1];
     k && (h.value = h.value.slice(0, -1), et(), x.value = k, O.value = null, Ut(k));
   }
-  function ie() {
-    X++, h.value = [], x.value = null, O.value = null, Y.value = "", nt.value = !1;
+  function le() {
+    X++, h.value = [], x.value = null, O.value = null, G.value = "", nt.value = !1;
   }
-  async function Re() {
+  async function Ve() {
     const k = P.value.trim(), T = ++J;
     if (!k) {
       z.value = [], W.value = !1, m.value = "";
@@ -3450,18 +3470,18 @@ function va(t) {
     }
   }
   return Vt(P, () => {
-    J++, clearTimeout(F), F = setTimeout(Re, 300);
+    J++, clearTimeout(F), F = setTimeout(Ve, 300);
   }), Vt(t, () => {
-    w.value = !1, n.value = [], a.value = [], u.value = Ht, l.value = [], i.value = [], z.value = [], U = [], J++, P.value = "", m.value = "", W.value = !1, ie(), vt();
-  }), je(() => {
+    w.value = !1, n.value = [], a.value = [], u.value = Ht, l.value = [], i.value = [], z.value = [], U = [], J++, P.value = "", m.value = "", W.value = !1, le(), vt();
+  }), Te(() => {
     Vt(t, (k, T, V) => {
-      k && V(tn(`kickside.thread.${k}.projection.chestor.journal:state`, () => {
+      k && V(nn(`kickside.thread.${k}.projection.chestor.journal:state`, () => {
         at();
       }));
     }, { immediate: !0 }), ut = setInterval(at, 15e3), dt = setInterval(() => {
       M.value = Math.floor(Date.now() / 1e3);
     }, 3e4);
-  }), Te(() => {
+  }), _e(() => {
     clearTimeout(F), ut && clearInterval(ut), dt && clearInterval(dt), B++, J++, X++;
   }), {
     tasks: n,
@@ -3492,24 +3512,24 @@ function va(t) {
     trail: h,
     detail: O,
     detailLoading: nt,
-    detailError: Y,
+    detailError: G,
     load: vt,
     refresh: at,
-    open: De,
-    back: Fe,
-    close: ie
+    open: Re,
+    back: Ue,
+    close: le
   };
 }
-const ma = {
+const $a = {
   key: 0,
   class: "kx-loading kx-loading-centered"
-}, ya = { class: "kx-loading-inner" }, ka = {
+}, xa = { class: "kx-loading-inner" }, Sa = {
   key: 2,
   class: "kx-shell jr-shell"
-}, wa = { class: "jr-rail-search" }, $a = { class: "kx-main" }, xa = { class: "kx-main-scroll" }, Sa = { class: "jr-reader" }, Ca = 760, ja = /* @__PURE__ */ K({
+}, Ca = { class: "jr-rail-search" }, ja = { class: "kx-main" }, Ta = { class: "kx-main-scroll" }, _a = { class: "jr-reader" }, Aa = 760, Pa = /* @__PURE__ */ K({
   __name: "JournalApp",
   setup(t) {
-    const e = Ve(), n = $(() => e.value?.entryId || ""), o = A(null), a = A(Number.POSITIVE_INFINITY), r = $(() => (e.value?.mode || "preview") === "preview" || a.value < Ca), u = va(n), {
+    const e = He(), n = $(() => e.value?.entryId || ""), o = A(null), a = A(Number.POSITIVE_INFINITY), r = $(() => (e.value?.mode || "preview") === "preview" || a.value < Aa), u = wa(n), {
       loading: i,
       loaded: l,
       error: c,
@@ -3526,7 +3546,7 @@ const ma = {
       agentTasks: h,
       quiet: O,
       taskById: nt,
-      taskTitle: Y,
+      taskTitle: G,
       query: F,
       matchedTasks: dt,
       matchedFacts: ut,
@@ -3542,29 +3562,29 @@ const ma = {
       back: Ot,
       close: ct
     } = u;
-    We(ft);
+    Ke(ft);
     const rt = A(null), Rt = $(() => b.value.status === "degraded"), tt = A(!1);
     function ht() {
       tt.value = B.value ? !0 : !tt.value, ct();
     }
     function vt(U) {
       const L = U.composedPath()[0];
-      L && ["INPUT", "TEXTAREA"].includes(L.tagName) || (U.key === "/" ? rt.value ? (U.preventDefault(), rt.value.focus()) : r.value && (B.value || tt.value) && (U.preventDefault(), ct(), tt.value = !1, Xe(() => rt.value?.focus())) : U.key === "Escape" && B.value && ct());
+      L && ["INPUT", "TEXTAREA"].includes(L.tagName) || (U.key === "/" ? rt.value ? (U.preventDefault(), rt.value.focus()) : r.value && (B.value || tt.value) && (U.preventDefault(), ct(), tt.value = !1, en(() => rt.value?.focus())) : U.key === "Escape" && B.value && ct());
     }
     let at;
-    return je(() => {
+    return Te(() => {
       window.addEventListener("keydown", vt), !(typeof ResizeObserver > "u" || !o.value) && (at = new ResizeObserver((U) => {
         a.value = U[0]?.contentRect.width || a.value;
       }), at.observe(o.value));
-    }), Te(() => {
+    }), _e(() => {
       window.removeEventListener("keydown", vt), at?.disconnect();
     }), (U, L) => (s(), p("div", {
       ref_key: "root",
       ref: o,
       class: H(["jr", { compact: r.value }])
     }, [
-      !d(l) && d(i) ? (s(), p("div", ma, [
-        g("div", ya, [
+      !d(l) && d(i) ? (s(), p("div", $a, [
+        g("div", xa, [
           I(d(R), {
             icon: "tabler:loader-2",
             class: "spin",
@@ -3572,23 +3592,23 @@ const ma = {
           }),
           L[4] || (L[4] = D("Opening the journal…", -1))
         ])
-      ])) : d(l) ? (s(), p("div", ka, [
-        r.value ? f("", !0) : (s(), y(ro, {
+      ])) : d(l) ? (s(), p("div", Sa, [
+        r.value ? f("", !0) : (s(), y(so, {
           key: 0,
           title: "Journal"
         }, {
           toolbar: Q(() => [
-            g("div", wa, [
-              I(me, {
+            g("div", Ca, [
+              I(ye, {
                 ref_key: "searchBox",
                 ref: rt,
                 modelValue: d(F),
-                "onUpdate:modelValue": L[0] || (L[0] = (et) => le(F) ? F.value = et : null)
+                "onUpdate:modelValue": L[0] || (L[0] = (et) => de(F) ? F.value = et : null)
               }, null, 8, ["modelValue"])
             ])
           ]),
           default: Q(() => [
-            I(ke, {
+            I(we, {
               needs: d(P),
               working: d(z),
               query: d(F),
@@ -3601,7 +3621,7 @@ const ma = {
               "quiet-count": d(O).length,
               "quiet-open": tt.value && !d(B),
               selected: d(B),
-              "task-title": d(Y),
+              "task-title": d(G),
               now: d(w),
               onOpen: d(ot),
               onQuiet: ht
@@ -3609,9 +3629,9 @@ const ma = {
           ]),
           _: 1
         })),
-        g("main", $a, [
-          g("div", xa, [
-            g("div", Sa, [
+        g("main", ja, [
+          g("div", Ta, [
+            g("div", _a, [
               d(c) ? (s(), y(d(Bt), {
                 key: 0,
                 severity: "error",
@@ -3642,19 +3662,19 @@ const ma = {
                 ]),
                 _: 1
               })) : f("", !0),
-              d(B) ? (s(), y(vr, {
+              d(B) ? (s(), y(yr, {
                 key: 3,
                 detail: d(It),
                 loading: d(zt),
                 error: d(Ft),
                 "can-back": d(Pt).length > 0,
                 compact: r.value,
-                "task-title": d(Y),
+                "task-title": d(G),
                 now: d(w),
                 onOpen: L[1] || (L[1] = (et) => d(ot)(et, !0)),
                 onBack: d(Ot),
                 onClose: d(ct)
-              }, null, 8, ["detail", "loading", "error", "can-back", "compact", "task-title", "now", "onBack", "onClose"])) : tt.value ? (s(), y(jr, {
+              }, null, 8, ["detail", "loading", "error", "can-back", "compact", "task-title", "now", "onBack", "onClose"])) : tt.value ? (s(), y(_r, {
                 key: 4,
                 quiet: d(O),
                 now: d(w),
@@ -3662,13 +3682,13 @@ const ma = {
                 onClose: L[2] || (L[2] = (et) => tt.value = !1)
               }, null, 8, ["quiet", "now", "onOpen"])) : (s(), p(j, { key: 5 }, [
                 r.value ? (s(), p(j, { key: 0 }, [
-                  I(me, {
+                  I(ye, {
                     ref_key: "searchBox",
                     ref: rt,
                     modelValue: d(F),
-                    "onUpdate:modelValue": L[3] || (L[3] = (et) => le(F) ? F.value = et : null)
+                    "onUpdate:modelValue": L[3] || (L[3] = (et) => de(F) ? F.value = et : null)
                   }, null, 8, ["modelValue"]),
-                  I(ke, {
+                  I(we, {
                     needs: d(P),
                     working: d(z),
                     query: d(F),
@@ -3681,19 +3701,19 @@ const ma = {
                     "quiet-count": d(O).length,
                     "quiet-open": !1,
                     selected: d(B),
-                    "task-title": d(Y),
+                    "task-title": d(G),
                     now: d(w),
                     onOpen: d(ot),
                     onQuiet: ht
                   }, null, 8, ["needs", "working", "query", "matched-tasks", "matched-facts", "searching", "search-error", "agents", "agent-tasks", "quiet-count", "selected", "task-title", "now", "onOpen"])
                 ], 64)) : f("", !0),
-                !r.value || !d(F).trim() ? (s(), y(Go, {
+                !r.value || !d(F).trim() ? (s(), y(Zo, {
                   key: 1,
                   days: d(W),
                   fresh: d(m),
                   visited: d(_) !== null,
                   "more-history": d(C),
-                  "task-title": d(Y),
+                  "task-title": d(G),
                   now: d(w),
                   onOpen: d(ot)
                 }, null, 8, ["days", "fresh", "visited", "more-history", "task-title", "now", "onOpen"])) : f("", !0)
@@ -3712,11 +3732,11 @@ const ma = {
       }, null, 8, ["hint", "onCta"]))
     ], 2));
   }
-}), Ia = {
-  rootComponent: ja,
-  plugins: [He]
+}), qa = {
+  rootComponent: Pa,
+  plugins: [Ge]
 };
 export {
-  Ia as mountConfig
+  qa as mountConfig
 };
-//# sourceMappingURL=lazy-mount-Ce0GdQSs.js.map
+//# sourceMappingURL=lazy-mount-Bok6Efj1.js.map

@@ -7,6 +7,7 @@ import { changeDays, freshCount, inProgress, matchTasks, needsYou } from './atte
 import type { ItemRef } from './attention'
 import { isMeaningful } from './facts'
 import { dormantPrograms } from './staleness'
+import { isGone, JournalGoneError } from './gone'
 import type { BranchView, HealthState, JournalCursor, JournalEvent, JournalTask, WorkControlState, WorkSpan } from './types'
 
 const EMPTY_CONTROL: WorkControlState = {
@@ -49,6 +50,7 @@ export function useJournal(entryId: ComputedRef<string>) {
   const loading = ref(true)
   const loaded = ref(false)
   const error = ref('')
+  const gone = ref(false)
   /** The visit marker this page opened with; facts past it are new to the reader. */
   const seenSeq = ref<number | null>(null)
   const clock = ref(Math.floor(Date.now() / 1000))
