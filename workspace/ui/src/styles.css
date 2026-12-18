@@ -1397,7 +1397,7 @@ wippy-loading, wippy-error { height: 100%; }
    component (whatever its class) inherits white text. Token-driven, not per-button. */
 
 
-/* ── Onboarding (kickside-onboard-models) ──────────────────────────────────
+/* ── Onboarding (model setup) ──────────────────────────────────
    A focused, spacious onboarding screen — NOT the admin surface. Provider tiles,
    one credential field, then per-class model selection. Tokenized on the host
    theme so it matches the wizard around it. */
