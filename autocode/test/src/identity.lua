@@ -74,8 +74,8 @@ local function sign_in(email: string): string
     return response.json.token
 end
 
+-- The harness administrator lives as long as the test process: Users never removes its last active administrator.
 local bootstrap: {id: string, token: string}? = nil
-local active = 0
 local function administrator(): {id: string, token: string}
     if bootstrap then return bootstrap end
     local definition, definition_err = contract.get("kickside.users:user_provisioning")
@@ -117,7 +117,6 @@ function M.user(groups: {string}, user_id: string?): User
         local assigned, assign_err = provisioning:assign_group({identifier = id, group_id = group})
         if not assigned or not assigned.ok then error("could not assign group: " .. tostring(assign_err or (assigned and assigned.error))) end
     end
-    active = active + 1
     return {id = id, email = email, groups = groups, token = sign_in(email)}
 end
 
@@ -166,12 +165,6 @@ function M.release(user: User)
     directories[user.id] = nil
     local response = manage("DELETE", "/users/" .. user.id, nil)
     if response.status ~= 202 then error("could not delete user " .. user.id .. ": " .. response.body) end
-    active = active - 1
-    if active == 0 and bootstrap then
-        local removed = manage("DELETE", "/users/" .. bootstrap.id, nil)
-        if removed.status ~= 202 then error("could not delete bootstrap: " .. removed.body) end
-        bootstrap = nil
-    end
 end
 
 return M
