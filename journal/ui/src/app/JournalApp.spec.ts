@@ -257,3 +257,17 @@ it('opens and focuses search with the slash shortcut from a compact detail', asy
     wrapper.unmount()
   }
 })
+
+it('a journal that is deleted while open is reported once and no longer requested', async () => {
+  vi.useFakeTimers()
+  respond(12)
+  const wrapper = await open()
+  get.mockImplementation(async () => { throw { response: { status: 404, data: { error: 'not found' } } } })
+  await vi.advanceTimersByTimeAsync(15000)
+  await flushPromises()
+  expect(wrapper.text()).toContain('deleted or is no longer shared')
+  const requests = get.mock.calls.length
+  await vi.advanceTimersByTimeAsync(60000)
+  await flushPromises()
+  expect(get.mock.calls.length).toBe(requests)
+})
