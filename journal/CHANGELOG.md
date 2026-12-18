@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.14](https://github.com/kicksideai/chestor/compare/journal-v0.3.13...journal-v0.3.14) (2026-12-18)
+
+
+### Bug Fixes
+
+* **journal:** a journal that is deleted or unshared is reported once and no longer requested ([#128](https://github.com/kicksideai/chestor/issues/128)) ([5ee7f2d](https://github.com/kicksideai/chestor/commit/5ee7f2d3491102663d9293a94922404977c449a5))
+
 ## [0.3.13](https://github.com/kicksideai/chestor/compare/journal-v0.3.12...journal-v0.3.13) (2026-12-08)
 
 
