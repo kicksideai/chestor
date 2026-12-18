@@ -7,6 +7,7 @@ import { changeDays, freshCount, inProgress, matchTasks, needsYou } from './atte
 import type { ItemRef } from './attention'
 import { isMeaningful } from './facts'
 import { dormantPrograms } from './staleness'
+import { isGone, JournalGoneError } from './gone'
 import type { BranchView, HealthState, JournalCursor, JournalEvent, JournalTask, WorkControlState, WorkSpan } from './types'
 
 const EMPTY_CONTROL: WorkControlState = {
@@ -49,6 +50,7 @@ export function useJournal(entryId: ComputedRef<string>) {
   const loading = ref(true)
   const loaded = ref(false)
   const error = ref('')
+  const gone = ref(false)
   /** The visit marker this page opened with; facts past it are new to the reader. */
   const seenSeq = ref<number | null>(null)
   const clock = ref(Math.floor(Date.now() / 1000))
@@ -115,7 +117,10 @@ export function useJournal(entryId: ComputedRef<string>) {
       await read(generation)
       if (generation === readGeneration) error.value = ''
     } catch (cause) {
-      if (generation === readGeneration) error.value = message(cause, 'Couldn’t read this journal.')
+      if (generation === readGeneration) {
+        if (isGone(cause)) markGone()
+        else error.value = message(cause, 'Couldn’t read this journal.')
+      }
     } finally {
       if (generation === readGeneration) loading.value = false
     }
@@ -123,12 +128,22 @@ export function useJournal(entryId: ComputedRef<string>) {
 
   /** A live update keeps the last good view when a read fails; the next signal retries. */
   async function refresh() {
-    if (!entryId.value || loading.value) return
+    if (gone.value || !entryId.value || loading.value) return
     const generation = ++readGeneration
     try {
       await read(generation)
       if (generation === readGeneration && selected.value?.kind === 'task') await openDetail(selected.value, true)
-    } catch { /* The next projection signal or tick retries. */ }
+    } catch (cause) {
+      if (isGone(cause)) markGone()
+      /* Any other failure keeps the last view; the next projection signal or tick retries. */
+    }
+  }
+
+  /** The journal is deleted or unshared: say so once and stop asking for it. */
+  function markGone() {
+    gone.value = true
+    error.value = new JournalGoneError().message
+    if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = undefined }
   }
 
   /** The facts on screen when an item was opened; one of them opens without another read. */
@@ -212,6 +227,7 @@ export function useJournal(entryId: ComputedRef<string>) {
   })
   watch(entryId, () => {
     loaded.value = false
+    gone.value = false
     tasks.value = []
     events.value = []
     control.value = EMPTY_CONTROL
@@ -244,7 +260,7 @@ export function useJournal(entryId: ComputedRef<string>) {
   })
 
   return {
-    tasks, tasksBounded, events, eventsHasMore, health, loading, loaded, error, clock, seenSeq,
+    tasks, tasksBounded, events, eventsHasMore, health, loading, loaded, error, gone, clock, seenSeq,
     needs, working, days, fresh, agents, agentTasks, quiet, taskById, taskTitle,
     query, matchedTasks, matchedFacts, searching, searchError,
     selected, trail, detail, detailLoading, detailError,

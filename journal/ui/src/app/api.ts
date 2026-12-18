@@ -1,4 +1,5 @@
 import { api } from '@wippy-fe/proxy'
+import { isGone, JournalGoneError } from './gone'
 import type { BranchView, HealthState, JournalEvent, JournalState, JournalTask } from './types'
 
 function query(values: Record<string, string | number | undefined>): string {
@@ -6,6 +7,11 @@ function query(values: Record<string, string | number | undefined>): string {
   for (const [key, value] of Object.entries(values)) if (value !== undefined && value !== '') p.set(key, String(value))
   const encoded = p.toString()
   return encoded ? `?${encoded}` : ''
+}
+
+/** A readable failure; a journal that is gone is reported as such so no caller keeps asking for it. */
+function failure(err: unknown, fallback: string): Error {
+  return isGone(err) ? new JournalGoneError() : new Error(errorMessage(err, fallback))
 }
 
 function errorMessage(err: unknown, fallback: string): string {
@@ -33,7 +39,7 @@ export class JournalApi {
       const { data } = await api.get(`${this.base()}${suffix}`)
       if (!data.success) throw new Error(data.error || 'failed to read the journal')
       return data.journal
-    } catch (err) { throw new Error(errorMessage(err, 'Couldn’t read this journal.')) }
+    } catch (err) { throw failure(err, 'Couldn’t read this journal.') }
   }
 
   /**
@@ -54,7 +60,7 @@ export class JournalApi {
       }
       walk(data.tree?.children || [])
       return { tasks: flat, bounded: flat.length >= limit }
-    } catch (err) { throw new Error(errorMessage(err, 'Couldn’t read this journal’s work.')) }
+    } catch (err) { throw failure(err, 'Couldn’t read this journal’s work.') }
   }
 
   /** One task with its parents, children, dependencies and the facts recorded on it. */
@@ -63,7 +69,7 @@ export class JournalApi {
       const { data } = await api.get(`${this.base()}/branch${query({ task_id: taskId, fact_limit: factLimit })}`)
       if (!data.success) throw new Error(data.error || 'failed to read the task')
       return data.branch
-    } catch (err) { throw new Error(errorMessage(err, 'Couldn’t open this task.')) }
+    } catch (err) { throw failure(err, 'Couldn’t open this task.') }
   }
 
   async event(eventId: string): Promise<JournalEvent> {
@@ -71,7 +77,7 @@ export class JournalApi {
       const { data } = await api.get(`${this.base()}/events/${encodeURIComponent(eventId)}`)
       if (!data.success) throw new Error(data.error || 'failed to read the fact')
       return data.event
-    } catch (err) { throw new Error(errorMessage(err, 'Couldn’t open this fact.')) }
+    } catch (err) { throw failure(err, 'Couldn’t open this fact.') }
   }
 
   /** Facts across the whole journal that match by text or, when available, by meaning. */
@@ -80,13 +86,16 @@ export class JournalApi {
       const { data } = await api.post(`${this.base()}/search`, { query: text, limit })
       if (!data.success) throw new Error(data.error || 'search failed')
       return data.events || []
-    } catch (err) { throw new Error(errorMessage(err, 'Couldn’t search this journal.')) }
+    } catch (err) { throw failure(err, 'Couldn’t search this journal.') }
   }
 
   async health(): Promise<HealthState> {
     try {
       const { data } = await api.get(`${this.base()}/health`)
       return data.success ? (data.health || {}) : { status: 'unknown' }
-    } catch { return { status: 'unknown' } }
+    } catch (err) {
+      if (isGone(err)) throw new JournalGoneError()
+      return { status: 'unknown' }
+    }
   }
 }
