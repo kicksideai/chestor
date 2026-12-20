@@ -20,11 +20,11 @@
 }
 .da-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .da-lbl { font-size: 12px; font-weight: 600; color: var(--p-text-muted-color); }
-.da-opt { font-weight: 400; color: var(--kx-text-faint); }
+.da-opt { font-weight: 400; color: var(--p-text-muted-color); }
 .da-hint { font-size: 12px; color: var(--p-text-muted-color); line-height: 1.4; }
 
 .da-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
-.da-input::placeholder { font-family: var(--kx-font-body); color: var(--kx-text-faint); }
+.da-input::placeholder { font-family: var(--kx-font-body); color: var(--p-text-muted-color); }
 .da-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
 
 .da-notice {
