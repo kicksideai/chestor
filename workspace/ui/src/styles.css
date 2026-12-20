@@ -1496,9 +1496,10 @@ wippy-loading, wippy-error { height: 100%; }
 /* ── Workspace shell ─────────────────────────────────────────────────── */
 .ws { container: workspace / inline-size; min-width: 0; display: flex; flex-direction: column; height: 100%; background: var(--km-bg); color: var(--km-fg); font-family: var(--km-body, system-ui); }
 .ws-strip { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-bottom: 1px solid var(--km-border); background: var(--km-surface, var(--km-bg)); flex-shrink: 0; }
-.ws-home { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 0; background: transparent; color: var(--km-muted); border-radius: 8px; cursor: pointer; }
+/* The root button is one of the strip's icon buttons: the size of IconButton size="sm". */
+.ws-home { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: 0 0 auto; border: 0; background: transparent; color: var(--km-muted); border-radius: var(--km-radius-sm); cursor: pointer; }
 .ws-home:hover { color: var(--km-primary); background: var(--km-hover); }
-.ws-home svg { width: 15px; height: 15px; }
+.ws-home svg { width: 16px; height: 16px; }
 .ws-crumbs { display: flex; align-items: center; gap: 2px; min-width: 0; overflow-x: auto; }
 .ws-sep { color: var(--km-border); font-size: 12px; }
 .ws-crumb { border: 0; background: transparent; color: var(--km-muted); font: inherit; font-size: 12.5px; font-weight: 600; padding: 2px 6px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
@@ -1626,7 +1627,8 @@ wippy-loading, wippy-error { height: 100%; }
 .wc-iconfield { display: inline-block; min-height: 32px; vertical-align: top; }
 
 /* workspace additions: filter, crumb drop targets, tile menu, move dialog */
-.ws-filter { width: min(240px, 30vw); }
+/* The filter gives way to the strip's buttons on a narrow screen, never below the width of its placeholder. */
+.ws-filter { flex: 0 1 240px; min-width: 160px; }
 .ws-crumb--drop { background: color-mix(in srgb, var(--km-primary) 18%, transparent); outline: 1px dashed var(--km-primary); outline-offset: -1px; border-radius: 6px; }
 .ws-tile { position: relative; }
 .ws-tile-menu { position: absolute; top: 6px; right: 6px; opacity: 0; }
