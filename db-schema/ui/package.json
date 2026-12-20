@@ -18,7 +18,8 @@
     "@vue-flow/minimap": "^1.5.4",
     "@wippy-fe/theme": "0.0.70",
     "@wippy-fe/webcomponent-core": "0.0.70",
-    "@wippy-fe/webcomponent-vue": "0.0.70"
+    "@wippy-fe/webcomponent-vue": "0.0.70",
+    "@iconify/vue": "^5.0.0"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.0.0",

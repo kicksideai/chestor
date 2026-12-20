@@ -37,6 +37,9 @@ function foldTitle(entry: Extract<FeedEntry, { kind: 'changes' }>): string {
   if (!props.showTask) return changeCounts(entry.events)
   return props.taskTitle(entry.taskId) || 'Other updates'
 }
+function foldLine(entry: Extract<FeedEntry, { kind: 'changes' }>): string {
+  return props.showTask ? `${foldTitle(entry)} · ${changeCounts(entry.events)}` : foldTitle(entry)
+}
 </script>
 
 <template>
@@ -53,7 +56,7 @@ function foldTitle(entry: Extract<FeedEntry, { kind: 'changes' }>): string {
         <Icon icon="tabler:chevron-right" class="jr-fold-chev" aria-hidden="true" />
         <span class="jr-row-main">
           <span class="jr-row-line">
-            <span class="jr-row-detail">
+            <span class="jr-row-detail" :title="foldLine(entry)">
               <template v-if="showTask"><span class="jr-fold-task">{{ foldTitle(entry) }}</span> · {{ changeCounts(entry.events) }}</template>
               <template v-else>{{ foldTitle(entry) }}</template>
             </span>

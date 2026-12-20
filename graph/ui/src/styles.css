@@ -245,7 +245,7 @@ wippy-loading, wippy-error { height: 100%; }
 /* Decorative neutral fallback for domain-defined material badge colors. */
 .g-badge { --badge-color: var(--p-text-muted-color); font-size: 9px; font-weight: 600; padding: 1px 5px; border-radius: 3px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--badge-color); background: color-mix(in srgb, var(--badge-color) 12%, transparent); border: 1px solid color-mix(in srgb, var(--badge-color) 26%, transparent); }
 .g-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.g-tag { height: 16px; padding: 0 6px; display: inline-flex; align-items: center; border-radius: 4px; background: color-mix(in srgb, var(--kg-muted) 11%, transparent); color: var(--kg-muted); font-size: 9px; font-weight: 650; }
+.g-tag { height: 16px; padding: 0 6px; display: inline-flex; align-items: center; border-radius: 4px; background: color-mix(in srgb, var(--kg-muted) 11%, transparent); color: color-mix(in srgb, var(--kg-muted) 60%, var(--kg-text)); font-size: 9px; font-weight: 650; }
 
 .g-port { width: 8px; height: 8px; border: 0; background: var(--node-color); opacity: 0; border-radius: 50%; transition: opacity .12s, width .12s, height .12s; cursor: crosshair; }
 .g-node:hover .g-port, .g-boundary:hover .g-port { opacity: .5; }
@@ -550,3 +550,4 @@ input[type="checkbox"], input[type="range"] { accent-color: var(--p-primary-colo
   .kg-count, .kg-hint { display: none; }
   .kg-actions { gap: var(--kg-1); }
 }
+.kg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
