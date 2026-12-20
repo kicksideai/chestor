@@ -7,6 +7,7 @@ local failing_list_stage = require("failing_list_stage")
 
 local PROBE = "app:workspace_probe"
 local STAGE = "chestor.workspace:file_stage"
+local DUPLICATE_STAGE = "chestor.workspace:file_stage_duplicate"
 
 local function uuid(): string
     local id, err = crypto.random.uuid()
@@ -27,8 +28,8 @@ local function call_probe(user_id: string, op: string, input: any): any
     return result
 end
 
-local function call_stage(user_id: string, params: any): any
-    local result, err = executor(user_id):call(STAGE, params)
+local function call_stage(user_id: string, params: any, stage: string?): any
+    local result, err = executor(user_id):call(stage or STAGE, params)
     test.is_nil(err)
     test.not_nil(result)
     return result
@@ -109,6 +110,46 @@ local function define_tests()
             })
             test.is_true(second.success)
             test.eq(second.skipped, "exists")
+        end)
+
+        test.it("files the same upload under the folder each duplicate request names", function()
+            local user_id = "workspace-owner-" .. uuid()
+            local function folder(name: string): string
+                local created = call_probe(user_id, "create", { type = "folder", name = name })
+                test.is_true(created.ok, tostring(created.err))
+                return created.entry.id
+            end
+            local first_folder, second_folder, third_folder = folder("First"), folder("Second"), folder("Third")
+            local upload_id = "upload-" .. uuid()
+            local function stage_params(target: string): any
+                return { upload_id = upload_id, mime_type = "text/plain", size = 8,
+                    metadata = { target_parent_id = target, filename = "again.txt" } }
+            end
+
+            local filed = call_stage(user_id, stage_params(first_folder))
+            test.is_true(filed.success)
+            local removed = call_probe(user_id, "delete", { id = filed.entry_id })
+            test.is_true(removed.ok, tostring(removed.err))
+
+            local refiled = call_stage(user_id, stage_params(first_folder), DUPLICATE_STAGE)
+            test.is_true(refiled.success)
+            test.not_nil(refiled.entry_id)
+            local entry = call_probe(user_id, "get", { id = refiled.entry_id })
+            test.eq(entry.entry.parent_id, first_folder)
+            test.eq(entry.entry.meta.upload_id, upload_id)
+
+            local elsewhere = call_stage(user_id, stage_params(second_folder), DUPLICATE_STAGE)
+            test.not_nil(elsewhere.entry_id)
+            local placed = call_probe(user_id, "get", { id = elsewhere.entry_id })
+            test.eq(placed.entry.parent_id, second_folder)
+
+            local repeated = call_stage(user_id, stage_params(second_folder), DUPLICATE_STAGE)
+            test.is_true(repeated.success)
+            test.eq(repeated.skipped, "exists")
+            test.is_nil(repeated.entry_id)
+
+            local untouched = call_probe(user_id, "list", { parent_id = third_folder })
+            test.eq(#untouched.entries, 0)
         end)
 
         test.it("propagates a target-folder listing failure without materializing a file", function()

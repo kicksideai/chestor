@@ -234,6 +234,19 @@ function M.find_by_upload(upload_id)
     return ctx ~= nil
 end
 
+-- True if the actor can read a file component under parent_id that carries this upload_id.
+function M.find_by_upload_in(upload_id, parent_id)
+    if not upload_id or upload_id == "" or not parent_id or parent_id == "" then return false end
+    local rows = select(1, component.query({
+        impl_ids = { "chestor.workspace:file" },
+        meta = { upload_id = tostring(upload_id) },
+        parent_id = tostring(parent_id),
+        access_mask = ACCESS.READ,
+        limit = 1,
+    }))
+    return rows ~= nil and #(rows :: { any }) > 0
+end
+
 -- The per-user Uploads container: the actor's provisioned `kickside.uploads` component (the
 -- uploads store). Untargeted workspace uploads file under it instead of the tree root.
 -- Resolved by CLASS, not a hardcoded uploads-module id, so the workspace stays decoupled

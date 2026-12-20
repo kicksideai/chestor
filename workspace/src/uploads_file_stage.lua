@@ -102,7 +102,10 @@ local function prepare_archive(meta, paths)
     return { success = true, members = members }
 end
 
-function M.process(params)
+-- Files an upload as a workspace file component. A duplicate request is the same bytes
+-- uploaded again: the account's existing upload is filed under the folder this request
+-- names, once per folder, whether or not the first upload's entry still exists.
+local function file_upload(params, duplicate)
     params = type(params) == "table" and params or {}
     local meta = type(params.metadata) == "table" and params.metadata or {}
 
@@ -116,7 +119,7 @@ function M.process(params)
     -- Absent target = not a workspace upload: pass through.
     local target = meta.target_parent_id
     if target == nil then return { success = true } end
-    if type(params.archive_members) == "table" then
+    if not duplicate and type(params.archive_members) == "table" then
         return prepare_archive(meta, params.archive_members)
     end
 
@@ -134,7 +137,7 @@ function M.process(params)
     if upload_id == "" then return nil, "upload_id required" end
 
     -- Idempotent: a re-run of the stage finds the file already filed and skips.
-    if handlers.find_by_upload(upload_id) then return { success = true, skipped = "exists" } end
+    if not duplicate and handlers.find_by_upload(upload_id) then return { success = true, skipped = "exists" } end
 
     -- Destination parent: an explicit folder id files there; a root upload ("") files under
     -- the actor's provisioned Uploads component so root stays clean.
@@ -164,6 +167,10 @@ function M.process(params)
         if base and base ~= "" then filename = base end
     end
 
+    if duplicate and handlers.find_by_upload_in(upload_id, parent_id) then
+        return { success = true, skipped = "exists" }
+    end
+
     local ext = filename:match("%.([%w]+)$")
     local entry, err = handlers.materialize({
         type = "file",
@@ -178,6 +185,14 @@ function M.process(params)
     })
     if err or not entry then return nil, "create file entry failed: " .. tostring(err) end
     return { success = true, entry_id = entry.id }
+end
+
+function M.process(params)
+    return file_upload(params, false)
+end
+
+function M.place_duplicate(params)
+    return file_upload(params, true)
 end
 
 return M
