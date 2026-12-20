@@ -22,12 +22,12 @@ defineEmits<{ open: [] }>()
   <button type="button" class="jr-row" :class="{ fresh }" :aria-current="active ? 'true' : undefined" @click="$emit('open')">
     <span class="jr-row-main">
       <span class="jr-row-line">
-        <span class="jr-row-title">{{ title }}</span>
+        <span class="jr-row-title" :title="title">{{ title }}</span>
         <time v-if="at" class="jr-row-time" :title="absoluteTime(at)">{{ relativeAge(at, now) }}</time>
       </span>
       <span v-if="detail || tag" class="jr-row-line">
         <Tag v-if="tag" :value="tag" :severity="severity || 'secondary'" class="kx-tag-sm" />
-        <span v-if="detail" class="jr-row-detail">{{ detail }}</span>
+        <span v-if="detail" class="jr-row-detail" :title="detail">{{ detail }}</span>
       </span>
     </span>
   </button>

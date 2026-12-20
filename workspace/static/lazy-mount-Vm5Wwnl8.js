@@ -2411,7 +2411,7 @@ const Ao = { class: "ws-strip" }, To = { class: "ws-crumbs" }, Io = ["title", "o
             hint: "Nothing has been shared into this folder yet."
           }))
         ], 34),
-        m.value ? (a(), v(B, { key: 0 }, [
+        m.value && !R.value ? (a(), v(B, { key: 0 }, [
           l("div", {
             class: H(["ws-divider", { resizing: Ut.value }]),
             onPointerdown: Jn,
@@ -2906,4 +2906,4 @@ const Ao = { class: "ws-strip" }, To = { class: "ws-crumbs" }, Io = ["title", "o
 export {
   jr as mountConfig
 };
-//# sourceMappingURL=lazy-mount-DxukQOL2.js.map
+//# sourceMappingURL=lazy-mount-Vm5Wwnl8.js.map

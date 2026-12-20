@@ -11,7 +11,7 @@ class e extends o {
   }
   static get vueConfig() {
     return {
-      ...r(() => import("./lazy-mount-DxukQOL2.js").then((t) => t.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the workspace. Reload the page to try again.", timeout: 3e4 })
+      ...r(() => import("./lazy-mount-Vm5Wwnl8.js").then((t) => t.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the workspace. Reload the page to try again.", timeout: 3e4 })
     };
   }
 }
