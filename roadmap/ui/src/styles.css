@@ -35,6 +35,7 @@
   --rm-accent: var(--p-primary-color);
   --rm-accent-soft: color-mix(in srgb, var(--rm-accent) 14%, transparent);
   --rm-danger: var(--p-danger-color, var(--p-danger-500));
+  --rm-danger-ink: var(--p-danger-600, var(--rm-danger));
   --rm-info: var(--p-info-color, var(--p-info-500));
   /* The today marker is a reading aid on the time axis, not an error state. */
   --rm-today: var(--p-danger-color, var(--p-danger-500));
@@ -650,7 +651,7 @@ button { border: 0; background: none; cursor: pointer; }
 .rm-btn:disabled { opacity: .5; cursor: default; }
 .rm-btn--mini { height: 22px; padding: 0 var(--rm-2); font-size: var(--rm-fs-meta); }
 .rm-btn--primary { border-color: var(--rm-accent); background: var(--rm-accent-soft); color: var(--rm-text); font-weight: 600; }
-.rm-btn--danger { width: 100%; border-color: color-mix(in srgb, var(--rm-danger) 40%, var(--rm-line)); color: var(--rm-danger); }
+.rm-btn--danger { width: 100%; border-color: color-mix(in srgb, var(--rm-danger) 40%, var(--rm-line)); color: var(--rm-danger-ink); }
 
 /* ── Legend ── */
 .rm-legend { display: flex; flex-direction: column; gap: var(--rm-4); }
@@ -705,7 +706,7 @@ button { border: 0; background: none; cursor: pointer; }
 }
 .rm-ctx-item:hover { background: var(--rm-hover); }
 .rm-ctx-item:disabled { color: var(--rm-muted); cursor: default; background: none; }
-.rm-ctx-danger { color: var(--rm-danger); }
+.rm-ctx-danger { color: var(--rm-danger-ink); }
 
 /* ── Responsiveness against the frame the workspace gave us ── */
 @container roadmap (max-width: 1040px) {

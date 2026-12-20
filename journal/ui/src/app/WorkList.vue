@@ -2,6 +2,7 @@
 
 <script setup lang="ts">
 import { Icon } from '@iconify/vue'
+import EmptyState from '@kickside/ui-kit/EmptyState.vue'
 import Avatar from 'primevue/avatar'
 import ItemRow from './ItemRow.vue'
 import type { AgentRow } from './agents'
@@ -34,6 +35,7 @@ const props = defineProps<{
 const emit = defineEmits<{ open: [target: ItemRef]; quiet: [] }>()
 
 function agentTask(row: AgentRow): string { return props.agentTasks.get(row.id) || '' }
+function agentLine(row: AgentRow): string { return props.taskTitle(agentTask(row)) || row.headline || row.purpose }
 function openAgent(row: AgentRow) {
   const taskId = agentTask(row)
   if (taskId) emit('open', { kind: 'task', id: taskId })
@@ -78,7 +80,7 @@ function active(target: ItemRef): boolean {
 
     <template v-else>
       <div class="kx-settings-rail-group">Needs you <span v-if="needs.length" class="kx-count">{{ needs.length }}</span></div>
-      <p v-if="!needs.length" class="jr-list-empty">Nothing needs you right now.</p>
+      <EmptyState v-if="!needs.length" icon="tabler:circle-check" title="Nothing needs you right now" />
       <ItemRow
         v-for="item in needs" :key="`${item.ref.kind}:${item.ref.id}`"
         :title="item.title" :detail="item.detail" :at="item.at" :now="now"
@@ -105,10 +107,10 @@ function active(target: ItemRef): boolean {
           <Avatar :label="row.initials" shape="circle" class="jr-avatar" :class="{ working: row.working }" />
           <span class="jr-row-main">
             <span class="jr-row-line">
-              <span class="jr-row-title">{{ row.label }}</span>
+              <span class="jr-row-title" :title="row.label">{{ row.label }}</span>
               <time class="jr-row-time">{{ relativeAge(row.lastActivityAt, now) }}</time>
             </span>
-            <span class="jr-row-line"><span class="jr-row-detail">{{ taskTitle(agentTask(row)) || row.headline || row.purpose }}</span></span>
+            <span class="jr-row-line"><span class="jr-row-detail" :title="agentLine(row)">{{ agentLine(row) }}</span></span>
           </span>
         </component>
       </template>

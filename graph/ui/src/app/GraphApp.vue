@@ -925,7 +925,11 @@ onBeforeUnmount(() => {
           @pane-context-menu="onPaneContextMenu"
         >
           <Background pattern="dots" :gap="22" :size="1" pattern-color="color-mix(in srgb, var(--kg-muted) 30%, transparent)" />
-          <Controls v-if="isFull" position="bottom-left" :show-interactive="false" />
+          <Controls v-if="isFull" position="bottom-left" :show-interactive="false">
+          <template #icon-zoom-in><Icon icon="tabler:plus" aria-hidden="true" /><span class="kg-sr">Zoom in</span></template>
+          <template #icon-zoom-out><Icon icon="tabler:minus" aria-hidden="true" /><span class="kg-sr">Zoom out</span></template>
+          <template #icon-fit-view><Icon icon="tabler:maximize" aria-hidden="true" /><span class="kg-sr">Fit view</span></template>
+        </Controls>
           <MiniMap v-if="isFull" position="bottom-right" :pannable="true" :zoomable="true" />
         </VueFlow>
 

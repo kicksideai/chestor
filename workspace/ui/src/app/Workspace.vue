@@ -577,7 +577,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
       </div>
 
       <!-- Resizable preview -->
-      <template v-if="selected">
+      <template v-if="selected && !managing">
         <div class="ws-divider" :class="{ resizing }" @pointerdown="startResize" @pointermove="moveResize" @pointerup="finishResize" @pointercancel="finishResize" @lostpointercapture="finishResize" />
         <aside class="ws-preview" :style="{ '--ws-preview-width': panelWidth + 'px' }">
           <div class="ws-preview-head">

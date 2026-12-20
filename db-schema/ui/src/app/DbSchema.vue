@@ -10,6 +10,7 @@
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useProps } from '@wippy-fe/webcomponent-vue'
 import { api, on } from '@wippy-fe/proxy'
+import { Icon } from '@iconify/vue'
 import { VueFlow, useVueFlow, MarkerType, type Node as FlowNode, type Edge as FlowEdge } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
@@ -454,7 +455,11 @@ onBeforeUnmount(() => {
         @node-context-menu="onNodeContextMenu" @edge-context-menu="onEdgeContextMenu" @pane-context-menu="onPaneContextMenu"
         @node-mouse-enter="onNodeMouseEnter" @node-mouse-leave="onNodeMouseLeave">
         <Background pattern="dots" :gap="20" :size="1" pattern-color="color-mix(in srgb, var(--p-text-color) 22%, transparent)" />
-        <Controls v-if="isFull" position="bottom-left" :show-interactive="false" />
+        <Controls v-if="isFull" position="bottom-left" :show-interactive="false">
+          <template #icon-zoom-in><Icon icon="tabler:plus" aria-hidden="true" /><span class="schema-sr">Zoom in</span></template>
+          <template #icon-zoom-out><Icon icon="tabler:minus" aria-hidden="true" /><span class="schema-sr">Zoom out</span></template>
+          <template #icon-fit-view><Icon icon="tabler:maximize" aria-hidden="true" /><span class="schema-sr">Fit view</span></template>
+        </Controls>
         <MiniMap v-if="isFull" position="bottom-right" :pannable="true" :zoomable="true" />
       </VueFlow>
 

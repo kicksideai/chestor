@@ -30,6 +30,7 @@ wippy-loading, wippy-error { height: 100%; }
 .jr-rail-search { flex: none; padding: 8px 10px; }
 .jr-search .kx-search-input::-webkit-search-cancel-button { display: none; }
 .jr > .kx-empty { flex: 1; justify-content: center; }
+.jr-list > .kx-empty { padding: 12px 8px; }
 
 /* Rows follow the section rail item: one radius, one hover, one selected tint. */
 .jr-row {
