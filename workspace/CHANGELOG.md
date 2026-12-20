@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.11](https://github.com/kicksideai/chestor/compare/workspace-v0.2.10...workspace-v0.2.11) (2026-12-20)
+
+
+### Bug Fixes
+
+* **workspace:** file a re-uploaded duplicate under the folder its request names ([#132](https://github.com/kicksideai/chestor/issues/132)) ([8f9efe3](https://github.com/kicksideai/chestor/commit/8f9efe35fb9b4a6df392beae510eb5dfa78f6401))
+* **workspace:** one view per open entry; editor layout findings ([#131](https://github.com/kicksideai/chestor/issues/131)) ([937b1a5](https://github.com/kicksideai/chestor/commit/937b1a5ae933bd72eccad437c6311f3159d4b52b))
+
 ## [0.2.10](https://github.com/kicksideai/chestor/compare/workspace-v0.2.9...workspace-v0.2.10) (2026-11-20)
 
 

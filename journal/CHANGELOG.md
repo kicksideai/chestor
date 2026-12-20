@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.15](https://github.com/kicksideai/chestor/compare/journal-v0.3.14...journal-v0.3.15) (2026-12-20)
+
+
+### Bug Fixes
+
+* **workspace:** one view per open entry; editor layout findings ([#131](https://github.com/kicksideai/chestor/issues/131)) ([937b1a5](https://github.com/kicksideai/chestor/commit/937b1a5ae933bd72eccad437c6311f3159d4b52b))
+
 ## [0.3.14](https://github.com/kicksideai/chestor/compare/journal-v0.3.13...journal-v0.3.14) (2026-12-18)
 
 
