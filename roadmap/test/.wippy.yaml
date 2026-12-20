@@ -2,6 +2,7 @@ version: '1.0'
 override:
   app:gateway:addr: :${http_port}
 registry:
+  dispatch_internal_kinds: [registry.entry, ns.requirement, ns.dependency, ns.definition, security.scope]
   enable_history: true
   history_type: memory
 vars:
