@@ -4,6 +4,7 @@ local security = require("security")
 local crypto = require("crypto")
 local channel = require("channel")
 local failing_list_stage = require("failing_list_stage")
+local deletion_worker = require("deletion_worker")
 
 local PROBE = "app:workspace_probe"
 local STAGE = "chestor.workspace:file_stage"
@@ -130,6 +131,9 @@ local function define_tests()
             test.is_true(filed.success)
             local removed = call_probe(user_id, "delete", { id = filed.entry_id })
             test.is_true(removed.ok, tostring(removed.err))
+            local final, worker_err = deletion_worker.run(tostring(filed.entry_id))
+            test.is_nil(worker_err, tostring(worker_err))
+            test.is_true(final.deleted)
 
             local refiled = call_stage(user_id, stage_params(first_folder), DUPLICATE_STAGE)
             test.is_true(refiled.success)

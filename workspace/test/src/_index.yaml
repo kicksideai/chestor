@@ -102,6 +102,7 @@ entries:
     imports:
       test: wippy.test:test
       failing_list_stage: app:failing_list_stage
+      deletion_worker: app:deletion_test_worker
     method: run
 
   - name: failing_list_handlers
