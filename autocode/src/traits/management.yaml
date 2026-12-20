@@ -205,6 +205,7 @@ entries:
     kind: function.lua
     meta:
       type: tool
+      approval: { required: true, approve_all: true }
       public: true
       title: Add Coding Account
       llm_alias: AddCodingAccount
@@ -226,6 +227,7 @@ entries:
     kind: function.lua
     meta:
       type: tool
+      approval: { required: true, approve_all: true }
       public: true
       title: Update Coding Account
       llm_alias: UpdateCodingAccount
@@ -248,6 +250,7 @@ entries:
     kind: function.lua
     meta:
       type: tool
+      approval: { required: true, approve_all: true }
       public: true
       title: Remove Coding Account
       llm_alias: RemoveCodingAccount
@@ -314,6 +317,7 @@ entries:
     kind: function.lua
     meta:
       type: tool
+      approval: { required: true, approve_all: true }
       public: true
       title: Remove Coding Profile
       llm_alias: RemoveCodingProfile
@@ -336,6 +340,7 @@ entries:
     kind: function.lua
     meta:
       type: tool
+      approval: { required: true, approve_all: true }
       public: true
       title: Create Coding Image
       llm_alias: CreateCodingImage
@@ -419,6 +424,7 @@ entries:
     kind: function.lua
     meta:
       type: tool
+      approval: { required: true, approve_all: true }
       public: true
       title: Update Coding Image
       llm_alias: UpdateCodingImage
@@ -465,6 +471,7 @@ entries:
     kind: function.lua
     meta:
       type: tool
+      approval: { required: true, approve_all: true }
       public: true
       title: Prepare Coding Image
       llm_alias: PrepareCodingImage
@@ -504,6 +511,7 @@ entries:
     kind: function.lua
     meta:
       type: tool
+      approval: { required: true, approve_all: true }
       public: true
       title: Delete Coding Image
       llm_alias: DeleteCodingImage
@@ -541,6 +549,7 @@ entries:
     kind: function.lua
     meta:
       type: tool
+      approval: { required: true, approve_all: true }
       public: true
       title: Create Coding Workspace
       llm_alias: CreateCodingWorkspace
@@ -594,6 +603,7 @@ entries:
     kind: function.lua
     meta:
       type: tool
+      approval: { required: true, approve_all: true }
       public: true
       title: Delete Coding Workspace
       llm_alias: DeleteCodingWorkspace
@@ -626,6 +636,7 @@ entries:
     kind: function.lua
     meta:
       type: tool
+      approval: { required: true, approve_all: true }
       public: true
       title: Prune Coding Images
       llm_alias: PruneCodingImages
