@@ -37,7 +37,7 @@ const hasHidden = computed(() => visible.value.reduce((sum, day) => sum + day.en
 const description = computed(() => {
   if (!total.value) return 'Facts agents and people record appear here.'
   if (!props.visited) return 'The latest facts recorded in this journal.'
-  if (!props.fresh) return 'No new facts since your last visit.'
+  if (!props.fresh) return 'Nothing new since your last visit.'
   const count = props.fresh >= total.value && props.moreHistory ? `More than ${props.fresh}` : String(props.fresh)
   return `${count} new since your last visit.`
 })

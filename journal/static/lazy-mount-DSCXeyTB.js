@@ -2358,7 +2358,7 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
         const g = u.entries.filter((p, $) => $ < d || p.fresh);
         return g.length ? [{ day: u.day, entries: g }] : [];
       });
-    }), r = S(() => a.value.reduce((s, u) => s + u.entries.length, 0) < o.value), c = S(() => o.value ? e.visited ? e.fresh ? `${e.fresh >= o.value && e.moreHistory ? `More than ${e.fresh}` : String(e.fresh)} new since your last visit.` : "No new facts since your last visit." : "The latest facts recorded in this journal." : "Facts agents and people record appear here.");
+    }), r = S(() => a.value.reduce((s, u) => s + u.entries.length, 0) < o.value), c = S(() => o.value ? e.visited ? e.fresh ? `${e.fresh >= o.value && e.moreHistory ? `More than ${e.fresh}` : String(e.fresh)} new since your last visit.` : "Nothing new since your last visit." : "The latest facts recorded in this journal." : "Facts agents and people record appear here.");
     return (s, u) => (i(), b("section", Xo, [
       I(Be, {
         id: "jr-changes",
@@ -3762,4 +3762,4 @@ const xa = {
 export {
   Ma as mountConfig
 };
-//# sourceMappingURL=lazy-mount-ps2K0NpQ.js.map
+//# sourceMappingURL=lazy-mount-DSCXeyTB.js.map
