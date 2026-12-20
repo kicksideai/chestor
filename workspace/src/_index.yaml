@@ -112,6 +112,14 @@ entries:
     imports:
       handlers: chestor.workspace.binding:handlers
 
+  - name: file_stage_duplicate
+    kind: function.lua
+    meta: { comment: "Upload-pipeline stage: file an upload that resolved to existing bytes under the folder the new request names." }
+    source: file://uploads_file_stage.lua
+    method: place_duplicate
+    imports:
+      handlers: chestor.workspace.binding:handlers
+
   - name: file_stage.universal
     kind: registry.entry
     meta:
@@ -122,6 +130,7 @@ entries:
     title: Workspace file
     func: chestor.workspace:file_stage
     prepare_archive: chestor.workspace:file_stage
+    place_duplicate: chestor.workspace:file_stage_duplicate
 
   # The reverse of file_stage: when an upload is deleted, reap the file component that
   # pointed at it so no dangling entry survives the blob.
