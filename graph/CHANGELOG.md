@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.6](https://github.com/kicksideai/chestor/compare/graph-v0.2.5...graph-v0.2.6) (2026-12-20)
+
+
+### Bug Fixes
+
+* **workspace:** one view per open entry; editor layout findings ([#131](https://github.com/kicksideai/chestor/issues/131)) ([937b1a5](https://github.com/kicksideai/chestor/commit/937b1a5ae933bd72eccad437c6311f3159d4b52b))
+
 ## [0.2.5](https://github.com/kicksideai/chestor/compare/graph-v0.2.4...graph-v0.2.5) (2026-12-07)
 
 
