@@ -37,7 +37,7 @@ class KicksideGraphElement extends WippyVueElement<Props, Events> {
   static get wippyConfig(): WippyElementConfig<Props> {
     return {
       propsSchema,
-      hostCssKeys: ['themeConfigUrl', 'iframeCssUrl'] as const,
+      hostCssKeys: ['themeConfigUrl', 'primeVueCssUrl', 'iframeCssUrl'] as const,
       inlineCss: SHADOW_CSS,
     }
   }

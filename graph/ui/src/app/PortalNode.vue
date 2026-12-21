@@ -38,8 +38,8 @@ const sideMap: Record<string, Position> = {
     />
     <span class="g-portal-glyph">⤢</span>
     <span class="g-portal-chip-body">
-      <span class="g-portal-chip-name">{{ data.label }}</span>
-      <span v-if="data.contextLabel" class="g-portal-chip-ctx">in {{ data.contextLabel }}</span>
+      <span class="g-portal-chip-name" :title="data.label">{{ data.label }}</span>
+      <span v-if="data.contextLabel" class="g-portal-chip-ctx" :title="'in ' + data.contextLabel">in {{ data.contextLabel }}</span>
     </span>
   </div>
 </template>
