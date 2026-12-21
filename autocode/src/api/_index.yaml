@@ -11,6 +11,7 @@ entries:
     modules:
       - http
       - json
+      - logger
       - security
     imports:
       boundary: chestor.autocode.service:boundary

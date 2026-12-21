@@ -4,6 +4,7 @@ local client = require("client")
 local boundary = require("boundary")
 local http = require("http")
 local json = require("json")
+local logger = require("logger")
 local security = require("security")
 
 type NumberQuery = number | string
@@ -28,7 +29,11 @@ end
 function M.fail_with(res: http.Response, err: error?): ()
     local status = http_errors.classify(err)
     local native = boundary.native(err) or boundary.error(errors.INTERNAL, "autocode.internal", "request failed")
-    M.reply(res, status, {success = false, error = native:message(), kind = native:kind(),
+    if status >= 500 then
+        logger:error("autocode request failed", { status = status, kind = native:kind(), error = native:message() })
+    end
+    local message = status == 500 and "Internal server error." or native:message()
+    M.reply(res, status, {success = false, error = message, kind = native:kind(),
         retryable = native:retryable(), details = native:details()})
 end
 
