@@ -1,7 +1,7 @@
 organization: chestor
 module: roadmap
 type: plugin
-description: Chestor Roadmap — an event-sourced workspace component for layered initiative planning with outcomes, dependencies, milestones, and period arithmetic.
+description: "Plan initiatives, milestones and what depends on what."
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/chestor
 homepage: https://wippy.ai

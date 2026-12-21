@@ -1,7 +1,7 @@
 organization: chestor
 module: graph
 type: plugin
-description: Chestor Graph — an event-sourced workspace component for nested semantic graphs with typed nodes, edges, materials, and layout state.
+description: "Draw maps of things and how they relate, as deep as you need."
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/chestor
 homepage: https://wippy.ai
