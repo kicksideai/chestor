@@ -6,6 +6,7 @@
 # first. service/gateway_surface.lua calls the build function a trait declares, which returns the
 # trait's tools and runs before the agent does. The others call functions of this module or of the
 # platform. A new place is added here with its reason.
+# The check counts lines per file: it notices an added call, not one exchanged for another.
 set -eu
 cd "$(dirname -- "$0")/.."
 
