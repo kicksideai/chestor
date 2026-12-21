@@ -11,7 +11,7 @@ entries:
     meta:
       comment: Shared HTTP context, query-parameter, and error-status helpers for the roadmap endpoints.
     source: file://query_support.lua
-    modules: [http]
+    modules: [http, logger]
     imports:
       http_errors: kickside.contract:http_errors
 
