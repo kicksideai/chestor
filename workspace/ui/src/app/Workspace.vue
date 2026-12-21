@@ -13,6 +13,7 @@ import ShareHost from './ShareHost.vue'
 import ComponentView from './ComponentView.vue'
 import ComponentDeletion from '@kickside/ui-kit/ComponentDeletion.vue'
 import { useComponentDeletion } from '@kickside/ui-kit/useComponentDeletion'
+import { vCutTitle } from '@kickside/ui-kit/cutTitle'
 
 // chestor-workspace -- the canonical shell. It OWNS navigation (breadcrumbs +
 // back), the entry tree (list/grid), create/upload/import, a resizable preview,
@@ -539,7 +540,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
             @contextmenu="openMenu(e, $event)">
             <span class="ws-edge" />
             <Icon :icon="iconOf(e)" class="ws-row-ico" :style="{ color: colorOf(e) }" />
-            <span class="ws-row-name">{{ e.name }}</span>
+            <span v-cut-title class="ws-row-name kx-cut">{{ e.name }}</span>
             <ComponentDeletion :state="e" @retry="remove(e)" />
             <Pill tone="muted">{{ chip(e) }}</Pill>
             <span class="ws-age">{{ formatAge(e.updated_at) }}</span>
@@ -582,7 +583,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <aside class="ws-preview" :style="{ '--ws-preview-width': panelWidth + 'px' }">
           <div class="ws-preview-head">
             <Icon :icon="iconOf(selected)" :style="{ color: colorOf(selected) }" />
-            <span class="ws-preview-title">{{ selected.name }}</span>
+            <span v-cut-title class="ws-preview-title kx-cut">{{ selected.name }}</span>
             <span class="ws-spacer" />
             <IconButton v-if="selected.type !== 'folder'" icon="tabler:maximize" label="Open" size="sm" @click="openManage(selected!)" />
             <IconButton v-if="can(selected, ACCESS.ADMIN)" icon="tabler:share-3" label="Share" size="sm" @click="shareFor = selected" />
@@ -720,7 +721,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
       <div class="ws-manage-head">
         <IconButton icon="tabler:arrow-left" label="Back" size="sm" @click="closeManage()" />
         <Icon :icon="iconOf(managing)" :style="{ color: colorOf(managing) }" />
-        <span class="ws-manage-title">{{ managing.name }}</span>
+        <span v-cut-title class="ws-manage-title kx-cut">{{ managing.name }}</span>
         <Pill tone="muted">{{ chip(managing) }}</Pill>
         <span class="ws-spacer" />
         <IconButton v-if="can(managing, ACCESS.ADMIN)" icon="tabler:share-3" label="Share" size="sm" @click="shareFor = managing" />
