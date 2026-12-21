@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.7](https://github.com/kicksideai/chestor/compare/graph-v0.2.6...graph-v0.2.7) (2026-12-21)
+
+
+### Bug Fixes
+
+* **ui:** journal and graph text is readable, cut names show in full, empty states are the shared ones ([#140](https://github.com/kicksideai/chestor/issues/140)) ([fd3fc39](https://github.com/kicksideai/chestor/commit/fd3fc395e94fc16716d92e408fdb4e47f3e60d8c))
+
 ## [0.2.6](https://github.com/kicksideai/chestor/compare/graph-v0.2.5...graph-v0.2.6) (2026-12-20)
 
 
