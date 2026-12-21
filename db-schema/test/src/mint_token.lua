@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local security = require("security")
 
 -- Mint a bearer token for the test router using the same actor and scope shape
