@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { onMounted, ref } from 'vue'
 import { PrimeVuePlugin } from '@wippy-fe/theme/primevue-plugin'
-import stylesCss from '../styles.css?raw'
 import JournalApp from './JournalApp.vue'
+
+const stylesCss = readFileSync(resolve(__dirname, '../styles.css'), 'utf8')
 
 const props = ref<{ entryId: string; mode: string }>({ entryId: 'j1', mode: 'full' })
 const get = vi.fn()

@@ -44,7 +44,7 @@ function setField(key: string, value: string) {
   <div class="kg-material" :class="{ 'kg-material--open': expanded }">
     <div class="kg-material-head" role="button" tabindex="0" @click="emit('toggle')" @keydown.enter="emit('toggle')" @keydown.space.prevent="emit('toggle')">
       <span class="kg-mat-kind">{{ kindTitle }}</span>
-      <span class="kg-mat-title">{{ collapsedText }}</span>
+      <span class="kg-mat-title" :title="collapsedText">{{ collapsedText }}</span>
       <span class="kg-mat-chevron" :class="{ open: expanded }">›</span>
       <button class="kg-mini kg-danger" :aria-label="`Remove ${kindTitle} material`" @click.stop="emit('remove')">×</button>
     </div>

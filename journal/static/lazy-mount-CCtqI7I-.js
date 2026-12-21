@@ -1,5 +1,5 @@
 import { s as Ce, B as Tt, R as je, a as _t, f as dt, b as Te, c as Ke, u as Ge, d as Je, P as Ye } from "./wc-runtime-2ob_4l37.js";
-import { openBlock as i, createElementBlock as b, mergeProps as j, createElementVNode as f, resolveComponent as Qt, resolveDirective as _e, createBlock as k, Transition as Qe, withCtx as X, renderSlot as q, normalizeClass as H, resolveDynamicComponent as At, createCommentVNode as v, withDirectives as oe, createTextVNode as D, toDisplayString as m, defineComponent as K, createVNode as I, unref as l, createSlots as Ze, useId as Xe, ref as A, Fragment as T, renderList as L, computed as S, useModel as tn, withKeys as en, vModelText as nn, shallowRef as lt, watch as Ht, onMounted as Ae, onBeforeUnmount as Pe, isRef as be, nextTick as on } from "vue";
+import { openBlock as i, createElementBlock as b, mergeProps as j, createElementVNode as f, resolveComponent as Qt, resolveDirective as _e, createBlock as m, Transition as Qe, withCtx as X, renderSlot as q, normalizeClass as H, resolveDynamicComponent as At, createCommentVNode as v, withDirectives as oe, createTextVNode as D, toDisplayString as y, defineComponent as K, createVNode as I, unref as l, createSlots as Ze, useId as Xe, ref as A, Fragment as T, renderList as L, computed as x, useModel as tn, withKeys as en, vModelText as nn, shallowRef as lt, watch as Ht, onMounted as Ae, onBeforeUnmount as Pe, isRef as be, nextTick as on } from "vue";
 import { Icon as F } from "@iconify/vue";
 import { api as pt, on as rn } from "@wippy-fe/proxy";
 var Ie = {
@@ -424,27 +424,27 @@ var bn = `
     };
   }
 };
-function yt(t) {
+function kt(t) {
   "@babel/helpers - typeof";
-  return yt = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
+  return kt = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
     return typeof e;
   } : function(e) {
     return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
-  }, yt(t);
+  }, kt(t);
 }
 function pe(t, e, n) {
   return (e = vn(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
 }
 function vn(t) {
   var e = hn(t, "string");
-  return yt(e) == "symbol" ? e : e + "";
+  return kt(e) == "symbol" ? e : e + "";
 }
 function hn(t, e) {
-  if (yt(t) != "object" || !t) return t;
+  if (kt(t) != "object" || !t) return t;
   var n = t[Symbol.toPrimitive];
   if (n !== void 0) {
     var o = n.call(t, e);
-    if (yt(o) != "object") return o;
+    if (kt(o) != "object") return o;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return (e === "string" ? String : Number)(t);
@@ -489,13 +489,13 @@ var qt = {
     TimesIcon: Ie
   }
 };
-function kt(t) {
+function wt(t) {
   "@babel/helpers - typeof";
-  return kt = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
+  return wt = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
     return typeof e;
   } : function(e) {
     return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
-  }, kt(t);
+  }, wt(t);
 }
 function ge(t, e) {
   var n = Object.keys(t);
@@ -523,22 +523,22 @@ function mn(t, e, n) {
 }
 function yn(t) {
   var e = kn(t, "string");
-  return kt(e) == "symbol" ? e : e + "";
+  return wt(e) == "symbol" ? e : e + "";
 }
 function kn(t, e) {
-  if (kt(t) != "object" || !t) return t;
+  if (wt(t) != "object" || !t) return t;
   var n = t[Symbol.toPrimitive];
   if (n !== void 0) {
     var o = n.call(t, e);
-    if (kt(o) != "object") return o;
+    if (wt(o) != "object") return o;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return (e === "string" ? String : Number)(t);
 }
-var wn = ["data-p"], $n = ["data-p"], xn = ["data-p"], Sn = ["aria-label", "data-p"], Cn = ["data-p"];
+var wn = ["data-p"], $n = ["data-p"], Sn = ["data-p"], xn = ["aria-label", "data-p"], Cn = ["data-p"];
 function jn(t, e, n, o, a, r) {
   var c = Qt("TimesIcon"), s = _e("ripple");
-  return i(), k(Qe, j({
+  return i(), m(Qe, j({
     name: "p-message",
     appear: ""
   }, t.ptmi("transition")), {
@@ -562,7 +562,7 @@ function jn(t, e, n, o, a, r) {
       }, t.ptm("content")), [q(t.$slots, "icon", {
         class: H(t.cx("icon"))
       }, function() {
-        return [(i(), k(At(t.icon ? "span" : null), j({
+        return [(i(), m(At(t.icon ? "span" : null), j({
           class: [t.cx("icon"), t.icon],
           "data-p": r.dataP
         }, t.ptm("icon")), null, 16, ["class", "data-p"]))];
@@ -570,7 +570,7 @@ function jn(t, e, n, o, a, r) {
         key: 0,
         class: t.cx("text"),
         "data-p": r.dataP
-      }, t.ptm("text")), [q(t.$slots, "default")], 16, xn)) : v("", !0), t.closable ? oe((i(), b("button", j({
+      }, t.ptm("text")), [q(t.$slots, "default")], 16, Sn)) : v("", !0), t.closable ? oe((i(), b("button", j({
         key: 1,
         class: t.cx("closeButton"),
         "aria-label": r.closeAriaLabel,
@@ -584,12 +584,12 @@ function jn(t, e, n, o, a, r) {
           key: 0,
           class: [t.cx("closeIcon"), t.closeIcon],
           "data-p": r.dataP
-        }, t.ptm("closeIcon")), null, 16, Cn)) : (i(), k(c, j({
+        }, t.ptm("closeIcon")), null, 16, Cn)) : (i(), m(c, j({
           key: 1,
           class: [t.cx("closeIcon"), t.closeIcon],
           "data-p": r.dataP
         }, t.ptm("closeIcon")), null, 16, ["class", "data-p"]))];
-      })], 16, Sn)), [[s]]) : v("", !0)], 16, $n))], 16)], 16, wn)) : v("", !0)];
+      })], 16, xn)), [[s]]) : v("", !0)], 16, $n))], 16)], 16, wn)) : v("", !0)];
     }),
     _: 3
   }, 16);
@@ -758,27 +758,27 @@ var On = `
     };
   }
 };
-function wt(t) {
+function $t(t) {
   "@babel/helpers - typeof";
-  return wt = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
+  return $t = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
     return typeof e;
   } : function(e) {
     return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
-  }, wt(t);
+  }, $t(t);
 }
 function ve(t, e, n) {
   return (e = Ln(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
 }
 function Ln(t) {
   var e = En(t, "string");
-  return wt(e) == "symbol" ? e : e + "";
+  return $t(e) == "symbol" ? e : e + "";
 }
 function En(t, e) {
-  if (wt(t) != "object" || !t) return t;
+  if ($t(t) != "object" || !t) return t;
   var n = t[Symbol.toPrimitive];
   if (n !== void 0) {
     var o = n.call(t, e);
-    if (wt(o) != "object") return o;
+    if ($t(o) != "object") return o;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return (e === "string" ? String : Number)(t);
@@ -801,7 +801,7 @@ function Dn(t, e, n, o, a, r) {
     class: t.cx("root"),
     "data-p": r.dataP
   }, t.ptmi("root")), [q(t.$slots, "default", {}, function() {
-    return [D(m(t.value), 1)];
+    return [D(y(t.value), 1)];
   })], 16, Nn);
 }
 Oe.render = Dn;
@@ -1456,27 +1456,27 @@ var Fn = `
         color: dt('button.link.active.color');
     }
 `;
-function $t(t) {
+function St(t) {
   "@babel/helpers - typeof";
-  return $t = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
+  return St = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
     return typeof e;
   } : function(e) {
     return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
-  }, $t(t);
+  }, St(t);
 }
 function Z(t, e, n) {
   return (e = Rn(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
 }
 function Rn(t) {
   var e = Un(t, "string");
-  return $t(e) == "symbol" ? e : e + "";
+  return St(e) == "symbol" ? e : e + "";
 }
 function Un(t, e) {
-  if ($t(t) != "object" || !t) return t;
+  if (St(t) != "object" || !t) return t;
   var n = t[Symbol.toPrimitive];
   if (n !== void 0) {
     var o = n.call(t, e);
-    if ($t(o) != "object") return o;
+    if (St(o) != "object") return o;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return (e === "string" ? String : Number)(t);
@@ -1696,7 +1696,7 @@ function Qn(t, e, n, o, a, r) {
     key: 1,
     class: H(t.cx("root")),
     a11yAttrs: r.a11yAttrs
-  }) : oe((i(), k(At(t.as), j({
+  }) : oe((i(), m(At(t.as), j({
     key: 0,
     class: t.cx("root"),
     "data-p": r.dataP
@@ -1710,7 +1710,7 @@ function Qn(t, e, n, o, a, r) {
           return [t.loadingIcon ? (i(), b("span", j({
             key: 0,
             class: [t.cx("loadingIcon"), t.cx("icon"), t.loadingIcon]
-          }, t.ptm("loadingIcon")), null, 16)) : (i(), k(c, j({
+          }, t.ptm("loadingIcon")), null, 16)) : (i(), m(c, j({
             key: 1,
             class: [t.cx("loadingIcon"), t.cx("icon")],
             spin: ""
@@ -1729,7 +1729,7 @@ function Qn(t, e, n, o, a, r) {
           class: t.cx("label")
         }, t.ptm("label"), {
           "data-p": r.dataLabelP
-        }), m(t.label), 17, Yn)) : v("", !0), t.badge ? (i(), k(s, {
+        }), y(t.label), 17, Yn)) : v("", !0), t.badge ? (i(), m(s, {
           key: 3,
           value: t.badge,
           class: H(t.badgeClass),
@@ -1746,7 +1746,7 @@ re.render = Qn;
 const Zn = { class: "kx-empty" }, Xn = { class: "kx-empty-ico" }, to = { class: "kx-empty-title" }, eo = {
   key: 0,
   class: "kx-empty-sub"
-}, St = /* @__PURE__ */ K({
+}, ft = /* @__PURE__ */ K({
   __name: "EmptyState",
   props: {
     icon: {},
@@ -1764,13 +1764,13 @@ const Zn = { class: "kx-empty" }, Xn = { class: "kx-empty-ico" }, to = { class: 
           "aria-hidden": "true"
         }, null, 8, ["icon"])
       ]),
-      f("div", to, m(t.title), 1),
+      f("div", to, y(t.title), 1),
       t.hint || e.$slots.hint ? (i(), b("p", eo, [
         q(e.$slots, "hint", {}, () => [
-          D(m(t.hint), 1)
+          D(y(t.hint), 1)
         ])
       ])) : v("", !0),
-      t.cta ? (i(), k(l(re), {
+      t.cta ? (i(), m(l(re), {
         key: 1,
         label: t.cta,
         onClick: n[0] || (n[0] = (o) => e.$emit("cta"))
@@ -1807,8 +1807,8 @@ const Zn = { class: "kx-empty" }, Xn = { class: "kx-empty-ico" }, to = { class: 
           id: l(e),
           class: "kx-railhead-title"
         }, [
-          D(m(t.title), 1),
-          t.count !== void 0 ? (i(), b("b", ao, m(t.count), 1)) : v("", !0)
+          D(y(t.title), 1),
+          t.count !== void 0 ? (i(), b("b", ao, y(t.count), 1)) : v("", !0)
         ], 8, ro),
         f("div", so, [
           q(n.$slots, "actions")
@@ -1832,8 +1832,8 @@ const Zn = { class: "kx-empty" }, Xn = { class: "kx-empty-ico" }, to = { class: 
   setup(t) {
     return (e, n) => (i(), b("header", uo, [
       f("div", co, [
-        f("h1", null, m(t.title), 1),
-        f("p", null, m(t.description), 1)
+        f("h1", null, y(t.title), 1),
+        f("p", null, y(t.description), 1)
       ]),
       e.$slots.actions ? (i(), b("div", bo, [
         q(e.$slots, "actions")
@@ -1971,7 +1971,7 @@ function wo(t, e, n, o, a, r) {
   return i(), b("span", j({
     class: t.cx("root"),
     "data-p": r.dataP
-  }, t.ptmi("root")), [t.$slots.icon ? (i(), k(At(t.$slots.icon), j({
+  }, t.ptmi("root")), [t.$slots.icon ? (i(), m(At(t.$slots.icon), j({
     key: 0,
     class: t.cx("icon")
   }, t.ptm("icon")), null, 16, ["class"])) : t.icon ? (i(), b("span", j({
@@ -1982,12 +1982,12 @@ function wo(t, e, n, o, a, r) {
   }, function() {
     return [f("span", j({
       class: t.cx("label")
-    }, t.ptm("label")), m(t.value), 17)];
+    }, t.ptm("label")), y(t.value), 17)];
   }) : v("", !0)], 16, ko);
 }
 gt.render = wo;
 const ae = "Task not loaded";
-function ft(t, e) {
+function vt(t, e) {
   if (!t) return "";
   const n = Math.max(0, Math.floor(e - t));
   return n < 60 ? "just now" : n < 3600 ? `${Math.floor(n / 60)}m ago` : n < 86400 ? `${Math.floor(n / 3600)}h ago` : `${Math.floor(n / 86400)}d ago`;
@@ -2008,7 +2008,7 @@ function qe(t) {
 function Et(t) {
   return qe(t) || "Note";
 }
-function mt(t) {
+function yt(t) {
   return qe(t) || "Open";
 }
 function te(t) {
@@ -2019,7 +2019,7 @@ function ie(t) {
   const e = t.replace(/^.*:/, "").toLowerCase();
   return e === "blocker" || e === "risk" ? "danger" : e === "question" || e === "handoff" ? "warn" : e === "decision" || e === "milestone" ? "success" : "secondary";
 }
-const xo = ["aria-current"], So = { class: "jr-row-main" }, Co = { class: "jr-row-line" }, jo = ["title"], To = ["title"], _o = {
+const So = ["aria-current"], xo = { class: "jr-row-main" }, Co = { class: "jr-row-line" }, jo = ["title"], To = ["title"], _o = {
   key: 0,
   class: "jr-row-line"
 }, Ao = ["title"], tt = /* @__PURE__ */ K({
@@ -2042,20 +2042,20 @@ const xo = ["aria-current"], So = { class: "jr-row-main" }, Co = { class: "jr-ro
       "aria-current": t.active ? "true" : void 0,
       onClick: n[0] || (n[0] = (o) => e.$emit("open"))
     }, [
-      f("span", So, [
+      f("span", xo, [
         f("span", Co, [
           f("span", {
             class: "jr-row-title",
             title: t.title
-          }, m(t.title), 9, jo),
+          }, y(t.title), 9, jo),
           t.at ? (i(), b("time", {
             key: 0,
             class: "jr-row-time",
             title: l(se)(t.at)
-          }, m(l(ft)(t.at, t.now)), 9, To)) : v("", !0)
+          }, y(l(vt)(t.at, t.now)), 9, To)) : v("", !0)
         ]),
         t.detail || t.tag ? (i(), b("span", _o, [
-          t.tag ? (i(), k(l(gt), {
+          t.tag ? (i(), m(l(gt), {
             key: 0,
             value: t.tag,
             severity: t.severity || "secondary",
@@ -2065,10 +2065,10 @@ const xo = ["aria-current"], So = { class: "jr-row-main" }, Co = { class: "jr-ro
             key: 1,
             class: "jr-row-detail",
             title: t.detail
-          }, m(t.detail), 9, Ao)) : v("", !0)
+          }, y(t.detail), 9, Ao)) : v("", !0)
         ])) : v("", !0)
       ])
-    ], 10, xo));
+    ], 10, So));
   }
 }), he = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i, me = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 function Po(t) {
@@ -2131,7 +2131,7 @@ function No(t, e, n) {
     for (const P of p.slice(1)) {
       const z = o.get(P);
       z && (Eo(C, z), o.delete(P));
-      for (const [U, y] of a) y === P && a.set(U, $);
+      for (const [U, k] of a) k === P && a.set(U, $);
     }
     for (const P of d) a.set(P, $);
     C.agentId = C.agentId || (s || "").trim(), C.cursorId = C.cursorId || (u || "").trim(), C.id = C.agentId || (C.cursorId ? `cursor:${C.cursorId}` : $);
@@ -2272,7 +2272,7 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
     return (s, u) => (i(!0), b(T, null, L(t.entries, (d) => (i(), b(T, {
       key: d.key
     }, [
-      d.kind === "fact" ? (i(), k(tt, {
+      d.kind === "fact" ? (i(), m(tt, {
         key: 0,
         title: l(de)(d.event, t.taskTitle),
         detail: a(d),
@@ -2304,16 +2304,16 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
                 title: c(d)
               }, [
                 t.showTask ? (i(), b(T, { key: 0 }, [
-                  f("span", Go, m(r(d)), 1),
-                  D(" · " + m(l(Kt)(d.events)), 1)
+                  f("span", Go, y(r(d)), 1),
+                  D(" · " + y(l(Kt)(d.events)), 1)
                 ], 64)) : (i(), b(T, { key: 1 }, [
-                  D(m(r(d)), 1)
+                  D(y(r(d)), 1)
                 ], 64))
               ], 8, Ko),
               f("time", {
                 class: "jr-row-time",
                 title: l(se)(d.at)
-              }, m(l(ft)(d.at, t.now)), 9, Jo)
+              }, y(l(vt)(d.at, t.now)), 9, Jo)
             ])
           ])
         ], 10, Vo),
@@ -2321,15 +2321,15 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
           (i(!0), b(T, null, L(d.events, (g) => (i(), b("li", {
             key: g.id
           }, [
-            f("span", null, m(l(Le)(g, t.taskTitle)), 1),
-            f("small", null, m([l(ee)(g), l(ft)(g.ts, t.now)].filter(Boolean).join(" · ")), 1)
+            f("span", null, y(l(Le)(g, t.taskTitle)), 1),
+            f("small", null, y([l(ee)(g), l(vt)(g.ts, t.now)].filter(Boolean).join(" · ")), 1)
           ]))), 128)),
           t.showTask && d.taskId && t.taskTitle(d.taskId) ? (i(), b("li", Qo, [
             f("button", {
               type: "button",
               class: "jr-link",
               onClick: (g) => s.$emit("open", { kind: "task", id: d.taskId })
-            }, "Open " + m(t.taskTitle(d.taskId)), 9, Zo)
+            }, "Open " + y(t.taskTitle(d.taskId)), 9, Zo)
           ])) : v("", !0)
         ])) : v("", !0)
       ], 2))
@@ -2350,7 +2350,7 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
   },
   emits: ["open"],
   setup(t) {
-    const e = t, n = A(ye), o = S(() => e.days.reduce((s, u) => s + u.entries.length, 0)), a = S(() => {
+    const e = t, n = A(ye), o = x(() => e.days.reduce((s, u) => s + u.entries.length, 0)), a = x(() => {
       let s = n.value;
       return e.days.flatMap((u) => {
         const d = s;
@@ -2358,14 +2358,14 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
         const g = u.entries.filter((p, $) => $ < d || p.fresh);
         return g.length ? [{ day: u.day, entries: g }] : [];
       });
-    }), r = S(() => a.value.reduce((s, u) => s + u.entries.length, 0) < o.value), c = S(() => o.value ? e.visited ? e.fresh ? `${e.fresh >= o.value && e.moreHistory ? `More than ${e.fresh}` : String(e.fresh)} new since your last visit.` : "Nothing new since your last visit." : "The latest facts recorded in this journal." : "Facts agents and people record appear here.");
+    }), r = x(() => a.value.reduce((s, u) => s + u.entries.length, 0) < o.value), c = x(() => o.value ? e.visited ? e.fresh ? `${e.fresh >= o.value && e.moreHistory ? `More than ${e.fresh}` : String(e.fresh)} new since your last visit.` : "Nothing new since your last visit." : "The latest facts recorded in this journal." : "Facts agents and people record appear here.");
     return (s, u) => (i(), b("section", Xo, [
       I(Be, {
         id: "jr-changes",
         title: "What changed",
         description: c.value
       }, null, 8, ["description"]),
-      o.value ? v("", !0) : (i(), k(St, {
+      o.value ? v("", !0) : (i(), m(ft, {
         key: 0,
         icon: "tabler:notes",
         title: "No facts yet",
@@ -2375,7 +2375,7 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
         key: d.day,
         class: "jr-block"
       }, [
-        f("h2", null, m(d.day), 1),
+        f("h2", null, y(d.day), 1),
         I(Ne, {
           entries: d.entries,
           "task-title": t.taskTitle,
@@ -2384,7 +2384,7 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
           onOpen: u[0] || (u[0] = (g) => s.$emit("open", g))
         }, null, 8, ["entries", "task-title", "now"])
       ]))), 128)),
-      r.value ? (i(), k(l(re), {
+      r.value ? (i(), m(l(re), {
         key: 1,
         class: "jr-more",
         label: "Show older",
@@ -2432,14 +2432,11 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
   class: "jr-block"
 }, vr = { class: "jr-count" }, hr = { class: "jr-block" }, mr = {
   key: 0,
-  class: "jr-list-empty"
-}, yr = {
-  key: 0,
   class: "jr-tags"
-}, kr = {
+}, yr = {
   key: 1,
   class: "jr-body"
-}, wr = /* @__PURE__ */ K({
+}, kr = /* @__PURE__ */ K({
   __name: "ItemDetail",
   props: {
     detail: {},
@@ -2452,26 +2449,26 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
   },
   emits: ["open", "back", "close"],
   setup(t, { emit: e }) {
-    const n = t, o = e, a = S(() => n.detail?.kind === "task" ? n.detail.branch : null), r = S(() => n.detail?.kind === "fact" ? n.detail.event : null), c = S(() => a.value?.task || null), s = S(() => (a.value?.deps?.incoming || []).filter((y) => y.kind === "blocks").map((y) => y.from_task_id)), u = S(() => (a.value?.deps?.outgoing || []).filter((y) => y.kind === "blocks").map((y) => y.to_task_id)), d = S(() => [
-      ...(a.value?.deps?.outgoing || []).filter((y) => y.kind !== "blocks").map((y) => ({ id: y.to_task_id, kind: y.kind })),
-      ...(a.value?.deps?.incoming || []).filter((y) => y.kind !== "blocks").map((y) => ({ id: y.from_task_id, kind: y.kind }))
-    ]), g = S(() => Ee(a.value?.facts || [], "history")), p = S(() => c.value?.title || (r.value ? de(r.value, n.taskTitle) : "")), $ = S(() => c.value?.description || c.value?.digest || ""), C = S(() => {
-      const y = (r.value?.body || "").trim();
-      return y && y !== p.value ? y : "";
-    }), R = S(() => {
-      const y = String(r.value?.effective_state || r.value?.lifecycle || "active").toLowerCase();
-      return y === "active" ? "" : mt(y);
+    const n = t, o = e, a = x(() => n.detail?.kind === "task" ? n.detail.branch : null), r = x(() => n.detail?.kind === "fact" ? n.detail.event : null), c = x(() => a.value?.task || null), s = x(() => (a.value?.deps?.incoming || []).filter((k) => k.kind === "blocks").map((k) => k.from_task_id)), u = x(() => (a.value?.deps?.outgoing || []).filter((k) => k.kind === "blocks").map((k) => k.to_task_id)), d = x(() => [
+      ...(a.value?.deps?.outgoing || []).filter((k) => k.kind !== "blocks").map((k) => ({ id: k.to_task_id, kind: k.kind })),
+      ...(a.value?.deps?.incoming || []).filter((k) => k.kind !== "blocks").map((k) => ({ id: k.from_task_id, kind: k.kind }))
+    ]), g = x(() => Ee(a.value?.facts || [], "history")), p = x(() => c.value?.title || (r.value ? de(r.value, n.taskTitle) : "")), $ = x(() => c.value?.description || c.value?.digest || ""), C = x(() => {
+      const k = (r.value?.body || "").trim();
+      return k && k !== p.value ? k : "";
+    }), R = x(() => {
+      const k = String(r.value?.effective_state || r.value?.lifecycle || "active").toLowerCase();
+      return k === "active" ? "" : yt(k);
     });
-    function P(y) {
-      return n.taskTitle(y) || ae;
+    function P(k) {
+      return n.taskTitle(k) || ae;
     }
-    function z(y) {
-      o("open", y);
+    function z(k) {
+      o("open", k);
     }
     function U() {
       n.canBack ? o("back") : o("close");
     }
-    return (y, _) => (i(), b("article", er, [
+    return (k, _) => (i(), b("article", er, [
       f("header", nr, [
         t.compact || t.canBack ? (i(), b("button", {
           key: 0,
@@ -2491,7 +2488,7 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
             (i(!0), b(T, null, L(a.value.ancestors, (h, O) => (i(), b(T, {
               key: h.id
             }, [
-              O ? (i(), k(l(F), {
+              O ? (i(), m(l(F), {
                 key: 0,
                 icon: "tabler:chevron-right",
                 "aria-hidden": "true"
@@ -2499,29 +2496,29 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
               f("button", {
                 type: "button",
                 onClick: (G) => z({ kind: "task", id: h.id })
-              }, m(h.title), 9, ar)
+              }, y(h.title), 9, ar)
             ], 64))), 128))
           ])) : r.value?.task_id ? (i(), b("nav", sr, [
             f("button", {
               type: "button",
               onClick: _[0] || (_[0] = (h) => z({ kind: "task", id: r.value.task_id }))
-            }, m(P(r.value.task_id)), 1)
+            }, y(P(r.value.task_id)), 1)
           ])) : v("", !0),
           f("div", ir, [
-            f("h1", null, m(t.loading && !t.detail ? "Opening…" : p.value), 1),
-            c.value ? (i(), k(l(gt), {
+            f("h1", null, y(t.loading && !t.detail ? "Opening…" : p.value), 1),
+            c.value ? (i(), m(l(gt), {
               key: 0,
-              value: l(mt)(c.value.status),
+              value: l(yt)(c.value.status),
               severity: l(te)(c.value.status),
               class: "kx-tag-sm"
-            }, null, 8, ["value", "severity"])) : r.value ? (i(), k(l(gt), {
+            }, null, 8, ["value", "severity"])) : r.value ? (i(), m(l(gt), {
               key: 1,
               value: l(Et)(r.value.event_type),
               severity: l(ie)(r.value.event_type),
               class: "kx-tag-sm"
             }, null, 8, ["value", "severity"])) : v("", !0)
           ]),
-          r.value ? (i(), b("p", lr, m([l(ee)(r.value), l(se)(r.value.ts)].filter(Boolean).join(" · ")), 1)) : c.value ? (i(), b("p", dr, "Updated " + m(l(ft)(c.value.updated_at, t.now)), 1)) : v("", !0)
+          r.value ? (i(), b("p", lr, y([l(ee)(r.value), l(se)(r.value.ts)].filter(Boolean).join(" · ")), 1)) : c.value ? (i(), b("p", dr, "Updated " + y(l(vt)(c.value.updated_at, t.now)), 1)) : v("", !0)
         ]),
         t.compact ? v("", !0) : (i(), b("button", {
           key: 1,
@@ -2537,7 +2534,7 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
           })
         ]))
       ]),
-      t.error ? (i(), k(St, {
+      t.error ? (i(), m(ft, {
         key: 0,
         icon: "tabler:alert-triangle",
         title: "This item could not be opened",
@@ -2550,10 +2547,10 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
         }),
         _[2] || (_[2] = D(" Loading…", -1))
       ])) : a.value && c.value ? (i(), b(T, { key: 2 }, [
-        $.value ? (i(), b("p", cr, m($.value), 1)) : v("", !0),
+        $.value ? (i(), b("p", cr, y($.value), 1)) : v("", !0),
         s.value.length ? (i(), b("section", br, [
           _[3] || (_[3] = f("h2", null, "Waiting on", -1)),
-          (i(!0), b(T, null, L(s.value, (h) => (i(), k(tt, {
+          (i(!0), b(T, null, L(s.value, (h) => (i(), m(tt, {
             key: h,
             title: P(h),
             now: t.now,
@@ -2562,7 +2559,7 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
         ])) : v("", !0),
         u.value.length ? (i(), b("section", pr, [
           _[4] || (_[4] = f("h2", null, "Holds up", -1)),
-          (i(!0), b(T, null, L(u.value, (h) => (i(), k(tt, {
+          (i(!0), b(T, null, L(u.value, (h) => (i(), m(tt, {
             key: h,
             title: P(h),
             now: t.now,
@@ -2571,10 +2568,10 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
         ])) : v("", !0),
         d.value.length ? (i(), b("section", gr, [
           _[5] || (_[5] = f("h2", null, "Related", -1)),
-          (i(!0), b(T, null, L(d.value, (h) => (i(), k(tt, {
+          (i(!0), b(T, null, L(d.value, (h) => (i(), m(tt, {
             key: `${h.kind}:${h.id}`,
             title: P(h.id),
-            tag: l(mt)(h.kind),
+            tag: l(yt)(h.kind),
             now: t.now,
             onOpen: (O) => z({ kind: "task", id: h.id })
           }, null, 8, ["title", "tag", "now", "onOpen"]))), 128))
@@ -2582,14 +2579,14 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
         a.value.children.length ? (i(), b("section", fr, [
           f("h2", null, [
             _[6] || (_[6] = D("Parts ", -1)),
-            f("span", vr, m(a.value.children.length), 1)
+            f("span", vr, y(a.value.children.length), 1)
           ]),
-          (i(!0), b(T, null, L(a.value.children, (h) => (i(), k(tt, {
+          (i(!0), b(T, null, L(a.value.children, (h) => (i(), m(tt, {
             key: h.id,
             title: h.title,
             at: h.updated_at,
             now: t.now,
-            tag: l(mt)(h.status),
+            tag: l(yt)(h.status),
             severity: l(te)(h.status),
             detail: h.open_count ? `${h.open_count} open inside` : "",
             onOpen: (O) => z({ kind: "task", id: h.id })
@@ -2597,7 +2594,11 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
         ])) : v("", !0),
         f("section", hr, [
           _[7] || (_[7] = f("h2", null, "History", -1)),
-          g.value.length ? v("", !0) : (i(), b("p", mr, "Nothing has been recorded on this task yet.")),
+          g.value.length ? v("", !0) : (i(), m(ft, {
+            key: 0,
+            icon: "tabler:notes",
+            title: "Nothing recorded on this task yet"
+          })),
           I(Ne, {
             entries: g.value,
             "task-title": t.taskTitle,
@@ -2606,35 +2607,35 @@ const Vo = ["aria-expanded", "onClick"], Wo = { class: "jr-row-main" }, Ho = { c
             onOpen: z
           }, null, 8, ["entries", "task-title", "now"])
         ])
-      ], 64)) : a.value ? (i(), k(St, {
+      ], 64)) : a.value ? (i(), m(ft, {
         key: 3,
         icon: "tabler:file-unknown",
         title: "This task is no longer in the journal"
       })) : r.value ? (i(), b(T, { key: 4 }, [
-        R.value || r.value.tags?.length ? (i(), b("div", yr, [
-          R.value ? (i(), k(l(gt), {
+        R.value || r.value.tags?.length ? (i(), b("div", mr, [
+          R.value ? (i(), m(l(gt), {
             key: 0,
             value: R.value,
             severity: "secondary",
             class: "kx-tag-sm"
           }, null, 8, ["value"])) : v("", !0),
-          (i(!0), b(T, null, L(r.value.tags || [], (h) => (i(), k(l(gt), {
+          (i(!0), b(T, null, L(r.value.tags || [], (h) => (i(), m(l(gt), {
             key: h,
             value: h,
             severity: "secondary",
             class: "kx-tag-sm"
           }, null, 8, ["value"]))), 128))
         ])) : v("", !0),
-        C.value ? (i(), b("p", kr, m(C.value), 1)) : v("", !0)
+        C.value ? (i(), b("p", yr, y(C.value), 1)) : v("", !0)
       ], 64)) : v("", !0)
     ]));
   }
 }), De = 3 * 86400;
 function ne(t, e) {
   const n = Math.max(0, Math.floor(e - t)), o = n < 3600 ? "live" : n < De ? "recent" : "dormant";
-  return { seconds: n, label: ft(t, e), tier: o };
+  return { seconds: n, label: vt(t, e), tier: o };
 }
-const $r = /* @__PURE__ */ new Set([
+const wr = /* @__PURE__ */ new Set([
   "done",
   "closed",
   "completed",
@@ -2650,9 +2651,9 @@ const $r = /* @__PURE__ */ new Set([
   "superseded"
 ]);
 function Mt(t) {
-  return $r.has(String(t || "").toLowerCase());
+  return wr.has(String(t || "").toLowerCase());
 }
-function xr(t) {
+function $r(t) {
   const e = new Set(t.map((o) => o.id)), n = /* @__PURE__ */ new Map();
   for (const o of t) {
     const a = o.parent_task_id && o.parent_task_id !== o.id && e.has(o.parent_task_id) ? o.parent_task_id : "", r = n.get(a) || [];
@@ -2664,10 +2665,10 @@ const ke = /* @__PURE__ */ new WeakMap();
 function Sr(t) {
   const e = ke.get(t);
   if (e) return e;
-  const n = xr(t), o = { children: n, activity: jr(t, n) };
+  const n = $r(t), o = { children: n, activity: Cr(t, n) };
   return ke.set(t, o), o;
 }
-function Cr(t, e, n) {
+function xr(t, e, n) {
   const o = [], a = [...e.get(t.id) || []];
   for (; a.length; ) {
     const r = a.shift();
@@ -2675,7 +2676,7 @@ function Cr(t, e, n) {
   }
   return o;
 }
-function jr(t, e) {
+function Cr(t, e) {
   const n = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Set(), a = [], r = (c) => {
     for (a.push({ task: c, opened: !1 }); a.length; ) {
       const s = a.pop(), u = s.task;
@@ -2696,13 +2697,13 @@ function jr(t, e) {
   for (const c of t) o.has(c.id) || r(c);
   return n;
 }
-function Tr(t, e) {
+function jr(t, e) {
   const { children: n, activity: o } = Sr(t), a = new Map(t.map((s) => [s.id, s])), r = (s) => ne(o.get(s.id) ?? s.updated_at, e).tier === "dormant", c = [];
   for (const s of t) {
     if (!r(s)) continue;
     const u = s.parent_task_id && s.parent_task_id !== s.id ? a.get(s.parent_task_id) : void 0;
     if (u && r(u)) continue;
-    const d = Cr(s, n, /* @__PURE__ */ new Set([s.id])), g = o.get(s.id) ?? s.updated_at, p = {
+    const d = xr(s, n, /* @__PURE__ */ new Set([s.id])), g = o.get(s.id) ?? s.updated_at, p = {
       root: s,
       members: d,
       lastActivityAt: g,
@@ -2719,7 +2720,7 @@ function Tr(t, e) {
   }
   return c.sort((s, u) => s.lastActivityAt - u.lastActivityAt || s.root.title.localeCompare(u.root.title));
 }
-function _r(t, e) {
+function Tr(t, e) {
   const n = new Map(t.map((r) => [r.id, r])), o = (r) => {
     let c = r;
     const s = /* @__PURE__ */ new Set();
@@ -2727,17 +2728,17 @@ function _r(t, e) {
       s.add(c.id), c = n.get(c.parent_task_id);
     return c;
   }, a = /* @__PURE__ */ new Map();
-  for (const r of Tr(t, e)) {
+  for (const r of jr(t, e)) {
     if (!r.openCount && !r.blockedCount) continue;
     const c = o(r.root), s = a.get(c.id) || { root: c, tasks: 0, open: 0, lastActivityAt: 0 };
     s.tasks += r.members.length + 1, s.open += r.openCount + r.blockedCount, s.lastActivityAt = Math.max(s.lastActivityAt, r.lastActivityAt), a.set(c.id, s);
   }
   return [...a.values()].sort((r, c) => r.lastActivityAt - c.lastActivityAt);
 }
-const Ar = {
+const _r = {
   class: "jr-section",
   "aria-labelledby": "jr-quiet"
-}, Pr = /* @__PURE__ */ K({
+}, Ar = /* @__PURE__ */ K({
   __name: "QuietList",
   props: {
     quiet: {},
@@ -2746,7 +2747,7 @@ const Ar = {
   emits: ["open", "close"],
   setup(t) {
     const e = Math.round(De / 86400);
-    return (n, o) => (i(), b("section", Ar, [
+    return (n, o) => (i(), b("section", _r, [
       I(Be, {
         id: "jr-quiet",
         title: "Gone quiet",
@@ -2768,7 +2769,7 @@ const Ar = {
         ]),
         _: 1
       }, 8, ["description"]),
-      (i(!0), b(T, null, L(t.quiet, (a) => (i(), k(tt, {
+      (i(!0), b(T, null, L(t.quiet, (a) => (i(), m(tt, {
         key: a.root.id,
         title: a.root.title,
         detail: `${a.open} open of ${a.tasks} tasks`,
@@ -2778,7 +2779,7 @@ const Ar = {
       }, null, 8, ["title", "detail", "at", "now", "onOpen"]))), 128))
     ]));
   }
-}), Ir = { class: "kx-search jr-search" }, we = /* @__PURE__ */ K({
+}), Pr = { class: "kx-search jr-search" }, we = /* @__PURE__ */ K({
   __name: "SearchBox",
   props: {
     modelValue: { required: !0 },
@@ -2787,7 +2788,7 @@ const Ar = {
   emits: ["update:modelValue"],
   setup(t, { expose: e }) {
     const n = tn(t, "modelValue"), o = A(null);
-    return e({ focus: () => o.value?.focus() }), (a, r) => (i(), b("div", Ir, [
+    return e({ focus: () => o.value?.focus() }), (a, r) => (i(), b("div", Pr, [
       I(l(F), {
         icon: "tabler:search",
         class: "kx-search-ico",
@@ -2820,7 +2821,7 @@ const Ar = {
     ]));
   }
 });
-var zr = `
+var Ir = `
     .p-avatar {
         display: inline-flex;
         align-items: center;
@@ -2900,7 +2901,7 @@ var zr = `
     .p-avatar-group .p-avatar-xl + .p-avatar-xl {
         margin-inline-start: dt('avatar.xl.group.offset');
     }
-`, Or = {
+`, zr = {
   root: function(e) {
     var n = e.props;
     return ["p-avatar p-component", {
@@ -2912,11 +2913,11 @@ var zr = `
   },
   label: "p-avatar-label",
   icon: "p-avatar-icon"
-}, Br = Tt.extend({
+}, Or = Tt.extend({
   name: "avatar",
-  style: zr,
-  classes: Or
-}), qr = {
+  style: Ir,
+  classes: zr
+}), Br = {
   name: "BaseAvatar",
   extends: _t,
   props: {
@@ -2949,7 +2950,7 @@ var zr = `
       default: null
     }
   },
-  style: Br,
+  style: Or,
   provide: function() {
     return {
       $pcAvatar: this,
@@ -2966,13 +2967,13 @@ function jt(t) {
   }, jt(t);
 }
 function $e(t, e, n) {
-  return (e = Mr(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
+  return (e = qr(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
 }
-function Mr(t) {
-  var e = Lr(t, "string");
+function qr(t) {
+  var e = Mr(t, "string");
   return jt(e) == "symbol" ? e : e + "";
 }
-function Lr(t, e) {
+function Mr(t, e) {
   if (jt(t) != "object" || !t) return t;
   var n = t[Symbol.toPrimitive];
   if (n !== void 0) {
@@ -2984,7 +2985,7 @@ function Lr(t, e) {
 }
 var Fe = {
   name: "Avatar",
-  extends: qr,
+  extends: Br,
   inheritAttrs: !1,
   emits: ["error"],
   methods: {
@@ -2997,8 +2998,8 @@ var Fe = {
       return dt($e($e({}, this.shape, this.shape), this.size, this.size));
     }
   }
-}, Er = ["aria-labelledby", "aria-label", "data-p"], Nr = ["data-p"], Dr = ["data-p"], Fr = ["src", "alt", "data-p"];
-function Rr(t, e, n, o, a, r) {
+}, Lr = ["aria-labelledby", "aria-label", "data-p"], Er = ["data-p"], Nr = ["data-p"], Dr = ["src", "alt", "data-p"];
+function Fr(t, e, n, o, a, r) {
   return i(), b("div", j({
     class: t.cx("root"),
     "aria-labelledby": t.ariaLabelledby,
@@ -3011,7 +3012,7 @@ function Rr(t, e, n, o, a, r) {
       class: t.cx("label")
     }, t.ptm("label"), {
       "data-p": r.dataP
-    }), m(t.label), 17, Nr)) : t.$slots.icon ? (i(), k(At(t.$slots.icon), {
+    }), y(t.label), 17, Er)) : t.$slots.icon ? (i(), m(At(t.$slots.icon), {
       key: 1,
       class: H(t.cx("icon"))
     }, null, 8, ["class"])) : t.icon ? (i(), b("span", j({
@@ -3019,7 +3020,7 @@ function Rr(t, e, n, o, a, r) {
       class: [t.cx("icon"), t.icon]
     }, t.ptm("icon"), {
       "data-p": r.dataP
-    }), null, 16, Dr)) : t.image ? (i(), b("img", j({
+    }), null, 16, Nr)) : t.image ? (i(), b("img", j({
       key: 3,
       src: t.image,
       alt: t.ariaLabel,
@@ -3028,26 +3029,26 @@ function Rr(t, e, n, o, a, r) {
       })
     }, t.ptm("image"), {
       "data-p": r.dataP
-    }), null, 16, Fr)) : v("", !0)];
-  })], 16, Er);
+    }), null, 16, Dr)) : v("", !0)];
+  })], 16, Lr);
 }
-Fe.render = Rr;
-const Ur = { class: "jr-list" }, Vr = {
+Fe.render = Fr;
+const Rr = { class: "jr-list" }, Ur = {
   key: 0,
   class: "jr-list-empty"
-}, Wr = {
+}, Vr = {
   key: 1,
   class: "jr-list-empty"
-}, Hr = {
+}, Wr = {
   key: 2,
   class: "jr-list-empty"
-}, Kr = {
+}, Hr = {
   key: 3,
   class: "jr-list-empty"
-}, Gr = { class: "kx-settings-rail-group" }, Jr = {
+}, Kr = { class: "kx-settings-rail-group" }, Gr = {
   key: 0,
-  class: "kx-count"
-}, Yr = { class: "kx-settings-rail-group" }, Qr = { class: "kx-count" }, Zr = { class: "kx-settings-rail-group" }, Xr = { class: "kx-count" }, ta = { class: "jr-row-main" }, ea = { class: "jr-row-line" }, na = ["title"], oa = { class: "jr-row-time" }, ra = { class: "jr-row-line" }, aa = ["title"], sa = ["aria-current"], ia = { class: "jr-row-title" }, xe = /* @__PURE__ */ K({
+  class: "jr-count"
+}, Jr = { class: "kx-settings-rail-group" }, Yr = { class: "jr-count" }, Qr = { class: "kx-settings-rail-group" }, Zr = { class: "jr-count" }, Xr = { class: "jr-row-main" }, ta = { class: "jr-row-line" }, ea = ["title"], na = { class: "jr-row-time" }, oa = { class: "jr-row-line" }, ra = ["title"], aa = ["aria-current"], sa = ["title"], Se = /* @__PURE__ */ K({
   __name: "WorkList",
   props: {
     needs: {},
@@ -3087,24 +3088,24 @@ const Ur = { class: "jr-list" }, Vr = {
     function u(d) {
       return n.selected?.kind === d.kind && n.selected.id === d.id;
     }
-    return (d, g) => (i(), b("div", Ur, [
+    return (d, g) => (i(), b("div", Rr, [
       t.query.trim() ? (i(), b(T, { key: 0 }, [
         g[1] || (g[1] = f("div", { class: "kx-settings-rail-group" }, "Tasks", -1)),
-        t.matchedTasks.length ? v("", !0) : (i(), b("p", Vr, "No task matches.")),
-        (i(!0), b(T, null, L(t.matchedTasks, (p) => (i(), k(tt, {
+        t.matchedTasks.length ? v("", !0) : (i(), b("p", Ur, "No task matches.")),
+        (i(!0), b(T, null, L(t.matchedTasks, (p) => (i(), m(tt, {
           key: `t:${p.id}`,
           title: p.title,
           detail: t.taskTitle(p.parent_task_id),
           at: p.updated_at,
           now: t.now,
-          tag: l(mt)(p.status),
+          tag: l(yt)(p.status),
           severity: l(te)(p.status),
           active: u({ kind: "task", id: p.id }),
           onOpen: ($) => d.$emit("open", { kind: "task", id: p.id })
         }, null, 8, ["title", "detail", "at", "now", "tag", "severity", "active", "onOpen"]))), 128)),
         g[2] || (g[2] = f("div", { class: "kx-settings-rail-group" }, "Facts", -1)),
-        t.searching ? (i(), b("p", Wr, "Searching…")) : t.searchError ? (i(), b("p", Hr, m(t.searchError), 1)) : t.matchedFacts.length ? v("", !0) : (i(), b("p", Kr, "No fact matches.")),
-        (i(!0), b(T, null, L(t.matchedFacts, (p) => (i(), k(tt, {
+        t.searching ? (i(), b("p", Vr, "Searching…")) : t.searchError ? (i(), b("p", Wr, y(t.searchError), 1)) : t.matchedFacts.length ? v("", !0) : (i(), b("p", Hr, "No fact matches.")),
+        (i(!0), b(T, null, L(t.matchedFacts, (p) => (i(), m(tt, {
           key: `f:${p.id}`,
           title: l(de)(p, t.taskTitle),
           detail: t.taskTitle(p.task_id),
@@ -3116,16 +3117,16 @@ const Ur = { class: "jr-list" }, Vr = {
           onOpen: ($) => d.$emit("open", { kind: "fact", id: p.id })
         }, null, 8, ["title", "detail", "at", "now", "tag", "severity", "active", "onOpen"]))), 128))
       ], 64)) : (i(), b(T, { key: 1 }, [
-        f("div", Gr, [
+        f("div", Kr, [
           g[3] || (g[3] = D("Needs you ", -1)),
-          t.needs.length ? (i(), b("span", Jr, m(t.needs.length), 1)) : v("", !0)
+          t.needs.length ? (i(), b("span", Gr, y(t.needs.length), 1)) : v("", !0)
         ]),
-        t.needs.length ? v("", !0) : (i(), k(St, {
+        t.needs.length ? v("", !0) : (i(), m(ft, {
           key: 0,
           icon: "tabler:circle-check",
           title: "Nothing needs you right now"
         })),
-        (i(!0), b(T, null, L(t.needs, (p) => (i(), k(tt, {
+        (i(!0), b(T, null, L(t.needs, (p) => (i(), m(tt, {
           key: `${p.ref.kind}:${p.ref.id}`,
           title: p.title,
           detail: p.detail,
@@ -3137,11 +3138,11 @@ const Ur = { class: "jr-list" }, Vr = {
           onOpen: ($) => d.$emit("open", p.ref)
         }, null, 8, ["title", "detail", "at", "now", "tag", "severity", "active", "onOpen"]))), 128)),
         t.working.length ? (i(), b(T, { key: 1 }, [
-          f("div", Yr, [
+          f("div", Jr, [
             g[4] || (g[4] = D("In progress ", -1)),
-            f("span", Qr, m(t.working.length), 1)
+            f("span", Yr, y(t.working.length), 1)
           ]),
-          (i(!0), b(T, null, L(t.working, (p) => (i(), k(tt, {
+          (i(!0), b(T, null, L(t.working, (p) => (i(), m(tt, {
             key: `${p.ref.kind}:${p.ref.id}`,
             title: p.title,
             detail: p.detail,
@@ -3152,11 +3153,11 @@ const Ur = { class: "jr-list" }, Vr = {
           }, null, 8, ["title", "detail", "at", "now", "active", "onOpen"]))), 128))
         ], 64)) : v("", !0),
         t.agents.length ? (i(), b(T, { key: 2 }, [
-          f("div", Zr, [
+          f("div", Qr, [
             g[5] || (g[5] = D("Agents now ", -1)),
-            f("span", Xr, m(t.agents.length), 1)
+            f("span", Zr, y(t.agents.length), 1)
           ]),
-          (i(!0), b(T, null, L(t.agents, (p) => (i(), k(At(a(p) ? "button" : "div"), {
+          (i(!0), b(T, null, L(t.agents, (p) => (i(), m(At(a(p) ? "button" : "div"), {
             key: p.id,
             type: a(p) ? "button" : void 0,
             class: "jr-row jr-agent",
@@ -3168,19 +3169,19 @@ const Ur = { class: "jr-list" }, Vr = {
                 shape: "circle",
                 class: H(["jr-avatar", { working: p.working }])
               }, null, 8, ["label", "class"]),
-              f("span", ta, [
-                f("span", ea, [
+              f("span", Xr, [
+                f("span", ta, [
                   f("span", {
                     class: "jr-row-title",
                     title: p.label
-                  }, m(p.label), 9, na),
-                  f("time", oa, m(l(ft)(p.lastActivityAt, t.now)), 1)
+                  }, y(p.label), 9, ea),
+                  f("time", na, y(l(vt)(p.lastActivityAt, t.now)), 1)
                 ]),
-                f("span", ra, [
+                f("span", oa, [
                   f("span", {
                     class: "jr-row-detail",
                     title: r(p)
-                  }, m(r(p)), 9, aa)
+                  }, y(r(p)), 9, ra)
                 ])
               ])
             ]),
@@ -3198,12 +3199,15 @@ const Ur = { class: "jr-list" }, Vr = {
             icon: "tabler:moon",
             "aria-hidden": "true"
           }),
-          f("span", ia, m(t.quietCount) + " gone quiet", 1),
+          f("span", {
+            class: "jr-row-title",
+            title: `${t.quietCount} gone quiet`
+          }, y(t.quietCount) + " gone quiet", 9, sa),
           I(l(F), {
             icon: "tabler:chevron-right",
             "aria-hidden": "true"
           })
-        ], 8, sa)) : v("", !0)
+        ], 8, aa)) : v("", !0)
       ], 64))
     ]));
   }
@@ -3213,13 +3217,13 @@ class Rt extends Error {
     super("This journal was deleted or is no longer shared with you."), this.name = "JournalGoneError";
   }
 }
-function la(t) {
+function ia(t) {
   const e = t, n = e?.response?.status ?? e?.status;
   return typeof n == "number" ? n : void 0;
 }
 function Lt(t) {
   if (t instanceof Rt) return !0;
-  const e = la(t);
+  const e = ia(t);
   return e === 404 || e === 403;
 }
 function Gt(t) {
@@ -3228,15 +3232,15 @@ function Gt(t) {
   const n = e.toString();
   return n ? `?${n}` : "";
 }
-function ht(t, e) {
-  return Lt(t) ? new Rt() : new Error(da(t, e));
+function mt(t, e) {
+  return Lt(t) ? new Rt() : new Error(la(t, e));
 }
-function da(t, e) {
+function la(t, e) {
   const n = t, o = n?.response?.data?.error ?? n?.data?.error;
   return typeof o == "string" && o ? o : typeof n?.message == "string" && n.message && !/status code|request failed/i.test(n.message) ? n.message : e;
 }
-const ua = 200;
-class ca {
+const da = 200;
+class ua {
   constructor(e) {
     this.journalId = e;
   }
@@ -3246,11 +3250,11 @@ class ca {
   /** Counts, the newest facts, agent positions, open spans and live editing sessions. */
   async state() {
     try {
-      const e = Gt({ limit: ua, cursor_limit: 200, span_limit: 200, task_limit: 1, graph_limit: 1, artifact_limit: 1 }), { data: n } = await pt.get(`${this.base()}${e}`);
+      const e = Gt({ limit: da, cursor_limit: 200, span_limit: 200, task_limit: 1, graph_limit: 1, artifact_limit: 1 }), { data: n } = await pt.get(`${this.base()}${e}`);
       if (!n.success) throw new Error(n.error || "failed to read the journal");
       return n.journal;
     } catch (e) {
-      throw ht(e, "Couldn’t read this journal.");
+      throw mt(e, "Couldn’t read this journal.");
     }
   }
   /**
@@ -3269,7 +3273,7 @@ class ca {
       };
       return r(o.tree?.children || []), { tasks: a, bounded: a.length >= e };
     } catch (o) {
-      throw ht(o, "Couldn’t read this journal’s work.");
+      throw mt(o, "Couldn’t read this journal’s work.");
     }
   }
   /** One task with its parents, children, dependencies and the facts recorded on it. */
@@ -3279,7 +3283,7 @@ class ca {
       if (!o.success) throw new Error(o.error || "failed to read the task");
       return o.branch;
     } catch (o) {
-      throw ht(o, "Couldn’t open this task.");
+      throw mt(o, "Couldn’t open this task.");
     }
   }
   async event(e) {
@@ -3288,7 +3292,7 @@ class ca {
       if (!n.success) throw new Error(n.error || "failed to read the fact");
       return n.event;
     } catch (n) {
-      throw ht(n, "Couldn’t open this fact.");
+      throw mt(n, "Couldn’t open this fact.");
     }
   }
   /** Facts across the whole journal that match by text or, when available, by meaning. */
@@ -3298,7 +3302,7 @@ class ca {
       if (!o.success) throw new Error(o.error || "search failed");
       return o.events || [];
     } catch (o) {
-      throw ht(o, "Couldn’t search this journal.");
+      throw mt(o, "Couldn’t search this journal.");
     }
   }
   async health() {
@@ -3311,14 +3315,14 @@ class ca {
     }
   }
 }
-const ba = { blocker: "blocker", question: "question" }, Se = { blocked: 0, blocker: 1, question: 2, stalled: 3 };
-function pa(t) {
+const ca = { blocker: "blocker", question: "question" }, xe = { blocked: 0, blocker: 1, question: 2, stalled: 3 };
+function ba(t) {
   return t.event_type.replace(/^.*:/, "").toLowerCase();
 }
-function ga(t, e) {
+function pa(t, e) {
   return String(t.effective_state || t.lifecycle || "active").toLowerCase() === "active" && !t.superseded_by_event_id && !e.has(t.id);
 }
-function fa(t, e, n, o) {
+function ga(t, e, n, o) {
   const a = new Map(t.map((d) => [d.id, d])), r = new Set(e.map((d) => d.supersedes_event_id || "").filter(Boolean)), c = [], s = /* @__PURE__ */ new Set(), u = (d) => {
     const g = d?.parent_task_id ? a.get(d.parent_task_id) : void 0;
     return g ? g.title : "";
@@ -3326,8 +3330,8 @@ function fa(t, e, n, o) {
   for (const d of t)
     d.status === "blocked" && (s.add(d.id), c.push({ ref: { kind: "task", id: d.id }, reason: "blocked", title: d.title, detail: u(d), at: d.updated_at }));
   for (const d of e) {
-    const g = ba[pa(d)], p = (d.title || d.body || "").trim();
-    if (!g || !p || !ga(d, r)) continue;
+    const g = ca[ba(d)], p = (d.title || d.body || "").trim();
+    if (!g || !p || !pa(d, r)) continue;
     const $ = d.task_id ? a.get(d.task_id) : void 0;
     $ && Mt($.status) || c.push({
       ref: { kind: "fact", id: d.id },
@@ -3343,9 +3347,9 @@ function fa(t, e, n, o) {
     const g = d.task_updated_at || a.get(d.task_id)?.updated_at || 0;
     ne(g, o).tier !== "live" && (s.add(d.task_id), c.push({ ref: { kind: "task", id: d.task_id }, reason: "stalled", title: d.task_title || a.get(d.task_id)?.title || ae, detail: u(a.get(d.task_id)), at: g }));
   }
-  return c.sort((d, g) => Se[d.reason] - Se[g.reason] || g.at - d.at);
+  return c.sort((d, g) => xe[d.reason] - xe[g.reason] || g.at - d.at);
 }
-function va(t, e, n) {
+function fa(t, e, n) {
   const o = new Set(e.filter((r) => r.ref.kind === "task").map((r) => r.ref.id)), a = /* @__PURE__ */ new Map();
   for (const r of t.leases)
     o.has(r.task_id) || a.has(r.task_id) || a.set(r.task_id, {
@@ -3356,7 +3360,7 @@ function va(t, e, n) {
     });
   return [...a.values()].sort((r, c) => c.at - r.at);
 }
-function ha(t, e, n) {
+function va(t, e, n) {
   const o = /* @__PURE__ */ new Map();
   for (const a of [...t].sort((r, c) => c.ts - r.ts || c.seq - r.seq)) {
     const r = $o(a.ts, n), c = o.get(r) || [];
@@ -3364,10 +3368,10 @@ function ha(t, e, n) {
   }
   return [...o.entries()].map(([a, r]) => ({ day: a, entries: Ee(r, a) }));
 }
-function ma(t) {
+function ha(t) {
   return t.reduce((e, n) => e + n.entries.filter((o) => o.fresh).length, 0);
 }
-function ya(t, e, n = 20) {
+function ma(t, e, n = 20) {
   const o = e.toLowerCase().split(/\s+/).filter(Boolean);
   return o.length ? t.filter((a) => {
     const r = `${a.title} ${a.description || ""}`.toLowerCase();
@@ -3385,7 +3389,7 @@ const Jt = {
 function Re(t) {
   return `chestor.journal.seen:${t}`;
 }
-function ka(t) {
+function ya(t) {
   try {
     const e = Number(localStorage.getItem(Re(t)));
     return Number.isFinite(e) && e > 0 ? e : null;
@@ -3393,7 +3397,7 @@ function ka(t) {
     return null;
   }
 }
-function wa(t, e) {
+function ka(t, e) {
   try {
     e > 0 && localStorage.setItem(Re(t), String(e));
   } catch {
@@ -3402,20 +3406,20 @@ function wa(t, e) {
 function Yt(t, e) {
   return t instanceof Error ? t.message : e;
 }
-function $a(t) {
-  const e = S(() => new ca(t.value)), n = lt([]), o = A(!1), a = lt([]), r = A(!1), c = lt(Jt), s = lt([]), u = lt([]), d = A({ status: "unknown" }), g = A(!0), p = A(!1), $ = A(""), C = A(!1), R = A(null), P = A(Math.floor(Date.now() / 1e3)), z = A(""), U = lt([]), y = A(!1), _ = A(""), h = A(null), O = A([]), G = lt(null), et = A(!1), M = A("");
+function wa(t) {
+  const e = x(() => new ua(t.value)), n = lt([]), o = A(!1), a = lt([]), r = A(!1), c = lt(Jt), s = lt([]), u = lt([]), d = A({ status: "unknown" }), g = A(!0), p = A(!1), $ = A(""), C = A(!1), R = A(null), P = A(Math.floor(Date.now() / 1e3)), z = A(""), U = lt([]), k = A(!1), _ = A(""), h = A(null), O = A([]), G = lt(null), et = A(!1), M = A("");
   let ut, ct, nt, J = 0, E = 0, Y = 0;
-  const Pt = S(() => fa(n.value, a.value, c.value, P.value)), It = S(() => new Map(n.value.map((w) => [w.id, w])));
+  const Pt = x(() => ga(n.value, a.value, c.value, P.value)), It = x(() => new Map(n.value.map((w) => [w.id, w])));
   function zt(w) {
     return w && It.value.get(w)?.title || "";
   }
-  const Ot = S(() => va(c.value, Pt.value, zt)), rt = S(() => ha(a.value, R.value, P.value)), Ut = S(() => ma(rt.value)), at = S(() => No(s.value, u.value, P.value)), st = S(() => Do(at.value)), Vt = S(() => {
-    const w = new Map(a.value.map((x) => [x.id, x.task_id]));
-    return new Map(at.value.map((x) => [x.id, Fo(x, w)]));
-  }), ot = S(() => _r(n.value, P.value)), Bt = S(() => ya(n.value, z.value));
-  async function vt(w) {
-    const [x, W, it] = await Promise.all([e.value.state(), e.value.tasks(), e.value.health()]);
-    w === Y && (n.value = W.tasks, o.value = W.bounded, a.value = x.events || [], r.value = x.event_page?.has_more === !0, c.value = x.work_control || Jt, s.value = x.cursors?.items || [], u.value = x.spans?.items || [], d.value = it, p.value || (R.value = ka(t.value)), wa(t.value, x.stats?.last_seq || 0), p.value = !0);
+  const Ot = x(() => fa(c.value, Pt.value, zt)), rt = x(() => va(a.value, R.value, P.value)), Ut = x(() => ha(rt.value)), at = x(() => No(s.value, u.value, P.value)), st = x(() => Do(at.value)), Vt = x(() => {
+    const w = new Map(a.value.map((S) => [S.id, S.task_id]));
+    return new Map(at.value.map((S) => [S.id, Fo(S, w)]));
+  }), ot = x(() => Tr(n.value, P.value)), Bt = x(() => ma(n.value, z.value));
+  async function ht(w) {
+    const [S, W, it] = await Promise.all([e.value.state(), e.value.tasks(), e.value.health()]);
+    w === Y && (n.value = W.tasks, o.value = W.bounded, a.value = S.events || [], r.value = S.event_page?.has_more === !0, c.value = S.work_control || Jt, s.value = S.cursors?.items || [], u.value = S.spans?.items || [], d.value = it, p.value || (R.value = ya(t.value)), ka(t.value, S.stats?.last_seq || 0), p.value = !0);
   }
   async function bt() {
     const w = ++Y;
@@ -3425,9 +3429,9 @@ function $a(t) {
     }
     g.value = !0;
     try {
-      await vt(w), w === Y && ($.value = "");
-    } catch (x) {
-      w === Y && (Lt(x) ? B() : $.value = Yt(x, "Couldn’t read this journal."));
+      await ht(w), w === Y && ($.value = "");
+    } catch (S) {
+      w === Y && (Lt(S) ? B() : $.value = Yt(S, "Couldn’t read this journal."));
     } finally {
       w === Y && (g.value = !1);
     }
@@ -3436,9 +3440,9 @@ function $a(t) {
     if (C.value || !t.value || g.value) return;
     const w = ++Y;
     try {
-      await vt(w), w === Y && h.value?.kind === "task" && await Wt(h.value, !0);
-    } catch (x) {
-      Lt(x) && B();
+      await ht(w), w === Y && h.value?.kind === "task" && await Wt(h.value, !0);
+    } catch (S) {
+      Lt(S) && B();
     }
   }
   function B() {
@@ -3446,26 +3450,26 @@ function $a(t) {
   }
   let Q = [];
   function Ue(w) {
-    return Q.find((x) => x.id === w);
+    return Q.find((S) => S.id === w);
   }
   function ue() {
     Q = [...a.value, ...U.value, ...G.value?.kind === "task" ? G.value.branch.facts : []];
   }
-  async function Wt(w, x = !1) {
+  async function Wt(w, S = !1) {
     const W = ++E;
-    x || (et.value = !0, M.value = "");
+    S || (et.value = !0, M.value = "");
     try {
       let it;
       if (w.kind === "task" ? it = { kind: "task", branch: await e.value.branch(w.id) } : it = { kind: "fact", event: Ue(w.id) || await e.value.event(w.id) }, W !== E) return;
       G.value = it, M.value = "";
     } catch (it) {
-      W === E && !x && (M.value = Yt(it, "Couldn’t open this item."));
+      W === E && !S && (M.value = Yt(it, "Couldn’t open this item."));
     } finally {
       W === E && (et.value = !1);
     }
   }
-  function Ve(w, x = !1) {
-    O.value = x && h.value ? [...O.value, h.value] : [], ue(), h.value = w, G.value = null, Wt(w);
+  function Ve(w, S = !1) {
+    O.value = S && h.value ? [...O.value, h.value] : [], ue(), h.value = w, G.value = null, Wt(w);
   }
   function We() {
     const w = O.value[O.value.length - 1];
@@ -3475,28 +3479,28 @@ function $a(t) {
     E++, O.value = [], h.value = null, G.value = null, M.value = "", et.value = !1;
   }
   async function He() {
-    const w = z.value.trim(), x = ++J;
+    const w = z.value.trim(), S = ++J;
     if (!w) {
-      U.value = [], y.value = !1, _.value = "";
+      U.value = [], k.value = !1, _.value = "";
       return;
     }
-    y.value = !0;
+    k.value = !0;
     try {
       const W = await e.value.recall(w);
-      if (x !== J) return;
+      if (S !== J) return;
       U.value = W.filter(le), _.value = "";
     } catch (W) {
-      x === J && (U.value = [], _.value = Yt(W, "Search failed."));
+      S === J && (U.value = [], _.value = Yt(W, "Search failed."));
     } finally {
-      x === J && (y.value = !1);
+      S === J && (k.value = !1);
     }
   }
   return Ht(z, () => {
     J++, clearTimeout(ut), ut = setTimeout(He, 300);
   }), Ht(t, () => {
-    p.value = !1, C.value = !1, n.value = [], a.value = [], c.value = Jt, u.value = [], s.value = [], U.value = [], Q = [], J++, z.value = "", _.value = "", y.value = !1, ce(), bt();
+    p.value = !1, C.value = !1, n.value = [], a.value = [], c.value = Jt, u.value = [], s.value = [], U.value = [], Q = [], J++, z.value = "", _.value = "", k.value = !1, ce(), bt();
   }), Ae(() => {
-    Ht(t, (w, x, W) => {
+    Ht(t, (w, S, W) => {
       w && W(rn(`kickside.thread.${w}.projection.chestor.journal:state`, () => {
         V();
       }));
@@ -3529,7 +3533,7 @@ function $a(t) {
     query: z,
     matchedTasks: Bt,
     matchedFacts: U,
-    searching: y,
+    searching: k,
     searchError: _,
     selected: h,
     trail: O,
@@ -3543,16 +3547,16 @@ function $a(t) {
     close: ce
   };
 }
-const xa = {
+const $a = {
   key: 0,
   class: "kx-loading kx-loading-centered"
-}, Sa = { class: "kx-loading-inner" }, Ca = {
+}, Sa = { class: "kx-loading-inner" }, xa = {
   key: 2,
   class: "kx-shell jr-shell"
-}, ja = { class: "jr-rail-search" }, Ta = { class: "kx-main" }, _a = { class: "kx-main-scroll" }, Aa = { class: "jr-reader" }, Pa = 760, Ia = /* @__PURE__ */ K({
+}, Ca = { class: "jr-rail-search" }, ja = { class: "kx-main" }, Ta = { class: "kx-main-scroll" }, _a = { class: "jr-reader" }, Aa = 760, Pa = /* @__PURE__ */ K({
   __name: "JournalApp",
   setup(t) {
-    const e = Ge(), n = S(() => e.value?.entryId || ""), o = A(null), a = A(Number.POSITIVE_INFINITY), r = S(() => (e.value?.mode || "preview") === "preview" || a.value < Pa), c = $a(n), {
+    const e = Ge(), n = x(() => e.value?.entryId || ""), o = A(null), a = A(Number.POSITIVE_INFINITY), r = x(() => (e.value?.mode || "preview") === "preview" || a.value < Aa), c = wa(n), {
       loading: s,
       loaded: u,
       error: d,
@@ -3564,7 +3568,7 @@ const xa = {
       needs: P,
       working: z,
       days: U,
-      fresh: y,
+      fresh: k,
       agents: _,
       agentTasks: h,
       quiet: O,
@@ -3586,27 +3590,27 @@ const xa = {
       close: at
     } = c;
     Je(Ot);
-    const st = A(null), Vt = S(() => g.value.status === "degraded"), ot = A(!1);
+    const st = A(null), Vt = x(() => g.value.status === "degraded"), ot = A(!1);
     function Bt() {
       ot.value = E.value ? !0 : !ot.value, at();
     }
-    function vt(V) {
+    function ht(V) {
       const B = V.composedPath()[0];
       B && ["INPUT", "TEXTAREA"].includes(B.tagName) || (V.key === "/" ? st.value ? (V.preventDefault(), st.value.focus()) : r.value && (E.value || ot.value) && (V.preventDefault(), at(), ot.value = !1, on(() => st.value?.focus())) : V.key === "Escape" && E.value && at());
     }
     let bt;
     return Ae(() => {
-      window.addEventListener("keydown", vt), !(typeof ResizeObserver > "u" || !o.value) && (bt = new ResizeObserver((V) => {
+      window.addEventListener("keydown", ht), !(typeof ResizeObserver > "u" || !o.value) && (bt = new ResizeObserver((V) => {
         a.value = V[0]?.contentRect.width || a.value;
       }), bt.observe(o.value));
     }), Pe(() => {
-      window.removeEventListener("keydown", vt), bt?.disconnect();
+      window.removeEventListener("keydown", ht), bt?.disconnect();
     }), (V, B) => (i(), b("div", {
       ref_key: "root",
       ref: o,
       class: H(["jr", { compact: r.value }])
     }, [
-      !l(u) && l(s) ? (i(), b("div", xa, [
+      !l(u) && l(s) ? (i(), b("div", $a, [
         f("div", Sa, [
           I(l(F), {
             icon: "tabler:loader-2",
@@ -3615,13 +3619,13 @@ const xa = {
           }),
           B[4] || (B[4] = D("Opening the journal…", -1))
         ])
-      ])) : l(u) ? (i(), b("div", Ca, [
-        r.value ? v("", !0) : (i(), k(lo, {
+      ])) : l(u) ? (i(), b("div", xa, [
+        r.value ? v("", !0) : (i(), m(lo, {
           key: 0,
           title: "Journal"
         }, {
           toolbar: X(() => [
-            f("div", ja, [
+            f("div", Ca, [
               I(we, {
                 ref_key: "searchBox",
                 ref: st,
@@ -3631,7 +3635,7 @@ const xa = {
             ])
           ]),
           default: X(() => [
-            I(xe, {
+            I(Se, {
               needs: l(P),
               working: l(z),
               query: l(M),
@@ -3652,40 +3656,40 @@ const xa = {
           ]),
           _: 1
         })),
-        f("main", Ta, [
-          f("div", _a, [
-            f("div", Aa, [
-              l(d) ? (i(), k(l(qt), {
+        f("main", ja, [
+          f("div", Ta, [
+            f("div", _a, [
+              l(d) ? (i(), m(l(qt), {
                 key: 0,
                 severity: "error",
                 closable: !1
               }, {
                 default: X(() => [
-                  D(m(l(d)), 1)
+                  D(y(l(d)), 1)
                 ]),
                 _: 1
               })) : v("", !0),
-              Vt.value ? (i(), k(l(qt), {
+              Vt.value ? (i(), m(l(qt), {
                 key: 1,
                 severity: "warn",
                 closable: !1
               }, {
                 default: X(() => [
-                  D(" This journal is behind on processing new facts" + m(l(g).reasons?.length ? `: ${l(g).reasons.join(", ")}` : "") + ". What you see may be out of date. ", 1)
+                  D(" This journal is behind on processing new facts" + y(l(g).reasons?.length ? `: ${l(g).reasons.join(", ")}` : "") + ". What you see may be out of date. ", 1)
                 ]),
                 _: 1
               })) : v("", !0),
-              l(R) ? (i(), k(l(qt), {
+              l(R) ? (i(), m(l(qt), {
                 key: 2,
                 severity: "secondary",
                 closable: !1
               }, {
                 default: X(() => [
-                  D(" This journal holds more tasks than the page reads at once; search and counts cover the first " + m(l(G).size.toLocaleString()) + ". ", 1)
+                  D(" This journal holds more tasks than the page reads at once; search and counts cover the first " + y(l(G).size.toLocaleString()) + ". ", 1)
                 ]),
                 _: 1
               })) : v("", !0),
-              l(E) ? (i(), k(wr, {
+              l(E) ? (i(), m(kr, {
                 key: 3,
                 detail: l(Pt),
                 loading: l(It),
@@ -3697,7 +3701,7 @@ const xa = {
                 onOpen: B[1] || (B[1] = (Q) => l(rt)(Q, !0)),
                 onBack: l(Ut),
                 onClose: l(at)
-              }, null, 8, ["detail", "loading", "error", "can-back", "compact", "task-title", "now", "onBack", "onClose"])) : ot.value ? (i(), k(Pr, {
+              }, null, 8, ["detail", "loading", "error", "can-back", "compact", "task-title", "now", "onBack", "onClose"])) : ot.value ? (i(), m(Ar, {
                 key: 4,
                 quiet: l(O),
                 now: l(p),
@@ -3711,7 +3715,7 @@ const xa = {
                     modelValue: l(M),
                     "onUpdate:modelValue": B[3] || (B[3] = (Q) => be(M) ? M.value = Q : null)
                   }, null, 8, ["modelValue"]),
-                  I(xe, {
+                  I(Se, {
                     needs: l(P),
                     working: l(z),
                     query: l(M),
@@ -3730,10 +3734,10 @@ const xa = {
                     onQuiet: Bt
                   }, null, 8, ["needs", "working", "query", "matched-tasks", "matched-facts", "searching", "search-error", "agents", "agent-tasks", "quiet-count", "selected", "task-title", "now", "onOpen"])
                 ], 64)) : v("", !0),
-                !r.value || !l(M).trim() ? (i(), k(tr, {
+                !r.value || !l(M).trim() ? (i(), m(tr, {
                   key: 1,
                   days: l(U),
-                  fresh: l(y),
+                  fresh: l(k),
                   visited: l($) !== null,
                   "more-history": l(C),
                   "task-title": l(et),
@@ -3744,7 +3748,7 @@ const xa = {
             ])
           ])
         ])
-      ])) : (i(), k(St, {
+      ])) : (i(), m(ft, {
         key: 1,
         icon: "tabler:alert-triangle",
         title: "Journal is unavailable",
@@ -3755,11 +3759,11 @@ const xa = {
       }, null, 8, ["hint", "onCta"]))
     ], 2));
   }
-}), Ma = {
-  rootComponent: Ia,
+}), qa = {
+  rootComponent: Pa,
   plugins: [Ye]
 };
 export {
-  Ma as mountConfig
+  qa as mountConfig
 };
-//# sourceMappingURL=lazy-mount-DSCXeyTB.js.map
+//# sourceMappingURL=lazy-mount-CCtqI7I-.js.map

@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { ref } from 'vue'
-import stylesCss from '../styles.css?raw'
+import { PrimeVuePlugin } from '@wippy-fe/theme/primevue-plugin'
 import EdgePanel from './EdgePanel.vue'
+
+const stylesCss = readFileSync(resolve(__dirname, '../styles.css'), 'utf8')
 import GraphApp from './GraphApp.vue'
 import GraphNode from './GraphNode.vue'
 import GraphSearch from './GraphSearch.vue'
@@ -49,7 +53,6 @@ vi.mock('@vue-flow/minimap', () => ({ MiniMap: { template: '<div />' } }))
 
 function graphState(nodes: StateNode[]): GraphState {
   return {
-    graph_id: 'g1',
     thread_id: 't1',
     nodes,
     edges: [],
@@ -85,7 +88,7 @@ it('gives every structure tree name and drilled breadcrumb its full text as a ti
   const carrier: StateNode = { id: 'car-1', type: 'carrier', name: 'Nordic freight f10d01c3', sort_order: 3 }
   get.mockResolvedValue({ data: { success: true, graph: graphState([parent, child, carrier]) } })
 
-  const wrapper = mount(GraphApp)
+  const wrapper = mount(GraphApp, { global: { plugins: [PrimeVuePlugin] } })
   await flushPromises()
 
   const names = wrapper.findAll('.kg-tree-name')
@@ -107,7 +110,7 @@ it('uses the shared EmptyState for an empty graph and adds a node from its CTA',
   get.mockResolvedValue({ data: { success: true, graph: empty } })
   post.mockResolvedValue({ data: { success: true, graph: withNode } })
 
-  const wrapper = mount(GraphApp)
+  const wrapper = mount(GraphApp, { global: { plugins: [PrimeVuePlugin] } })
   await flushPromises()
 
   const emptyState = wrapper.get('.kg-empty .kx-empty')
@@ -124,6 +127,7 @@ it('uses the shared EmptyState for an empty graph and adds a node from its CTA',
 it('uses the shared EmptyState when a node has no materials', () => {
   const node: StateNode = { id: 'svc-1', type: 'service', name: 'Dispatch routing f10d01c3' }
   const wrapper = mount(NodePanel, {
+    global: { plugins: [PrimeVuePlugin] },
     props: {
       node,
       nodeTypes: [{ id: 'service', title: 'Service' }],
@@ -156,7 +160,7 @@ it('gives every ellipsized and clamped graph text element its full text as a tit
         hasChildren: false,
         childCount: 0,
         materialCount: 0,
-        badges: [{ text: 'Regional SLA commitment', color: 'var(--p-primary-color)' }],
+        badges: [{ kind: 'reference', text: 'Regional SLA commitment', color: 'var(--p-primary-color)' }],
         width: 210,
         radius: 6,
         borderStyle: 'solid',
@@ -204,7 +208,7 @@ it('gives every ellipsized and clamped graph text element its full text as a tit
 
   const matWrapper = mount(MaterialCard, {
     props: {
-      material: { id: 'm1', kind: 'note', title: 'Carrier handover checklist' },
+      material: { id: 'm1', target_type: 'node', kind: 'note', title: 'Carrier handover checklist' },
       materialTypes: [{ id: 'note', title: 'Note' }],
       expanded: false,
     },
