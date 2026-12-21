@@ -70,10 +70,10 @@ jobs:
         base: ${{ github.event.pull_request.base.sha }}
   modules:
     name: ${{ matrix.module }} / ${{ matrix.engine }}
-    # The autocode rows run real containers, which the user-namespaced runners do without a Docker daemon.
-    runs-on: ${{ matrix.module == 'autocode' && 'kickside-k3s-userns' || startsWith(github.ref_name, 'release-please--') && 'kickside-k3s-release' || 'kickside-k3s' }}
+    # The autocode rows test the Docker CLI against a real Docker daemon, which GitHub's own runners have; they run there without a container.
+    runs-on: ${{ matrix.module == 'autocode' && 'ubuntu-24.04' || startsWith(github.ref_name, 'release-please--') && 'kickside-k3s-release' || 'kickside-k3s' }}
     container:
-      image: ${{ matrix.module == 'autocode' && vars.RUNNER_USERNS_IMAGE || vars.RUNNER_TOOLS_IMAGE }}
+      image: ${{ matrix.module != 'autocode' && vars.RUNNER_TOOLS_IMAGE || '' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -451,6 +451,7 @@ jobs:
           POSTGRES_PASSWORD: kickside
           PGPORT: '5433'
           POSTGRES_DB: postgres
+        ports: ${{ fromJSON(matrix.module == 'autocode' && '["5433:5433"]' || '[]') }}
         options: --health-cmd "pg_isready -U kickside -d postgres" --health-interval
           5s --health-timeout 5s --health-retries 10
     steps:
