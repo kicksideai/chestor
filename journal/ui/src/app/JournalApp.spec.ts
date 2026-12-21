@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { onMounted, ref } from 'vue'
 import { PrimeVuePlugin } from '@wippy-fe/theme/primevue-plugin'
+import stylesCss from '../styles.css?raw'
 import JournalApp from './JournalApp.vue'
 
 const props = ref<{ entryId: string; mode: string }>({ entryId: 'j1', mode: 'full' })
@@ -26,7 +27,7 @@ const events = [
   { id: 'e1', seq: 10, event_type: 'decision', title: 'Ship in two waves', ts: now - 3600, actor_id: 'planner', task_id: 'root' },
 ]
 
-interface Extra { spans?: unknown[]; tasks?: typeof tasks }
+interface Extra { spans?: unknown[]; tasks?: typeof tasks; leases?: unknown[]; branchFacts?: unknown[] }
 
 function respond(lastSeq: number, recentEvents: unknown[] = events, extra: Extra = {}) {
   const tree = extra.tasks || tasks
@@ -36,14 +37,14 @@ function respond(lastSeq: number, recentEvents: unknown[] = events, extra: Extra
     if (url.includes('/branch')) {
       return { data: { success: true, branch: {
         task: tasks[1], ancestors: [tasks[0]], children: [],
-        facts: [{ id: 'e3', seq: 9, event_type: 'blocker', title: 'Waiting on counsel', ts: now - 900, actor_id: 'reviewer' }],
+        facts: extra.branchFacts ?? [{ id: 'e3', seq: 9, event_type: 'blocker', title: 'Waiting on counsel', ts: now - 900, actor_id: 'reviewer' }],
         deps: { incoming: [{ from_task_id: 'root', to_task_id: 'gate', kind: 'blocks' }], outgoing: [] },
       } } }
     }
     return { data: { success: true, journal: {
       journal_id: 'j1', stats: { last_seq: lastSeq }, events: recentEvents, event_page: { has_more: false },
       cursors: { items: [] }, spans: { items: extra.spans || [] },
-      work_control: { now, leases: [], resumable: [], counts: { active: 0, write: 0, planning: 0, resumable: 0 }, limit: 100, has_more: false },
+      work_control: { now, leases: extra.leases || [], resumable: [], counts: { active: 0, write: 0, planning: 0, resumable: 0 }, limit: 100, has_more: false },
     } } }
   })
 }
@@ -270,4 +271,41 @@ it('a journal that is deleted while open is reported once and no longer requeste
   await vi.advanceTimersByTimeAsync(60000)
   await flushPromises()
   expect(get.mock.calls.length).toBe(requests)
+  wrapper.unmount()
+})
+
+it('rail group counts use the muted count class instead of the primary-washed badge', async () => {
+  respond(12, events, {
+    leases: [{ task_id: 'root', task_title: 'Launch', agent_id: 'builder', capability: 'WRITE', issued_at: now - 30 }],
+    spans: [{ span_id: 's1', agent_id: 'release-writer', state: 'open', started_at: now - 300, last_activity_at: now - 30, task_id: 'gate' }],
+  })
+  const wrapper = await open()
+  const rail = wrapper.get('.kx-rail')
+  expect(rail.findAll('.kx-count')).toHaveLength(0)
+  expect(rail.findAll('.kx-settings-rail-group .jr-count').map(node => node.text())).toEqual(['2', '1', '1'])
+  wrapper.unmount()
+})
+
+it('uses the shared EmptyState for an empty task history and tooltips cut quiet-row titles', async () => {
+  const old = now - 5 * 86400
+  respond(12, events, {
+    tasks: [...tasks, { id: 'idle', title: 'Archive old builds', status: 'open', parent_task_id: 'root', revision: 1, created_at: old, updated_at: old }],
+    branchFacts: [],
+  })
+  const wrapper = await open()
+  const quietTitle = wrapper.get('.kx-rail .jr-quiet .jr-row-title')
+  expect(quietTitle.attributes('title')).toBe('1 gone quiet')
+
+  await wrapper.get('.kx-rail .jr-row').trigger('click')
+  await flushPromises()
+  const historyEmpty = wrapper.get('.jr-detail .kx-empty')
+  expect(historyEmpty.find('.kx-empty-ico').exists()).toBe(true)
+  expect(historyEmpty.get('.kx-empty-title').text()).toBe('Nothing recorded on this task yet')
+  wrapper.unmount()
+})
+
+it('uses the muted text token rather than faint marks in journal styles', () => {
+  expect(stylesCss).not.toMatch(/--kx-text-faint/)
+  expect(stylesCss).not.toMatch(/--kx-text-fainter/)
+  expect(stylesCss).toMatch(/\.jr-fold-list\s+small\s*\{[^}]*color:\s*var\(--p-text-muted-color\)/)
 })

@@ -159,7 +159,7 @@ jobs:
           engine: sqlite
           commands: "set -euo pipefail\nsource_root=\"$PWD\"\nexport TMPDIR=\"$source_root/.scratch\"\
             \nmkdir -p \"$TMPDIR\"\nnpm --prefix graph/ui ci\nnpm --prefix graph/ui\
-            \ run typecheck\nnpm --prefix graph/ui run build\ncd graph/test\nwippy\
+            \ test\nnpm --prefix graph/ui run typecheck\nnpm --prefix graph/ui run build\ncd graph/test\nwippy\
             \ update\nwippy lint --ns chestor.graph --ns 'chestor.graph.*' --ns chestor.test_support\
             \ \nwippy test  2>&1 | tee .wippy-test.log\nsed -E 's/\\x1B\\[[0-?]*[\
             \ -/]*[@-~]//g' .wippy-test.log > .wippy-test.clean.log\nawk '/No tests\
@@ -180,6 +180,8 @@ jobs:
             mkdir -p "$TMPDIR"
 
             npm --prefix graph/ui ci
+
+            npm --prefix graph/ui test
 
             npm --prefix graph/ui run typecheck
 

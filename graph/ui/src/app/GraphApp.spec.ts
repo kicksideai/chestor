@@ -1,0 +1,248 @@
+// SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { ref } from 'vue'
+import stylesCss from '../styles.css?raw'
+import EdgePanel from './EdgePanel.vue'
+import GraphApp from './GraphApp.vue'
+import GraphNode from './GraphNode.vue'
+import GraphSearch from './GraphSearch.vue'
+import MaterialCard from './MaterialCard.vue'
+import NodePanel from './NodePanel.vue'
+import PortalNode from './PortalNode.vue'
+import type { GraphNode as StateNode, GraphState, GraphTypeDef } from './types'
+
+const props = ref<{ entryId: string; mode: string; readOnly?: boolean }>({ entryId: 'g1', mode: 'full', readOnly: false })
+const get = vi.fn()
+const post = vi.fn()
+
+vi.mock('@iconify/vue', () => ({ Icon: { template: '<span aria-hidden="true" />' } }))
+vi.mock('@wippy-fe/proxy', () => ({
+  api: { get: (url: string) => get(url), post: (url: string, body: unknown) => post(url, body) },
+  on: () => () => {},
+}))
+vi.mock('@wippy-fe/webcomponent-vue', () => ({
+  useProps: () => props,
+}))
+vi.mock('@vue-flow/core', () => ({
+  VueFlow: {
+    name: 'VueFlow',
+    props: ['nodes', 'edges'],
+    template: '<div class="vue-flow"><slot /></div>',
+  },
+  Handle: { template: '<div class="g-port" />' },
+  Position: { Top: 'top', Bottom: 'bottom', Left: 'left', Right: 'right' },
+  MarkerType: { ArrowClosed: 'arrowclosed' },
+  useVueFlow: () => ({
+    fitView: vi.fn().mockResolvedValue(true),
+    getSelectedNodes: ref([]),
+    setCenter: vi.fn().mockResolvedValue(true),
+    viewport: ref({ x: 0, y: 0, zoom: 1 }),
+    screenToFlowCoordinate: (pt: { x: number; y: number }) => pt,
+    getNodes: ref([]),
+    onNodesInitialized: vi.fn(),
+  }),
+}))
+vi.mock('@vue-flow/background', () => ({ Background: { template: '<div />' } }))
+vi.mock('@vue-flow/controls', () => ({ Controls: { template: '<div />' } }))
+vi.mock('@vue-flow/minimap', () => ({ MiniMap: { template: '<div />' } }))
+
+function graphState(nodes: StateNode[]): GraphState {
+  return {
+    graph_id: 'g1',
+    thread_id: 't1',
+    nodes,
+    edges: [],
+    materials: [],
+    schema: {
+      node_types: [
+        { id: 'service', title: 'Service' },
+        { id: 'carrier', title: 'Carrier' },
+      ],
+      edge_types: [{ id: 'relates-to', title: 'Relates To' }],
+      material_types: [{ id: 'note', title: 'Note', display: 'panel', targets: ['graph', 'node', 'edge'] }],
+    },
+    layout: { positions: {} },
+    settings: {},
+    can_undo: false,
+    can_redo: false,
+  }
+}
+
+beforeEach(() => {
+  get.mockReset()
+  post.mockReset()
+  props.value = { entryId: 'g1', mode: 'full', readOnly: false }
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+it('gives every structure tree name and drilled breadcrumb its full text as a title', async () => {
+  const parent: StateNode = { id: 'svc-1', type: 'service', name: 'Dispatch routing f10d01c3', sort_order: 1 }
+  const child: StateNode = { id: 'svc-2', type: 'service', name: 'Substep verification f10d01c3', parent_id: 'svc-1', sort_order: 2 }
+  const carrier: StateNode = { id: 'car-1', type: 'carrier', name: 'Nordic freight f10d01c3', sort_order: 3 }
+  get.mockResolvedValue({ data: { success: true, graph: graphState([parent, child, carrier]) } })
+
+  const wrapper = mount(GraphApp)
+  await flushPromises()
+
+  const names = wrapper.findAll('.kg-tree-name')
+  expect(names.map(node => [node.text(), node.attributes('title')])).toEqual([
+    ['Dispatch routing f10d01c3', 'Dispatch routing f10d01c3'],
+    ['Nordic freight f10d01c3', 'Nordic freight f10d01c3'],
+  ])
+
+  await wrapper.findAll('.kg-tree-row')[0].trigger('dblclick')
+  await flushPromises()
+  const crumbs = wrapper.findAll('.kg-crumb')
+  expect(crumbs[1].attributes('title')).toBe('Dispatch routing f10d01c3')
+  wrapper.unmount()
+})
+
+it('uses the shared EmptyState for an empty graph and adds a node from its CTA', async () => {
+  const empty = graphState([])
+  const withNode = graphState([{ id: 'n1', type: 'service', name: 'New node', sort_order: 1 }])
+  get.mockResolvedValue({ data: { success: true, graph: empty } })
+  post.mockResolvedValue({ data: { success: true, graph: withNode } })
+
+  const wrapper = mount(GraphApp)
+  await flushPromises()
+
+  const emptyState = wrapper.get('.kg-empty .kx-empty')
+  expect(emptyState.find('.kx-empty-ico').exists()).toBe(true)
+  expect(emptyState.get('.kx-empty-title').text()).toBe('Empty graph')
+  const cta = emptyState.get('button')
+  expect(cta.text()).toContain('Add a node')
+  await cta.trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenCalledWith('/api/v1/workspace/graphs/g1/apply', expect.objectContaining({ commands: expect.any(Array) }))
+  wrapper.unmount()
+})
+
+it('uses the shared EmptyState when a node has no materials', () => {
+  const node: StateNode = { id: 'svc-1', type: 'service', name: 'Dispatch routing f10d01c3' }
+  const wrapper = mount(NodePanel, {
+    props: {
+      node,
+      nodeTypes: [{ id: 'service', title: 'Service' }],
+      materialTypes: [{ id: 'note', title: 'Note', targets: ['node'] }],
+      materials: [],
+      hasChildren: false,
+      expanded: false,
+    },
+  })
+  const emptyState = wrapper.get('.kg-materials .kx-empty')
+  expect(emptyState.find('.kx-empty-ico').exists()).toBe(true)
+  expect(emptyState.get('.kx-empty-title').text()).toBe('No materials yet')
+  wrapper.unmount()
+})
+
+it('gives every ellipsized and clamped graph text element its full text as a title', async () => {
+  const nodeWrapper = mount(GraphNode, {
+    props: {
+      id: 'svc-1',
+      data: {
+        label: 'Dispatch routing f10d01c3',
+        description: 'Handles outbound routing and carrier assignment across zones.',
+        nodeType: 'service',
+        typeLabel: 'Distribution service',
+        color: 'var(--p-primary-color)',
+        bg: '',
+        border: '',
+        tags: [],
+        status: 'active',
+        hasChildren: false,
+        childCount: 0,
+        materialCount: 0,
+        badges: [{ text: 'Regional SLA commitment', color: 'var(--p-primary-color)' }],
+        width: 210,
+        radius: 6,
+        borderStyle: 'solid',
+        animation: '',
+        handles: [],
+      },
+    },
+  })
+  expect(nodeWrapper.get('.g-type').attributes('title')).toBe('Distribution service')
+  expect(nodeWrapper.get('.g-name').attributes('title')).toBe('Dispatch routing f10d01c3')
+  expect(nodeWrapper.get('.g-desc').attributes('title')).toBe('Handles outbound routing and carrier assignment across zones.')
+  expect(nodeWrapper.get('.g-badge').attributes('title')).toBe('Regional SLA commitment')
+  nodeWrapper.unmount()
+
+  const rootNode: StateNode = { id: 'root', type: 'service', name: 'Fulfillment pipeline' }
+  const leafNode: StateNode = { id: 'leaf', type: 'service', name: 'Dispatch routing f10d01c3', parent_id: 'root' }
+  const typeDefs = new Map<string, GraphTypeDef>([['service', { id: 'service', title: 'Service' }]])
+  const searchWrapper = mount(GraphSearch, {
+    props: {
+      nodes: [rootNode, leafNode],
+      nodeById: new Map([[rootNode.id, rootNode], [leafNode.id, leafNode]]),
+      typeDefs,
+    },
+  })
+  await searchWrapper.get('.kg-search-input').trigger('focus')
+  await searchWrapper.get('.kg-search-input').setValue('Dispatch')
+  expect(searchWrapper.get('.kg-search-name').attributes('title')).toBe('Dispatch routing f10d01c3')
+  expect(searchWrapper.get('.kg-search-crumb').attributes('title')).toBe('Fulfillment pipeline')
+  searchWrapper.unmount()
+
+  const edgeWrapper = mount(EdgePanel, {
+    props: {
+      edge: { id: 'e1', type: 'relates-to', source_id: 'root', target_id: 'leaf' },
+      edgeTypes: [{ id: 'relates-to', title: 'Relates To' }],
+      materialTypes: [],
+      materials: [],
+      sourceName: 'Fulfillment pipeline',
+      targetName: 'Dispatch routing f10d01c3',
+    },
+  })
+  const endpoints = edgeWrapper.findAll('.kg-edge-node')
+  expect(endpoints[0].attributes('title')).toBe('Fulfillment pipeline')
+  expect(endpoints[1].attributes('title')).toBe('Dispatch routing f10d01c3')
+  edgeWrapper.unmount()
+
+  const matWrapper = mount(MaterialCard, {
+    props: {
+      material: { id: 'm1', kind: 'note', title: 'Carrier handover checklist' },
+      materialTypes: [{ id: 'note', title: 'Note' }],
+      expanded: false,
+    },
+  })
+  expect(matWrapper.get('.kg-mat-title').attributes('title')).toBe('Carrier handover checklist')
+  matWrapper.unmount()
+
+  const portalWrapper = mount(PortalNode, {
+    props: {
+      id: 'portal:leaf',
+      data: {
+        label: 'Dispatch routing f10d01c3',
+        color: 'var(--p-primary-color)',
+        portalTarget: 'leaf',
+        contextLabel: 'Fulfillment pipeline',
+        handles: [],
+      },
+    },
+  })
+  expect(portalWrapper.get('.g-portal-chip-name').attributes('title')).toBe('Dispatch routing f10d01c3')
+  expect(portalWrapper.get('.g-portal-chip-ctx').attributes('title')).toBe('in Fulfillment pipeline')
+  portalWrapper.unmount()
+})
+
+it('uses the inherited muted text token for canvas hints and keeps keyboard focus rings on graph nodes', () => {
+  const hintRule = /\.kg-hint\s*\{[^}]*\}/.exec(stylesCss)?.[0] || ''
+  expect(hintRule).toContain('color: var(--kg-muted)')
+  expect(hintRule).not.toMatch(/color-mix|opacity/)
+
+  const sepRule = /\.kg-sep\s*\{[^}]*\}/.exec(stylesCss)?.[0] || ''
+  expect(sepRule).toContain('color: var(--kg-muted)')
+  expect(sepRule).not.toContain('opacity')
+
+  const countRule = /\.g-count\s*\{[^}]*\}/.exec(stylesCss)?.[0] || ''
+  expect(countRule).toContain('color: var(--kg-text)')
+
+  const clipRule = /\.g-clip\s*\{[^}]*\}/.exec(stylesCss)?.[0] || ''
+  expect(clipRule).toContain('color: var(--kg-text)')
+
+  expect(stylesCss).toMatch(/\.vue-flow__node\.selectable:focus-visible[^{]*\{[^}]*outline:\s*var\(--p-focus-ring-width\)\s+var\(--p-focus-ring-style\)\s+var\(--p-focus-ring-color\)/)
+})
