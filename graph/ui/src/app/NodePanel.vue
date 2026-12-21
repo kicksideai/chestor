@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import EmptyState from '@kickside/ui-kit/EmptyState.vue'
 import { COLOR_CHOICES } from './color-choices'
 import { renderMarkdown } from './markdown'
 import { parseHandles, type HandleDef } from './graph-sync'
@@ -226,7 +227,7 @@ const SIDES: Array<{ k: HandleDef['side']; l: string }> = [
         @update="(patch) => emit('material-update', { id: mat.id, patch })"
         @remove="emit('material-remove', mat.id)"
       />
-      <div v-if="!materials.length" class="kg-empty-line">no materials yet</div>
+      <EmptyState v-if="!materials.length" icon="tabler:paperclip" title="No materials yet" />
     </div>
 
     <button class="kg-btn kg-danger kg-block" @click="emit('delete')">Delete node</button>

@@ -18,7 +18,8 @@
     "types": [
       "vite/client",
       "@wippy-fe/proxy",
-      "vitest/globals"
+      "vitest/globals",
+      "node"
     ],
     "noEmit": true,
     "forceConsistentCasingInFileNames": true,

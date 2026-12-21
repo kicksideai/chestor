@@ -131,7 +131,7 @@ const handlePos = computed(() => {
 
     <div class="g-node-top">
       <span class="g-dot"></span>
-      <span class="g-type">{{ data.typeLabel }}</span>
+      <span class="g-type" :title="data.typeLabel">{{ data.typeLabel }}</span>
       <span v-if="data.status && data.status !== 'active'" class="g-status" :title="'status: ' + data.status">{{ data.status }}</span>
       <span v-if="data.materialCount" class="g-clip" :title="data.materialCount + ' material(s) — open panel'">
         <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
@@ -152,11 +152,11 @@ const handlePos = computed(() => {
       @click.stop
       @dblclick.stop
     />
-    <div v-else class="g-name">{{ data.label }}</div>
-    <div v-if="descHtml" class="g-desc" v-html="descHtml"></div>
+    <div v-else class="g-name" :title="data.label">{{ data.label }}</div>
+    <div v-if="descHtml" class="g-desc" :title="data.description" v-html="descHtml"></div>
 
     <div v-if="data.badges.length" class="g-badges">
-      <span v-for="(b, i) in data.badges" :key="i" class="g-badge" :style="{ '--badge-color': b.color }">{{ b.text }}</span>
+      <span v-for="(b, i) in data.badges" :key="i" class="g-badge" :style="{ '--badge-color': b.color }" :title="b.text">{{ b.text }}</span>
     </div>
     <div v-if="data.tags.length" class="g-tags">
       <span v-for="tag in data.tags" :key="tag" class="g-tag">{{ tag }}</span>
