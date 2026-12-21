@@ -79,7 +79,7 @@ function active(target: ItemRef): boolean {
     </template>
 
     <template v-else>
-      <div class="kx-settings-rail-group">Needs you <span v-if="needs.length" class="kx-count">{{ needs.length }}</span></div>
+      <div class="kx-settings-rail-group">Needs you <span v-if="needs.length" class="jr-count">{{ needs.length }}</span></div>
       <EmptyState v-if="!needs.length" icon="tabler:circle-check" title="Nothing needs you right now" />
       <ItemRow
         v-for="item in needs" :key="`${item.ref.kind}:${item.ref.id}`"
@@ -89,7 +89,7 @@ function active(target: ItemRef): boolean {
         @open="$emit('open', item.ref)"
       />
       <template v-if="working.length">
-        <div class="kx-settings-rail-group">In progress <span class="kx-count">{{ working.length }}</span></div>
+        <div class="kx-settings-rail-group">In progress <span class="jr-count">{{ working.length }}</span></div>
         <ItemRow
           v-for="item in working" :key="`${item.ref.kind}:${item.ref.id}`"
           :title="item.title" :detail="item.detail" :at="item.at" :now="now"
@@ -98,7 +98,7 @@ function active(target: ItemRef): boolean {
         />
       </template>
       <template v-if="agents.length">
-        <div class="kx-settings-rail-group">Agents now <span class="kx-count">{{ agents.length }}</span></div>
+        <div class="kx-settings-rail-group">Agents now <span class="jr-count">{{ agents.length }}</span></div>
         <component
           :is="agentTask(row) ? 'button' : 'div'" v-for="row in agents" :key="row.id"
           :type="agentTask(row) ? 'button' : undefined" class="jr-row jr-agent"
@@ -116,7 +116,7 @@ function active(target: ItemRef): boolean {
       </template>
       <button v-if="quietCount" type="button" class="jr-row jr-quiet" :aria-current="quietOpen ? 'true' : undefined" @click="$emit('quiet')">
         <Icon icon="tabler:moon" aria-hidden="true" />
-        <span class="jr-row-title">{{ quietCount }} gone quiet</span>
+        <span class="jr-row-title" :title="`${quietCount} gone quiet`">{{ quietCount }} gone quiet</span>
         <Icon icon="tabler:chevron-right" aria-hidden="true" />
       </button>
     </template>

@@ -64,6 +64,7 @@ jobs:
         set -euo pipefail
         make -C workspace ui-kit
         make -C journal ui-kit
+        make -C graph ui-kit
     - uses: kicksideai/.github/actions/legal-check@e1186b6a3f9aac84125b7d5300077b7b23a70804
       with:
         base: ${{ github.event.pull_request.base.sha }}
@@ -167,8 +168,8 @@ jobs:
         - module: graph
           engine: sqlite
           commands: "set -euo pipefail\nsource_root=\"$PWD\"\nexport TMPDIR=\"$source_root/.scratch\"\
-            \nmkdir -p \"$TMPDIR\"\nnpm --prefix graph/ui ci\nnpm --prefix graph/ui\
-            \ run typecheck\nnpm --prefix graph/ui run build\ncd graph/test\nwippy\
+            \nmkdir -p \"$TMPDIR\"\nmake -C graph ui-kit\nnpm --prefix graph/ui\
+            \ test\nnpm --prefix graph/ui run typecheck\nnpm --prefix graph/ui run build\ncd graph/test\nwippy\
             \ update\nwippy lint --ns chestor.graph --ns 'chestor.graph.*' --ns chestor.test_support\
             \ \nwippy test  2>&1 | tee .wippy-test.log\nsed -E 's/\\x1B\\[[0-?]*[\
             \ -/]*[@-~]//g' .wippy-test.log > .wippy-test.clean.log\nawk '/No tests\
@@ -188,7 +189,9 @@ jobs:
 
             mkdir -p "$TMPDIR"
 
-            npm --prefix graph/ui ci
+            make -C graph ui-kit
+
+            npm --prefix graph/ui test
 
             npm --prefix graph/ui run typecheck
 
