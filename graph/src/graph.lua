@@ -10,6 +10,7 @@ local security = require("security")
 local time = require("time")
 local types = require("types")
 local materializer = require("materializer")
+local thread_access = require("thread_access")
 
 local M = {}
 
@@ -962,6 +963,11 @@ local function apply_history(entry_id: string, from_stack: string, to_stack: str
     if not tid then return nil, terr end
     local db, db_err = materializer.open_db()
     if not db then return nil, db_err end
+    local allowed, _, access_err, _, access_native = thread_access.gate_thread_access(db, tid, thread_access.WRITE)
+    if not allowed then
+        db:release()
+        return nil, access_native or errors.new({ kind = errors.PERMISSION_DENIED, message = tostring(access_err or "permission denied") })
+    end
     local row, perr = materializer.peek_history(db, tid, from_stack)
     db:release()
     if perr then return nil, perr end

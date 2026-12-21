@@ -1,5 +1,6 @@
 local http = require("http")
 local http_errors = require("http_errors")
+local logger = require("logger")
 
 local M = {}
 
@@ -21,8 +22,13 @@ end
 
 function M.write(res: any, key: string, value: any, err: any)
     if err then
-        res:set_status((http_errors.classify(err)))
-        res:write_json({ success = false, error = tostring(err) })
+        local status = http_errors.classify(err)
+        if status >= 500 then
+            logger:error("db-schema request failed", { status = status, error = tostring(err) })
+        end
+        local message = status == 500 and "Internal server error." or tostring(err)
+        res:set_status(status)
+        res:write_json({ success = false, error = message })
     else
         res:write_json({ success = true, [key] = value })
     end

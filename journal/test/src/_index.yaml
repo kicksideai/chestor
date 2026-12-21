@@ -146,6 +146,29 @@ entries:
     modules: [sql, time, registry]
     method: run
 
+  - name: journal_access_probe
+    kind: function.lua
+    meta:
+      comment: Test-only actor-framed access to journal write and recall calls.
+    source: file://access_probe.lua
+    method: handle
+    imports:
+      commands: chestor.journal.write:commands
+      recall: chestor.journal.read:recall
+
+  - name: journal_http_routes_access_test
+    kind: function.lua
+    meta:
+      type: test
+      suite: chestor_journal
+      group: Chestor Journal
+      comment: Journal access gate checks run before cursor, span, state, or empty-search work.
+    source: file://http_routes_access_test.lua
+    method: run
+    modules: [funcs, security, crypto, contract, sql]
+    imports:
+      test: wippy.test:test
+
   - name: journal_projection_test
     kind: function.lua
     meta:

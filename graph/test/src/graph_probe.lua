@@ -10,6 +10,7 @@ local function pack(key: string, value: any, err: any, token: string?): any
     local out: any = {
         ok = err == nil and value ~= nil,
         err = err and tostring(err) or nil,
+        err_kind = err and type(err) == "userdata" and err:kind() or nil,
         token = token,
     }
     out[key] = value

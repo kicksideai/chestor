@@ -119,6 +119,19 @@ entries:
     imports:
       handlers: app:failing_list_handlers
 
+  - name: workspace_breadcrumbs_error_test
+    kind: function.lua
+    meta:
+      type: test
+      suite: workspace_breadcrumbs_error
+      comment: Workspace breadcrumbs propagates component read failures instead of returning an empty trail.
+    source: file://breadcrumbs_error_test.lua
+    method: run
+    imports:
+      test: wippy.test:test
+      component: kickside.component:component
+      handlers: chestor.workspace.binding:handlers
+
   - name: workspace_trait_bounds_test
     kind: function.lua
     meta:

@@ -175,10 +175,10 @@ function M.search_vector(journal_id: string, query_text: string, opts: any): (an
 end
 
 function M.search(journal_id: string, query_text: string, opts: any): (any?, any?)
-    local query = trim(query_text)
-    if query == "" then return { events = {}, semantic_available = false, offset = 0, limit = 20, has_more = false }, nil end
     local _, thread_id, resolve_err = thread_log.resolve(journal_id)
     if not thread_id then return nil, resolve_err end
+    local query = trim(query_text)
+    if query == "" then return { events = {}, semantic_available = false, offset = 0, limit = 20, has_more = false }, nil end
     local limit = bounded(opts and opts.limit, 20, 100)
     local offset = math.max(0, math.floor(tonumber(opts and opts.offset) or 0))
     local db, db_err = db_ops.open()

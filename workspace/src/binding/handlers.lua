@@ -143,13 +143,14 @@ function M.breadcrumbs(id)
     local cursor = id
     local guard = 0
     while cursor and cursor ~= "" and guard < 64 do
-        local entry = M.get(cursor)
+        local entry, err = M.get(cursor)
+        if err then return nil, err end
         if not entry then break end
         table.insert(trail, 1, { id = entry.id, name = entry.name, type = entry.type })
         cursor = entry.parent_id
         guard = guard + 1
     end
-    return trail
+    return trail, nil
 end
 
 local function register_entry(input, opts)

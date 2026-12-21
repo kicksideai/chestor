@@ -14,6 +14,8 @@ local function cases()
                     details = {code = "autocode.test_failure"}}))
                 test.eq(seen.status, pair[2], pair[1])
                 test.eq(seen.body.success, false)
+                local expected_error = pair[2] == 500 and "Internal server error." or "dependency failed"
+                test.eq(seen.body.error, expected_error, pair[1])
                 test.eq(seen.body.kind, pair[1])
                 test.eq(seen.body.retryable, true)
                 test.eq(seen.body.details.code, "autocode.test_failure")
