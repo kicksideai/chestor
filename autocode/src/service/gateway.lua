@@ -11,6 +11,7 @@ local funcs = require("funcs")
 local repo = require("repo")
 local event_log = require("event_log")
 local gateway_surface = require("gateway_surface")
+local approval_guard = require("approval_guard")
 local execution_identity = require("execution_identity")
 local redact = require("redact")
 local values = require("values")
@@ -40,7 +41,7 @@ function M.issue(run_id: string, surface: Surface, timeout_ms: integer): (Issued
     local digest, hash_err = hash.sha256(token)
     if not digest then return nil, hash_err end
     local expiry = time.now():add(timeout_ms * 1000000):utc():format_rfc3339()
-    local binding = {token_hash = digest, expires_at = expiry, tools = surface.tools}
+    local binding = {token_hash = digest, expires_at = expiry, tools = surface.tools, approval_guard = surface.approval_guard}
     local store_err = repo.bind_gateway(run_id, binding)
     if store_err then return nil, store_err end
     local names = {}
@@ -135,6 +136,11 @@ function M.handle(action_id: string, token: string, raw: unknown, hook: boolean?
         local frame, bind_err = execution_identity.resolve(identity, {deferred_owner = "chestor.autocode:runs"})
         local value: unknown = nil
         local call_err: error? = nil
+        local context = selected.context
+        if run.gateway.approval_guard then
+            context = {[approval_guard.CONTEXT_KEY] = {set_by = "chestor.autocode"}}
+            for key, item in pairs(selected.context) do if key ~= approval_guard.CONTEXT_KEY then context[key] = item end end
+        end
         if not frame then
             call_err = job_outcome.native(bind_err)
             if not errors.is(call_err, errors.PERMISSION_DENIED) then return nil, call_err, selected.id end
@@ -142,13 +148,16 @@ function M.handle(action_id: string, token: string, raw: unknown, hook: boolean?
             call_err = errors.new({kind = errors.PERMISSION_DENIED, message = "function access denied: " .. selected.id,
                 details = {code = "autocode.tool_access_denied"}})
         else
+            call_err = approval_guard.ask(context, selected.id, args)
+        end
+        if not call_err then
             local owner, builder_err = funcs.new()
             if not owner then return nil, builder_err, selected.id end
             local actor_bound, actor_err = owner:with_actor(frame.actor)
             if not actor_bound then return nil, actor_err, selected.id end
             local scoped, scope_err = actor_bound:with_scope(frame.scope)
             if not scoped then return nil, scope_err, selected.id end
-            local caller, context_err = scoped:with_context(selected.context)
+            local caller, context_err = scoped:with_context(context)
             if not caller then return nil, context_err, selected.id end
             value, call_err = caller:call(selected.id, args)
         end

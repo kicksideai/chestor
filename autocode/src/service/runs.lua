@@ -9,6 +9,7 @@ local error_envelope = require("error_envelope")
 local live = require("live")
 local ctx = require("ctx")
 local trace = require("trace")
+local approval_guard = require("approval_guard")
 type Request = admission.Request
 local M = {admit = admission.admit, request = admission.request, usable = admission.usable, valid_endpoint = admission.valid_endpoint}
 local function refuse(message: string): error
@@ -44,6 +45,15 @@ function M.submit(request: Request, flow: repo.FlowSignal?, idempotency_key: str
     local trace_context, trace_err = trace.normalize(ctx.get("trace_context"))
     if trace_err then return nil, trace_err end
     admitted.spec.trace_context = trace_context
+    -- Work an agent started can't ask a person. The run keeps that with its tools; it is
+    -- not part of the task, so a repeated submission finds the same run.
+    if admitted.spec.tools and ctx.get(approval_guard.CONTEXT_KEY) ~= nil then
+        local tools = {approval_guard = true}
+        for name, value in pairs(admitted.spec.tools) do
+            if name ~= "approval_guard" then tools[name] = value end
+        end
+        admitted.spec.tools = tools
+    end
     admitted.spec.flow = flow
     local id, create_err = repo.create_run(owner_user_id, row, admitted.spec, submission, admitted.candidates)
     if not id then return nil, create_err end

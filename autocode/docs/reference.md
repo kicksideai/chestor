@@ -372,6 +372,12 @@ Static tools and build contributions count together; no members are truncated.
 The administration and task traits share discovery tools: their deduplicated union
 is 24 tools, subject to the same driver bound when combined with other traits.
 
+A run that an agent started from a chat with approvals can't ask a person. Submission
+stores that with the run's tools, from the context key `tool_approval_guard`
+(`wippy.agent:approval_guard`), and the gateway then refuses a tool that asks for approval
+(`meta.approval`) with `tool_approval_required`. Every other tool runs. The key is not part
+of the task, so a caller cannot declare it and a repeated submission finds the same run.
+
 Autocode owns `/autocode-gateway/mcp/{action_id}` and
 `/autocode-gateway/hook/{action_id}` on its dedicated router, attached to the
 host's `ui_server` alongside the host's root router. This is a separate
