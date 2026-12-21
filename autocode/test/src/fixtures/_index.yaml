@@ -264,6 +264,18 @@ entries:
     method: echo
     modules: [security, ctx]
 
+  - name: gateway_marked
+    kind: function.lua
+    meta:
+      type: tool
+      title: Send letter
+      llm_alias: GatewayMarked
+      approval: required
+      input_schema: {type: object, properties: {text: {type: string}}, additionalProperties: false}
+    source: file://../gateway_probe.lua
+    method: echo
+    modules: [security, ctx]
+
   - name: gateway_domain
     kind: function.lua
     meta: {type: tool, public: true, llm_alias: GatewayDomain, input_schema: {type: object, properties: {text: {type: string}}}}
