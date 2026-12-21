@@ -312,3 +312,19 @@ it('uses the muted text token rather than faint marks in journal styles', () => 
   expect(stylesCss).not.toMatch(/--kx-text-fainter/)
   expect(stylesCss).toMatch(/\.jr-fold-list\s+small\s*\{[^}]*color:\s*var\(--p-text-muted-color\)/)
 })
+
+it('aligns main-column and detail blocks with section headings while keeping row hover padding and the rail unchanged', async () => {
+  expect(stylesCss).toMatch(/\.jr-row\s*\{[^}]*padding:\s*8px\s+10px/)
+  expect(stylesCss).toMatch(/\.jr-block\s*\{[^}]*margin-inline:\s*-10px/)
+  expect(stylesCss).toMatch(/\.jr\.compact\s+\.jr-list\s*\{[^}]*margin-inline:\s*-10px/)
+  expect(stylesCss).not.toMatch(/(?:^|\n)\.jr-list\s*\{[^}]*margin-inline:\s*-10px/)
+
+  const old = now - 5 * 86400
+  respond(12, events, {
+    tasks: [...tasks, { id: 'idle', title: 'Archive old builds', status: 'open', parent_task_id: 'root', revision: 1, created_at: old, updated_at: old }],
+  })
+  const wrapper = await open()
+  await wrapper.get('.kx-rail .jr-quiet').trigger('click')
+  expect(wrapper.find('.kx-main .jr-section .jr-block .jr-row').exists()).toBe(true)
+  wrapper.unmount()
+})

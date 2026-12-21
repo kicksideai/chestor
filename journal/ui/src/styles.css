@@ -61,10 +61,10 @@ wippy-loading, wippy-error { height: 100%; }
 }
 
 .jr-list { display: flex; flex-direction: column; gap: 2px; }
-.jr-list .kx-settings-rail-group { display: flex; align-items: center; gap: 6px; margin: 12px 0 4px 10px; }
+.jr-list .kx-settings-rail-group { display: flex; align-items: center; gap: 6px; margin: 12px 10px 4px; }
 .jr-list > .kx-settings-rail-group:first-child { margin-top: 4px; }
 .jr-list-empty { margin: 4px 10px 8px; font-size: 12.5px; color: var(--p-text-muted-color); }
-.jr.compact .jr-list { margin-bottom: 8px; }
+.jr.compact .jr-list { margin-inline: -10px; margin-bottom: 8px; }
 .jr-quiet { align-items: center; margin-top: 10px; color: var(--p-text-muted-color); }
 .jr-quiet svg { flex: none; width: 16px; height: 16px; }
 .jr-quiet .jr-row-title { font-weight: 500; }
@@ -77,9 +77,9 @@ wippy-loading, wippy-error { height: 100%; }
 /* The reading column keeps a comfortable measure and sits centred in the main area. */
 .jr-reader { width: 100%; max-width: var(--kx-reading-measure); margin-inline: auto; display: flex; flex-direction: column; gap: 16px; }
 .jr-section, .jr-detail { display: flex; flex-direction: column; gap: 20px; }
-.jr-block { display: flex; flex-direction: column; gap: 2px; }
+.jr-block { display: flex; flex-direction: column; gap: 2px; margin-inline: -10px; }
 .jr-block h2 {
-  display: flex; align-items: center; gap: 6px; margin: 0 0 4px 10px;
+  display: flex; align-items: center; gap: 6px; margin: 0 10px 4px;
   font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
   color: var(--p-text-muted-color);
 }

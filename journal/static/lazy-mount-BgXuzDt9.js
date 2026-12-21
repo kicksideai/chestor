@@ -2738,7 +2738,7 @@ function Tr(t, e) {
 const _r = {
   class: "jr-section",
   "aria-labelledby": "jr-quiet"
-}, Ar = /* @__PURE__ */ K({
+}, Ar = { class: "jr-block" }, Pr = /* @__PURE__ */ K({
   __name: "QuietList",
   props: {
     quiet: {},
@@ -2769,17 +2769,19 @@ const _r = {
         ]),
         _: 1
       }, 8, ["description"]),
-      (i(!0), b(T, null, L(t.quiet, (a) => (i(), m(tt, {
-        key: a.root.id,
-        title: a.root.title,
-        detail: `${a.open} open of ${a.tasks} tasks`,
-        at: a.lastActivityAt,
-        now: t.now,
-        onOpen: (r) => n.$emit("open", { kind: "task", id: a.root.id })
-      }, null, 8, ["title", "detail", "at", "now", "onOpen"]))), 128))
+      f("div", Ar, [
+        (i(!0), b(T, null, L(t.quiet, (a) => (i(), m(tt, {
+          key: a.root.id,
+          title: a.root.title,
+          detail: `${a.open} open of ${a.tasks} tasks`,
+          at: a.lastActivityAt,
+          now: t.now,
+          onOpen: (r) => n.$emit("open", { kind: "task", id: a.root.id })
+        }, null, 8, ["title", "detail", "at", "now", "onOpen"]))), 128))
+      ])
     ]));
   }
-}), Pr = { class: "kx-search jr-search" }, we = /* @__PURE__ */ K({
+}), Ir = { class: "kx-search jr-search" }, we = /* @__PURE__ */ K({
   __name: "SearchBox",
   props: {
     modelValue: { required: !0 },
@@ -2788,7 +2790,7 @@ const _r = {
   emits: ["update:modelValue"],
   setup(t, { expose: e }) {
     const n = tn(t, "modelValue"), o = A(null);
-    return e({ focus: () => o.value?.focus() }), (a, r) => (i(), b("div", Pr, [
+    return e({ focus: () => o.value?.focus() }), (a, r) => (i(), b("div", Ir, [
       I(l(F), {
         icon: "tabler:search",
         class: "kx-search-ico",
@@ -2821,7 +2823,7 @@ const _r = {
     ]));
   }
 });
-var Ir = `
+var zr = `
     .p-avatar {
         display: inline-flex;
         align-items: center;
@@ -2901,7 +2903,7 @@ var Ir = `
     .p-avatar-group .p-avatar-xl + .p-avatar-xl {
         margin-inline-start: dt('avatar.xl.group.offset');
     }
-`, zr = {
+`, Or = {
   root: function(e) {
     var n = e.props;
     return ["p-avatar p-component", {
@@ -2913,11 +2915,11 @@ var Ir = `
   },
   label: "p-avatar-label",
   icon: "p-avatar-icon"
-}, Or = Tt.extend({
+}, Br = Tt.extend({
   name: "avatar",
-  style: Ir,
-  classes: zr
-}), Br = {
+  style: zr,
+  classes: Or
+}), qr = {
   name: "BaseAvatar",
   extends: _t,
   props: {
@@ -2950,7 +2952,7 @@ var Ir = `
       default: null
     }
   },
-  style: Or,
+  style: Br,
   provide: function() {
     return {
       $pcAvatar: this,
@@ -2967,13 +2969,13 @@ function jt(t) {
   }, jt(t);
 }
 function $e(t, e, n) {
-  return (e = qr(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
+  return (e = Mr(e)) in t ? Object.defineProperty(t, e, { value: n, enumerable: !0, configurable: !0, writable: !0 }) : t[e] = n, t;
 }
-function qr(t) {
-  var e = Mr(t, "string");
+function Mr(t) {
+  var e = Lr(t, "string");
   return jt(e) == "symbol" ? e : e + "";
 }
-function Mr(t, e) {
+function Lr(t, e) {
   if (jt(t) != "object" || !t) return t;
   var n = t[Symbol.toPrimitive];
   if (n !== void 0) {
@@ -2985,7 +2987,7 @@ function Mr(t, e) {
 }
 var Fe = {
   name: "Avatar",
-  extends: Br,
+  extends: qr,
   inheritAttrs: !1,
   emits: ["error"],
   methods: {
@@ -2998,8 +3000,8 @@ var Fe = {
       return dt($e($e({}, this.shape, this.shape), this.size, this.size));
     }
   }
-}, Lr = ["aria-labelledby", "aria-label", "data-p"], Er = ["data-p"], Nr = ["data-p"], Dr = ["src", "alt", "data-p"];
-function Fr(t, e, n, o, a, r) {
+}, Er = ["aria-labelledby", "aria-label", "data-p"], Nr = ["data-p"], Dr = ["data-p"], Fr = ["src", "alt", "data-p"];
+function Rr(t, e, n, o, a, r) {
   return i(), b("div", j({
     class: t.cx("root"),
     "aria-labelledby": t.ariaLabelledby,
@@ -3012,7 +3014,7 @@ function Fr(t, e, n, o, a, r) {
       class: t.cx("label")
     }, t.ptm("label"), {
       "data-p": r.dataP
-    }), y(t.label), 17, Er)) : t.$slots.icon ? (i(), m(At(t.$slots.icon), {
+    }), y(t.label), 17, Nr)) : t.$slots.icon ? (i(), m(At(t.$slots.icon), {
       key: 1,
       class: H(t.cx("icon"))
     }, null, 8, ["class"])) : t.icon ? (i(), b("span", j({
@@ -3020,7 +3022,7 @@ function Fr(t, e, n, o, a, r) {
       class: [t.cx("icon"), t.icon]
     }, t.ptm("icon"), {
       "data-p": r.dataP
-    }), null, 16, Nr)) : t.image ? (i(), b("img", j({
+    }), null, 16, Dr)) : t.image ? (i(), b("img", j({
       key: 3,
       src: t.image,
       alt: t.ariaLabel,
@@ -3029,26 +3031,26 @@ function Fr(t, e, n, o, a, r) {
       })
     }, t.ptm("image"), {
       "data-p": r.dataP
-    }), null, 16, Dr)) : v("", !0)];
-  })], 16, Lr);
+    }), null, 16, Fr)) : v("", !0)];
+  })], 16, Er);
 }
-Fe.render = Fr;
-const Rr = { class: "jr-list" }, Ur = {
+Fe.render = Rr;
+const Ur = { class: "jr-list" }, Vr = {
   key: 0,
-  class: "jr-list-empty"
-}, Vr = {
-  key: 1,
   class: "jr-list-empty"
 }, Wr = {
-  key: 2,
+  key: 1,
   class: "jr-list-empty"
 }, Hr = {
+  key: 2,
+  class: "jr-list-empty"
+}, Kr = {
   key: 3,
   class: "jr-list-empty"
-}, Kr = { class: "kx-settings-rail-group" }, Gr = {
+}, Gr = { class: "kx-settings-rail-group" }, Jr = {
   key: 0,
   class: "jr-count"
-}, Jr = { class: "kx-settings-rail-group" }, Yr = { class: "jr-count" }, Qr = { class: "kx-settings-rail-group" }, Zr = { class: "jr-count" }, Xr = { class: "jr-row-main" }, ta = { class: "jr-row-line" }, ea = ["title"], na = { class: "jr-row-time" }, oa = { class: "jr-row-line" }, ra = ["title"], aa = ["aria-current"], sa = ["title"], Se = /* @__PURE__ */ K({
+}, Yr = { class: "kx-settings-rail-group" }, Qr = { class: "jr-count" }, Zr = { class: "kx-settings-rail-group" }, Xr = { class: "jr-count" }, ta = { class: "jr-row-main" }, ea = { class: "jr-row-line" }, na = ["title"], oa = { class: "jr-row-time" }, ra = { class: "jr-row-line" }, aa = ["title"], sa = ["aria-current"], ia = ["title"], Se = /* @__PURE__ */ K({
   __name: "WorkList",
   props: {
     needs: {},
@@ -3088,10 +3090,10 @@ const Rr = { class: "jr-list" }, Ur = {
     function u(d) {
       return n.selected?.kind === d.kind && n.selected.id === d.id;
     }
-    return (d, g) => (i(), b("div", Rr, [
+    return (d, g) => (i(), b("div", Ur, [
       t.query.trim() ? (i(), b(T, { key: 0 }, [
         g[1] || (g[1] = f("div", { class: "kx-settings-rail-group" }, "Tasks", -1)),
-        t.matchedTasks.length ? v("", !0) : (i(), b("p", Ur, "No task matches.")),
+        t.matchedTasks.length ? v("", !0) : (i(), b("p", Vr, "No task matches.")),
         (i(!0), b(T, null, L(t.matchedTasks, (p) => (i(), m(tt, {
           key: `t:${p.id}`,
           title: p.title,
@@ -3104,7 +3106,7 @@ const Rr = { class: "jr-list" }, Ur = {
           onOpen: ($) => d.$emit("open", { kind: "task", id: p.id })
         }, null, 8, ["title", "detail", "at", "now", "tag", "severity", "active", "onOpen"]))), 128)),
         g[2] || (g[2] = f("div", { class: "kx-settings-rail-group" }, "Facts", -1)),
-        t.searching ? (i(), b("p", Vr, "Searching…")) : t.searchError ? (i(), b("p", Wr, y(t.searchError), 1)) : t.matchedFacts.length ? v("", !0) : (i(), b("p", Hr, "No fact matches.")),
+        t.searching ? (i(), b("p", Wr, "Searching…")) : t.searchError ? (i(), b("p", Hr, y(t.searchError), 1)) : t.matchedFacts.length ? v("", !0) : (i(), b("p", Kr, "No fact matches.")),
         (i(!0), b(T, null, L(t.matchedFacts, (p) => (i(), m(tt, {
           key: `f:${p.id}`,
           title: l(de)(p, t.taskTitle),
@@ -3117,9 +3119,9 @@ const Rr = { class: "jr-list" }, Ur = {
           onOpen: ($) => d.$emit("open", { kind: "fact", id: p.id })
         }, null, 8, ["title", "detail", "at", "now", "tag", "severity", "active", "onOpen"]))), 128))
       ], 64)) : (i(), b(T, { key: 1 }, [
-        f("div", Kr, [
+        f("div", Gr, [
           g[3] || (g[3] = D("Needs you ", -1)),
-          t.needs.length ? (i(), b("span", Gr, y(t.needs.length), 1)) : v("", !0)
+          t.needs.length ? (i(), b("span", Jr, y(t.needs.length), 1)) : v("", !0)
         ]),
         t.needs.length ? v("", !0) : (i(), m(ft, {
           key: 0,
@@ -3138,9 +3140,9 @@ const Rr = { class: "jr-list" }, Ur = {
           onOpen: ($) => d.$emit("open", p.ref)
         }, null, 8, ["title", "detail", "at", "now", "tag", "severity", "active", "onOpen"]))), 128)),
         t.working.length ? (i(), b(T, { key: 1 }, [
-          f("div", Jr, [
+          f("div", Yr, [
             g[4] || (g[4] = D("In progress ", -1)),
-            f("span", Yr, y(t.working.length), 1)
+            f("span", Qr, y(t.working.length), 1)
           ]),
           (i(!0), b(T, null, L(t.working, (p) => (i(), m(tt, {
             key: `${p.ref.kind}:${p.ref.id}`,
@@ -3153,9 +3155,9 @@ const Rr = { class: "jr-list" }, Ur = {
           }, null, 8, ["title", "detail", "at", "now", "active", "onOpen"]))), 128))
         ], 64)) : v("", !0),
         t.agents.length ? (i(), b(T, { key: 2 }, [
-          f("div", Qr, [
+          f("div", Zr, [
             g[5] || (g[5] = D("Agents now ", -1)),
-            f("span", Zr, y(t.agents.length), 1)
+            f("span", Xr, y(t.agents.length), 1)
           ]),
           (i(!0), b(T, null, L(t.agents, (p) => (i(), m(At(a(p) ? "button" : "div"), {
             key: p.id,
@@ -3169,19 +3171,19 @@ const Rr = { class: "jr-list" }, Ur = {
                 shape: "circle",
                 class: H(["jr-avatar", { working: p.working }])
               }, null, 8, ["label", "class"]),
-              f("span", Xr, [
-                f("span", ta, [
+              f("span", ta, [
+                f("span", ea, [
                   f("span", {
                     class: "jr-row-title",
                     title: p.label
-                  }, y(p.label), 9, ea),
-                  f("time", na, y(l(vt)(p.lastActivityAt, t.now)), 1)
+                  }, y(p.label), 9, na),
+                  f("time", oa, y(l(vt)(p.lastActivityAt, t.now)), 1)
                 ]),
-                f("span", oa, [
+                f("span", ra, [
                   f("span", {
                     class: "jr-row-detail",
                     title: r(p)
-                  }, y(r(p)), 9, ra)
+                  }, y(r(p)), 9, aa)
                 ])
               ])
             ]),
@@ -3202,12 +3204,12 @@ const Rr = { class: "jr-list" }, Ur = {
           f("span", {
             class: "jr-row-title",
             title: `${t.quietCount} gone quiet`
-          }, y(t.quietCount) + " gone quiet", 9, sa),
+          }, y(t.quietCount) + " gone quiet", 9, ia),
           I(l(F), {
             icon: "tabler:chevron-right",
             "aria-hidden": "true"
           })
-        ], 8, aa)) : v("", !0)
+        ], 8, sa)) : v("", !0)
       ], 64))
     ]));
   }
@@ -3217,13 +3219,13 @@ class Rt extends Error {
     super("This journal was deleted or is no longer shared with you."), this.name = "JournalGoneError";
   }
 }
-function ia(t) {
+function la(t) {
   const e = t, n = e?.response?.status ?? e?.status;
   return typeof n == "number" ? n : void 0;
 }
 function Lt(t) {
   if (t instanceof Rt) return !0;
-  const e = ia(t);
+  const e = la(t);
   return e === 404 || e === 403;
 }
 function Gt(t) {
@@ -3233,14 +3235,14 @@ function Gt(t) {
   return n ? `?${n}` : "";
 }
 function mt(t, e) {
-  return Lt(t) ? new Rt() : new Error(la(t, e));
+  return Lt(t) ? new Rt() : new Error(da(t, e));
 }
-function la(t, e) {
+function da(t, e) {
   const n = t, o = n?.response?.data?.error ?? n?.data?.error;
   return typeof o == "string" && o ? o : typeof n?.message == "string" && n.message && !/status code|request failed/i.test(n.message) ? n.message : e;
 }
-const da = 200;
-class ua {
+const ua = 200;
+class ca {
   constructor(e) {
     this.journalId = e;
   }
@@ -3250,7 +3252,7 @@ class ua {
   /** Counts, the newest facts, agent positions, open spans and live editing sessions. */
   async state() {
     try {
-      const e = Gt({ limit: da, cursor_limit: 200, span_limit: 200, task_limit: 1, graph_limit: 1, artifact_limit: 1 }), { data: n } = await pt.get(`${this.base()}${e}`);
+      const e = Gt({ limit: ua, cursor_limit: 200, span_limit: 200, task_limit: 1, graph_limit: 1, artifact_limit: 1 }), { data: n } = await pt.get(`${this.base()}${e}`);
       if (!n.success) throw new Error(n.error || "failed to read the journal");
       return n.journal;
     } catch (e) {
@@ -3315,14 +3317,14 @@ class ua {
     }
   }
 }
-const ca = { blocker: "blocker", question: "question" }, xe = { blocked: 0, blocker: 1, question: 2, stalled: 3 };
-function ba(t) {
+const ba = { blocker: "blocker", question: "question" }, xe = { blocked: 0, blocker: 1, question: 2, stalled: 3 };
+function pa(t) {
   return t.event_type.replace(/^.*:/, "").toLowerCase();
 }
-function pa(t, e) {
+function ga(t, e) {
   return String(t.effective_state || t.lifecycle || "active").toLowerCase() === "active" && !t.superseded_by_event_id && !e.has(t.id);
 }
-function ga(t, e, n, o) {
+function fa(t, e, n, o) {
   const a = new Map(t.map((d) => [d.id, d])), r = new Set(e.map((d) => d.supersedes_event_id || "").filter(Boolean)), c = [], s = /* @__PURE__ */ new Set(), u = (d) => {
     const g = d?.parent_task_id ? a.get(d.parent_task_id) : void 0;
     return g ? g.title : "";
@@ -3330,8 +3332,8 @@ function ga(t, e, n, o) {
   for (const d of t)
     d.status === "blocked" && (s.add(d.id), c.push({ ref: { kind: "task", id: d.id }, reason: "blocked", title: d.title, detail: u(d), at: d.updated_at }));
   for (const d of e) {
-    const g = ca[ba(d)], p = (d.title || d.body || "").trim();
-    if (!g || !p || !pa(d, r)) continue;
+    const g = ba[pa(d)], p = (d.title || d.body || "").trim();
+    if (!g || !p || !ga(d, r)) continue;
     const $ = d.task_id ? a.get(d.task_id) : void 0;
     $ && Mt($.status) || c.push({
       ref: { kind: "fact", id: d.id },
@@ -3349,7 +3351,7 @@ function ga(t, e, n, o) {
   }
   return c.sort((d, g) => xe[d.reason] - xe[g.reason] || g.at - d.at);
 }
-function fa(t, e, n) {
+function va(t, e, n) {
   const o = new Set(e.filter((r) => r.ref.kind === "task").map((r) => r.ref.id)), a = /* @__PURE__ */ new Map();
   for (const r of t.leases)
     o.has(r.task_id) || a.has(r.task_id) || a.set(r.task_id, {
@@ -3360,7 +3362,7 @@ function fa(t, e, n) {
     });
   return [...a.values()].sort((r, c) => c.at - r.at);
 }
-function va(t, e, n) {
+function ha(t, e, n) {
   const o = /* @__PURE__ */ new Map();
   for (const a of [...t].sort((r, c) => c.ts - r.ts || c.seq - r.seq)) {
     const r = $o(a.ts, n), c = o.get(r) || [];
@@ -3368,10 +3370,10 @@ function va(t, e, n) {
   }
   return [...o.entries()].map(([a, r]) => ({ day: a, entries: Ee(r, a) }));
 }
-function ha(t) {
+function ma(t) {
   return t.reduce((e, n) => e + n.entries.filter((o) => o.fresh).length, 0);
 }
-function ma(t, e, n = 20) {
+function ya(t, e, n = 20) {
   const o = e.toLowerCase().split(/\s+/).filter(Boolean);
   return o.length ? t.filter((a) => {
     const r = `${a.title} ${a.description || ""}`.toLowerCase();
@@ -3389,7 +3391,7 @@ const Jt = {
 function Re(t) {
   return `chestor.journal.seen:${t}`;
 }
-function ya(t) {
+function ka(t) {
   try {
     const e = Number(localStorage.getItem(Re(t)));
     return Number.isFinite(e) && e > 0 ? e : null;
@@ -3397,7 +3399,7 @@ function ya(t) {
     return null;
   }
 }
-function ka(t, e) {
+function wa(t, e) {
   try {
     e > 0 && localStorage.setItem(Re(t), String(e));
   } catch {
@@ -3406,20 +3408,20 @@ function ka(t, e) {
 function Yt(t, e) {
   return t instanceof Error ? t.message : e;
 }
-function wa(t) {
-  const e = x(() => new ua(t.value)), n = lt([]), o = A(!1), a = lt([]), r = A(!1), c = lt(Jt), s = lt([]), u = lt([]), d = A({ status: "unknown" }), g = A(!0), p = A(!1), $ = A(""), C = A(!1), R = A(null), P = A(Math.floor(Date.now() / 1e3)), z = A(""), U = lt([]), k = A(!1), _ = A(""), h = A(null), O = A([]), G = lt(null), et = A(!1), M = A("");
+function $a(t) {
+  const e = x(() => new ca(t.value)), n = lt([]), o = A(!1), a = lt([]), r = A(!1), c = lt(Jt), s = lt([]), u = lt([]), d = A({ status: "unknown" }), g = A(!0), p = A(!1), $ = A(""), C = A(!1), R = A(null), P = A(Math.floor(Date.now() / 1e3)), z = A(""), U = lt([]), k = A(!1), _ = A(""), h = A(null), O = A([]), G = lt(null), et = A(!1), M = A("");
   let ut, ct, nt, J = 0, E = 0, Y = 0;
-  const Pt = x(() => ga(n.value, a.value, c.value, P.value)), It = x(() => new Map(n.value.map((w) => [w.id, w])));
+  const Pt = x(() => fa(n.value, a.value, c.value, P.value)), It = x(() => new Map(n.value.map((w) => [w.id, w])));
   function zt(w) {
     return w && It.value.get(w)?.title || "";
   }
-  const Ot = x(() => fa(c.value, Pt.value, zt)), rt = x(() => va(a.value, R.value, P.value)), Ut = x(() => ha(rt.value)), at = x(() => No(s.value, u.value, P.value)), st = x(() => Do(at.value)), Vt = x(() => {
+  const Ot = x(() => va(c.value, Pt.value, zt)), rt = x(() => ha(a.value, R.value, P.value)), Ut = x(() => ma(rt.value)), at = x(() => No(s.value, u.value, P.value)), st = x(() => Do(at.value)), Vt = x(() => {
     const w = new Map(a.value.map((S) => [S.id, S.task_id]));
     return new Map(at.value.map((S) => [S.id, Fo(S, w)]));
-  }), ot = x(() => Tr(n.value, P.value)), Bt = x(() => ma(n.value, z.value));
+  }), ot = x(() => Tr(n.value, P.value)), Bt = x(() => ya(n.value, z.value));
   async function ht(w) {
     const [S, W, it] = await Promise.all([e.value.state(), e.value.tasks(), e.value.health()]);
-    w === Y && (n.value = W.tasks, o.value = W.bounded, a.value = S.events || [], r.value = S.event_page?.has_more === !0, c.value = S.work_control || Jt, s.value = S.cursors?.items || [], u.value = S.spans?.items || [], d.value = it, p.value || (R.value = ya(t.value)), ka(t.value, S.stats?.last_seq || 0), p.value = !0);
+    w === Y && (n.value = W.tasks, o.value = W.bounded, a.value = S.events || [], r.value = S.event_page?.has_more === !0, c.value = S.work_control || Jt, s.value = S.cursors?.items || [], u.value = S.spans?.items || [], d.value = it, p.value || (R.value = ka(t.value)), wa(t.value, S.stats?.last_seq || 0), p.value = !0);
   }
   async function bt() {
     const w = ++Y;
@@ -3547,16 +3549,16 @@ function wa(t) {
     close: ce
   };
 }
-const $a = {
+const Sa = {
   key: 0,
   class: "kx-loading kx-loading-centered"
-}, Sa = { class: "kx-loading-inner" }, xa = {
+}, xa = { class: "kx-loading-inner" }, Ca = {
   key: 2,
   class: "kx-shell jr-shell"
-}, Ca = { class: "jr-rail-search" }, ja = { class: "kx-main" }, Ta = { class: "kx-main-scroll" }, _a = { class: "jr-reader" }, Aa = 760, Pa = /* @__PURE__ */ K({
+}, ja = { class: "jr-rail-search" }, Ta = { class: "kx-main" }, _a = { class: "kx-main-scroll" }, Aa = { class: "jr-reader" }, Pa = 760, Ia = /* @__PURE__ */ K({
   __name: "JournalApp",
   setup(t) {
-    const e = Ge(), n = x(() => e.value?.entryId || ""), o = A(null), a = A(Number.POSITIVE_INFINITY), r = x(() => (e.value?.mode || "preview") === "preview" || a.value < Aa), c = wa(n), {
+    const e = Ge(), n = x(() => e.value?.entryId || ""), o = A(null), a = A(Number.POSITIVE_INFINITY), r = x(() => (e.value?.mode || "preview") === "preview" || a.value < Pa), c = $a(n), {
       loading: s,
       loaded: u,
       error: d,
@@ -3610,8 +3612,8 @@ const $a = {
       ref: o,
       class: H(["jr", { compact: r.value }])
     }, [
-      !l(u) && l(s) ? (i(), b("div", $a, [
-        f("div", Sa, [
+      !l(u) && l(s) ? (i(), b("div", Sa, [
+        f("div", xa, [
           I(l(F), {
             icon: "tabler:loader-2",
             class: "spin",
@@ -3619,13 +3621,13 @@ const $a = {
           }),
           B[4] || (B[4] = D("Opening the journal…", -1))
         ])
-      ])) : l(u) ? (i(), b("div", xa, [
+      ])) : l(u) ? (i(), b("div", Ca, [
         r.value ? v("", !0) : (i(), m(lo, {
           key: 0,
           title: "Journal"
         }, {
           toolbar: X(() => [
-            f("div", Ca, [
+            f("div", ja, [
               I(we, {
                 ref_key: "searchBox",
                 ref: st,
@@ -3656,9 +3658,9 @@ const $a = {
           ]),
           _: 1
         })),
-        f("main", ja, [
-          f("div", Ta, [
-            f("div", _a, [
+        f("main", Ta, [
+          f("div", _a, [
+            f("div", Aa, [
               l(d) ? (i(), m(l(qt), {
                 key: 0,
                 severity: "error",
@@ -3701,7 +3703,7 @@ const $a = {
                 onOpen: B[1] || (B[1] = (Q) => l(rt)(Q, !0)),
                 onBack: l(Ut),
                 onClose: l(at)
-              }, null, 8, ["detail", "loading", "error", "can-back", "compact", "task-title", "now", "onBack", "onClose"])) : ot.value ? (i(), m(Ar, {
+              }, null, 8, ["detail", "loading", "error", "can-back", "compact", "task-title", "now", "onBack", "onClose"])) : ot.value ? (i(), m(Pr, {
                 key: 4,
                 quiet: l(O),
                 now: l(p),
@@ -3759,11 +3761,11 @@ const $a = {
       }, null, 8, ["hint", "onCta"]))
     ], 2));
   }
-}), qa = {
-  rootComponent: Pa,
+}), Ma = {
+  rootComponent: Ia,
   plugins: [Ye]
 };
 export {
-  qa as mountConfig
+  Ma as mountConfig
 };
-//# sourceMappingURL=lazy-mount-CCtqI7I-.js.map
+//# sourceMappingURL=lazy-mount-BgXuzDt9.js.map
