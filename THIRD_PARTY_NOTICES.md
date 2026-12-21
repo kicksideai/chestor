@@ -100,17 +100,17 @@ Lockfiles: `autocode/ui/package-lock.json`, `db-schema/ui/package-lock.json`, `g
 
 LICENSE: [License text](#license-text-769d154fbde32a915af110b1123650bc79f4cbe675acc66e005265bf069c6c6c)
 
-### npm: @kickside/ui-kit@1.7.3
-
-License: LicenseRef-KickSide-Community-1.0
-
-Lockfiles: `workspace/ui/package-lock.json`
-
 ### npm: @kickside/ui-kit@1.7.8
 
 License: LicenseRef-KickSide-Community-1.0
 
-Lockfiles: `journal/ui/package-lock.json`
+Lockfiles: `graph/ui/package-lock.json`, `journal/ui/package-lock.json`
+
+### npm: @kickside/ui-kit@1.8.1
+
+License: LicenseRef-KickSide-Community-1.0
+
+Lockfiles: `workspace/ui/package-lock.json`
 
 ### npm: @nodelib/fs.scandir@2.1.5
 
@@ -140,7 +140,7 @@ LICENSE: [License text](#license-text-9363d160bf41d46d83901a5d24fc3fe2094c2afc17
 
 License: MIT
 
-Lockfiles: `workspace/ui/package-lock.json`
+Lockfiles: `graph/ui/package-lock.json`, `workspace/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-c6e70ce414f6d95d44001ecb8b6d5b66bb4990db85829ea6be8b51549195ad31)
 
@@ -148,7 +148,7 @@ LICENSE: [License text](#license-text-c6e70ce414f6d95d44001ecb8b6d5b66bb4990db85
 
 License: MIT
 
-Lockfiles: `workspace/ui/package-lock.json`
+Lockfiles: `graph/ui/package-lock.json`, `workspace/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-c6e70ce414f6d95d44001ecb8b6d5b66bb4990db85829ea6be8b51549195ad31)
 
@@ -156,7 +156,7 @@ LICENSE: [License text](#license-text-c6e70ce414f6d95d44001ecb8b6d5b66bb4990db85
 
 License: MIT
 
-Lockfiles: `workspace/ui/package-lock.json`
+Lockfiles: `graph/ui/package-lock.json`, `workspace/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-c6e70ce414f6d95d44001ecb8b6d5b66bb4990db85829ea6be8b51549195ad31)
 
@@ -164,7 +164,7 @@ LICENSE: [License text](#license-text-c6e70ce414f6d95d44001ecb8b6d5b66bb4990db85
 
 License: MIT
 
-Lockfiles: `workspace/ui/package-lock.json`
+Lockfiles: `graph/ui/package-lock.json`, `workspace/ui/package-lock.json`
 
 LICENSE.md: [License text](#license-text-39a2ce8d759cfcb59eccc49b0a417ad5c943f960c1bcdfba4720ca7547029af7)
 
@@ -172,7 +172,7 @@ LICENSE.md: [License text](#license-text-39a2ce8d759cfcb59eccc49b0a417ad5c943f96
 
 License: MIT
 
-Lockfiles: `workspace/ui/package-lock.json`
+Lockfiles: `graph/ui/package-lock.json`, `workspace/ui/package-lock.json`
 
 LICENSE.md: [License text](#license-text-39a2ce8d759cfcb59eccc49b0a417ad5c943f960c1bcdfba4720ca7547029af7)
 
@@ -802,7 +802,7 @@ LICENSE: [License text](#license-text-3687447039151857a6ba378db062172c7f33d4aa70
 
 License: MIT
 
-Lockfiles: `workspace/ui/package-lock.json`
+Lockfiles: `graph/ui/package-lock.json`, `workspace/ui/package-lock.json`
 
 LICENSE.md: [License text](#license-text-39a2ce8d759cfcb59eccc49b0a417ad5c943f960c1bcdfba4720ca7547029af7)
 

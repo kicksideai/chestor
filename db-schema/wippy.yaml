@@ -1,7 +1,7 @@
 organization: chestor
 module: db-schema
 type: plugin
-description: Event-sourced database-schema component (tables, columns, relations, indexes, and layout) that plugs into chestor/workspace by declaration.
+description: "Design database tables and how they connect, on a diagram."
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/chestor
 homepage: https://wippy.ai

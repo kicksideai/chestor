@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.12](https://github.com/kicksideai/chestor/compare/workspace-v0.2.11...workspace-v0.2.12) (2026-12-21)
+
+
+### Bug Fixes
+
+* **workspace:** cut entry names show their full text ([#141](https://github.com/kicksideai/chestor/issues/141)) ([1966c3f](https://github.com/kicksideai/chestor/commit/1966c3f5ad44ab0324a57796c2b20a8ad3ccabfb))
+* **workspace:** the root button matches the strip's buttons; the filter keeps its placeholder on phones ([#135](https://github.com/kicksideai/chestor/issues/135)) ([e021773](https://github.com/kicksideai/chestor/commit/e0217730b2d42f106f2ded47fc03599ea4000206))
+
 ## [0.2.11](https://github.com/kicksideai/chestor/compare/workspace-v0.2.10...workspace-v0.2.11) (2026-12-20)
 
 

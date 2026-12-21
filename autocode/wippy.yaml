@@ -2,7 +2,7 @@
 organization: chestor
 module: autocode
 type: plugin
-description: Run coding agent CLIs in Docker across component accounts, images and workspaces, with durable jobs, workflow Blocks and streamed output.
+description: "Run coding agents in isolated containers and follow what they do."
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/chestor
 homepage: https://wippy.ai

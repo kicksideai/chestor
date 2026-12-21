@@ -114,7 +114,7 @@ function leave() { if (props.canBack) emit('back'); else emit('close') }
       </section>
       <section class="jr-block">
         <h2>History</h2>
-        <p v-if="!history.length" class="jr-list-empty">Nothing has been recorded on this task yet.</p>
+        <EmptyState v-if="!history.length" icon="tabler:notes" title="Nothing recorded on this task yet" />
         <ChangeList :entries="history" :task-title="taskTitle" :show-task="false" :now="now" @open="follow" />
       </section>
     </template>

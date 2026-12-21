@@ -1,3 +1,6 @@
+@import "@kickside/ui-kit/kx-tokens.css";
+@import "@kickside/ui-kit/kx-state.css";
+
 /* ── Type scale ─────────────────────────────────────────────────────────────
    One scale, four roles. Every piece of chrome text maps to exactly one:
      --kg-fs-label 10px  section labels / kickers / mini-labels / hints / ids
@@ -81,7 +84,7 @@ wippy-loading, wippy-error { height: 100%; }
 /* Tight within-cluster gap; the dividers carry their own margin so clusters
    read as segments with even separation. */
 .kg-actions { display: flex; align-items: center; gap: var(--kg-1); flex-shrink: 0; }
-.kg-sep { color: var(--kg-muted); opacity: 0.5; font-size: var(--kg-fs-meta); }
+.kg-sep { color: var(--kg-muted); font-size: var(--kg-fs-meta); }
 .kg-vsep { width: 1px; height: var(--kg-4); background: var(--kg-line-soft); margin: 0 var(--kg-1); }
 .kg-count { font-size: var(--kg-fs-meta); color: var(--kg-muted); margin-left: var(--kg-2); white-space: nowrap; }
 
@@ -177,11 +180,9 @@ wippy-loading, wippy-error { height: 100%; }
 /* ── Canvas ── */
 .kg-canvas { flex: 1; min-width: 0; min-height: 0; position: relative; background: var(--kg-bg); }
 .kg-flow { width: 100%; height: 100%; }
-.kg-hint { position: absolute; bottom: var(--kg-3); left: 50%; transform: translateX(-50%); font-size: var(--kg-fs-label); color: color-mix(in srgb, var(--kg-muted) 60%, transparent); pointer-events: none; z-index: 2; }
+.kg-hint { position: absolute; bottom: var(--kg-3); left: 50%; transform: translateX(-50%); font-size: var(--kg-fs-label); color: var(--kg-muted); pointer-events: none; z-index: 2; }
 .kg-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-.kg-empty-inner { text-align: center; pointer-events: auto; }
-.kg-empty-text { font-size: var(--kg-fs-body); color: var(--kg-muted); margin-bottom: 10px; }
-.kg-empty .kg-btn { pointer-events: auto; }
+.kg-empty > .kx-empty { pointer-events: auto; }
 
 /* ── Node (canvas ramp: 9/10/11/14 — scales with zoom) ── */
 .g-node {
@@ -225,8 +226,8 @@ wippy-loading, wippy-error { height: 100%; }
 .g-type { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--node-color); font-size: 10px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; }
 /* Caption-row chips share one height so status/count center on the type row. */
 .g-status { display: inline-flex; align-items: center; height: 14px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; padding: 0 5px; border-radius: 3px; background: color-mix(in srgb, var(--kg-info) 14%, transparent); color: var(--kg-info); }
-.g-clip { display: inline-flex; align-items: center; gap: 2px; height: 14px; padding: 0 5px; border-radius: 3px; background: color-mix(in srgb, var(--kg-text) 7%, transparent); color: var(--kg-muted); font-size: 9px; font-weight: 700; }
-.g-count { min-width: 16px; height: 14px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; border-radius: 3px; background: color-mix(in srgb, var(--node-color) 14%, transparent); color: var(--kg-muted); font-size: 9px; font-weight: 700; }
+.g-clip { display: inline-flex; align-items: center; gap: 2px; height: 14px; padding: 0 5px; border-radius: 3px; background: color-mix(in srgb, var(--kg-text) 7%, transparent); color: var(--kg-text); font-size: 9px; font-weight: 700; }
+.g-count { min-width: 16px; height: 14px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; border-radius: 3px; background: color-mix(in srgb, var(--node-color) 14%, transparent); color: var(--kg-text); font-size: 9px; font-weight: 700; }
 .g-name { margin-top: 4px; font-size: 14px; line-height: 1.25; font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .g-name-input {
   width: 100%; margin-top: 4px; padding: 0 3px;
@@ -387,6 +388,7 @@ wippy-loading, wippy-error { height: 100%; }
 .kg-add-empty { font-size: var(--kg-fs-label); color: var(--kg-muted); padding: 6px 8px; text-transform: none; letter-spacing: normal; }
 
 .kg-materials { display: grid; gap: 6px; margin-bottom: 12px; }
+.kg-materials > .kx-empty { padding: 14px 8px; }
 .kg-material { display: grid; gap: 6px; padding: 6px 8px; border: 1px solid var(--kg-line-soft); border-radius: 8px; background: var(--kg-surface); transition: border-color .12s; }
 .kg-material:hover { border-color: color-mix(in srgb, var(--kg-muted) 40%, var(--kg-line)); }
 .kg-material--open { border-color: var(--kg-line); padding: 8px; }
@@ -458,6 +460,11 @@ wippy-loading, wippy-error { height: 100%; }
 /* ── Vue Flow chrome ── */
 .vue-flow__node { background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; }
 .vue-flow__node.selected { box-shadow: none !important; }
+.vue-flow__node.selectable:focus-visible,
+.vue-flow__edge:focus-visible {
+  outline: var(--p-focus-ring-width) var(--p-focus-ring-style) var(--p-focus-ring-color);
+  outline-offset: var(--p-focus-ring-offset);
+}
 .vue-flow__edge-path { stroke-linecap: round; }
 /* The in-progress connection line: theme default is a 1px light gray that
    disappears against the canvas, so it gets an explicit accent stroke. */

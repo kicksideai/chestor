@@ -25,11 +25,13 @@ const days = Math.round(DORMANT_AFTER_S / 86400)
         </button>
       </template>
     </SettingsSectionHead>
-    <ItemRow
-      v-for="program in quiet" :key="program.root.id"
-      :title="program.root.title" :detail="`${program.open} open of ${program.tasks} tasks`"
-      :at="program.lastActivityAt" :now="now"
-      @open="$emit('open', { kind: 'task', id: program.root.id })"
-    />
+    <div class="jr-block">
+      <ItemRow
+        v-for="program in quiet" :key="program.root.id"
+        :title="program.root.title" :detail="`${program.open} open of ${program.tasks} tasks`"
+        :at="program.lastActivityAt" :now="now"
+        @open="$emit('open', { kind: 'task', id: program.root.id })"
+      />
+    </div>
   </section>
 </template>

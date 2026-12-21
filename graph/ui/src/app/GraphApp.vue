@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
+import EmptyState from '@kickside/ui-kit/EmptyState.vue'
 import { useProps } from '@wippy-fe/webcomponent-vue'
 import { api, on } from '@wippy-fe/proxy'
 import { VueFlow, useVueFlow } from '@vue-flow/core'
@@ -832,7 +833,7 @@ onBeforeUnmount(() => {
         <button class="kg-crumb" :class="{ active: !breadcrumbs.length }" @click="navigateTo(-1)">Graph</button>
         <template v-for="(crumb, i) in breadcrumbs" :key="crumb.id">
           <span class="kg-sep">/</span>
-          <button class="kg-crumb" :class="{ active: i === breadcrumbs.length - 1 }" @click="navigateTo(i)">{{ crumb.name }}</button>
+          <button class="kg-crumb" :class="{ active: i === breadcrumbs.length - 1 }" :title="crumb.name" @click="navigateTo(i)">{{ crumb.name }}</button>
         </template>
       </div>
       <div v-if="isFull" class="kg-actions">
@@ -883,7 +884,7 @@ onBeforeUnmount(() => {
             <button v-if="item.childCount" class="kg-twist" :aria-label="item.expanded ? `Collapse ${item.node.name}` : `Expand ${item.node.name}`" @click.stop="toggleTree(item.node.id)">{{ item.expanded ? '▾' : '▸' }}</button>
             <span v-else class="kg-twist" aria-hidden="true"></span>
             <span class="kg-tree-dot" :style="{ background: nodeDotColor(item.node.type) }"></span>
-            <span class="kg-tree-name">{{ item.node.name }}</span>
+            <span class="kg-tree-name" :title="item.node.name">{{ item.node.name }}</span>
             <span v-if="item.childCount" class="kg-tree-count">{{ item.childCount }}</span>
           </div>
           <div v-if="!treeItems.length" class="kg-tree-empty">No nodes</div>
@@ -946,10 +947,13 @@ onBeforeUnmount(() => {
         </div>
 
         <div v-if="state && !loading && !error && !nodes.length" class="kg-empty">
-          <div class="kg-empty-inner">
-            <p class="kg-empty-text">{{ viewRoot ? 'No children here' : 'Empty graph' }}</p>
-            <button v-if="canEdit" class="kg-btn" @click="addNode()">Add a node</button>
-          </div>
+          <EmptyState
+            icon="tabler:hierarchy-2"
+            :title="viewRoot ? 'No children here' : 'Empty graph'"
+            :cta="canEdit ? 'Add a node' : undefined"
+            cta-icon="tabler:plus"
+            @cta="addNode()"
+          />
         </div>
         <span v-if="canEdit" class="kg-hint">Drag a port to connect · / to find</span>
       </main>

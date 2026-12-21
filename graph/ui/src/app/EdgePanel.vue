@@ -87,9 +87,9 @@ function toggleMat(id: string) {
       <input v-if="editingLabel" class="kg-input kg-title-input" v-model="labelVal" @keyup.enter="saveLabel" @blur="saveLabel" autofocus />
       <div v-else class="kg-editable-title" role="button" tabindex="0" @click="startLabel" @keydown.enter="startLabel" @keydown.space.prevent="startLabel">{{ edge.label || 'set label…' }}</div>
       <div class="kg-edge-dir">
-        <span class="kg-edge-node" >{{ sourceName || 'Source node' }}</span>
+        <span class="kg-edge-node" :title="sourceName || 'Source node'">{{ sourceName || 'Source node' }}</span>
         <span class="kg-edge-arrow">{{ bidirectional ? '↔' : '→' }}</span>
-        <span class="kg-edge-node" >{{ targetName || 'Target node' }}</span>
+        <span class="kg-edge-node" :title="targetName || 'Target node'">{{ targetName || 'Target node' }}</span>
       </div>
     </div>
 

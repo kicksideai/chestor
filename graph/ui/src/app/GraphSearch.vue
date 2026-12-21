@@ -75,8 +75,8 @@ defineExpose({ focus })
         @mousemove="highlight = i"
       >
         <span class="kg-tree-dot" :style="{ background: dotColor(hit.node) }"></span>
-        <span class="kg-search-name">{{ hit.node.name }}</span>
-        <span v-if="crumb(hit.node)" class="kg-search-crumb">{{ crumb(hit.node) }}</span>
+        <span class="kg-search-name" :title="hit.node.name">{{ hit.node.name }}</span>
+        <span v-if="crumb(hit.node)" class="kg-search-crumb" :title="crumb(hit.node)">{{ crumb(hit.node) }}</span>
       </button>
       <div v-if="!hits.length" class="kg-search-none">No matches</div>
     </div>
