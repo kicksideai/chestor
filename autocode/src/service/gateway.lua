@@ -148,7 +148,7 @@ function M.handle(action_id: string, token: string, raw: unknown, hook: boolean?
             call_err = errors.new({kind = errors.PERMISSION_DENIED, message = "function access denied: " .. selected.id,
                 details = {code = "autocode.tool_access_denied"}})
         else
-            call_err = approval_guard.ask(context, selected.id, args)
+            call_err = approval_guard.ask(context, selected.id, args) :: error?
         end
         if not call_err then
             local owner, builder_err = funcs.new()
