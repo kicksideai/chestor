@@ -1,5 +1,6 @@
 @import "@wippy-fe/theme/theme-config.css";
 @import "@kickside/ui-kit/component-deletion.css";
+@import "@kickside/ui-kit/kx-cut.css";
 /* Vendored from the canonical models shared shell (platform/models/ui/src/styles.css) through line ~1492; the .ws-* rules below are workspace-specific. Keep the shared portion in sync; shell consolidation tracked separately. */
 
 /* Models settings surface. Borderless rail + main shell composed from the shared
@@ -1514,7 +1515,7 @@ wippy-loading, wippy-error { height: 100%; }
 .ws-row:hover { background: var(--km-hover); }
 .ws-row--sel { background: color-mix(in srgb, var(--km-primary) 8%, transparent); }
 .ws-row-ico { width: 17px; height: 17px; flex-shrink: 0; }
-.ws-row-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-row-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; }
 .ws-row-del { opacity: 0; border: 0; background: transparent; color: var(--km-muted); cursor: pointer; width: 24px; height: 24px; border-radius: 8px; }
 .ws-row:hover .ws-row-del { opacity: 1; }
 .ws-row-del:hover { color: var(--p-danger-color); background: var(--km-hover); }
@@ -1529,7 +1530,7 @@ wippy-loading, wippy-error { height: 100%; }
 
 .ws-preview { width: var(--ws-preview-width, 440px); max-width: 55%; flex-shrink: 0; display: flex; flex-direction: column; min-height: 0; }
 .ws-preview-head { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-bottom: 1px solid var(--km-border); }
-.ws-preview-title { min-width: 0; flex: 1; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-preview-title { min-width: 0; flex: 1; font-size: 13px; font-weight: 700; }
 .ws-renderer { flex: 1; min-height: 0; width: 100%; }
 /* EntryRenderer host/mount: the mount fills the host via absolute positioning so
    the mounted renderer gets a definite pixel height (a height:100% child of a
@@ -1620,7 +1621,7 @@ wippy-loading, wippy-error { height: 100%; }
 .ws { position: relative; }
 .ws-manage { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--km-bg); }
 .ws-manage-head { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 1px solid var(--km-border); flex-shrink: 0; }
-.ws-manage-title { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-manage-title { font-size: 15px; font-weight: 800; }
 .ws-manage-body { flex: 1; min-height: 0; width: 100%; }
 .ws-iconfield { display: inline-block; }
 /* Icon-picker wrapper the shared IconField emits around <wc-icon-picker>. */
