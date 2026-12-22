@@ -188,7 +188,8 @@ local function define_tests()
         end)
 
         test.it("refuses a member a folder that belongs to someone else", function()
-            local folder = call_probe("workspace-owner-" .. uuid(), "create", { type = "folder", name = "Private" })
+            local owner_id = "workspace-owner-" .. uuid()
+            local folder = call_probe(owner_id, "create", { type = "folder", name = "Private" })
             test.is_true(folder.ok, tostring(folder.err))
             local placed, err = member("workspace-other-" .. uuid()):call(REQUESTER, {
                 upload_id = "upload-" .. uuid(), mime_type = "text/plain", size = 8,
@@ -197,8 +198,8 @@ local function define_tests()
             test.is_nil(placed)
             test.not_nil(err)
             test.is_nil(tostring(err):find("not allowed", 1, true), tostring(err))
-            local children = call_probe("workspace-other-" .. uuid(), "list", { parent_id = folder.entry.id })
-            test.eq(#(children.entries or {}), 0)
+            local children = call_probe(owner_id, "list", { parent_id = folder.entry.id })
+            test.eq(#children.entries, 0)
         end)
 
         test.it("propagates a target-folder listing failure without materializing a file", function()
