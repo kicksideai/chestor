@@ -70,6 +70,15 @@ entries:
       actions: '*'
       effect: allow
 
+  - name: member_contracts
+    kind: security.policy
+    meta:
+      comment: Contract methods every signed-in member may call; contracts check the caller themselves.
+    policy:
+      resources: '*'
+      actions: contract.call
+      effect: allow
+
   - name: duplicate_requester
     kind: function.lua
     meta:

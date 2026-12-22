@@ -27,8 +27,9 @@ end
 local function member(user_id: string): any
     local actor: any = security.new_actor(user_id, {})
     local granted: any = assert(security.named_scope("app:user"))
-    local baseline: any = assert(security.policy("app:member_platform"))
-    return funcs.new():with_actor(actor):with_scope(granted:with(baseline))
+    local platform: any = assert(security.policy("app:member_platform"))
+    local contracts: any = assert(security.policy("app:member_contracts"))
+    return funcs.new():with_actor(actor):with_scope(granted:with(platform):with(contracts))
 end
 
 local function call_probe(user_id: string, op: string, input: any): any
