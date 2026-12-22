@@ -31,13 +31,15 @@ export function threadTopic(threadId: string): string {
  */
 export const THREAD_REFRESH_DELAYS_MS = [250, 750, 1500, 3000] as const
 
+type TimerHandle = ReturnType<typeof setTimeout> | number
+
 export interface LiveSyncOptions {
   subscribe: (topic: string, handler: () => void) => () => void
   refresh: () => Promise<void>
   fingerprint: () => string
   delays?: readonly number[]
-  setTimer?: (callback: () => void, ms: number) => ReturnType<typeof setTimeout>
-  clearTimer?: (id: ReturnType<typeof setTimeout>) => void
+  setTimer?: (callback: () => void, ms: number) => TimerHandle
+  clearTimer?: (id: TimerHandle) => void
 }
 
 export function subscribeLiveUpdates(
@@ -47,10 +49,10 @@ export function subscribeLiveUpdates(
 ): () => void {
   const delays = options.delays ?? THREAD_REFRESH_DELAYS_MS
   const schedule = options.setTimer ?? setTimeout
-  const cancel = options.clearTimer ?? clearTimeout
+  const cancel = options.clearTimer ?? ((id: TimerHandle) => clearTimeout(id as ReturnType<typeof setTimeout>))
   let active = true
   let generation = 0
-  let timer: ReturnType<typeof setTimeout> | null = null
+  let timer: TimerHandle | null = null
 
   function clearPending() {
     if (timer !== null) {
