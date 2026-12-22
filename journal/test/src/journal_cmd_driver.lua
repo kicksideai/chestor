@@ -12,15 +12,9 @@ function M.handle(input: any): any
     if type(fn) ~= "function" then
         return { success = false, error = "unknown command op: " .. op }
     end
-    local traceback: any = nil
-    local ok, result, err = xpcall(function(): (any?, string?)
-        return fn((input :: any).journal_id, (input :: any).args or {})
-    end, function(raised: any): any
-        traceback = debug.traceback(tostring(raised), 2)
-        return raised
-    end)
+    local ok, result, err = pcall(fn, (input :: any).journal_id, (input :: any).args or {})
     if not ok then
-        return { success = false, error = "command op " .. op .. " raised: " .. tostring(traceback or result) }
+        return { success = false, error = "command op " .. op .. " raised: " .. tostring(result) }
     end
     if err then return { success = false, error = tostring(err) } end
     if result == nil then return { success = false, error = "command returned no result" } end

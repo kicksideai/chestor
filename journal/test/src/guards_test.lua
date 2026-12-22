@@ -230,6 +230,17 @@ local function fold_in_chunks(journal_id, events, page_size)
 end
 
 local function define_tests()
+    test.describe("Journal command bridge", function()
+        test.it("answers a raising command with the raised message and its place", function()
+            local out = invoke(executor("bridge-" .. uuid()), CMD_BRIDGE, {
+                op = "advance_cursor", journal_id = uuid(), args = 42,
+            })
+            test.is_false(out.success)
+            test.contains(out.error, "command op advance_cursor raised: chestor.journal.write:commands:")
+            test.contains(out.error, "cursor_id")
+        end)
+    end)
+
     test.describe("Journal cursor protocol guards", function()
         test.it("refuses to move, checkpoint, or close a cursor that never opened", function()
             local user = "ghost-" .. uuid()
