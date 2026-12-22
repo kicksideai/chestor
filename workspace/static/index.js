@@ -1,5 +1,5 @@
 import { W as o, l as r } from "./wc-runtime-B0OetHdg.js";
-import { s } from "./styles-DGR-RZ9o.js";
+import { s } from "./styles-CmWUyeTF.js";
 import { define as i } from "@wippy-fe/proxy";
 class e extends o {
   static get wippyConfig() {
@@ -11,7 +11,7 @@ class e extends o {
   }
   static get vueConfig() {
     return {
-      ...r(() => import("./lazy-mount-DBlyHnDr.js").then((t) => t.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the workspace. Reload the page to try again.", timeout: 3e4 })
+      ...r(() => import("./lazy-mount-DIL7aefP.js").then((t) => t.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the workspace. Reload the page to try again.", timeout: 3e4 })
     };
   }
 }
