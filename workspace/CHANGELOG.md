@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.13](https://github.com/kicksideai/chestor/compare/workspace-v0.2.12...workspace-v0.2.13) (2026-12-22)
+
+
+### Bug Fixes
+
+* each module's description says what a person can do with it ([#142](https://github.com/kicksideai/chestor/issues/142)) ([a680ebc](https://github.com/kicksideai/chestor/commit/a680ebc30694658e7248dfbef5cfed217083bde1))
+* routes answer errors with their own status ([7acd0e2](https://github.com/kicksideai/chestor/commit/7acd0e25b4a19b3a3296b7d43156cd5a5cf70f97))
+* **workspace:** a member can upload a file they already have to another folder ([259a481](https://github.com/kicksideai/chestor/commit/259a481a371967b8fa0424afff4c48741d008ae6))
+* **workspace:** a member can upload a file they already have to another folder ([f1344b9](https://github.com/kicksideai/chestor/commit/f1344b91ce782511f2fb41732077b185d8ed2a5a))
+* **workspace:** propagate breadcrumb errors and log internal failures ([44dce4e](https://github.com/kicksideai/chestor/commit/44dce4e5c67210b64012f95c0070e53baf6d9764))
+
 ## [0.2.12](https://github.com/kicksideai/chestor/compare/workspace-v0.2.11...workspace-v0.2.12) (2026-12-21)
 
 

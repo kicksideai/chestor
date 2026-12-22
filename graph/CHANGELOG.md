@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.8](https://github.com/kicksideai/chestor/compare/graph-v0.2.7...graph-v0.2.8) (2026-12-22)
+
+
+### Bug Fixes
+
+* each module's description says what a person can do with it ([#142](https://github.com/kicksideai/chestor/issues/142)) ([a680ebc](https://github.com/kicksideai/chestor/commit/a680ebc30694658e7248dfbef5cfed217083bde1))
+* **graph:** answer route errors with their own status ([a09c0d5](https://github.com/kicksideai/chestor/commit/a09c0d54cf288d7c94570474f655491db7d7908e))
+* routes answer errors with their own status ([7acd0e2](https://github.com/kicksideai/chestor/commit/7acd0e25b4a19b3a3296b7d43156cd5a5cf70f97))
+
 ## [0.2.7](https://github.com/kicksideai/chestor/compare/graph-v0.2.6...graph-v0.2.7) (2026-12-21)
 
 

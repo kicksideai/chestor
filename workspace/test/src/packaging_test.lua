@@ -88,6 +88,17 @@ local function define_tests()
             test.eq(scope.targets[1].path, ".groups +=")
         end)
 
+        test.it("lets a member call the duplicate upload stage and no other module function", function()
+            local grant = assert(security.policy("chestor.workspace.security:member_upload_placement"))
+            local actor = security.new_actor("module-member", {})
+            test.eq(grant:evaluate(actor, "funcs.call", "chestor.workspace:file_stage_duplicate"), "allow")
+            test.eq(grant:evaluate(actor, "funcs.security", "chestor.workspace:file_stage_duplicate"), "undefined")
+            for _, id in ipairs({ "chestor.workspace:file_stage", "chestor.workspace:file_reap_owner",
+                "chestor.workspace.binding:delete_entry" }) do
+                test.eq(grant:evaluate(actor, "funcs.call", id), "undefined", id)
+            end
+        end)
+
         test.it("declares every production dependency without harness-only leakage", function()
             local found = module_dependencies()
             local count = 0

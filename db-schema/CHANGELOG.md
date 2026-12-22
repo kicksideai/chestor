@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.7](https://github.com/kicksideai/chestor/compare/db-schema-v0.2.6...db-schema-v0.2.7) (2026-12-22)
+
+
+### Bug Fixes
+
+* **db-schema:** classify route errors and return plain text for internal failures ([51d044f](https://github.com/kicksideai/chestor/commit/51d044f4e2868ff735b631e8dd22be2199a2f9c5))
+* each module's description says what a person can do with it ([#142](https://github.com/kicksideai/chestor/issues/142)) ([a680ebc](https://github.com/kicksideai/chestor/commit/a680ebc30694658e7248dfbef5cfed217083bde1))
+* routes answer errors with their own status ([7acd0e2](https://github.com/kicksideai/chestor/commit/7acd0e25b4a19b3a3296b7d43156cd5a5cf70f97))
+
 ## [0.2.6](https://github.com/kicksideai/chestor/compare/db-schema-v0.2.5...db-schema-v0.2.6) (2026-12-20)
 
 

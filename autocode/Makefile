@@ -51,8 +51,7 @@ ui-test: ui-kit
 	cd ui && npm test
 check:
 	./scripts/direct-calls.sh
-	python3 scripts/mount-alias.test.py
-	python3 scripts/client-boundary.test.py
+	node --test scripts/mount-alias.test.mjs scripts/client-boundary.test.mjs
 	node scripts/materialize-contracts.mjs --check
 	node scripts/module-rules.test.mjs
 	node scripts/materialize-contracts.test.mjs
