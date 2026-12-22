@@ -13,7 +13,7 @@ import TimelineLens from './TimelineLens.vue'
 import { RoadmapApi } from './api'
 import * as C from './commands'
 import { buildHorizons, scheduleFor } from './horizons'
-import { forgetPendingRevision, projectionTopic, reconcilePendingMoves, rememberPendingMoves, type PendingMoves } from './live-sync'
+import { forgetPendingRevision, reconcilePendingMoves, rememberPendingMoves, subscribeLiveUpdates, type PendingMoves } from './live-sync'
 import { isEditingTarget, resolveAction, resolveLens } from './keymap'
 import { buildLedger } from './outcomes'
 import { formatPeriod, periodLabel, shiftPeriod } from './periods'
@@ -443,7 +443,15 @@ onMounted(async () => {
   await load()
   const threadId = state.value?.thread_id
   if (threadId) {
-    try { off.push(on(projectionTopic(threadId, PROJECTION_KIND), () => { void load(true) })) } catch { error.value = 'Live updates are unavailable. Reload to read the latest roadmap.' }
+    try {
+      off.push(subscribeLiveUpdates(threadId, PROJECTION_KIND, {
+        subscribe: on,
+        refresh: () => load(true),
+        fingerprint: () => (state.value ? JSON.stringify(state.value) : ''),
+      }))
+    } catch {
+      error.value = 'Live updates are unavailable. Reload to read the latest roadmap.'
+    }
   }
 })
 onBeforeUnmount(() => {
