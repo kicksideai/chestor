@@ -57,6 +57,18 @@ entries:
       actions: '*'
       effect: allow
 
+  - name: member_platform
+    kind: security.policy
+    meta:
+      comment: Platform calls every signed-in member may make in a host application.
+    policy:
+      resources:
+        - kickside.*
+        - wippy.*
+        - app:db
+      actions: '*'
+      effect: allow
+
   - name: wait_for_boot
     kind: function.lua
     meta:
