@@ -57,6 +57,36 @@ entries:
       actions: '*'
       effect: allow
 
+  - name: member_platform
+    kind: security.policy
+    meta:
+      comment: Platform calls every signed-in member may make in a host application.
+    policy:
+      resources:
+        - kickside.*
+        - wippy.*
+        - security
+        - app:db
+      actions: '*'
+      effect: allow
+
+  - name: member_contracts
+    kind: security.policy
+    meta:
+      comment: Contract methods every signed-in member may call; contracts check the caller themselves.
+    policy:
+      resources: '*'
+      actions: contract.call
+      effect: allow
+
+  - name: duplicate_requester
+    kind: function.lua
+    meta:
+      comment: Test-only stand-in for the upload service placing a repeated upload.
+    source: file://duplicate_requester.lua
+    modules: [funcs]
+    method: run
+
   - name: wait_for_boot
     kind: function.lua
     meta:

@@ -9,6 +9,7 @@ local deletion_worker = require("deletion_worker")
 local PROBE = "app:workspace_probe"
 local STAGE = "chestor.workspace:file_stage"
 local DUPLICATE_STAGE = "chestor.workspace:file_stage_duplicate"
+local REQUESTER = "app:duplicate_requester"
 
 local function uuid(): string
     local id, err = crypto.random.uuid()
@@ -20,6 +21,15 @@ local function executor(user_id: string): any
     local actor: any = security.new_actor(user_id, { security_groups = { "workspace_test" } })
     local scope: any = security.named_scope("wippy.security:process")
     return funcs.new():with_actor(actor):with_scope(scope)
+end
+
+-- A member holds what the module grants the harness's member group and the platform baseline.
+local function member(user_id: string): any
+    local actor: any = security.new_actor(user_id, {})
+    local granted: any = assert(security.named_scope("app:user"))
+    local platform: any = assert(security.policy("app:member_platform"))
+    local contracts: any = assert(security.policy("app:member_contracts"))
+    return funcs.new():with_actor(actor):with_scope(granted:with(platform):with(contracts))
 end
 
 local function call_probe(user_id: string, op: string, input: any): any
@@ -154,6 +164,42 @@ local function define_tests()
 
             local untouched = call_probe(user_id, "list", { parent_id = third_folder })
             test.eq(#untouched.entries, 0)
+        end)
+
+        test.it("places the same upload again when a member asks for it", function()
+            local user_id = "workspace-owner-" .. uuid()
+            local first = call_probe(user_id, "create", { type = "folder", name = "First" })
+            local second = call_probe(user_id, "create", { type = "folder", name = "Second" })
+            test.is_true(first.ok and second.ok)
+            local upload_id = "upload-" .. uuid()
+            local function params(folder: any): any
+                return { upload_id = upload_id, mime_type = "text/plain", size = 8,
+                    metadata = { target_parent_id = folder.entry.id, filename = "again.txt" } }
+            end
+            local filed = call_stage(user_id, params(first))
+            test.not_nil(filed.entry_id)
+
+            local placed, err = member(user_id):call(REQUESTER, params(second))
+            test.is_nil(err, tostring(err))
+            test.is_true(placed.success)
+            local entry = call_probe(user_id, "get", { id = placed.entry_id })
+            test.eq(entry.entry.parent_id, second.entry.id)
+            test.eq(entry.entry.meta.upload_id, upload_id)
+        end)
+
+        test.it("refuses a member a folder that belongs to someone else", function()
+            local owner_id = "workspace-owner-" .. uuid()
+            local folder = call_probe(owner_id, "create", { type = "folder", name = "Private" })
+            test.is_true(folder.ok, tostring(folder.err))
+            local placed, err = member("workspace-other-" .. uuid()):call(REQUESTER, {
+                upload_id = "upload-" .. uuid(), mime_type = "text/plain", size = 8,
+                metadata = { target_parent_id = folder.entry.id, filename = "again.txt" },
+            })
+            test.is_nil(placed)
+            test.not_nil(err)
+            test.is_nil(tostring(err):find("not allowed", 1, true), tostring(err))
+            local children = call_probe(owner_id, "list", { parent_id = folder.entry.id })
+            test.eq(#children.entries, 0)
         end)
 
         test.it("propagates a target-folder listing failure without materializing a file", function()

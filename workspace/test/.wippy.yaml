@@ -1,4 +1,6 @@
 version: '1.0'
+security:
+  strict_mode: true
 registry:
   dispatch_internal_kinds: [registry.entry, ns.requirement, ns.dependency, ns.definition, security.scope]
   enable_history: true
