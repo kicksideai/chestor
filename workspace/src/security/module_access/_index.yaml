@@ -10,6 +10,7 @@ entries:
     includes:
     - chestor.workspace.security:member_access
     - chestor.workspace.security:member_discovery
+    - chestor.workspace.security:member_upload_placement
   groups: []
   policy:
     resources:

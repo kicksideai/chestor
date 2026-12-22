@@ -23,6 +23,16 @@ entries:
     - registry.get
     - registry.find
     effect: allow
+- name: member_upload_placement
+  kind: security.policy
+  meta:
+    comment: Uploads runs this stage as the requester when a member uploads bytes the account already holds.
+  groups: []
+  policy:
+    resources:
+    - chestor.workspace:file_stage_duplicate
+    actions: funcs.call
+    effect: allow
 - name: user_security_scope
   kind: ns.requirement
   default: kickside.security.groups:members
@@ -33,6 +43,8 @@ entries:
   - entry: chestor.workspace.security:member_access
     path: .groups +=
   - entry: chestor.workspace.security:member_discovery
+    path: .groups +=
+  - entry: chestor.workspace.security:member_upload_placement
     path: .groups +=
   - entry: chestor.workspace.security:module_access
     path: .groups +=
