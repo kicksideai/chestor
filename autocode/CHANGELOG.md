@@ -1,6 +1,15 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Changelog
 
+## [0.1.31](https://github.com/kicksideai/chestor/compare/autocode-v0.1.30...autocode-v0.1.31) (2026-12-22)
+
+
+### Bug Fixes
+
+* **autocode:** log internal failures and return plain text ([9db4bca](https://github.com/kicksideai/chestor/commit/9db4bcab7d761a4d2c41a0f04811b6408e9ea08f))
+* each module's description says what a person can do with it ([#142](https://github.com/kicksideai/chestor/issues/142)) ([a680ebc](https://github.com/kicksideai/chestor/commit/a680ebc30694658e7248dfbef5cfed217083bde1))
+* routes answer errors with their own status ([7acd0e2](https://github.com/kicksideai/chestor/commit/7acd0e25b4a19b3a3296b7d43156cd5a5cf70f97))
+
 ## [0.1.30](https://github.com/kicksideai/chestor/compare/autocode-v0.1.29...autocode-v0.1.30) (2026-12-04)
 
 
