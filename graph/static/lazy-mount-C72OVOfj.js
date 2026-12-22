@@ -14998,7 +14998,54 @@ const Le = {
 function P$(e, t) {
   return `kickside.thread.${e}.projection.${t}`;
 }
-function O$(e, t, n) {
+function O$(e) {
+  return `kickside.thread.${e}`;
+}
+const R$ = [250, 750, 1500, 3e3];
+function z$(e, t, n) {
+  const o = n.delays ?? R$, r = n.setTimer ?? setTimeout, a = n.clearTimer ?? ((h) => clearTimeout(h));
+  let i = !0, l = 0, u = null;
+  function c() {
+    u !== null && (a(u), u = null);
+  }
+  function s() {
+    l += 1, c(), n.refresh();
+  }
+  function d() {
+    const h = ++l, b = n.fingerprint();
+    c();
+    const w = async (m) => {
+      await n.refresh(), !(!i || h !== l) && n.fingerprint() === b && (m >= o.length || (u = r(() => {
+        u = null, w(m + 1);
+      }, o[m])));
+    };
+    w(0);
+  }
+  const f = [];
+  try {
+    f.push(n.subscribe(P$(e, t), s)), f.push(n.subscribe(O$(e), d));
+  } catch (h) {
+    i = !1, c();
+    for (const b of f)
+      try {
+        b();
+      } catch {
+      }
+    throw h;
+  }
+  return () => {
+    i = !1, l += 1, c();
+    const h = [];
+    for (const b of f)
+      try {
+        b();
+      } catch (w) {
+        h.push(w);
+      }
+    if (h.length) throw new AggregateError(h, "Couldn’t close live updates.");
+  };
+}
+function B$(e, t, n) {
   for (const o of t) {
     if (o.type !== Le.LAYOUT_POSITION_SET) continue;
     const r = String(o.body.node_id || ""), a = Number(o.body.x), i = Number(o.body.y);
@@ -15013,7 +15060,7 @@ function O$(e, t, n) {
     });
   }
 }
-function R$(e, t) {
+function L$(e, t) {
   for (const [n, o] of e)
     o.revision === t && e.delete(n);
 }
@@ -15022,10 +15069,10 @@ function Nd(e, t = /* @__PURE__ */ new Set()) {
     t.add(n.id), Nd(n.children || [], t);
   return t;
 }
-function z$(e, t) {
+function V$(e, t) {
   return e?.x === t.x && e?.y === t.y;
 }
-function B$(e, t, n) {
+function H$(e, t, n) {
   if (!t.size) return e;
   const o = Nd(e.nodes || []), r = { ...e.layout?.positions || {} };
   for (const [a, i] of t) {
@@ -15033,7 +15080,7 @@ function B$(e, t, n) {
       t.delete(a), delete r[a];
       continue;
     }
-    if (n && z$(r[a], i.position)) {
+    if (n && V$(r[a], i.position)) {
       t.delete(a);
       continue;
     }
@@ -15052,10 +15099,10 @@ function Ao(e) {
 function Ki(e, t) {
   return { type: Le.NODE_UPDATED, body: { id: e, ...t } };
 }
-function L$(e, t) {
+function F$(e, t) {
   return { type: Le.NODE_UPDATED, body: { id: e, parent_id: t || "" } };
 }
-function V$(e) {
+function G$(e) {
   return { type: Le.NODE_REMOVED, body: { id: e } };
 }
 function cn(e) {
@@ -15065,11 +15112,11 @@ function cn(e) {
 function Sa(e, t) {
   return { type: Le.EDGE_UPDATED, body: { id: e, ...t } };
 }
-function H$(e) {
+function Y$(e) {
   const t = { ...e.properties || {} }, n = t.sourceHandle, o = t.targetHandle;
   return o !== void 0 ? t.sourceHandle = o : delete t.sourceHandle, n !== void 0 ? t.targetHandle = n : delete t.targetHandle, Sa(e.id, { source_id: e.target_id, target_id: e.source_id, properties: t });
 }
-function F$(e) {
+function U$(e) {
   return { type: Le.EDGE_REMOVED, body: { id: e } };
 }
 function Gt(e, t, n, o, r) {
@@ -15090,35 +15137,35 @@ function wu(e) {
     }
   };
 }
-function G$(e, t) {
+function q$(e, t) {
   return { type: Le.MATERIAL_UPDATED, body: { id: e, ...t } };
 }
-function Y$(e) {
+function X$(e) {
   return { type: Le.MATERIAL_DETACHED, body: { id: e } };
 }
-const U$ = {
+const W$ = {
   node: Le.NODE_TYPE_REGISTERED,
   edge: Le.EDGE_TYPE_REGISTERED,
   material: Le.MATERIAL_TYPE_REGISTERED
-}, q$ = {
+}, K$ = {
   node: Le.NODE_TYPE_UPDATED,
   edge: Le.EDGE_TYPE_UPDATED,
   material: Le.MATERIAL_TYPE_UPDATED
-}, X$ = {
+}, j$ = {
   node: Le.NODE_TYPE_REMOVED,
   edge: Le.EDGE_TYPE_REMOVED,
   material: Le.MATERIAL_TYPE_REMOVED
 };
 function Po(e, t) {
-  return { type: U$[e], body: t };
+  return { type: W$[e], body: t };
 }
-function W$(e, t, n) {
-  return { type: q$[e], body: { id: t, ...n } };
+function Z$(e, t, n) {
+  return { type: K$[e], body: { id: t, ...n } };
 }
-function K$(e, t) {
-  return { type: X$[e], body: { id: t } };
+function J$(e, t) {
+  return { type: j$[e], body: { id: t } };
 }
-function j$(e, t) {
+function Q$(e, t) {
   const n = new Set(e);
   if (!n.size) return [];
   const o = /* @__PURE__ */ new Map();
@@ -15145,64 +15192,64 @@ function j$(e, t) {
   }
   return a;
 }
-const Z$ = /* @__PURE__ */ new Set(["INPUT", "TEXTAREA", "SELECT"]);
+const e2 = /* @__PURE__ */ new Set(["INPUT", "TEXTAREA", "SELECT"]);
 function el(e) {
   const t = e?.tagName;
-  return typeof t == "string" && Z$.has(t.toUpperCase());
+  return typeof t == "string" && e2.has(t.toUpperCase());
 }
-function J$(e) {
+function t2(e) {
   if (el(e.target)) return null;
   const t = !!(e.ctrlKey || e.metaKey);
   return t && (e.key === "z" || e.key === "Z") ? e.shiftKey ? "redo" : "undo" : t && (e.key === "y" || e.key === "Y") ? "redo" : t && (e.key === "d" || e.key === "D") ? "duplicate" : t && (e.key === "c" || e.key === "C") ? "copy" : t && (e.key === "v" || e.key === "V") ? "paste" : e.shiftKey && !t && e.key === "!" ? "fit" : e.shiftKey && !t && e.key === "@" ? "zoom-selection" : e.shiftKey && !t && e.key === "1" ? "fit" : e.shiftKey && !t && e.key === "2" ? "zoom-selection" : e.key === "Delete" || e.key === "Backspace" ? "delete" : e.key === "Escape" ? "escape" : null;
 }
-function Q$(e, t) {
+function n2(e, t) {
   return el(e.target) || e.ctrlKey || e.metaKey || e.altKey ? null : e.key === "/" ? "search" : e.key.length === 1 && e.key !== " " ? t ? "rename" : "search" : (e.key === "Enter" || e.key === "F2") && t ? "rename" : null;
 }
-const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title", "aria-label"], o2 = ["title", "onClick"], r2 = {
+const o2 = { class: "kg-top" }, r2 = { class: "kg-breadcrumbs" }, i2 = ["title", "aria-label"], a2 = ["title", "onClick"], l2 = {
   key: 0,
   class: "kg-actions"
-}, i2 = ["value"], a2 = ["disabled"], l2 = ["disabled"], s2 = ["title", "aria-label"], u2 = { class: "kg-count" }, c2 = {
+}, s2 = ["value"], u2 = ["disabled"], c2 = ["disabled"], d2 = ["title", "aria-label"], f2 = { class: "kg-count" }, h2 = {
   key: 0,
   class: "kg-error"
-}, d2 = { class: "kg-body" }, f2 = {
+}, p2 = { class: "kg-body" }, g2 = {
   key: 0,
   class: "kg-tree"
-}, h2 = { class: "kg-tree-head" }, p2 = { class: "kg-muted" }, g2 = { class: "kg-tree-list" }, v2 = ["onClick", "onKeydown", "onDblclick"], m2 = ["aria-label", "onClick"], y2 = {
+}, v2 = { class: "kg-tree-head" }, m2 = { class: "kg-muted" }, y2 = { class: "kg-tree-list" }, b2 = ["onClick", "onKeydown", "onDblclick"], w2 = ["aria-label", "onClick"], _2 = {
   key: 1,
   class: "kg-twist",
   "aria-hidden": "true"
-}, b2 = ["title"], w2 = {
+}, k2 = ["title"], x2 = {
   key: 2,
   class: "kg-tree-count"
-}, _2 = {
+}, E2 = {
   key: 0,
   class: "kg-tree-empty"
-}, k2 = { class: "kg-canvas" }, x2 = {
+}, $2 = { class: "kg-canvas" }, S2 = {
   key: 0,
   class: "kg-guides",
   "aria-hidden": "true"
-}, E2 = {
+}, N2 = {
   key: 1,
   class: "kg-empty"
-}, $2 = {
+}, C2 = {
   key: 2,
   class: "kg-hint"
-}, S2 = {
+}, M2 = {
   key: 2,
   class: "kg-panel"
-}, N2 = {
+}, T2 = {
   key: 2,
   class: "kg-panel-inner"
-}, C2 = { class: "kg-panel-head" }, M2 = { class: "kg-agg-note" }, T2 = { class: "kg-agg-list" }, I2 = ["title", "onClick"], D2 = { class: "kg-agg-ends" }, A2 = { class: "kg-agg-type" }, P2 = {
+}, I2 = { class: "kg-panel-head" }, D2 = { class: "kg-agg-note" }, A2 = { class: "kg-agg-list" }, P2 = ["title", "onClick"], O2 = { class: "kg-agg-ends" }, R2 = { class: "kg-agg-type" }, z2 = {
   key: 4,
   class: "kg-panel-inner"
-}, O2 = { class: "kg-panel-head" }, R2 = { class: "kg-stats" }, z2 = { class: "kg-section-head" }, B2 = {
+}, B2 = { class: "kg-panel-head" }, L2 = { class: "kg-stats" }, V2 = { class: "kg-section-head" }, H2 = {
   key: 0,
   class: "kg-materials"
-}, L2 = {
+}, F2 = {
   key: 0,
   class: "kg-empty-line"
-}, V2 = /* @__PURE__ */ Ee({
+}, G2 = /* @__PURE__ */ Ee({
   __name: "GraphApp",
   setup(e) {
     const t = gf(), n = oe(() => t.value?.entryId || ""), o = oe(() => (t.value?.mode || "preview") === "full"), r = oe(() => o.value && !t.value?.readOnly && a.value !== null), a = he(null), i = he(Za([])), l = he([]), u = he([]), c = he(!0), s = he(""), d = he(null), f = he(null), h = he(null), b = he(/* @__PURE__ */ new Set()), w = he(/* @__PURE__ */ new Set()), m = he(!0), p = he(!0), v = he(!1), g = he([]), _ = he("TB"), P = he(null), G = he(!1), K = he(null), N = he(null), C = he(!1);
@@ -15289,7 +15336,7 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
       i.value = E.flat, l.value = E.flowNodes, u.value = E.flowEdges, k && (an = !0, l.value.length || (an = !1));
     }
     function Mr(k, E = !1, L = {}) {
-      const J = B$(k, S, L.committed === !0);
+      const J = H$(k, S, L.committed === !0);
       a.value = {
         ...J,
         nodes: J.nodes || [],
@@ -15337,7 +15384,7 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
           if (!J.success) throw new Error(J.error || "apply failed");
           Mr(J.graph, E, { preserveCanvas: L.preserveCanvas }), s.value = "";
         } catch (J) {
-          L.layoutRevision !== void 0 && (R$(S, L.layoutRevision), await Tr(!1)), s.value = ge(J, "Couldn’t save the change.");
+          L.layoutRevision !== void 0 && (L$(S, L.layoutRevision), await Tr(!1)), s.value = ge(J, "Couldn’t save the change.");
         }
     }
     function Oe(k, E = !1, L = {}) {
@@ -15364,7 +15411,7 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
       le.value && Oe([Sa(le.value.id, k)]);
     }
     function Dd() {
-      le.value && Oe([H$(le.value)]);
+      le.value && Oe([Y$(le.value)]);
     }
     function $n(k = Ye(), E = _e.value, L) {
       const J = Kt(), we = [Ao({ id: J, type: k, name: "New node", parentId: E })];
@@ -15414,10 +15461,10 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
     }
     function go(k) {
       if (k = k.filter((J) => !Vk(J)), !k.length) return;
-      const E = a.value?.edges || [], L = j$(k, E.map((J) => ({ id: String(J.id), type: String(J.type), source_id: String(J.source_id), target_id: String(J.target_id) })));
+      const E = a.value?.edges || [], L = Q$(k, E.map((J) => ({ id: String(J.id), type: String(J.type), source_id: String(J.source_id), target_id: String(J.target_id) })));
       Oe([
         ...L.map((J) => cn({ type: J.type, sourceId: J.source_id, targetId: J.target_id })),
-        ...k.map((J) => V$(J))
+        ...k.map((J) => G$(J))
       ]);
     }
     function Ir() {
@@ -15428,14 +15475,14 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
       }
       if (le.value) {
         const E = le.value.id;
-        f.value = null, Oe([F$(E)]);
+        f.value = null, Oe([U$(E)]);
       } else if (re.value) {
         const E = re.value.id;
         d.value = null, go([E]);
       }
     }
     function vo(k, E) {
-      Oe(k.map((L) => L$(L, E)));
+      Oe(k.map((L) => F$(L, E)));
     }
     let Dr = null, Ar = !1;
     function Bd(k) {
@@ -15506,7 +15553,7 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
         Number(ke.dimensions?.width || 0) || void 0,
         Number(ke.dimensions?.height || 0) || void 0
       )), we = ++Q;
-      O$(S, J, we), Oe(J, !1, { layoutRevision: we, preserveCanvas: !0 });
+      B$(S, J, we), Oe(J, !1, { layoutRevision: we, preserveCanvas: !0 });
     }
     function Pr(k, E, L) {
       Oe([wu({ targetType: k, targetId: L, kind: E })]);
@@ -15515,20 +15562,20 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
       Oe([wu({ targetType: k, targetId: L, kind: E, title: "Component ref", source: { type: "component" } })]);
     }
     function Or(k) {
-      Oe([G$(k.id, k.patch)]);
+      Oe([q$(k.id, k.patch)]);
     }
     function Rr(k) {
-      Oe([Y$(k)]);
+      Oe([X$(k)]);
     }
     function Yd(k) {
       const L = { id: `${k}-${Math.floor(Math.random() * 1e4)}`, title: k === "node" ? "Node" : k === "edge" ? "Relation" : "Note" };
       k === "node" && (L.color = "var(--p-primary-color)"), k === "edge" && (L.color = "var(--p-text-muted-color)", L.stroke = "var(--p-text-muted-color)"), k === "material" && (L.targets = ["graph", "node", "edge"], L.display = "panel"), Oe([Po(k, L)]);
     }
     function Ud(k) {
-      Oe([W$(k.kind, k.id, k.patch)]);
+      Oe([Z$(k.kind, k.id, k.patch)]);
     }
     function qd(k) {
-      Oe([K$(k.kind, k.id)]);
+      Oe([J$(k.kind, k.id)]);
     }
     function Xd() {
       const k = [], E = [
@@ -15724,7 +15771,7 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
         }
         return;
       }
-      const E = Q$({ key: k.key, ctrlKey: k.ctrlKey, metaKey: k.metaKey, altKey: k.altKey, target: k.target }, !!d.value);
+      const E = n2({ key: k.key, ctrlKey: k.ctrlKey, metaKey: k.metaKey, altKey: k.altKey, target: k.target }, !!d.value);
       if (E === "rename" && r.value && d.value) {
         Je(k), X(d.value, k.key.length === 1 ? k.key : null);
         return;
@@ -15733,7 +15780,7 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
         Je(k), K.value?.focus(k.key === "/" ? "" : k.key);
         return;
       }
-      const L = J$({ key: k.key, ctrlKey: k.ctrlKey, metaKey: k.metaKey, shiftKey: k.shiftKey, target: k.target });
+      const L = t2({ key: k.key, ctrlKey: k.ctrlKey, metaKey: k.metaKey, shiftKey: k.shiftKey, target: k.target });
       !r.value && ["delete", "undo", "redo", "duplicate", "paste"].includes(L || "") || (L === "delete" ? (Je(k), Ir()) : L === "undo" ? (Je(k), po("undo")) : L === "redo" ? (Je(k), po("redo")) : L === "duplicate" ? (Je(k), Rd()) : L === "copy" ? Ad() : L === "paste" ? (Je(k), Pd()) : L === "fit" ? (Je(k), yo()) : L === "zoom-selection" ? d.value && (Je(k), yo({ nodes: [d.value], padding: 0.4, duration: 200, maxZoom: 1.2 })) : L === "escape" && (P.value ? (Je(k), P.value = null) : d.value || f.value ? (Je(k), d.value = null, f.value = null) : _e.value && (Je(k), ul())));
     }
     function af(k) {
@@ -15753,8 +15800,10 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
       const k = a.value?.thread_id;
       if (k)
         try {
-          Lr.push(If(P$(k, A$), () => {
-            Tr(!1, !0);
+          Lr.push(z$(k, A$, {
+            subscribe: If,
+            refresh: () => Tr(!1, !0),
+            fingerprint: () => a.value ? JSON.stringify(a.value) : ""
           }));
         } catch {
           s.value = "Live updates are unavailable. Reload to read the latest graph.";
@@ -15776,8 +15825,8 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
       tabindex: "0",
       onKeydown: rf
     }, [
-      I("div", e2, [
-        I("div", t2, [
+      I("div", o2, [
+        I("div", r2, [
           o.value ? (D(), F("button", {
             key: 0,
             class: "kg-icon-btn",
@@ -15789,7 +15838,7 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
               icon: "tabler:layout-sidebar",
               "aria-hidden": "true"
             })
-          ], 8, n2)) : se("", !0),
+          ], 8, i2)) : se("", !0),
           I("button", {
             class: Ce(["kg-crumb", { active: !Te.value.length }]),
             onClick: E[0] || (E[0] = (L) => zr(-1))
@@ -15802,10 +15851,10 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
               class: Ce(["kg-crumb", { active: J === Te.value.length - 1 }]),
               title: L.name,
               onClick: (we) => zr(J)
-            }, fe(L.name), 11, o2)
+            }, fe(L.name), 11, a2)
           ], 64))), 128))
         ]),
-        o.value ? (D(), F("div", r2, [
+        o.value ? (D(), F("div", l2, [
           Ie(E$, {
             ref_key: "searchRef",
             ref: K,
@@ -15828,7 +15877,7 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
             (D(!0), F(ye, null, Se(W.value, (L) => (D(), F("option", {
               key: L.id,
               value: L.id
-            }, fe(L.title || L.id), 9, i2))), 128))
+            }, fe(L.title || L.id), 9, s2))), 128))
           ], 32)) : se("", !0),
           E[29] || (E[29] = I("span", { class: "kg-vsep" }, null, -1)),
           r.value ? (D(), F("button", {
@@ -15843,7 +15892,7 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
               icon: "tabler:arrow-back-up",
               "aria-hidden": "true"
             })
-          ], 8, a2)) : se("", !0),
+          ], 8, u2)) : se("", !0),
           r.value ? (D(), F("button", {
             key: 2,
             class: "kg-icon-btn",
@@ -15856,7 +15905,7 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
               icon: "tabler:arrow-forward-up",
               "aria-hidden": "true"
             })
-          ], 8, l2)) : se("", !0),
+          ], 8, c2)) : se("", !0),
           E[30] || (E[30] = I("span", { class: "kg-vsep" }, null, -1)),
           I("button", {
             class: "kg-icon-btn",
@@ -15892,17 +15941,17 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
               icon: _.value === "TB" ? "tabler:arrows-vertical" : "tabler:arrows-horizontal",
               "aria-hidden": "true"
             }, null, 8, ["icon"])
-          ], 8, s2)) : se("", !0),
+          ], 8, d2)) : se("", !0),
           E[31] || (E[31] = I("span", { class: "kg-vsep" }, null, -1)),
           r.value ? (D(), F("button", {
             key: 5,
             class: Ce(["kg-btn kg-btn--ghost", { active: v.value }]),
             onClick: lf
           }, "Types", 2)) : se("", !0),
-          I("span", u2, fe(pe.value.nodes) + " nodes · " + fe(pe.value.edges) + " edges", 1)
+          I("span", f2, fe(pe.value.nodes) + " nodes · " + fe(pe.value.edges) + " edges", 1)
         ])) : se("", !0)
       ]),
-      s.value ? (D(), F("div", c2, [
+      s.value ? (D(), F("div", h2, [
         I("span", null, fe(s.value), 1),
         I("button", {
           class: "kg-error-x",
@@ -15911,13 +15960,13 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
           onClick: E[4] || (E[4] = (L) => s.value = "")
         }, "×")
       ])) : se("", !0),
-      I("div", d2, [
-        o.value && m.value ? (D(), F("aside", f2, [
-          I("div", h2, [
+      I("div", p2, [
+        o.value && m.value ? (D(), F("aside", g2, [
+          I("div", v2, [
             E[32] || (E[32] = I("span", null, "Structure", -1)),
-            I("span", p2, fe(i.value.nodes.length), 1)
+            I("span", m2, fe(i.value.nodes.length), 1)
           ]),
-          I("div", g2, [
+          I("div", y2, [
             (D(!0), F(ye, null, Se($e.value, (L) => (D(), F("div", {
               key: L.node.id,
               class: Ce(["kg-tree-row", { active: d.value === L.node.id }]),
@@ -15942,7 +15991,7 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
                 class: "kg-twist",
                 "aria-label": L.expanded ? `Collapse ${L.node.name}` : `Expand ${L.node.name}`,
                 onClick: qe((J) => Qd(L.node.id), ["stop"])
-              }, fe(L.expanded ? "▾" : "▸"), 9, m2)) : (D(), F("span", y2)),
+              }, fe(L.expanded ? "▾" : "▸"), 9, w2)) : (D(), F("span", _2)),
               I("span", {
                 class: "kg-tree-dot",
                 style: Re({ background: ct(L.node.type) })
@@ -15950,13 +15999,13 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
               I("span", {
                 class: "kg-tree-name",
                 title: L.node.name
-              }, fe(L.node.name), 9, b2),
-              L.childCount ? (D(), F("span", w2, fe(L.childCount), 1)) : se("", !0)
-            ], 46, v2))), 128)),
-            $e.value.length ? se("", !0) : (D(), F("div", _2, "No nodes"))
+              }, fe(L.node.name), 9, k2),
+              L.childCount ? (D(), F("span", x2, fe(L.childCount), 1)) : se("", !0)
+            ], 46, b2))), 128)),
+            $e.value.length ? se("", !0) : (D(), F("div", E2, "No nodes"))
           ])
         ])) : se("", !0),
-        I("main", k2, [
+        I("main", $2, [
           Ie(te(fb), {
             id: x,
             nodes: l.value,
@@ -16035,14 +16084,14 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
             ]),
             _: 1
           }, 8, ["nodes", "edges", "nodes-draggable", "nodes-connectable", "elements-selectable", "class"]),
-          al.value.length ? (D(), F("div", x2, [
+          al.value.length ? (D(), F("div", S2, [
             (D(!0), F(ye, null, Se(al.value, (L) => (D(), F("div", {
               key: L.key,
               class: Ce(["kg-guide", { vertical: L.vertical }]),
               style: Re(L.vertical ? { left: L.left + "px", top: L.top + "px", height: L.length + "px" } : { left: L.left + "px", top: L.top + "px", width: L.length + "px" })
             }, null, 6))), 128))
           ])) : se("", !0),
-          a.value && !c.value && !s.value && !l.value.length ? (D(), F("div", E2, [
+          a.value && !c.value && !s.value && !l.value.length ? (D(), F("div", N2, [
             Ie(Tu, {
               icon: "tabler:hierarchy-2",
               title: _e.value ? "No children here" : "Empty graph",
@@ -16051,7 +16100,7 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
               onCta: E[7] || (E[7] = (L) => $n())
             }, null, 8, ["title", "cta"])
           ])) : se("", !0),
-          r.value ? (D(), F("span", $2, "Drag a port to connect · / to find")) : se("", !0)
+          r.value ? (D(), F("span", C2, "Drag a port to connect · / to find")) : se("", !0)
         ]),
         o.value && !p.value ? (D(), F("button", {
           key: 1,
@@ -16059,7 +16108,7 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
           title: "Show inspector",
           "aria-label": "Show inspector",
           onClick: E[8] || (E[8] = (L) => p.value = !0)
-        }, "‹")) : o.value ? (D(), F("aside", S2, [
+        }, "‹")) : o.value ? (D(), F("aside", M2, [
           v.value ? (D(), Me(h$, {
             key: 0,
             "node-types": A.value,
@@ -16090,8 +16139,8 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
             onToggleExpand: E[14] || (E[14] = () => re.value && sl(re.value.id)),
             onCollapse: E[15] || (E[15] = (L) => p.value = !1),
             onClose: E[16] || (E[16] = (L) => d.value = null)
-          }, null, 8, ["read-only", "node", "node-types", "material-types", "materials", "has-children", "expanded"])) : h.value ? (D(), F("div", N2, [
-            I("div", C2, [
+          }, null, 8, ["read-only", "node", "node-types", "material-types", "materials", "has-children", "expanded"])) : h.value ? (D(), F("div", T2, [
+            I("div", I2, [
               E[36] || (E[36] = I("span", { class: "kg-kicker" }, "Virtual edge", -1)),
               I("button", {
                 class: "kg-x kg-x--chev",
@@ -16106,24 +16155,24 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
                 onClick: E[18] || (E[18] = (L) => h.value = null)
               }, "×")
             ]),
-            I("div", M2, "Summarizes " + fe(h.value.count) + " relation" + fe(h.value.count === 1 ? "" : "s") + " hidden by the current layer. Double-click the edge to jump to where they live.", 1),
+            I("div", D2, "Summarizes " + fe(h.value.count) + " relation" + fe(h.value.count === 1 ? "" : "s") + " hidden by the current layer. Double-click the edge to jump to where they live.", 1),
             E[38] || (E[38] = I("div", { class: "kg-section-head" }, [
               I("span", null, "Underlying relations")
             ], -1)),
-            I("div", T2, [
+            I("div", A2, [
               (D(!0), F(ye, null, Se(h.value.members, (L) => (D(), F("button", {
                 key: L.id,
                 class: "kg-agg-row",
                 title: "Jump to " + L.source,
                 onClick: (J) => ln(L.sourceId)
               }, [
-                I("span", D2, [
+                I("span", O2, [
                   bt(fe(L.source) + " ", 1),
                   E[37] || (E[37] = I("span", { class: "kg-agg-arrow" }, "→", -1)),
                   bt(" " + fe(L.target), 1)
                 ]),
-                I("span", A2, fe(L.label || L.type), 1)
-              ], 8, I2))), 128))
+                I("span", R2, fe(L.label || L.type), 1)
+              ], 8, P2))), 128))
             ])
           ])) : le.value ? (D(), Me(VE, {
             key: 3,
@@ -16143,8 +16192,8 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
             onMaterialRemove: Rr,
             onCollapse: E[21] || (E[21] = (L) => p.value = !1),
             onClose: E[22] || (E[22] = (L) => f.value = null)
-          }, null, 8, ["read-only", "edge", "edge-types", "material-types", "materials", "source-name", "target-name"])) : (D(), F("div", P2, [
-            I("div", O2, [
+          }, null, 8, ["read-only", "edge", "edge-types", "material-types", "materials", "source-name", "target-name"])) : (D(), F("div", z2, [
+            I("div", B2, [
               E[39] || (E[39] = I("span", { class: "kg-panel-title" }, "Graph", -1)),
               I("button", {
                 class: "kg-x kg-x--chev",
@@ -16153,12 +16202,12 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
                 onClick: E[23] || (E[23] = (L) => p.value = !1)
               }, "»")
             ]),
-            I("div", R2, [
+            I("div", L2, [
               I("span", null, fe(pe.value.nodes) + " nodes", 1),
               I("span", null, fe(pe.value.edges) + " edges", 1),
               I("span", null, fe(ie.value.length) + " materials", 1)
             ]),
-            I("div", z2, [
+            I("div", V2, [
               E[40] || (E[40] = I("span", null, "Graph materials", -1)),
               r.value ? (D(), F("button", {
                 key: 0,
@@ -16167,7 +16216,7 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
                 onClick: E[24] || (E[24] = (L) => Pr("graph", Cr("graph")))
               }, "+")) : se("", !0)
             ]),
-            r.value ? (D(), F("div", B2, [
+            r.value ? (D(), F("div", H2, [
               (D(!0), F(ye, null, Se(ie.value, (L) => (D(), Me(Qa, {
                 key: L.id,
                 material: L,
@@ -16177,7 +16226,7 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
                 onUpdate: (J) => Or({ id: L.id, patch: J }),
                 onRemove: (J) => Rr(L.id)
               }, null, 8, ["material", "material-types", "expanded", "onToggle", "onUpdate", "onRemove"]))), 128)),
-              ie.value.length ? se("", !0) : (D(), F("div", L2, "no graph materials"))
+              ie.value.length ? se("", !0) : (D(), F("div", F2, "no graph materials"))
             ])) : se("", !0)
           ]))
         ])) : se("", !0)
@@ -16191,11 +16240,11 @@ const e2 = { class: "kg-top" }, t2 = { class: "kg-breadcrumbs" }, n2 = ["title",
       }, null, 8, ["x", "y", "items"])) : se("", !0)
     ], 34));
   }
-}), U2 = {
-  rootComponent: V2,
+}), W2 = {
+  rootComponent: G2,
   plugins: [vf]
 };
 export {
-  U2 as mountConfig
+  W2 as mountConfig
 };
-//# sourceMappingURL=lazy-mount-BHgDoagf.js.map
+//# sourceMappingURL=lazy-mount-C72OVOfj.js.map

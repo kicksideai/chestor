@@ -25,7 +25,7 @@ import { alignRects, distributeRects, type AlignMode } from './align'
 import { pastePlan, type Clip } from './clipboard'
 import { ancestorPath } from './search'
 import { RESIZE_NODE_KEY } from './resize'
-import { forgetPendingRevision, projectionTopic, reconcilePendingLayouts, rememberPendingLayouts, type PendingLayouts } from './live-sync'
+import { forgetPendingRevision, reconcilePendingLayouts, rememberPendingLayouts, subscribeLiveUpdates, type PendingLayouts } from './live-sync'
 import { buildFlowData, flattenGraph, typeMap, autoLayout, isPortalStub, ROUTE_CYCLE } from './graph-sync'
 import * as C from './commands'
 import { healPlan } from './heal'
@@ -813,7 +813,15 @@ onMounted(async () => {
   await load(true)
   const tid = state.value?.thread_id
   if (tid) {
-    try { off.push(on(projectionTopic(tid, PROJECTION_KIND), () => { void load(false, true) })) } catch { error.value = 'Live updates are unavailable. Reload to read the latest graph.' }
+    try {
+      off.push(subscribeLiveUpdates(tid, PROJECTION_KIND, {
+        subscribe: on,
+        refresh: () => load(false, true),
+        fingerprint: () => (state.value ? JSON.stringify(state.value) : ''),
+      }))
+    } catch {
+      error.value = 'Live updates are unavailable. Reload to read the latest graph.'
+    }
   }
 })
 onBeforeUnmount(() => {
