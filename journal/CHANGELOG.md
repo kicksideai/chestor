@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.17](https://github.com/kicksideai/chestor/compare/journal-v0.3.16...journal-v0.3.17) (2026-12-22)
+
+
+### Bug Fixes
+
+* each module's description says what a person can do with it ([#142](https://github.com/kicksideai/chestor/issues/142)) ([a680ebc](https://github.com/kicksideai/chestor/commit/a680ebc30694658e7248dfbef5cfed217083bde1))
+* **journal:** answer a missing journal with its own status and log internal failures ([2620faa](https://github.com/kicksideai/chestor/commit/2620faa4892d70d923ca8e6528ad9e8caeacefd5))
+* **journal:** report the raised message in the test command bridge ([6fd6590](https://github.com/kicksideai/chestor/commit/6fd6590d7153f6aa08fc7cd47c7c21371d778e75))
+* **journal:** report the raised message in the test command bridge ([4a9128c](https://github.com/kicksideai/chestor/commit/4a9128c1aca792eabdab5e8cc1b72a41caf4bc20))
+* routes answer errors with their own status ([7acd0e2](https://github.com/kicksideai/chestor/commit/7acd0e25b4a19b3a3296b7d43156cd5a5cf70f97))
+
 ## [0.3.16](https://github.com/kicksideai/chestor/compare/journal-v0.3.15...journal-v0.3.16) (2026-12-21)
 
 

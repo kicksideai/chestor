@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.8](https://github.com/kicksideai/chestor/compare/roadmap-v0.2.7...roadmap-v0.2.8) (2026-12-22)
+
+
+### Bug Fixes
+
+* each module's description says what a person can do with it ([#142](https://github.com/kicksideai/chestor/issues/142)) ([a680ebc](https://github.com/kicksideai/chestor/commit/a680ebc30694658e7248dfbef5cfed217083bde1))
+* **roadmap:** log internal failures and return plain text ([95afd38](https://github.com/kicksideai/chestor/commit/95afd38e8b4faa2628b32277b3cf15c1f31e8cde))
+* routes answer errors with their own status ([7acd0e2](https://github.com/kicksideai/chestor/commit/7acd0e25b4a19b3a3296b7d43156cd5a5cf70f97))
+
 ## [0.2.7](https://github.com/kicksideai/chestor/compare/roadmap-v0.2.6...roadmap-v0.2.7) (2026-12-20)
 
 
