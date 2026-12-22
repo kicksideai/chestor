@@ -233,17 +233,16 @@ function open(e: Entry) {
 // Picking a creatable type mounts that kind's declared create.view (a web
 // component) in a popup; the kind owns its create form. The shell only reacts to
 // the bubbling `created`/`close` events the create element emits.
-const createAttrs = computed(() => {
-  const attrs: Record<string, string> = {
-    type: creating.value?.value || '',
-    'parent-id': currentParent.value || '',
-    mode: 'create',
-  }
-  if (creating.value?.create?.submit_nonce) {
-    attrs['submit-nonce'] = createSubmitNonce.value ? String(createSubmitNonce.value) : ''
-  }
-  return attrs
-})
+const createAttrs = computed(() => ({
+  type: creating.value?.value || '',
+  'parent-id': currentParent.value || '',
+  mode: 'create',
+}))
+const createSubmitNonceAttr = computed(() =>
+  creating.value?.create?.submit_nonce && createSubmitNonce.value
+    ? String(createSubmitNonce.value)
+    : '',
+)
 // The built-in name+icon create dialog (entry_types.lua GENERIC_CREATE_TAG) is
 // self-contained: it renders its own centered dialog, so it mounts straight on the
 // backdrop. Custom create views (agent/kb/automations) are embedded and instead get
@@ -662,7 +661,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
       <div v-if="isSubmitNonceCreate" class="ws-create-panel ws-create-panel--form" role="dialog" aria-modal="true" :aria-label="`New ${creating.label}`">
         <div class="ws-dialog-head">New {{ creating.label }}<span class="ws-spacer" /><IconButton icon="tabler:x" :label="`Close new ${creating.label}`" size="sm" @click="closeCreate" /></div>
         <div class="ws-create-body">
-          <EntryRenderer :tag="creating.create.view" :attrs="createAttrs" :fill="false" class="ws-create-mount" />
+          <EntryRenderer :tag="creating.create.view" :attrs="createAttrs" :submit-nonce="createSubmitNonceAttr" :fill="false" class="ws-create-mount" />
         </div>
         <div class="ws-dialog-foot">
           <Button variant="ghost" :disabled="createSaving" @click="closeCreate">Cancel</Button>

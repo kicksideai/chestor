@@ -16,7 +16,7 @@ import { Button, Notice } from './shared'
 // bare `fill?: boolean` would cast an absent prop to false (Vue boolean-prop rule),
 // silently flowing manage views and collapsing a renderer with no intrinsic height
 // (e.g. the schema canvas). withDefaults makes the documented default real.
-const props = withDefaults(defineProps<{ tag: string; attrs: Record<string, string>; fill?: boolean }>(), { fill: true })
+const props = withDefaults(defineProps<{ tag: string; attrs: Record<string, string>; fill?: boolean; submitNonce?: string }>(), { fill: true, submitNonce: '' })
 
 const host = ref<HTMLElement | null>(null)
 const failed = ref(false)
@@ -51,6 +51,7 @@ async function mount() {
     for (const [k, v] of Object.entries(attrs)) {
       if (v != null && v !== '') next.setAttribute(k, String(v))
     }
+    if (props.submitNonce) next.setAttribute('submit-nonce', props.submitNonce)
     next.style.display = 'block'
     next.style.width = '100%'
     if (fill === false) {
@@ -70,6 +71,11 @@ async function mount() {
 
 onMounted(mount)
 watch(() => [props.tag, JSON.stringify(props.attrs), props.fill], mount)
+watch(() => props.submitNonce, (nonce) => {
+  if (!el) return
+  if (nonce) el.setAttribute('submit-nonce', nonce)
+  else el.removeAttribute('submit-nonce')
+})
 onBeforeUnmount(() => { mountGeneration++; el?.remove(); el = null })
 </script>
 
