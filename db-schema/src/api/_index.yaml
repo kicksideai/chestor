@@ -5,7 +5,7 @@ entries:
   - name: support
     kind: library.lua
     source: file://support.lua
-    modules: [http]
+    modules: [http, logger]
     imports:
       http_errors: kickside.contract:http_errors
 
@@ -13,8 +13,7 @@ entries:
     kind: function.lua
     source: file://get_schema.lua
     method: handler
-    modules: [http]
-    imports: { http_errors: kickside.contract:http_errors, schema_state: chestor.db_schema:schema_state, support: chestor.db_schema.api:support, materializer: chestor.db_schema:materializer, thread_access: kickside.core.threads.api:thread_access }
+    imports: { schema_state: chestor.db_schema:schema_state, support: chestor.db_schema.api:support, materializer: chestor.db_schema:materializer, thread_access: kickside.core.threads.api:thread_access }
   - name: get_schema.endpoint
     kind: http.endpoint
     meta: {}
@@ -26,8 +25,8 @@ entries:
     kind: function.lua
     source: file://apply_schema.lua
     method: handler
-    modules: [http, json]
-    imports: { http_errors: kickside.contract:http_errors, schema_state: chestor.db_schema:schema_state, support: chestor.db_schema.api:support, materializer: chestor.db_schema:materializer, thread_access: kickside.core.threads.api:thread_access }
+    modules: [json]
+    imports: { schema_state: chestor.db_schema:schema_state, support: chestor.db_schema.api:support, materializer: chestor.db_schema:materializer, thread_access: kickside.core.threads.api:thread_access }
   - name: apply_schema.endpoint
     kind: http.endpoint
     meta: {}

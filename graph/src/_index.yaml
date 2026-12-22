@@ -144,6 +144,7 @@ entries:
     imports:
       types: chestor.graph:types
       materializer: chestor.graph:materializer
+      thread_access: kickside.core.threads.api:thread_access
 
   - name: materializer
     kind: library.lua

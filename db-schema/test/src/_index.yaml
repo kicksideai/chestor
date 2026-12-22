@@ -41,9 +41,61 @@ entries:
   - name: api
     kind: http.router
     meta:
-      comment: Test API router.
+      comment: Test API router. token_auth enriches requests with bearer token actor and scope.
       server: gateway
+    middleware:
+      - token_auth
+    options:
+      token_store: app:tokens
     prefix: /api
+
+  - name: token_storage
+    kind: store.memory
+    meta:
+      comment: Backing storage for harness session tokens.
+    cleanup_interval: 15m
+    lifecycle:
+      auto_start: true
+    max_size: 1000
+
+  - name: tokens
+    kind: security.token_store
+    meta:
+      comment: Session token store for harness HTTP actors.
+    default_expiration: 1h
+    store: app:token_storage
+    token_key_env: ENCRYPTION_KEY
+    token_key: ""
+    token_length: 32
+
+  - name: mint_token
+    kind: function.lua
+    meta:
+      comment: Test-only session minting for HTTP route tests.
+    source: file://mint_token.lua
+    modules: [security]
+    method: mint
+
+  - name: schema_http_routes_test
+    kind: function.lua
+    meta:
+      type: test
+      suite: chestor_db_schema
+      group: KickSide DB Schema
+      comment: Table-driven HTTP route answers across reader, stranger, writer, missing, and wrong input.
+    source: file://http_routes_test.lua
+    method: run
+    modules:
+      - funcs
+      - security
+      - crypto
+      - contract
+      - json
+      - http_client
+      - registry
+      - time
+    imports:
+      test: wippy.test:test
 
   - name: user
     kind: security.policy

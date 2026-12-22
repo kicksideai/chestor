@@ -15,7 +15,8 @@ return test.run_cases(function()
                 write_json = function(_, v) response = v end }
             support.fail(res, failure)
             test.eq(status, expected_status)
-            test.eq(encode(response), encode({ success = false, error = tostring(failure) }))
+            local expected_error = expected_status == 500 and "Internal server error." or tostring(failure)
+            test.eq(encode(response), encode({ success = false, error = expected_error }))
         end
         for _, row in ipairs({ { errors.INVALID, 400 }, { errors.PERMISSION_DENIED, 403 }, { errors.NOT_FOUND, 404 },
             { errors.CONFLICT, 409 }, { errors.ALREADY_EXISTS, 409 }, { errors.UNAVAILABLE, 503 },

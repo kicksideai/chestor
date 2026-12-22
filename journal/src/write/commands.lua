@@ -301,6 +301,8 @@ end
 -- span id rides the immutable fact body exactly as cursor_id and episode_id
 -- do; the append's receipt then extends the same span through advance_cursor.
 function M.attach_span(journal_id: string, input: any): (any?, any?)
+    local _, thread_id, resolve_err = thread_log.resolve(journal_id)
+    if not thread_id then return nil, resolve_err end
     local identity = M.resolve_identity(input) :: any
     local cursor_id = trim(identity.cursor_id)
     local agent_id = trim(identity.agent_id)
@@ -1117,6 +1119,8 @@ local function renew_after_write(journal_id: string, lease: any)
 end
 
 function M.append_entry(journal_id: string, input: any): (any?, any?)
+    local _, thread_id, resolve_err = thread_log.resolve(journal_id)
+    if not thread_id then return nil, resolve_err end
     local body = copy_table(input)
     body.event_type = trim(body.event_type) ~= "" and body.event_type or "note"
     body.task_id = trim(body.task_id) ~= "" and trim(body.task_id) or nil
@@ -1139,6 +1143,8 @@ function M.append_entry(journal_id: string, input: any): (any?, any?)
 end
 
 function M.update_digest(journal_id: string, input: any): (any?, any?)
+    local _, thread_id, resolve_err = thread_log.resolve(journal_id)
+    if not thread_id then return nil, resolve_err end
     local body = copy_table(input)
     body.body = body.digest or body.body
     if trim(body.body) == "" then return nil, errors.new({ message = "digest is required", kind = errors.INVALID }) end
@@ -1224,6 +1230,8 @@ function M.digest_sla_check(journal_id: string, opts: any): (any?, any?)
 end
 
 function M.create_checkpoint(journal_id: string, input: any): (any?, any?)
+    local _, thread_id, resolve_err = thread_log.resolve(journal_id)
+    if not thread_id then return nil, resolve_err end
     local body = copy_table(input)
     body.body = body.digest or body.body
     body.title = trim(body.title) ~= "" and body.title or "Checkpoint"
@@ -1244,6 +1252,8 @@ function M.create_checkpoint(journal_id: string, input: any): (any?, any?)
 end
 
 function M.upsert_task(journal_id: string, input: any): (any?, any?)
+    local _, thread_id, resolve_err = thread_log.resolve(journal_id)
+    if not thread_id then return nil, resolve_err end
     local body = copy_table(input)
     local task_id = trim(body.id or body.task_id)
     if task_id == "" then
@@ -1346,6 +1356,8 @@ function M.upsert_task(journal_id: string, input: any): (any?, any?)
 end
 
 function M.link_artifact(journal_id: string, input: any): (any?, any?)
+    local _, thread_id, resolve_err = thread_log.resolve(journal_id)
+    if not thread_id then return nil, resolve_err end
     local body = copy_table(input)
     local artifact_id = trim(body.artifact_id or body.id)
     if artifact_id == "" then
@@ -1375,6 +1387,8 @@ end
 -- event; a supplied lease is validated, defaults the target to its own task,
 -- and renews on success.
 function M.focus_task(journal_id: string, input: any): (any?, any?)
+    local _, thread_id, resolve_err = thread_log.resolve(journal_id)
+    if not thread_id then return nil, resolve_err end
     local body = copy_table(input)
     return enforcement.with_command(journal_id, body.command_id, function(db: any, command_id: string): (any?, any?)
         local lease: any = nil

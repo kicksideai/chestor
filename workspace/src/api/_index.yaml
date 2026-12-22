@@ -5,7 +5,7 @@ entries:
   - name: support
     kind: library.lua
     source: file://support.lua
-    modules: [http, json]
+    modules: [http, json, logger]
     imports:
       http_errors: kickside.contract:http_errors
 
