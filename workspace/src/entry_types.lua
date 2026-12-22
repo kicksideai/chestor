@@ -72,7 +72,7 @@ local function create_uses_submit_nonce(view)
     local e = registry.get(view)
     if not e then return nil end
     local data = type(e.data) == "table" and e.data or {}
-    local props = type(e.props) == "table" and e.props or (type(data.props) == "table" and data.props or nil)
+    local props = type(data.props) == "table" and data.props or nil
     local properties = type(props) == "table" and type(props.properties) == "table" and props.properties or nil
     if properties and properties["submit-nonce"] ~= nil then return true end
     return nil
