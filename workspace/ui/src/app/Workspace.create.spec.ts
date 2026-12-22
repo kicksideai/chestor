@@ -65,7 +65,7 @@ describe('Workspace custom create views', () => {
     wrapper = mount(Workspace, { global: { plugins: [PrimeVuePlugin] } })
     await flushPromises()
 
-    await wrapper.get('button[aria-label="New"]').trigger('click').catch(() => wrapper!.findAll('button').find(b => b.text().includes('New'))!.trigger('click'))
+    await wrapper.findAll('button').find(b => b.text().trim() === 'New')!.trigger('click')
     await flushPromises()
     await wrapper.findAll('.ws-type-btn').find(b => b.text().includes('Workflow'))!.trigger('click')
     await flushPromises()
