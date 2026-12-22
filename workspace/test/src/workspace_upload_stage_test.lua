@@ -9,6 +9,7 @@ local deletion_worker = require("deletion_worker")
 local PROBE = "app:workspace_probe"
 local STAGE = "chestor.workspace:file_stage"
 local DUPLICATE_STAGE = "chestor.workspace:file_stage_duplicate"
+local REQUESTER = "app:duplicate_requester"
 
 local function uuid(): string
     local id, err = crypto.random.uuid()
@@ -177,7 +178,7 @@ local function define_tests()
             local filed = call_stage(user_id, params(first))
             test.not_nil(filed.entry_id)
 
-            local placed, err = member(user_id):call(DUPLICATE_STAGE, params(second))
+            local placed, err = member(user_id):call(REQUESTER, params(second))
             test.is_nil(err, tostring(err))
             test.is_true(placed.success)
             local entry = call_probe(user_id, "get", { id = placed.entry_id })
@@ -188,13 +189,13 @@ local function define_tests()
         test.it("refuses a member a folder that belongs to someone else", function()
             local folder = call_probe("workspace-owner-" .. uuid(), "create", { type = "folder", name = "Private" })
             test.is_true(folder.ok, tostring(folder.err))
-            local placed, err = member("workspace-other-" .. uuid()):call(DUPLICATE_STAGE, {
+            local placed, err = member("workspace-other-" .. uuid()):call(REQUESTER, {
                 upload_id = "upload-" .. uuid(), mime_type = "text/plain", size = 8,
                 metadata = { target_parent_id = folder.entry.id, filename = "again.txt" },
             })
             test.is_nil(placed)
             test.not_nil(err)
-            test.is_nil(tostring(err):find(DUPLICATE_STAGE, 1, true), tostring(err))
+            test.is_nil(tostring(err):find("not allowed", 1, true), tostring(err))
             local children = call_probe("workspace-other-" .. uuid(), "list", { parent_id = folder.entry.id })
             test.eq(#(children.entries or {}), 0)
         end)

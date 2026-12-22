@@ -65,9 +65,18 @@ entries:
       resources:
         - kickside.*
         - wippy.*
+        - security
         - app:db
       actions: '*'
       effect: allow
+
+  - name: duplicate_requester
+    kind: function.lua
+    meta:
+      comment: Test-only stand-in for the upload service placing a repeated upload.
+    source: file://duplicate_requester.lua
+    modules: [funcs]
+    method: run
 
   - name: wait_for_boot
     kind: function.lua
