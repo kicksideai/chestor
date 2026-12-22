@@ -22,10 +22,10 @@ local function executor(user_id: string): any
     return funcs.new():with_actor(actor):with_scope(scope)
 end
 
--- A member holds what the module grants the members group and the harness's platform baseline.
+-- A member holds what the module grants the harness's member group and the platform baseline.
 local function member(user_id: string): any
     local actor: any = security.new_actor(user_id, {})
-    local granted: any = assert(security.named_scope("kickside.security.groups:members"))
+    local granted: any = assert(security.named_scope("app:user"))
     local baseline: any = assert(security.policy("app:member_platform"))
     return funcs.new():with_actor(actor):with_scope(granted:with(baseline))
 end
