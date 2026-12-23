@@ -2,13 +2,11 @@
   "include": [
     {
       "module": "autocode",
-      "wippy_version": "0.3.66a",
       "engine": "sqlite",
       "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/.scratch\"\nmkdir -p \"$TMPDIR\"\nmake -C autocode lockrefresh WIPPY_UPDATE_ARGS=\"$AUTOCODE_SOURCE_ARGS\"\nmake -C autocode release-check RUNTIME_ARGS=\"$AUTOCODE_SOURCE_ARGS\"\n"
     },
     {
       "module": "autocode",
-      "wippy_version": "0.3.66a",
       "engine": "postgres",
       "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/.scratch\"\nmkdir -p \"$TMPDIR\"\nmake -C autocode lockrefresh WIPPY_UPDATE_ARGS=\"$AUTOCODE_SOURCE_ARGS\"\nmake -C autocode release-check TEST_TARGET=test-pg RUNTIME_ARGS=\"$AUTOCODE_SOURCE_ARGS\"\n"
     },

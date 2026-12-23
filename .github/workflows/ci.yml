@@ -38,7 +38,7 @@ env:
   RELEASE_PR: ${{ startsWith(github.head_ref, 'release-please--') || startsWith(github.ref_name, 'release-please--') }}
 jobs:
   secret-scan:
-    uses: kicksideai/.github/.github/workflows/secret-scan.yml@deec407c41e1f07241c4c8ae162b94e77e9594f2
+    uses: kicksideai/.github/.github/workflows/secret-scan.yml@b4a18c9aa7f266a6a09d884684622a6945a02ae5
   legal-check:
     name: Third-party notices and SPDX headers
     runs-on: ubuntu-24.04
@@ -54,10 +54,10 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           node --test scripts/repo-contracts.test.mjs
-      - uses: kicksideai/.github/actions/repo-rules@0f1002eb9f99ecb1e44a9b937cafa7c7a3798c97
-      - uses: kicksideai/.github/actions/setup-wippy@5401fa65bed7d8648125957520e94206ed1ffd0b
+      - uses: kicksideai/.github/actions/repo-rules@b4a18c9aa7f266a6a09d884684622a6945a02ae5
+      - uses: kicksideai/.github/actions/setup-wippy@b4a18c9aa7f266a6a09d884684622a6945a02ae5
         with:
-          version: 0.3.66a
+          version: 0.3.79a
           hub-url: https://hub.wippy.ai
       - name: Materialize locked UI Kit inputs for license provenance
         run: |
@@ -65,7 +65,7 @@ jobs:
           make -C workspace ui-kit
           make -C journal ui-kit
           make -C graph ui-kit
-      - uses: kicksideai/.github/actions/legal-check@e1186b6a3f9aac84125b7d5300077b7b23a70804
+      - uses: kicksideai/.github/actions/legal-check@b4a18c9aa7f266a6a09d884684622a6945a02ae5
         with:
           base: ${{ github.event.pull_request.base.sha }}
   select-modules:
@@ -124,9 +124,9 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
           node-version: "22"
-      - uses: kicksideai/.github/actions/setup-wippy@5401fa65bed7d8648125957520e94206ed1ffd0b
+      - uses: kicksideai/.github/actions/setup-wippy@b4a18c9aa7f266a6a09d884684622a6945a02ae5
         with:
-          version: ${{ matrix.wippy_version || '0.3.66a' }}
+          version: ${{ matrix.wippy_version || '0.3.79a' }}
           hub-url: https://hub.wippy.ai
       - name: Check out kickside module sources
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
