@@ -46,4 +46,24 @@ describe('buildGraphScene', () => {
     expect(edgeTone('decides')).toBe('decides')
     expect(edgeTone('supersedes')).toBe('supersedes')
   })
+
+  it('expands scene width so right-edge curved jump pills keep clear right margin', () => {
+    const colNodes: GraphNode[] = [
+      { id: 'd1', label: 'Decision 1', kind: 'decision', updated_at: 300 },
+      { id: 't1', label: 'Task 1', kind: 'task', updated_at: 300 },
+      { id: 'f1', label: 'Finding 1', kind: 'finding', updated_at: 300 },
+      { id: 'b1', label: 'Blocker 1', kind: 'blocker', updated_at: 250 },
+      { id: 'm1', label: 'Milestone 1', kind: 'milestone', updated_at: 200 },
+    ]
+    const colEdges: GraphEdge[] = [
+      { id: 'e1', from: 'd1', to: 't1', kind: 'decides' },
+      { id: 'e2', from: 'f1', to: 't1', kind: 'verifies' },
+      { id: 'e3', from: 'b1', to: 't1', kind: 'blocks' },
+      { id: 'e4', from: 'f1', to: 'm1', kind: 'supports' },
+    ]
+    const scene = buildGraphScene(colNodes, colEdges)
+    const jump = scene.edges.find(e => e.id === 'e4')
+    expect(jump).toBeTruthy()
+    expect(scene.width - (jump!.labelX + jump!.pillWidth / 2)).toBeGreaterThanOrEqual(40)
+  })
 })

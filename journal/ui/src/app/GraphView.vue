@@ -102,15 +102,16 @@ function fitView() {
   const el = stageEl.value
   if (!el || !scene.value.width) {
     zoom.value = 0.95
-    pan.value = { x: 20, y: 24 }
+    pan.value = { x: 24, y: 24 }
     return
   }
-  const availW = Math.max(280, el.clientWidth - 28)
+  const padX = el.clientWidth < 520 ? 28 : 64
+  const availW = Math.max(240, el.clientWidth - padX)
   const availH = Math.max(240, el.clientHeight - 84)
   const fit = Math.min(0.96, availW / scene.value.width, availH / scene.value.height)
   zoom.value = Math.max(0.32, +fit.toFixed(2))
   pan.value = {
-    x: Math.max(8, Math.round((el.clientWidth - scene.value.width * zoom.value) / 2)),
+    x: Math.max(16, Math.round((el.clientWidth - scene.value.width * zoom.value) / 2)),
     y: Math.max(44, Math.round((el.clientHeight - scene.value.height * zoom.value) / 2)),
   }
 }
