@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.14](https://github.com/kicksideai/chestor/compare/workspace-v0.2.13...workspace-v0.2.14) (2026-12-23)
+
+
+### Bug Fixes
+
+* **workspace:** render host footer and submit-nonce for custom create views ([#157](https://github.com/kicksideai/chestor/issues/157)) ([56c5116](https://github.com/kicksideai/chestor/commit/56c5116ef13ac63fc41313591a55dc942fde61e8))
+
 ## [0.2.13](https://github.com/kicksideai/chestor/compare/workspace-v0.2.12...workspace-v0.2.13) (2026-12-22)
 
 

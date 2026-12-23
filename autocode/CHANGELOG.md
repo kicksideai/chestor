@@ -1,6 +1,18 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Changelog
 
+## [0.1.32](https://github.com/kicksideai/chestor/compare/autocode-v0.1.31...autocode-v0.1.32) (2026-12-23)
+
+
+### Features
+
+* **autocode:** a run an agent started can't use a tool that asks for approval ([#145](https://github.com/kicksideai/chestor/issues/145)) ([8675834](https://github.com/kicksideai/chestor/commit/86758343e464f3941bd3fd9eb36870831605dff1))
+
+
+### Bug Fixes
+
+* **autocode:** bind bee.drivers:access_scope to platform members ([#163](https://github.com/kicksideai/chestor/issues/163)) ([b18ec81](https://github.com/kicksideai/chestor/commit/b18ec812696a6cfcff07c4c4823befa14fd84dc1))
+
 ## [0.1.31](https://github.com/kicksideai/chestor/compare/autocode-v0.1.30...autocode-v0.1.31) (2026-12-22)
 
 

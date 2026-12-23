@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.18](https://github.com/kicksideai/chestor/compare/journal-v0.3.17...journal-v0.3.18) (2026-12-23)
+
+
+### Features
+
+* **journal:** human-first Chestor Journal UI overhaul with full platform theme inheritance ([#162](https://github.com/kicksideai/chestor/issues/162)) ([b772f1f](https://github.com/kicksideai/chestor/commit/b772f1f0e6f847072e3cbe6761e33fd57478590f))
+
 ## [0.3.17](https://github.com/kicksideai/chestor/compare/journal-v0.3.16...journal-v0.3.17) (2026-12-22)
 
 
