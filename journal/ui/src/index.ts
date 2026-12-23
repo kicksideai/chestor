@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { WippyVueElement, define, lazyVueConfig } from '@wippy-fe/webcomponent-vue'
 import type { WippyElementConfig, WippyPropsSchema } from '@wippy-fe/webcomponent-vue'
 
@@ -17,12 +18,12 @@ const propsSchema = {
     'read-only': {
       type: 'boolean',
       default: false,
-      description: 'Accepted for host compatibility; the page only reads.',
+      description: 'Disables human write actions (logging entries, editing summaries, creating or transitioning tasks) while retaining full reading and search controls.',
     },
     mode: {
       type: 'string',
       default: 'preview',
-      description: 'Rendering context supplied by the workspace host: preview stacks the page into one column, full shows the list beside the open item.',
+      description: 'Rendering context supplied by the workspace host: preview renders a compact recovery summary card, while full opens the complete Brief, Timeline, Tasks, and Graph workspace.',
     },
   },
 } as WippyPropsSchema

@@ -1,15 +1,22 @@
+// SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+
 /** One unit of work, as the journal's task tree carries it. */
 export interface JournalTask {
   id: string
   title: string
   description?: string
+  claim?: string
   status: string
+  priority?: string
   parent_task_id?: string
   work_kind?: string
   sort_order?: number
   revision: number
   created_at: number
   updated_at: number
+  assignee?: string
+  agent_id?: string
+  metadata?: Record<string, unknown>
   /** Branch reads only: the distilled summary of the subtree. */
   digest?: string
   /** Branch reads only: open tasks anywhere under this one. */
@@ -31,6 +38,7 @@ export interface JournalEvent {
   tags?: string[]
   /** For a dependency change: the task it starts from, then the task it points to. */
   linked_task_ids?: string[]
+  linked_file_paths?: string[]
   /** For a dependency change: `relation` names it, such as blocks or relates_to. */
   metadata?: Record<string, unknown>
   lifecycle?: string
@@ -39,6 +47,21 @@ export interface JournalEvent {
   superseded_by_event_id?: string
   /** Recall reads only: semantic distance when the match was by meaning. */
   distance?: number
+}
+
+/** One artifact linked to the journal or a task. */
+export interface JournalArtifact {
+  id: string
+  title?: string
+  name?: string
+  kind?: string
+  artifact_type?: string
+  ref?: string
+  uri?: string
+  path?: string
+  task_id?: string
+  created_at?: number
+  metadata?: Record<string, unknown>
 }
 
 /** One identity's stretch of work: it opens at a first write and seals after inactivity. */
@@ -102,14 +125,90 @@ export interface JournalCursor {
   last_touch?: { seq: number; event_id: string; title?: string; ts?: number }
 }
 
+export interface JournalGraph {
+  id: string
+  title: string
+  description?: string
+  kind: string
+  lifecycle?: string
+  health?: string
+  node_count: number
+  edge_count: number
+  revision?: number
+  updated_at?: number
+}
+
+export interface GraphNode {
+  id: string
+  label: string
+  kind: string
+  summary?: string
+  status?: string
+  parent_id?: string
+  child_count?: number
+  metadata?: Record<string, unknown>
+  attrs?: Record<string, unknown>
+  revision?: number
+  created_at?: number
+  updated_at?: number
+}
+
+export interface GraphEdge {
+  id: string
+  from: string
+  to: string
+  kind: string
+  label?: string
+  metadata?: Record<string, unknown>
+}
+
+export interface GraphWindow {
+  graph?: JournalGraph
+  root_id?: string
+  nodes: GraphNode[]
+  edges: GraphEdge[]
+  collapsed_node_count?: number
+  collapsed_edge_count?: number
+}
+
+export interface FrontierTask {
+  task_id: string
+  path?: string
+  position?: number
+  why_now?: string
+}
+
+export interface FrontierView {
+  actionable: FrontierTask[]
+  excluded?: { behind_gate?: number; blocked_by?: number; folded?: number; leased?: number }
+  has_more?: boolean
+}
+
 interface KeysetPage { limit?: number; has_more?: boolean }
 
-/** The journal state read: counts, recent facts, agent positions, open spans and editing sessions. */
+export interface JournalSummaryState {
+  digest?: string
+  digest_updated_at?: number
+  digest_source_seq?: number
+  active_task_id?: string
+}
+
+/** The journal state read: counts, recent facts, summary, artifacts, graphs, agent positions, spans and editing sessions. */
 export interface JournalState {
   journal_id: string
-  stats?: { total?: number; last_seq?: number; last_ts?: number; task_count?: number; open_task_count?: number }
+  stats?: {
+    total?: number
+    last_seq?: number
+    last_ts?: number
+    task_count?: number
+    open_task_count?: number
+    artifact_count?: number
+  }
+  journal_state?: JournalSummaryState
   events?: JournalEvent[]
   event_page?: KeysetPage & { next_before_seq?: number }
+  artifacts?: JournalArtifact[]
+  graphs?: JournalGraph[]
   cursors?: { items?: JournalCursor[] } & KeysetPage
   spans?: { items?: WorkSpan[] } & KeysetPage
   work_control?: WorkControlState
@@ -130,4 +229,43 @@ export interface BranchView {
 export interface HealthState {
   status?: 'ok' | 'degraded' | 'unknown'
   reasons?: string[]
+}
+
+export type HumanEntryKind = 'note' | 'decision' | 'milestone' | 'checkpoint' | 'blocker' | 'finding' | 'handoff'
+
+export interface AppendEntryInput {
+  event_type: HumanEntryKind
+  title: string
+  body?: string
+  task_id?: string
+  tags?: string[]
+}
+
+export interface CreateCheckpointInput {
+  title: string
+  body: string
+  task_id?: string
+  tags?: string[]
+}
+
+export interface UpdateDigestInput {
+  digest: string
+  source_seq?: number
+}
+
+export interface UpsertTaskInput {
+  id?: string
+  title: string
+  description?: string
+  parent_task_id?: string
+  status?: string
+  priority?: string
+}
+
+export type TransitionAction = 'start' | 'block' | 'unblock' | 'complete' | 'reopen' | 'cancel' | 'close' | 'fold'
+
+export interface TransitionTaskInput {
+  action: TransitionAction
+  reason?: string
+  result?: string
 }
