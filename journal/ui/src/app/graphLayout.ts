@@ -8,7 +8,7 @@ export const NODE_WIDTH = 232
 export const NODE_HEIGHT = 108
 const COL_GAP = 132
 const ROW_GAP = 64
-const PAD_X = 32
+const PAD_X = 44
 const PAD_Y = 48
 
 export type EdgeTone = 'blocks' | 'decides' | 'supports' | 'supersedes' | 'part_of'
@@ -121,8 +121,8 @@ export function buildGraphScene(
   })
 
   const maxRows = Math.max(1, ...activeCols.map(c => c.length))
-  const width = Math.max(640, PAD_X * 2 + Math.max(1, activeCols.length) * NODE_WIDTH + Math.max(0, activeCols.length - 1) * COL_GAP)
-  const height = Math.max(420, PAD_Y * 2 + maxRows * NODE_HEIGHT + Math.max(0, maxRows - 1) * ROW_GAP)
+  let maxRight = PAD_X + Math.max(1, activeCols.length) * NODE_WIDTH + Math.max(0, activeCols.length - 1) * COL_GAP
+  let maxBottom = PAD_Y + maxRows * NODE_HEIGHT + Math.max(0, maxRows - 1) * ROW_GAP
 
   const edges: RoutedEdge[] = []
   for (const edge of visibleEdges) {
@@ -132,6 +132,7 @@ export function buildGraphScene(
 
     const sameCol = Math.abs(a.x - b.x) < 40
     let x1: number, y1: number, x2: number, y2: number, path: string, labelX: number, labelY: number
+    let curveRight = 0
 
     if (sameCol) {
       const adjacent = Math.abs(a.y - b.y) <= NODE_HEIGHT + ROW_GAP + 10
@@ -153,6 +154,7 @@ export function buildGraphScene(
         path = `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`
         labelX = cx - 8
         labelY = (y1 + y2) / 2
+        curveRight = cx + 8
       }
     } else if (a.x < b.x) {
       x1 = a.x + NODE_WIDTH + 2
@@ -175,6 +177,9 @@ export function buildGraphScene(
     }
 
     const label = edgeLabel(edge)
+    const pillWidth = Math.max(66, label.length * 6.8 + 18)
+    maxRight = Math.max(maxRight, labelX + pillWidth / 2 + 12, curveRight)
+    maxBottom = Math.max(maxBottom, labelY + 18)
     edges.push({
       id: edge.id,
       from: edge.from,
@@ -184,9 +189,12 @@ export function buildGraphScene(
       path,
       labelX,
       labelY,
-      pillWidth: Math.max(66, label.length * 6.8 + 18),
+      pillWidth,
     })
   }
+
+  const width = Math.max(640, Math.ceil(maxRight + PAD_X))
+  const height = Math.max(420, Math.ceil(maxBottom + PAD_Y))
 
   return { cards, edges, width, height }
 }

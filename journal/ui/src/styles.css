@@ -434,7 +434,8 @@ wippy-loading, wippy-error { height: 100%; }
 }
 .jr-main.is-graph { overflow: hidden; display: flex; flex-direction: column; }
 
-.jr-container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 24px 24px 56px; }
+.jr-container { width: 100%; max-width: 1320px; margin: 0 auto; padding: 22px 24px 56px; }
+.jr-timeline-wrap { width: 100%; max-width: 1320px; margin: 0 auto; padding: 20px 24px 56px; }
 .jr-container-narrow { width: 100%; max-width: 840px; margin: 0 auto; padding: 22px 24px 56px; }
 .jr-banner-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
 
@@ -472,6 +473,7 @@ wippy-loading, wippy-error { height: 100%; }
 .jr-digest-top { padding: 20px 24px 18px; display: flex; flex-direction: column; gap: 14px; }
 .jr-digest-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .jr-digest-head-copy { flex: 1; min-width: 0; }
+.jr-digest-head-copy .jr-prose { max-width: 86ch; }
 .jr-digest-kicker { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
 .jr-kicker-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--p-primary-color); }
 .jr-fresh-pill {
@@ -624,16 +626,19 @@ wippy-loading, wippy-error { height: 100%; }
 /* ── Timeline View ─────────────────────────────────────────────────────── */
 .jr-filter-bar {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  padding: 14px 16px;
-  margin-bottom: 22px;
+  padding: 10px 14px;
+  margin-bottom: 20px;
   background: var(--p-content-background);
   border: 1px solid var(--p-content-border-color);
   border-radius: var(--kx-radius-14);
 }
+.jr-filter-pills { flex-wrap: nowrap; flex-shrink: 0; }
+.jr-filter-controls { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 240px; justify-content: flex-end; }
 .jr-filter-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.jr-input-wrap { position: relative; flex: 1; min-width: 180px; }
+.jr-input-wrap { position: relative; flex: 1; min-width: 160px; max-width: 280px; }
 .jr-input-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--p-text-muted-color); pointer-events: none; }
 .jr-input {
   width: 100%;
@@ -655,22 +660,73 @@ wippy-loading, wippy-error { height: 100%; }
   font-size: 12.5px;
   cursor: pointer;
 }
-.jr-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.jr-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .jr-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   height: 28px;
-  padding: 0 11px;
+  padding: 0 10px;
   border-radius: 999px;
   border: 1px solid var(--p-content-border-color);
   background: var(--kx-surface-1);
   color: var(--p-text-muted-color);
   font-size: 12px;
   font-weight: 500;
+  white-space: nowrap;
 }
 .jr-pill:hover { color: var(--p-text-color); border-color: var(--kx-border-strong); }
 .jr-pill.active { background: var(--kx-wash-primary); border-color: var(--jr-primary-border); color: var(--p-primary-color); font-weight: 600; }
+
+.jr-timeline-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 268px;
+  gap: 22px;
+  align-items: start;
+}
+.jr-timeline-main { min-width: 0; }
+.jr-timeline-rail {
+  position: sticky;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.jr-rail-card { padding: 14px; }
+.jr-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.jr-rail-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--p-text-muted-color);
+}
+.jr-rail-list { display: flex; flex-direction: column; gap: 2px; }
+.jr-rail-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--kx-radius-6);
+  font-size: 12.5px;
+  color: var(--p-text-muted-color);
+  text-align: left;
+  transition: background 0.12s, color 0.12s;
+}
+.jr-rail-row:hover { background: var(--kx-overlay-hover); color: var(--p-text-color); }
+.jr-rail-row.active { background: var(--kx-wash-primary); color: var(--p-primary-color); font-weight: 600; }
+.jr-rail-row.active .jr-count-pill { background: var(--p-content-background); color: var(--p-primary-color); }
+
+.jr-entry-card .jr-prose { max-width: 78ch; }
 
 .jr-day-group { margin-bottom: 26px; }
 .jr-day-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
@@ -1127,9 +1183,18 @@ wippy-loading, wippy-error { height: 100%; }
 .jr-toast svg { width: 15px; height: 15px; color: var(--jr-milestone); }
 
 /* ── Container-Query Responsiveness (Shadow DOM Host-Aware!) ───────────── */
+@container journal (max-width: 1180px) {
+  .jr-filter-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+  .jr-filter-pills { flex-wrap: wrap; }
+  .jr-filter-controls { justify-content: flex-start; flex-wrap: wrap; }
+  .jr-input-wrap { max-width: none; }
+}
+
 @container journal (max-width: 1020px) {
   .jr-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .jr-two-col { grid-template-columns: 1fr; }
+  .jr-timeline-grid { grid-template-columns: 1fr; }
+  .jr-timeline-rail { display: none; }
   .jr-tasks-layout { grid-template-columns: 300px minmax(0, 1fr); padding: 16px; }
   .jr-graph-work { grid-template-columns: minmax(0, 1fr) 320px; }
   .jr-search-trigger { min-width: auto; }
@@ -1147,7 +1212,7 @@ wippy-loading, wippy-error { height: 100%; }
   .jr-nav-tab svg, .jr-tab-count { display: none; }
   .jr-activity-pill .jr-act-lbl, .jr-btn-primary .jr-btn-lbl { display: none; }
 
-  .jr-container, .jr-container-narrow { padding: 14px 12px 40px; }
+  .jr-container, .jr-timeline-wrap, .jr-container-narrow { padding: 14px 12px 40px; }
   .jr-digest-head { flex-direction: column; gap: 10px; }
   .jr-digest-top { padding: 16px; }
   .jr-digest-bar { padding: 10px 16px; }
