@@ -178,6 +178,67 @@ local function define_tests()
             remove_binding()
             test.is_nil(gate_err)
         end)
+
+        test.it("advertises submit_nonce only for create views declaring submit-nonce", function()
+            local VIEW_ID = "app:late_kind_submit_nonce_view"
+            local function remove_view()
+                if not registry.get(VIEW_ID) then return end
+                local snap = assert(registry.snapshot())
+                local ch = snap:changes()
+                ch:delete(VIEW_ID)
+                local _, err = ch:apply()
+                test.is_nil(err)
+            end
+            remove_binding()
+            remove_view()
+
+            local snap, snap_err = registry.snapshot()
+            test.is_nil(snap_err)
+            local ch = (snap :: any):changes()
+            ch:create({
+                id = VIEW_ID,
+                kind = "registry.entry",
+                meta = { type = "view.component", tag_name = "late-submit-nonce-form" },
+                data = {
+                    props = {
+                        type = "object",
+                        properties = {
+                            ["parent-id"] = { type = "string" },
+                            ["submit-nonce"] = { type = "string" },
+                        },
+                    },
+                },
+            })
+            ch:create({
+                id = BINDING_ID,
+                kind = "contract.binding",
+                meta = {
+                    class = CLASS,
+                    title = "Late Submit Nonce Kind",
+                    component = { create = { view = VIEW_ID } },
+                },
+                data = {
+                    contracts = {
+                        {
+                            contract = "kickside.contract:scope_resolver",
+                            methods = { resolve = "chestor.test_support:scope_resolver" },
+                        },
+                    },
+                },
+            })
+            local _, apply_err = ch:apply()
+            test.is_nil(apply_err)
+
+            local after, after_err = entry_types.list()
+            local discovered = after_err == nil and find_class(after, CLASS) or nil
+
+            remove_binding()
+            remove_view()
+            test.is_nil(after_err)
+            test.not_nil(discovered)
+            test.eq(discovered.create.view, "late-submit-nonce-form")
+            test.is_true(discovered.create.submit_nonce == true)
+        end)
     end)
 end
 

@@ -47,7 +47,9 @@ export interface EntryType {
   renderer?: string
   // The create surface the shell mounts in a popup for this kind: view is a
   // web-component tag (a custom one, or the generic wc-entry-create).
-  create?: { view: string; surface?: string }
+  // submit_nonce is true when the view declares a `submit-nonce` prop and expects
+  // the host popup to render Cancel/Create buttons and bump the nonce on submit.
+  create?: { view: string; surface?: string; submit_nonce?: boolean }
   // The full manage surface (deep-linkable inner page) for this kind.
   manage?: { view: string; surface?: string; deep_link?: boolean }
 }

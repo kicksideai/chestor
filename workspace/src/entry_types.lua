@@ -64,6 +64,20 @@ local function manage_ui(meta)
     }
 end
 
+-- True when the declared view.component entry opts into the host-owned footer
+-- protocol by declaring a `submit-nonce` prop. The shell renders Cancel/Create
+-- and bumps the nonce; views without it own their own chrome and buttons.
+local function create_uses_submit_nonce(view)
+    if type(view) ~= "string" or view == "" then return nil end
+    local e = registry.get(view)
+    if not e then return nil end
+    local data = type(e.data) == "table" and e.data or {}
+    local props = type(data.props) == "table" and data.props or nil
+    local properties = type(props) == "table" and type(props.properties) == "table" and props.properties or nil
+    if properties and properties["submit-nonce"] ~= nil then return true end
+    return nil
+end
+
 -- The create UI for a kind, or nil when it declares no workspace create. A declared but
 -- viewless `component.create: {}` resolves to the canonical generic create popup; a block
 -- with a view names a custom create popup/page. Either way the result is a web-component
@@ -74,9 +88,11 @@ local function create_ui(meta)
     local comp = type(meta.component) == "table" and meta.component or {}
     local block = comp.create
     if type(block) ~= "table" then return nil end
+    local tag = tag_of(block.view)
     return {
-        view = tag_of(block.view) or GENERIC_CREATE_TAG,
+        view = tag or GENERIC_CREATE_TAG,
         surface = (type(block.surface) == "string" and block.surface ~= "" and block.surface) or "popup",
+        submit_nonce = tag and create_uses_submit_nonce(block.view) or nil,
     }
 end
 

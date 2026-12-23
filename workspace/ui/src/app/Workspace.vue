@@ -53,6 +53,8 @@ const viewMode = ref<'list' | 'grid'>((localStorage.getItem('ws-view') as 'list'
 
 const showCreate = ref(false)
 const creating = ref<EntryType | null>(null)
+const createSubmitNonce = ref(0)
+const createSaving = ref(false)
 
 const fileInput = ref<HTMLInputElement | null>(null)
 const uploading = ref(false)
@@ -236,14 +238,38 @@ const createAttrs = computed(() => ({
   'parent-id': currentParent.value || '',
   mode: 'create',
 }))
+const createSubmitNonceAttr = computed(() =>
+  creating.value?.create?.submit_nonce && createSubmitNonce.value
+    ? String(createSubmitNonce.value)
+    : '',
+)
 // The built-in name+icon create dialog (entry_types.lua GENERIC_CREATE_TAG) is
 // self-contained: it renders its own centered dialog, so it mounts straight on the
 // backdrop. Custom create views (agent/kb/automations) are embedded and instead get
 // the create-panel chrome -- wrapping the generic one there would nest two dialogs.
 const GENERIC_CREATE_TAG = 'wc-entry-create'
 const isGenericCreate = computed(() => creating.value?.create?.view === GENERIC_CREATE_TAG)
-function pickType(t: EntryType) { showCreate.value = false; creating.value = t }
-function onCreated() { creating.value = null; nav(currentParent.value) }
+const isSubmitNonceCreate = computed(() => creating.value?.create?.submit_nonce === true)
+function pickType(t: EntryType) {
+  showCreate.value = false
+  createSubmitNonce.value = 0
+  createSaving.value = false
+  creating.value = t
+}
+function closeCreate() {
+  creating.value = null
+  createSubmitNonce.value = 0
+  createSaving.value = false
+}
+function submitCreate() {
+  if (createSaving.value) return
+  createSubmitNonce.value += 1
+}
+function onCreateSubmitState(ev: Event) {
+  const detail = (ev as CustomEvent<{ saving?: boolean }>).detail
+  createSaving.value = detail?.saving === true
+}
+function onCreated() { closeCreate(); nav(currentParent.value) }
 // The upload pipeline creates the file component asynchronously (on completion),
 // so re-list a few times to pick it up without a realtime channel.
 function refreshSoon() {
@@ -628,11 +654,21 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     <!-- Create surface: the kind's create.view, mounted in a popup. The host owns
          dismissal -- backdrop click or Escape -- so a popup is never trapped by its
          content; the element's own created/close (composed CustomEvents) drive it too. -->
-    <div v-if="creating?.create?.view && isGenericCreate" class="ws-modal" @created="onCreated" @close="creating = null" @click.self="creating = null">
+    <div v-if="creating?.create?.view && isGenericCreate" class="ws-modal" @created="onCreated" @close="closeCreate" @click.self="closeCreate">
       <EntryRenderer :tag="creating.create.view" :attrs="createAttrs" />
     </div>
-    <div v-else-if="creating?.create?.view" class="ws-modal" @created="onCreated" @close="creating = null" @click.self="creating = null">
-      <div class="ws-create-panel">
+    <div v-else-if="creating?.create?.view" class="ws-modal" @created="onCreated" @close="closeCreate" @submit-state="onCreateSubmitState" @click.self="closeCreate">
+      <div v-if="isSubmitNonceCreate" class="ws-create-panel ws-create-panel--form" role="dialog" aria-modal="true" :aria-label="`New ${creating.label}`">
+        <div class="ws-dialog-head">New {{ creating.label }}<span class="ws-spacer" /><IconButton icon="tabler:x" :label="`Close new ${creating.label}`" size="sm" @click="closeCreate" /></div>
+        <div class="ws-create-body">
+          <EntryRenderer :tag="creating.create.view" :attrs="createAttrs" :submit-nonce="createSubmitNonceAttr" :fill="false" class="ws-create-mount" />
+        </div>
+        <div class="ws-dialog-foot">
+          <Button variant="ghost" :disabled="createSaving" @click="closeCreate">Cancel</Button>
+          <Button icon="tabler:check" :disabled="createSaving" @click="submitCreate">Create</Button>
+        </div>
+      </div>
+      <div v-else class="ws-create-panel">
         <EntryRenderer :tag="creating.create.view" :attrs="createAttrs" :fill="false" class="ws-create-mount" />
       </div>
     </div>
