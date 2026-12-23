@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.9](https://github.com/kicksideai/chestor/compare/roadmap-v0.2.8...roadmap-v0.2.9) (2026-12-23)
+
+
+### Bug Fixes
+
+* **roadmap:** refresh open roadmap on thread append events ([#156](https://github.com/kicksideai/chestor/issues/156)) ([0c1c8b1](https://github.com/kicksideai/chestor/commit/0c1c8b1ab955538c30b6239528f1412625ee3140))
+
 ## [0.2.8](https://github.com/kicksideai/chestor/compare/roadmap-v0.2.7...roadmap-v0.2.8) (2026-12-22)
 
 

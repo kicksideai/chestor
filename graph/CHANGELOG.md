@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.9](https://github.com/kicksideai/chestor/compare/graph-v0.2.8...graph-v0.2.9) (2026-12-23)
+
+
+### Bug Fixes
+
+* **graph:** refresh open graph on thread append events ([#158](https://github.com/kicksideai/chestor/issues/158)) ([6e6db1b](https://github.com/kicksideai/chestor/commit/6e6db1b5f9748a209b3ae9f9537381b4c5fa2219))
+
 ## [0.2.8](https://github.com/kicksideai/chestor/compare/graph-v0.2.7...graph-v0.2.8) (2026-12-22)
 
 
