@@ -173,6 +173,7 @@ entries:
   source: file://runs.lua
   modules: [security, ctx]
   imports:
+    approval_guard: wippy.agent:approval_guard
     trace: kickside.execution:trace
     canonical_json: kickside.contract:canonical_json
     error_envelope: kickside.contract:error_envelope
@@ -301,6 +302,7 @@ entries:
   source: file://gateway.lua
   modules: [registry, crypto, hash, base64, json, time, funcs, logger]
   imports:
+    approval_guard: wippy.agent:approval_guard
     endpoint_url: chestor.autocode.domain:endpoint
     drivers: bee.drivers:drivers
     job_outcome: chestor.autocode.domain:job_outcome

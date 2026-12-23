@@ -401,6 +401,7 @@ entries:
     source: file://../submission_subject.lua
     modules: [security, ctx]
     imports:
+      approval_guard: wippy.agent:approval_guard
       trace: kickside.execution:trace
       canonical_json: kickside.contract:canonical_json
       error_envelope: kickside.contract:error_envelope

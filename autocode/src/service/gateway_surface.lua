@@ -6,9 +6,10 @@ local traits = require("traits")
 local values = require("values")
 local configuration = require("configuration")
 type Object = {[string]: unknown}
-type Declaration = {traits: {string}?, context: Object?}
+type Declaration = {traits: {string}?, context: Object?, approval_guard: boolean?}
 type Tool = {id: string, name: string, description: string, inputSchema: Object, context: Object}
-type Surface = {tools: {Tool}, instructions: string?}
+-- approval_guard: an agent started the run, so a tool that asks for approval is refused in it.
+type Surface = {tools: {Tool}, instructions: string?, approval_guard: boolean?}
 type TraitTool = {id: string, context: Object?, alias: string?, description: string?, schema: Object?}
 type Contribution = {prompt: string?, tools: {string | TraitTool}?, context: Object?, delegates: {Object}?, agent_options: Object?}
 local function merge(base: Object?, overrides: Object?): Object
@@ -60,7 +61,7 @@ function M.resolve(surface: unknown, agent: string): (Surface?, error?)
     if not supported then return nil, invalid("this harness batch profile does not declare MCP support") end
     if type(surface) ~= "table" then return nil, invalid("tools must be an object") end
     for key in pairs(surface) do
-        if key ~= "traits" and key ~= "context" then return nil, invalid("unknown tools field: " .. tostring(key)) end
+        if key ~= "traits" and key ~= "context" and key ~= "approval_guard" then return nil, invalid("unknown tools field: " .. tostring(key)) end
     end
     local declaration = surface :: Declaration
     local context = values.object(declaration.context or {})
@@ -190,6 +191,6 @@ function M.resolve(surface: unknown, agent: string): (Surface?, error?)
         return nil, errors.new({kind = errors.INVALID, message = "tool surface exceeds driver bound of " .. tostring(configuration.MAX_GATEWAY_TOOLS),
             retryable = false, details = {code = "autocode.tool_limit_exceeded", limit = configuration.MAX_GATEWAY_TOOLS, count = #tools}})
     end
-    return {tools = tools, instructions = #prompts > 0 and table.concat(prompts, "\n\n") or nil}, nil
+    return {tools = tools, instructions = #prompts > 0 and table.concat(prompts, "\n\n") or nil, approval_guard = declaration.approval_guard == true or nil}, nil
 end
 return M

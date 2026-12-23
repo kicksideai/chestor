@@ -37,4 +37,4 @@ local function bound_build(_, context)
     end
     return {tools = tools}
 end
-return {bound_build = bound_build, build = build, domain = domain, native = native, echo = function(args) return {owner = security.actor():id(), board_id = ctx.get("board_id"), catalog_id = ctx.get("catalog_id"), build_owner = ctx.get("build_owner"), build_value = ctx.get("build_value"), text = args.text} end}
+return {bound_build = bound_build, build = build, domain = domain, native = native, echo = function(args) return {owner = security.actor():id(), board_id = ctx.get("board_id"), catalog_id = ctx.get("catalog_id"), build_owner = ctx.get("build_owner"), build_value = ctx.get("build_value"), text = args.text, guarded = ctx.get("tool_approval_guard") ~= nil} end}

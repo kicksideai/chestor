@@ -10,7 +10,7 @@ entries:
       description: Run coding agent CLIs in Docker images across accounts, as a page and as a workflow Block, with streamed task output.
 
   - name: dep.wippy.agent
-    version: "*"
+    version: ">=0.5.24"
     kind: ns.dependency
     component: wippy/agent
 

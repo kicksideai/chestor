@@ -135,13 +135,18 @@ function M.admin(user_id: string?): User
     return M.user({M.SIGNED_IN, M.ADMINS}, user_id)
 end
 
--- Calls a function under the actor and scope of the user's session token.
-function M.call(user: User, function_id: string, ...): (unknown, error?)
+-- An executor under the actor and scope of the user's session token.
+function M.executor(user: User): any
     local store = security.token_store(TOKEN_STORE)
     local actor, scope, err = store:validate(user.token)
     store:close()
     if err or not actor or not scope then error("session of " .. user.id .. " is invalid: " .. tostring(err)) end
-    return funcs.new():with_actor(actor):with_scope(scope):call(function_id, ...)
+    return funcs.new():with_actor(actor):with_scope(scope)
+end
+
+-- Calls a function under the actor and scope of the user's session token.
+function M.call(user: User, function_id: string, ...): (unknown, error?)
+    return M.executor(user):call(function_id, ...)
 end
 
 -- Sends an HTTP request through app:gateway to a path under the app:api
