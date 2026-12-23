@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.19](https://github.com/kicksideai/chestor/compare/journal-v0.3.18...journal-v0.3.19) (2026-12-23)
+
+
+### Bug Fixes
+
+* **journal:** widen desktop Brief & Timeline layouts and add Graph edge label clearance ([#164](https://github.com/kicksideai/chestor/issues/164)) ([91bbc3b](https://github.com/kicksideai/chestor/commit/91bbc3b6525a7d283ca91e710abe15ffd108c04d))
+
 ## [0.3.18](https://github.com/kicksideai/chestor/compare/journal-v0.3.17...journal-v0.3.18) (2026-12-23)
 
 
