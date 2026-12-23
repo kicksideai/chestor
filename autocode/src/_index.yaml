@@ -24,6 +24,7 @@ entries:
       - {name: bee.drivers:activation, value: chestor.autocode.drivers:activation}
       - {name: bee.drivers:host_environment, value: chestor.autocode.drivers:environment}
       - {name: bee.drivers:entered_values, value: chestor.autocode.drivers:environment}
+      - {name: bee.drivers:access_scope, value: kickside.security.groups:members}
 
   - name: dep.kickside.contract
     version: "*"

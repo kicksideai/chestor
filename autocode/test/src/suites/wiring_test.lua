@@ -37,6 +37,15 @@ local function cases()
                 local variable = assert(registry.get(id))
                 test.eq(variable.data.storage, tostring(storage.id))
             end
+            local host_access = assert(registry.get("bee.drivers.security:host_access"))
+            local has_members = false
+            for _, group in ipairs((host_access.data or {}).groups or {}) do
+                if group == "kickside.security.groups:members" then
+                    has_members = true
+                    break
+                end
+            end
+            test.is_true(has_members, "bee.drivers.security:host_access must bind to kickside.security.groups:members")
         end)
         test.it("publishes validated admission, queue and output settings with release defaults", function()
             for _, setting in ipairs({
