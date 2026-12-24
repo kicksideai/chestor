@@ -1,6 +1,19 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Changelog
 
+## [0.1.33](https://github.com/kicksideai/chestor/compare/autocode-v0.1.32...autocode-v0.1.33) (2026-12-24)
+
+
+### Features
+
+* **autocode:** ask before coding account, workspace, image and run tools run ([#136](https://github.com/kicksideai/chestor/issues/136)) ([0693410](https://github.com/kicksideai/chestor/commit/06934102c0a7812a59b37a31ee1acb64847a85c3))
+
+
+### Bug Fixes
+
+* **modules:** wire user-facing Hub READMEs and add contract guard ([#166](https://github.com/kicksideai/chestor/issues/166)) ([44d6ef4](https://github.com/kicksideai/chestor/commit/44d6ef4accb56122e2afca6f3666c77391094f5e))
+* **ui:** severity text reads in both themes ([#143](https://github.com/kicksideai/chestor/issues/143)) ([5ee1681](https://github.com/kicksideai/chestor/commit/5ee16812e7ba4e1486058d7d9022967f78e60822))
+
 ## [0.1.32](https://github.com/kicksideai/chestor/compare/autocode-v0.1.31...autocode-v0.1.32) (2026-12-23)
 
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.15](https://github.com/kicksideai/chestor/compare/workspace-v0.2.14...workspace-v0.2.15) (2026-12-24)
+
+
+### Features
+
+* **workspace:** ask before entry delete tools run ([#137](https://github.com/kicksideai/chestor/issues/137)) ([5d9b380](https://github.com/kicksideai/chestor/commit/5d9b380590489a6d79a682b4bcd1db9a64a2e038))
+
+
+### Bug Fixes
+
+* **modules:** wire user-facing Hub READMEs and add contract guard ([#166](https://github.com/kicksideai/chestor/issues/166)) ([44d6ef4](https://github.com/kicksideai/chestor/commit/44d6ef4accb56122e2afca6f3666c77391094f5e))
+* **ui:** severity text reads in both themes ([#143](https://github.com/kicksideai/chestor/issues/143)) ([5ee1681](https://github.com/kicksideai/chestor/commit/5ee16812e7ba4e1486058d7d9022967f78e60822))
+
 ## [0.2.14](https://github.com/kicksideai/chestor/compare/workspace-v0.2.13...workspace-v0.2.14) (2026-12-23)
 
 
