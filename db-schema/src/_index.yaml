@@ -4,6 +4,7 @@ namespace: chestor.db_schema
 entries:
   - name: definition
     kind: ns.definition
+    readme: file://README.md
     meta:
       title: Database Schema
       comment: "Event-sourced database-schema component (tables, columns, relations, indexes, and layout) that plugs into chestor/workspace by declaration."

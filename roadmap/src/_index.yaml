@@ -4,6 +4,7 @@ namespace: chestor.roadmap
 entries:
   - name: definition
     kind: ns.definition
+    readme: file://README.md
     meta:
       title: Chestor Roadmap
       comment: "Event-sourced roadmap workspace kind: layered initiatives filed under outcomes, directed dependencies, milestones, and per-lens view state on one component-owned thread."
