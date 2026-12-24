@@ -39,6 +39,7 @@ entries:
     kind: function.lua
     meta:
       type: tool
+      approval: { required: true, approve_all: true }
       public: true
       title: Submit coding task
       llm_alias: SubmitCodingTask
@@ -153,6 +154,7 @@ entries:
     kind: function.lua
     meta:
       type: tool
+      approval: { required: true, approve_all: true }
       public: true
       title: Cancel coding run
       llm_alias: CancelCodingRun
