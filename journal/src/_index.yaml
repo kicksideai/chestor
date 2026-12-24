@@ -4,6 +4,7 @@ namespace: chestor.journal
 entries:
   - name: definition
     kind: ns.definition
+    readme: file://README.md
     meta:
       title: Chestor Journal
       comment: Event-sourced long-duration associative journal. One component-owned thread is the durable log; normalized projections provide generic graphs, references, agent cursors, exact and semantic recall, timeline history, and optional work views.

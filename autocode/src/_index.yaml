@@ -5,6 +5,7 @@ namespace: chestor.autocode
 entries:
   - name: definition
     kind: ns.definition
+    readme: file://README.md
     meta:
       title: Autocode
       description: Run coding agent CLIs in Docker images across accounts, as a page and as a workflow Block, with streamed task output.
