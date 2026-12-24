@@ -3,6 +3,8 @@
    --km-bg / --km-fg / --km-primary tokens via color-mix, so the page flips with
    light/dark instead of being hard-coded dark. --km-surface/--km-border are used
    when the host provides them, else a derived value. */
+@import "@kickside/ui-kit/kx-tokens.css";
+
 :host {
   display: block;
   height: 100%;
@@ -41,7 +43,7 @@ wippy-loading, wippy-error { height: 100%; }
 .de-toolbar { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-bottom: 1px solid var(--de-border); flex-shrink: 0; background: var(--de-surface); }
 .de-btn { border: 1px solid var(--de-border); background: var(--de-hover); color: inherit; font: inherit; font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 8px; cursor: pointer; }
 .de-btn:hover, .de-ghost:hover { color: var(--de-accent); border-color: var(--de-accent); }
-.de-danger:hover { color: var(--p-danger-color); border-color: var(--p-danger-color); }
+.de-danger:hover { color: var(--kx-ink-danger); border-color: var(--p-danger-color); }
 
 /* canvas: definite pixel size via absolute insets (a height:100% would not resolve
    through the flex parent in the shadow root). */
@@ -109,7 +111,7 @@ wippy-loading, wippy-error { height: 100%; }
 .de-flag.de-nn.on { color: var(--de-key-nn); border-color: var(--de-key-nn); }
 .de-panel-foot { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--de-border); }
 .de-x { border: 0; background: transparent; color: var(--de-muted); cursor: pointer; font-size: 15px; line-height: 1; padding: 0 2px; }
-.de-x:hover { color: var(--p-danger-color); }
+.de-x:hover { color: var(--kx-ink-danger); }
 .de-x-sm { font-size: 13px; }
 
 /* relation (edge) editor panel */
@@ -130,7 +132,7 @@ wippy-loading, wippy-error { height: 100%; }
 .de-ctx { position: absolute; max-height: 100%; max-width: 100%; overflow: auto; min-width: 160px; background: var(--de-surface); border: 1px solid var(--de-border); border-radius: 8px; padding: 4px; box-shadow: 0 6px 18px rgba(0, 0, 0, .16); display: flex; flex-direction: column; }
 .de-ctx-item { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: var(--de-fg); font: inherit; font-size: 12px; padding: 6px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
 .de-ctx-item:hover { background: var(--de-hover); color: var(--de-accent); }
-.de-ctx-danger:hover { color: var(--p-danger-color); }
+.de-ctx-danger:hover { color: var(--kx-ink-danger); }
 
 .de-empty { position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-50%); text-align: center; color: var(--de-muted); font-size: 13px; pointer-events: none; }
 

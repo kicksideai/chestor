@@ -100,17 +100,11 @@ Lockfiles: `autocode/ui/package-lock.json`, `db-schema/ui/package-lock.json`, `g
 
 LICENSE: [License text](#license-text-769d154fbde32a915af110b1123650bc79f4cbe675acc66e005265bf069c6c6c)
 
-### npm: @kickside/ui-kit@1.7.8
+### npm: @kickside/ui-kit@1.8.3
 
 License: LicenseRef-KickSide-Community-1.0
 
-Lockfiles: `graph/ui/package-lock.json`, `journal/ui/package-lock.json`
-
-### npm: @kickside/ui-kit@1.8.1
-
-License: LicenseRef-KickSide-Community-1.0
-
-Lockfiles: `workspace/ui/package-lock.json`
+Lockfiles: `db-schema/ui/package-lock.json`, `graph/ui/package-lock.json`, `journal/ui/package-lock.json`, `roadmap/ui/package-lock.json`, `workspace/ui/package-lock.json`
 
 ### npm: @nodelib/fs.scandir@2.1.5
 
