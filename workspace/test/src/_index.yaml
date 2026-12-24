@@ -169,7 +169,7 @@ entries:
       suite: workspace_trait_bounds
       comment: Workspace trait tools preserve fitting entries and page oversized entry fields through their native selectors.
     source: file://workspace_trait_bounds_test.lua
-    modules: [funcs, security, crypto, json, contract]
+    modules: [funcs, security, crypto, json, contract, registry]
     imports:
       test: wippy.test:test
     method: run

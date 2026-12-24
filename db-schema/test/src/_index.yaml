@@ -190,7 +190,7 @@ entries:
       comment: Schema trait tools validate their public input contract.
     source: file://traits_test.lua
     method: run
-    modules: [funcs]
+    modules: [funcs, registry]
     imports:
       test: wippy.test:test
       get_schema: chestor.db_schema.traits:get_schema_tool

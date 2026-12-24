@@ -186,7 +186,7 @@ entries:
       comment: Graph dependency and requirement-boundary declarations.
     source: file://packaging_test.lua
     method: run
-    modules: [registry, security]
+    modules: [registry, security, funcs]
     imports:
       test: wippy.test:test
       types: chestor.graph:types
