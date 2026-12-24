@@ -1,7 +1,12 @@
 local test = require("test")
 local registry = require("registry")
 local security = require("security")
+local funcs = require("funcs")
 local types = require("types")
+
+local GRAPH_TRAIT = "chestor.graph.traits:graph_model"
+local GET_GRAPH_TOOL = "chestor.graph.traits:get_graph_tool"
+local APPLY_GRAPH_TOOL = "chestor.graph.traits:apply_graph_tool"
 
 local DEPENDENCIES = {
     ["kickside/core"] = ">=0.3.64",
@@ -182,6 +187,46 @@ local function define_tests()
 
             test.eq(requested, types.DB_CONFIG)
             test.eq(resolved, "tenant:graph-db")
+        end)
+
+        test.it("declares the graph_model agent trait and validates graph tool inputs", function()
+            local trait_entry, err = registry.get(GRAPH_TRAIT)
+            test.is_nil(err)
+            test.not_nil(trait_entry)
+            test.eq((trait_entry :: any).kind, "registry.entry")
+            local m = meta(trait_entry)
+            test.eq(m.type, "agent.trait")
+            test.eq(m.public, true)
+            local data: any = (trait_entry :: any).data or trait_entry
+            test.is_true(type(data.prompt) == "string" and #data.prompt > 20)
+            local tools = data.tools or {}
+            test.eq(#tools, 2)
+            test.eq(tools[1], GET_GRAPH_TOOL)
+            test.eq(tools[2], APPLY_GRAPH_TOOL)
+
+            local get_entry, get_err = registry.get(GET_GRAPH_TOOL)
+            test.is_nil(get_err)
+            test.not_nil(get_entry)
+            test.eq(meta(get_entry).type, "tool")
+            test.eq(meta(get_entry).llm_alias, "GetGraph")
+
+            local apply_entry, apply_err = registry.get(APPLY_GRAPH_TOOL)
+            test.is_nil(apply_err)
+            test.not_nil(apply_entry)
+            test.eq(meta(apply_entry).type, "tool")
+            test.eq(meta(apply_entry).llm_alias, "ApplyGraph")
+
+            local missing_get = funcs.call(GET_GRAPH_TOOL, {})
+            test.is_false((missing_get :: any).success)
+            test.not_nil((missing_get :: any).error)
+
+            local missing_apply = funcs.call(APPLY_GRAPH_TOOL, { commands = { { type = types.EVENT.NODE_ADDED, body = {} } } })
+            test.is_false((missing_apply :: any).success)
+            test.not_nil((missing_apply :: any).error)
+
+            local empty_cmds = funcs.call(APPLY_GRAPH_TOOL, { entry_id = "some-id", commands = {} })
+            test.is_false((empty_cmds :: any).success)
+            test.not_nil((empty_cmds :: any).error)
         end)
     end)
 end
