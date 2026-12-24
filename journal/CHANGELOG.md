@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.20](https://github.com/kicksideai/chestor/compare/journal-v0.3.19...journal-v0.3.20) (2026-12-24)
+
+
+### Bug Fixes
+
+* **modules:** wire user-facing Hub READMEs and add contract guard ([#166](https://github.com/kicksideai/chestor/issues/166)) ([44d6ef4](https://github.com/kicksideai/chestor/commit/44d6ef4accb56122e2afca6f3666c77391094f5e))
+* **ui:** severity text reads in both themes ([#143](https://github.com/kicksideai/chestor/issues/143)) ([5ee1681](https://github.com/kicksideai/chestor/commit/5ee16812e7ba4e1486058d7d9022967f78e60822))
+
 ## [0.3.19](https://github.com/kicksideai/chestor/compare/journal-v0.3.18...journal-v0.3.19) (2026-12-23)
 
 
