@@ -1,5 +1,5 @@
 import { s as gn, B as Xe, R as fn, a as Ze, f as le, b as yn, c as zn, u as Ln, d as Pn, P as Bn } from "./wc-runtime-2ob_4l37.js";
-import { openBlock as a, createElementBlock as i, mergeProps as st, createElementVNode as e, resolveComponent as Ve, resolveDirective as kn, createBlock as Y, Transition as On, withCtx as Xt, renderSlot as Et, normalizeClass as F, resolveDynamicComponent as mn, createCommentVNode as j, withDirectives as ht, createTextVNode as U, toDisplayString as d, defineComponent as wt, createVNode as E, unref as r, createSlots as qn, ref as B, computed as M, Fragment as D, normalizeStyle as Ie, renderList as H, withModifiers as Ht, vModelText as Ut, withKeys as Ge, vModelSelect as wn, onMounted as Qe, nextTick as Dn, watch as kt, onBeforeUnmount as tn, shallowRef as vt, isRef as sn } from "vue";
+import { openBlock as a, createElementBlock as i, mergeProps as st, createElementVNode as e, resolveComponent as Ve, resolveDirective as kn, createBlock as Y, Transition as On, withCtx as Xt, renderSlot as Et, normalizeClass as D, resolveDynamicComponent as mn, createCommentVNode as j, withDirectives as ht, createTextVNode as U, toDisplayString as d, defineComponent as wt, createVNode as E, unref as r, createSlots as qn, ref as B, computed as M, Fragment as F, normalizeStyle as Ie, renderList as H, withModifiers as Ht, vModelText as Ut, withKeys as Ge, vModelSelect as wn, onMounted as Qe, nextTick as Dn, watch as kt, onBeforeUnmount as tn, shallowRef as vt, isRef as sn } from "vue";
 import { Icon as L } from "@iconify/vue";
 import { api as lt, on as an } from "@wippy-fe/proxy";
 var jn = {
@@ -560,7 +560,7 @@ function ro(t, n, o, s, c, l) {
         class: t.cx("content"),
         "data-p": l.dataP
       }, t.ptm("content")), [Et(t.$slots, "icon", {
-        class: F(t.cx("icon"))
+        class: D(t.cx("icon"))
       }, function() {
         return [(a(), Y(mn(t.icon ? "span" : null), st({
           class: [t.cx("icon"), t.icon],
@@ -1694,7 +1694,7 @@ function Ao(t, n, o, s, c, l) {
   var g = Ve("SpinnerIcon"), u = Ve("Badge"), k = kn("ripple");
   return t.asChild ? Et(t.$slots, "default", {
     key: 1,
-    class: F(t.cx("root")),
+    class: D(t.cx("root")),
     a11yAttrs: l.a11yAttrs
   }) : ht((a(), Y(mn(t.as), st({
     key: 0,
@@ -1732,7 +1732,7 @@ function Ao(t, n, o, s, c, l) {
         }), d(t.label), 17, Io)) : j("", !0), t.badge ? (a(), Y(u, {
           key: 3,
           value: t.badge,
-          class: F(t.badgeClass),
+          class: D(t.badgeClass),
           severity: t.badgeSeverity,
           unstyled: t.unstyled,
           pt: t.ptm("pcBadge")
@@ -1743,7 +1743,7 @@ function Ao(t, n, o, s, c, l) {
   }, 16, ["class", "data-p"])), [[k]]);
 }
 _n.render = Ao;
-const zo = { class: "kx-empty" }, Lo = { class: "kx-empty-ico" }, Po = { class: "kx-empty-title" }, Bo = {
+const zo = ["role"], Lo = { class: "kx-empty-title" }, Po = {
   key: 0,
   class: "kx-empty-sub"
 }, bt = /* @__PURE__ */ wt({
@@ -1753,19 +1753,25 @@ const zo = { class: "kx-empty" }, Lo = { class: "kx-empty-ico" }, Po = { class: 
     title: {},
     hint: {},
     cta: {},
-    ctaIcon: {}
+    ctaIcon: {},
+    tone: {}
   },
   emits: ["cta"],
   setup(t) {
-    return (n, o) => (a(), i("div", zo, [
-      e("div", Lo, [
+    return (n, o) => (a(), i("div", {
+      class: "kx-empty",
+      role: t.tone === "error" ? "alert" : void 0
+    }, [
+      e("div", {
+        class: D(["kx-empty-ico", t.tone])
+      }, [
         E(r(L), {
           icon: t.icon,
           "aria-hidden": "true"
         }, null, 8, ["icon"])
-      ]),
-      e("div", Po, d(t.title), 1),
-      t.hint || n.$slots.hint ? (a(), i("p", Bo, [
+      ], 2),
+      e("div", Lo, d(t.title), 1),
+      t.hint || n.$slots.hint ? (a(), i("p", Po, [
         Et(n.$slots, "hint", {}, () => [
           U(d(t.hint), 1)
         ])
@@ -1780,23 +1786,23 @@ const zo = { class: "kx-empty" }, Lo = { class: "kx-empty-ico" }, Po = { class: 
           fn: Xt(({ class: s }) => [
             E(r(L), {
               icon: t.ctaIcon,
-              class: F(s),
+              class: D(s),
               "aria-hidden": "true"
             }, null, 8, ["icon", "class"])
           ]),
           key: "0"
         } : void 0
       ]), 1032, ["label"])) : j("", !0)
-    ]));
+    ], 8, zo));
   }
 }), un = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i, pn = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-function Oo(t) {
+function Bo(t) {
   let n = 2166136261;
   for (let o = 0; o < t.length; o++)
     n ^= t.charCodeAt(o), n = Math.imul(n, 16777619) >>> 0;
   return pn[n % 26] + pn[(n >>> 8) % 26];
 }
-function qo(t) {
+function Oo(t) {
   const n = t.split(/\s+/).filter(Boolean);
   return n.length ? n.length === 1 ? n[0].slice(0, 2).toUpperCase() : (n[0][0] + n[1][0]).toUpperCase() : "??";
 }
@@ -1804,24 +1810,24 @@ function At(t) {
   const n = (t || "").trim(), o = (n.replace(/[^a-z0-9]/gi, "").slice(-6) || "unknown").toUpperCase(), s = n.replace(un, " ").replace(/[-_.:/]+/g, " ").replace(/\s+/g, " ").trim(), c = !s || un.test(n), l = s.length > 24 ? `${s.slice(0, 23)}…` : s, g = l ? l.charAt(0).toUpperCase() + l.slice(1) : "";
   return {
     label: g ? c ? `${g} ${o}` : g : `Agent ${o}`,
-    initials: c ? Oo(n || o) : qo(l)
+    initials: c ? Bo(n || o) : Oo(l)
   };
 }
-const Do = 3600, Fo = 86400;
-function No(t, n) {
+const qo = 3600, Do = 86400;
+function Fo(t, n) {
   const o = n - t;
-  return o <= Do ? "now" : o <= Fo ? "today" : "older";
+  return o <= qo ? "now" : o <= Do ? "today" : "older";
 }
-function Uo(t, n) {
+function No(t, n) {
   const o = (t || "").trim();
   if (o) return o;
   const s = (n || "").trim();
   return s ? `cursor:${s}` : "";
 }
-function Ro(t) {
+function Uo(t) {
   return t === "auto" ? "Position tracked while working" : "Recorded position";
 }
-function Wo(t) {
+function Ro(t) {
   return {
     id: t,
     agentId: "",
@@ -1839,17 +1845,17 @@ function Wo(t) {
     lastSeenSeq: 0
   };
 }
-function Ho(t, n) {
+function Wo(t, n) {
   t.agentId = t.agentId || n.agentId, t.cursorId = t.cursorId || n.cursorId, t.origin = t.origin || n.origin, t.lastActivityAt = Math.max(t.lastActivityAt, n.lastActivityAt), t.lastSeenSeq = Math.max(t.lastSeenSeq, n.lastSeenSeq), t.factCount += n.factCount, t.openSpans += n.openSpans, t.purpose = t.purpose || n.purpose, t.headline = t.headline || n.headline, n.lastTouch && n.lastTouch.seq > (t.lastTouch?.seq || 0) && (t.lastTouch = n.lastTouch), n.spanTask && n.spanTask.at > (t.spanTask?.at ?? -1) && (t.spanTask = n.spanTask);
 }
-function Vo(t, n, o) {
+function Ho(t, n, o) {
   const s = /* @__PURE__ */ new Map(), c = /* @__PURE__ */ new Map();
   function l(u, k) {
-    const b = [(u || "").trim(), k ? `cursor:${k.trim()}` : ""].filter(Boolean), m = Uo(u, k) || `cursor:${s.size}`, I = [...new Set(b.map(($) => c.get($)).filter(Boolean))], T = I[0] || m, O = s.get(T) || Wo(T);
+    const b = [(u || "").trim(), k ? `cursor:${k.trim()}` : ""].filter(Boolean), m = No(u, k) || `cursor:${s.size}`, I = [...new Set(b.map(($) => c.get($)).filter(Boolean))], T = I[0] || m, O = s.get(T) || Ro(T);
     s.set(T, O);
     for (const $ of I.slice(1)) {
       const h = s.get($);
-      h && (Ho(O, h), s.delete($));
+      h && (Wo(O, h), s.delete($));
       for (const [v, K] of c) K === $ && c.set(v, T);
     }
     for (const $ of b) c.set($, T);
@@ -1869,15 +1875,15 @@ function Vo(t, n, o) {
   }
   const g = [...s.values()];
   for (const u of g)
-    u.working = u.openSpans > 0, u.liveness = No(u.lastActivityAt, o), u.purpose = u.purpose || u.headline || Ro(u.origin);
+    u.working = u.openSpans > 0, u.liveness = Fo(u.lastActivityAt, o), u.purpose = u.purpose || u.headline || Uo(u.origin);
   return g.sort((u, k) => k.lastActivityAt - u.lastActivityAt || u.label.localeCompare(k.label));
 }
-function Go(t) {
+function Vo(t) {
   const n = { now: [], today: [], older: [] };
   for (const o of t) n[o.liveness].push(o);
   return n;
 }
-function Ko(t, n) {
+function Go(t, n) {
   return t.spanTask?.id || n.get(t.lastTouch?.event_id || "") || "";
 }
 const Ae = "Task not loaded";
@@ -1889,13 +1895,13 @@ function at(t, n) {
 function ve(t) {
   return !t || t <= 0 ? "" : t < 60 ? `${Math.ceil(t)}s left` : t < 3600 ? `${Math.ceil(t / 60)}m left` : `${Math.ceil(t / 3600)}h left`;
 }
-function Jo(t) {
+function Ko(t) {
   return t ? new Date(t * 1e3).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "";
 }
-function Yo(t) {
+function Jo(t) {
   return t ? new Date(t * 1e3).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
 }
-function Xo(t, n) {
+function Yo(t, n) {
   const o = new Date(t * 1e3), s = new Date(n * 1e3), c = new Date(s.getFullYear(), s.getMonth(), s.getDate()).getTime() / 1e3;
   if (t >= c) return "Today";
   const l = new Date(s.getFullYear(), s.getMonth(), s.getDate() - 1).getTime() / 1e3;
@@ -1946,16 +1952,16 @@ function en(t) {
   const n = gt(t);
   return !(n in Tn) && !Le(n) && !!(t.title || t.body || "").trim();
 }
-function Zo(t) {
+function Xo(t) {
   return t.task_id || Le(gt(t)) && t.linked_task_ids?.[0] || "";
 }
-function Qo(t) {
+function Zo(t) {
   return t.replace(/[._-]+/g, " ").trim().toLowerCase() || "relates to";
 }
 function Sn(t, n) {
   const o = gt(t);
   if (Le(o)) {
-    const [s, c] = t.linked_task_ids || [], l = Qo(String(t.metadata?.relation || "")), g = n(s), u = n(c);
+    const [s, c] = t.linked_task_ids || [], l = Zo(String(t.metadata?.relation || "")), g = n(s), u = n(c);
     return !g || !u ? o === "task.linked" ? "Two tasks were linked" : "Two tasks were unlinked" : o === "task.linked" ? `${g} now ${l} ${u}` : `${g} no longer ${l} ${u}`;
   }
   return Tn[o] || zt(t.event_type);
@@ -1964,7 +1970,7 @@ function It(t, n) {
   return en(t) ? (t.title || t.body || "").trim().split(`
 `)[0] : Sn(t, n);
 }
-function ts(t) {
+function Qo(t) {
   const n = /* @__PURE__ */ new Map();
   let o = !1;
   for (const c of t) {
@@ -1982,7 +1988,7 @@ function ts(t) {
 function St(t) {
   return t.actor_id ? At(t.actor_id).label : "";
 }
-function es(t, n) {
+function ts(t, n) {
   const o = [], s = /* @__PURE__ */ new Map();
   for (const c of t) {
     const l = c.fresh === !0;
@@ -1990,7 +1996,7 @@ function es(t, n) {
       o.push({ kind: "fact", key: c.id, event: c, fresh: l, at: c.ts });
       continue;
     }
-    const g = Zo(c), u = s.get(g);
+    const g = Xo(c), u = s.get(g);
     if (u) {
       u.events.push(c), u.fresh = u.fresh || l, u.at = Math.max(u.at, c.ts);
       continue;
@@ -2003,7 +2009,7 @@ function es(t, n) {
 function he(t) {
   return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-function ns(t) {
+function es(t) {
   const n = t.trim();
   return /^https?:\/\/[^\s<>"]+$/i.test(n) ? he(n) : null;
 }
@@ -2011,7 +2017,7 @@ function Ee(t) {
   const n = [], o = t.replace(/`([^`]+)`/g, (c, l) => `\0CODE${n.push(`<code>${he(l)}</code>`) - 1}\0`);
   let s = he(o);
   return s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (c, l, g) => {
-    const u = ns(g);
+    const u = es(g);
     return u ? `<a href="${u}" target="_blank" rel="noopener noreferrer">${l}</a>` : l;
   }), s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>"), s = s.replace(/\*([^*\n]+)\*/g, "<em>$1</em>"), s.replace(/\u0000CODE(\d+)\u0000/g, (c, l) => n[Number(l)] || "");
 }
@@ -2072,127 +2078,127 @@ function Wt(t, n = 180) {
   const o = (t || "").replace(/```[\s\S]*?```/g, " ").replace(/[#>*_`[\]]/g, "").replace(/\s+/g, " ").trim();
   return o ? o.length > n ? `${o.slice(0, n - 1).trimEnd()}…` : o : "";
 }
-const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
+const ns = { class: "jr-container" }, os = { class: "jr-brief" }, ss = {
   class: "jr-card",
   "aria-label": "Executive summary"
-}, rs = { class: "jr-digest-top" }, is = { class: "jr-digest-head" }, ls = { class: "jr-digest-head-copy" }, ds = { class: "jr-digest-kicker" }, cs = {
+}, as = { class: "jr-digest-top" }, rs = { class: "jr-digest-head" }, is = { class: "jr-digest-head-copy" }, ls = { class: "jr-digest-kicker" }, ds = {
   key: 0,
   class: "jr-fresh-pill jr-tnum"
-}, us = {
+}, cs = {
   key: 1,
   class: "jr-fresh-pill lag jr-tnum"
-}, ps = ["innerHTML"], bs = {
+}, us = ["innerHTML"], ps = {
   key: 1,
   style: { margin: "0", color: "var(--p-text-muted-color)", "font-size": "13.5px" }
-}, vs = {
+}, bs = {
   key: 0,
   class: "jr-digest-actions"
-}, hs = ["disabled"], gs = ["disabled"], fs = {
+}, vs = ["disabled"], hs = ["disabled"], gs = {
   key: 0,
   class: "jr-digest-bar"
-}, ys = { class: "jr-digest-bar-info" }, ks = { class: "jr-digest-bar-title" }, ms = {
+}, fs = { class: "jr-digest-bar-info" }, ys = { class: "jr-digest-bar-title" }, ks = {
   class: "jr-mono",
   style: { "font-size": "11.5px", color: "var(--p-text-muted-color)", "flex-shrink": "0" }
-}, ws = {
+}, ms = {
   class: "jr-kpi-grid",
   "aria-label": "Journal overview"
-}, js = { class: "jr-kpi-sub" }, $s = {
+}, ws = { class: "jr-kpi-sub" }, js = {
   class: "jr-kpi-ico",
   style: { background: "var(--jr-blocker-wash)", color: "var(--jr-blocker)" }
-}, xs = {
+}, $s = {
   class: "jr-kpi-val jr-tnum",
   style: { color: "var(--jr-decision)" }
-}, _s = {
+}, xs = {
   class: "jr-kpi-ico",
   style: { background: "var(--jr-decision-wash)", color: "var(--jr-decision)" }
-}, Cs = {
+}, _s = {
   class: "jr-kpi-val jr-tnum",
   style: { color: "var(--p-primary-color)" }
-}, Ts = { class: "jr-kpi-sub" }, Ss = {
+}, Cs = { class: "jr-kpi-sub" }, Ts = {
   class: "jr-kpi-ico",
   style: { background: "var(--kx-wash-primary)", color: "var(--p-primary-color)" }
-}, Es = {
+}, Ss = {
   class: "jr-kpi-val jr-tnum",
   style: { color: "var(--jr-milestone)" }
-}, Ms = { class: "jr-kpi-sub" }, Is = {
+}, Es = { class: "jr-kpi-sub" }, Ms = {
   class: "jr-kpi-ico",
   style: { background: "var(--jr-milestone-wash)", color: "var(--jr-milestone)" }
-}, As = { class: "jr-two-col" }, zs = { class: "jr-card" }, Ls = { class: "jr-card-head" }, Ps = { class: "jr-card-title-group" }, Bs = { class: "jr-count-pill jr-tnum" }, Os = {
+}, Is = { class: "jr-two-col" }, As = { class: "jr-card" }, zs = { class: "jr-card-head" }, Ls = { class: "jr-card-title-group" }, Ps = { class: "jr-count-pill jr-tnum" }, Bs = {
   key: 0,
   style: { padding: "0 16px 16px" }
-}, qs = {
+}, Os = {
   key: 1,
   class: "jr-stack-list"
-}, Ds = { class: "jr-attn-head" }, Fs = ["onClick"], Ns = {
+}, qs = { class: "jr-attn-head" }, Ds = ["onClick"], Fs = {
   class: "jr-mono",
   style: { "font-size": "11px", color: "var(--p-text-muted-color)", "flex-shrink": "0" }
-}, Us = {
+}, Ns = {
   key: 0,
   class: "jr-attn-desc"
-}, Rs = { class: "jr-attn-foot" }, Ws = ["onClick"], Hs = { style: { display: "flex", gap: "6px", "margin-left": "auto" } }, Vs = ["onClick"], Gs = ["disabled", "onClick"], Ks = { class: "jr-card" }, Js = { class: "jr-card-head" }, Ys = { class: "jr-card-title-group" }, Xs = { class: "jr-count-pill jr-tnum" }, Zs = {
+}, Us = { class: "jr-attn-foot" }, Rs = ["onClick"], Ws = { style: { display: "flex", gap: "6px", "margin-left": "auto" } }, Hs = ["onClick"], Vs = ["disabled", "onClick"], Gs = { class: "jr-card" }, Ks = { class: "jr-card-head" }, Js = { class: "jr-card-title-group" }, Ys = { class: "jr-count-pill jr-tnum" }, Xs = {
   key: 0,
   style: { padding: "0 16px 16px" }
-}, Qs = {
+}, Zs = {
   key: 1,
   class: "jr-stack-list"
-}, ta = ["onClick"], ea = { class: "jr-attn-head" }, na = { class: "jr-attn-title" }, oa = {
+}, Qs = ["onClick"], ta = { class: "jr-attn-head" }, ea = { class: "jr-attn-title" }, na = {
   class: "jr-mono",
   style: { "font-size": "11px", color: "var(--p-text-muted-color)", "flex-shrink": "0" }
-}, sa = {
+}, oa = {
   key: 0,
   class: "jr-attn-desc"
-}, aa = { class: "jr-attn-foot" }, ra = { style: { "font-size": "12px", color: "var(--p-text-muted-color)" } }, ia = {
+}, sa = { class: "jr-attn-foot" }, aa = { style: { "font-size": "12px", color: "var(--p-text-muted-color)" } }, ra = {
   key: 0,
   class: "jr-chip"
-}, la = {
+}, ia = {
   class: "jr-card",
   "aria-label": "Active work"
-}, da = { class: "jr-card-head" }, ca = { style: { display: "flex", "align-items": "center", gap: "10px", "flex-wrap": "wrap" } }, ua = {
+}, la = { class: "jr-card-head" }, da = { style: { display: "flex", "align-items": "center", gap: "10px", "flex-wrap": "wrap" } }, ca = {
   class: "jr-subtabs",
   role: "tablist"
-}, pa = ["aria-selected"], ba = ["aria-selected"], va = ["aria-selected"], ha = {
+}, ua = ["aria-selected"], pa = ["aria-selected"], ba = ["aria-selected"], va = {
   key: 0,
   class: "jr-work-rows"
-}, ga = {
+}, ha = {
   key: 0,
   style: { padding: "18px 20px", color: "var(--p-text-muted-color)", "font-size": "13px" }
-}, fa = ["onClick"], ya = { class: "jr-work-title" }, ka = { class: "jr-work-sub" }, ma = { class: "jr-work-meta" }, wa = {
+}, ga = ["onClick"], fa = { class: "jr-work-title" }, ya = { class: "jr-work-sub" }, ka = { class: "jr-work-meta" }, ma = {
   key: 0,
   class: "jr-live-pill"
-}, ja = {
+}, wa = {
   class: "jr-tnum",
   style: { "font-size": "12px", color: "var(--p-text-muted-color)" }
-}, $a = {
+}, ja = {
   key: 1,
   class: "jr-work-rows"
-}, xa = {
+}, $a = {
   key: 0,
   style: { padding: "18px 20px", color: "var(--p-text-muted-color)", "font-size": "13px" }
-}, _a = ["onClick"], Ca = { class: "jr-work-title" }, Ta = { class: "jr-work-sub" }, Sa = { class: "jr-work-meta" }, Ea = ["disabled", "onClick"], Ma = {
+}, xa = ["onClick"], _a = { class: "jr-work-title" }, Ca = { class: "jr-work-sub" }, Ta = { class: "jr-work-meta" }, Sa = ["disabled", "onClick"], Ea = {
   key: 2,
   class: "jr-work-rows"
-}, Ia = {
+}, Ma = {
   key: 0,
   style: { padding: "18px 20px", color: "var(--p-text-muted-color)", "font-size": "13px" }
-}, Aa = ["onClick"], za = { class: "jr-work-title" }, La = { class: "jr-work-sub" }, Pa = { class: "jr-work-meta" }, Ba = ["disabled", "onClick"], Oa = { class: "jr-two-col" }, qa = { class: "jr-card" }, Da = { class: "jr-card-head" }, Fa = { class: "jr-card-title-group" }, Na = {
+}, Ia = ["onClick"], Aa = { class: "jr-work-title" }, za = { class: "jr-work-sub" }, La = { class: "jr-work-meta" }, Pa = ["disabled", "onClick"], Ba = { class: "jr-two-col" }, Oa = { class: "jr-card" }, qa = { class: "jr-card-head" }, Da = { class: "jr-card-title-group" }, Fa = {
   key: 0,
   style: { padding: "0 16px 16px" }
-}, Ua = {
+}, Na = {
   key: 1,
   class: "jr-stack-list"
-}, Ra = ["onClick"], Wa = { class: "jr-mini-copy" }, Ha = { class: "jr-mini-title" }, Va = { class: "jr-mini-sub" }, Ga = { class: "jr-card" }, Ka = { class: "jr-card-head" }, Ja = { class: "jr-card-title-group" }, Ya = { class: "jr-count-pill jr-tnum" }, Xa = {
+}, Ua = ["onClick"], Ra = { class: "jr-mini-copy" }, Wa = { class: "jr-mini-title" }, Ha = { class: "jr-mini-sub" }, Va = { class: "jr-card" }, Ga = { class: "jr-card-head" }, Ka = { class: "jr-card-title-group" }, Ja = { class: "jr-count-pill jr-tnum" }, Ya = {
   key: 0,
   style: { padding: "0 16px 16px" }
+}, Xa = {
+  key: 1,
+  class: "jr-stack-list"
 }, Za = {
-  key: 1,
-  class: "jr-stack-list"
-}, Qa = {
   class: "jr-chip jr-mono",
   style: { "font-size": "11px", "flex-shrink": "0" }
-}, tr = { class: "jr-mini-copy" }, er = {
+}, Qa = { class: "jr-mini-copy" }, tr = {
   class: "jr-mini-title jr-mono",
   style: { "font-size": "12.5px" }
-}, nr = { class: "jr-mini-sub" }, or = /* @__PURE__ */ wt({
+}, er = { class: "jr-mini-sub" }, nr = /* @__PURE__ */ wt({
   __name: "BriefView",
   props: {
     digest: {},
@@ -2248,29 +2254,29 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
       age: at($.updated_at, o.now),
       canUnblock: !0
     }))), A = M(() => Gt(o.digest));
-    return ($, h) => (a(), i("div", os, [
-      e("div", ss, [
-        e("section", as, [
-          e("div", rs, [
-            e("div", is, [
-              e("div", ls, [
-                e("div", ds, [
+    return ($, h) => (a(), i("div", ns, [
+      e("div", os, [
+        e("section", ss, [
+          e("div", as, [
+            e("div", rs, [
+              e("div", is, [
+                e("div", ls, [
                   h[14] || (h[14] = e("span", { class: "jr-kicker-label" }, "Executive Summary", -1)),
-                  t.digestUpdatedAt ? (a(), i("span", cs, [
+                  t.digestUpdatedAt ? (a(), i("span", ds, [
                     U(" Updated " + d(r(at)(t.digestUpdatedAt, t.now)) + " ", 1),
-                    t.stats.lastSeq ? (a(), i(D, { key: 0 }, [
+                    t.stats.lastSeq ? (a(), i(F, { key: 0 }, [
                       U(" · #" + d(t.stats.lastSeq.toLocaleString()), 1)
                     ], 64)) : j("", !0)
                   ])) : j("", !0),
-                  t.digestLag >= 25 ? (a(), i("span", us, d(t.digestLag) + " new entries since summary ", 1)) : j("", !0)
+                  t.digestLag >= 25 ? (a(), i("span", cs, d(t.digestLag) + " new entries since summary ", 1)) : j("", !0)
                 ]),
                 t.digest ? (a(), i("div", {
                   key: 0,
                   class: "jr-prose",
                   innerHTML: A.value
-                }, null, 8, ps)) : (a(), i("p", bs, " No summary written yet. Add an executive summary so anyone opening this journal immediately knows where things stand. "))
+                }, null, 8, us)) : (a(), i("p", ps, " No summary written yet. Add an executive summary so anyone opening this journal immediately knows where things stand. "))
               ]),
-              t.canEdit ? (a(), i("div", vs, [
+              t.canEdit ? (a(), i("div", bs, [
                 e("button", {
                   type: "button",
                   class: "jr-btn-secondary jr-btn-sm",
@@ -2282,7 +2288,7 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                     "aria-hidden": "true"
                   }),
                   U(" " + d(t.digest ? "Edit summary" : "Write summary"), 1)
-                ], 8, hs),
+                ], 8, vs),
                 e("button", {
                   type: "button",
                   class: "jr-btn-secondary jr-btn-sm",
@@ -2294,17 +2300,17 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                     "aria-hidden": "true"
                   }),
                   h[15] || (h[15] = U(" Checkpoint ", -1))
-                ], 8, gs)
+                ], 8, hs)
               ])) : j("", !0)
             ])
           ]),
-          b.value ? (a(), i("div", fs, [
-            e("div", ys, [
+          b.value ? (a(), i("div", gs, [
+            e("div", fs, [
               e("span", {
-                class: F(["jr-kind", `kind-${r(mt)(b.value.event_type)}`])
+                class: D(["jr-kind", `kind-${r(mt)(b.value.event_type)}`])
               }, d(r(zt)(b.value.event_type)), 3),
-              e("span", ks, d(r(It)(b.value, t.taskTitle)), 1),
-              e("span", ms, " #" + d(b.value.seq.toLocaleString()) + " · " + d(r(at)(b.value.ts, t.now)), 1)
+              e("span", ys, d(r(It)(b.value, t.taskTitle)), 1),
+              e("span", ks, " #" + d(b.value.seq.toLocaleString()) + " · " + d(r(at)(b.value.ts, t.now)), 1)
             ]),
             e("button", {
               type: "button",
@@ -2319,7 +2325,7 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
             ])
           ])) : j("", !0)
         ]),
-        e("section", ws, [
+        e("section", ms, [
           e("button", {
             type: "button",
             class: "jr-kpi",
@@ -2331,9 +2337,9 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                 class: "jr-kpi-val jr-tnum",
                 style: Ie(l.value.length ? { color: "var(--jr-blocker)" } : void 0)
               }, d(l.value.length), 5),
-              e("div", js, d(t.needs.length) + " items need attention", 1)
+              e("div", ws, d(t.needs.length) + " items need attention", 1)
             ]),
-            e("span", $s, [
+            e("span", js, [
               E(r(L), {
                 icon: "tabler:alert-triangle",
                 "aria-hidden": "true"
@@ -2347,10 +2353,10 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
           }, [
             e("div", null, [
               h[18] || (h[18] = e("div", { class: "jr-kpi-label" }, "Recent Decisions", -1)),
-              e("div", xs, d(u.value.length), 1),
+              e("div", $s, d(u.value.length), 1),
               h[19] || (h[19] = e("div", { class: "jr-kpi-sub" }, "Recorded rulings & calls", -1))
             ]),
-            e("span", _s, [
+            e("span", xs, [
               E(r(L), {
                 icon: "tabler:gavel",
                 "aria-hidden": "true"
@@ -2364,10 +2370,10 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
           }, [
             e("div", null, [
               h[20] || (h[20] = e("div", { class: "jr-kpi-label" }, "Open Tasks", -1)),
-              e("div", Cs, d(r(Mt)(t.stats.openTasks)), 1),
-              e("div", Ts, d(t.control.leases.length) + " active editing sessions", 1)
+              e("div", _s, d(r(Mt)(t.stats.openTasks)), 1),
+              e("div", Cs, d(t.control.leases.length) + " active editing sessions", 1)
             ]),
-            e("span", Ss, [
+            e("span", Ts, [
               E(r(L), {
                 icon: "tabler:git-branch",
                 "aria-hidden": "true"
@@ -2381,10 +2387,10 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
           }, [
             e("div", null, [
               h[21] || (h[21] = e("div", { class: "jr-kpi-label" }, "Journal Entries", -1)),
-              e("div", Es, d(r(Mt)(t.stats.total)), 1),
-              e("div", Ms, d(r(Mt)(t.stats.artifactCount)) + " linked artifacts", 1)
+              e("div", Ss, d(r(Mt)(t.stats.total)), 1),
+              e("div", Es, d(r(Mt)(t.stats.artifactCount)) + " linked artifacts", 1)
             ]),
-            e("span", Is, [
+            e("span", Ms, [
               E(r(L), {
                 icon: "tabler:notebook",
                 "aria-hidden": "true"
@@ -2392,17 +2398,17 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
             ])
           ])
         ]),
-        e("section", As, [
-          e("div", zs, [
-            e("div", Ls, [
-              e("div", Ps, [
+        e("section", Is, [
+          e("div", As, [
+            e("div", zs, [
+              e("div", Ls, [
                 E(r(L), {
                   icon: "tabler:alert-triangle",
                   style: { color: "var(--jr-blocker)" },
                   "aria-hidden": "true"
                 }),
                 h[22] || (h[22] = e("h2", { class: "jr-card-title" }, "Active Blockers", -1)),
-                e("span", Bs, d(O.value.length), 1)
+                e("span", Ps, d(O.value.length), 1)
               ]),
               e("button", {
                 type: "button",
@@ -2410,21 +2416,21 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                 onClick: h[7] || (h[7] = (v) => s("switchView", "timeline", "blocker"))
               }, "View all")
             ]),
-            O.value.length ? (a(), i("div", qs, [
-              (a(!0), i(D, null, H(O.value, (v) => (a(), i("div", {
+            O.value.length ? (a(), i("div", Os, [
+              (a(!0), i(F, null, H(O.value, (v) => (a(), i("div", {
                 key: v.key,
                 class: "jr-attn-item is-blocker"
               }, [
-                e("div", Ds, [
+                e("div", qs, [
                   e("button", {
                     type: "button",
                     class: "jr-attn-title",
                     onClick: (K) => v.entryId ? s("openEntry", v.entryId) : s("openTask", v.taskId)
-                  }, d(v.title), 9, Fs),
-                  e("span", Ns, d(v.age), 1)
+                  }, d(v.title), 9, Ds),
+                  e("span", Fs, d(v.age), 1)
                 ]),
-                v.snippet ? (a(), i("div", Us, d(v.snippet), 1)) : j("", !0),
-                e("div", Rs, [
+                v.snippet ? (a(), i("div", Ns, d(v.snippet), 1)) : j("", !0),
+                e("div", Us, [
                   v.taskId ? (a(), i("button", {
                     key: 0,
                     type: "button",
@@ -2436,14 +2442,14 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                       "aria-hidden": "true"
                     }),
                     e("span", null, d(t.taskTitle(v.taskId) || v.taskId), 1)
-                  ], 8, Ws)) : j("", !0),
-                  e("div", Hs, [
+                  ], 8, Rs)) : j("", !0),
+                  e("div", Ws, [
                     v.entryId ? (a(), i("button", {
                       key: 0,
                       type: "button",
                       class: "jr-btn-ghost",
                       onClick: (K) => s("openEntry", v.entryId)
-                    }, "Read", 8, Vs)) : j("", !0),
+                    }, "Read", 8, Hs)) : j("", !0),
                     t.canEdit && v.canUnblock && v.taskId ? (a(), i("button", {
                       key: 1,
                       type: "button",
@@ -2456,11 +2462,11 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                         "aria-hidden": "true"
                       }),
                       h[23] || (h[23] = U(" Unblock ", -1))
-                    ], 8, Gs)) : j("", !0)
+                    ], 8, Vs)) : j("", !0)
                   ])
                 ])
               ]))), 128))
-            ])) : (a(), i("div", Os, [
+            ])) : (a(), i("div", Bs, [
               E(bt, {
                 icon: "tabler:circle-check",
                 title: "No active blockers",
@@ -2468,16 +2474,16 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
               })
             ]))
           ]),
-          e("div", Ks, [
-            e("div", Js, [
-              e("div", Ys, [
+          e("div", Gs, [
+            e("div", Ks, [
+              e("div", Js, [
                 E(r(L), {
                   icon: "tabler:gavel",
                   style: { color: "var(--jr-decision)" },
                   "aria-hidden": "true"
                 }),
                 h[24] || (h[24] = e("h2", { class: "jr-card-title" }, "Recent Decisions", -1)),
-                e("span", Xs, d(u.value.length), 1)
+                e("span", Ys, d(u.value.length), 1)
               ]),
               e("button", {
                 type: "button",
@@ -2485,24 +2491,24 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                 onClick: h[8] || (h[8] = (v) => s("switchView", "timeline", "decision"))
               }, "View all")
             ]),
-            u.value.length ? (a(), i("div", Qs, [
-              (a(!0), i(D, null, H(u.value, (v) => (a(), i("button", {
+            u.value.length ? (a(), i("div", Zs, [
+              (a(!0), i(F, null, H(u.value, (v) => (a(), i("button", {
                 key: v.id,
                 type: "button",
                 class: "jr-attn-item is-decision",
                 onClick: (K) => s("openEntry", v.id)
               }, [
-                e("div", ea, [
-                  e("span", na, d(r(It)(v, t.taskTitle)), 1),
-                  e("span", oa, "#" + d(v.seq.toLocaleString()), 1)
+                e("div", ta, [
+                  e("span", ea, d(r(It)(v, t.taskTitle)), 1),
+                  e("span", na, "#" + d(v.seq.toLocaleString()), 1)
                 ]),
-                v.body ? (a(), i("div", sa, d(r(Wt)(v.body, 140)), 1)) : j("", !0),
-                e("div", aa, [
-                  e("span", ra, d([r(St)(v), r(at)(v.ts, t.now)].filter(Boolean).join(" · ")), 1),
-                  v.tags?.[0] ? (a(), i("span", ia, "#" + d(v.tags[0]), 1)) : j("", !0)
+                v.body ? (a(), i("div", oa, d(r(Wt)(v.body, 140)), 1)) : j("", !0),
+                e("div", sa, [
+                  e("span", aa, d([r(St)(v), r(at)(v.ts, t.now)].filter(Boolean).join(" · ")), 1),
+                  v.tags?.[0] ? (a(), i("span", ra, "#" + d(v.tags[0]), 1)) : j("", !0)
                 ])
-              ], 8, ta))), 128))
-            ])) : (a(), i("div", Zs, [
+              ], 8, Qs))), 128))
+            ])) : (a(), i("div", Xs, [
               E(bt, {
                 icon: "tabler:gavel",
                 title: "No decisions recorded yet",
@@ -2511,34 +2517,34 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
             ]))
           ])
         ]),
-        e("section", la, [
-          e("div", da, [
+        e("section", ia, [
+          e("div", la, [
             h[26] || (h[26] = e("div", { class: "jr-card-title-group" }, [
               e("h2", { class: "jr-card-title" }, "Active Work & Next Up")
             ], -1)),
-            e("div", ca, [
-              e("div", ua, [
+            e("div", da, [
+              e("div", ca, [
                 e("button", {
                   type: "button",
                   role: "tab",
                   "aria-selected": c.value === "active",
-                  class: F(["jr-subtab", { active: c.value === "active" }]),
+                  class: D(["jr-subtab", { active: c.value === "active" }]),
                   onClick: h[9] || (h[9] = (v) => c.value = "active")
-                }, " Active (" + d(m.value.length) + ") ", 11, pa),
+                }, " Active (" + d(m.value.length) + ") ", 11, ua),
                 e("button", {
                   type: "button",
                   role: "tab",
                   "aria-selected": c.value === "ready",
-                  class: F(["jr-subtab", { active: c.value === "ready" }]),
+                  class: D(["jr-subtab", { active: c.value === "ready" }]),
                   onClick: h[10] || (h[10] = (v) => c.value = "ready")
-                }, " Ready Next (" + d(T.value.length) + ") ", 11, ba),
+                }, " Ready Next (" + d(T.value.length) + ") ", 11, pa),
                 e("button", {
                   type: "button",
                   role: "tab",
                   "aria-selected": c.value === "stale",
-                  class: F(["jr-subtab", { active: c.value === "stale" }]),
+                  class: D(["jr-subtab", { active: c.value === "stale" }]),
                   onClick: h[11] || (h[11] = (v) => c.value = "stale")
-                }, " Stale (" + d(t.quiet.length) + ") ", 11, va)
+                }, " Stale (" + d(t.quiet.length) + ") ", 11, ba)
               ]),
               e("button", {
                 type: "button",
@@ -2553,14 +2559,14 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
               ])
             ])
           ]),
-          c.value === "active" ? (a(), i("div", ha, [
-            m.value.length ? j("", !0) : (a(), i("div", ga, " No tasks are currently in progress or blocked. ")),
-            (a(!0), i(D, null, H(m.value, (v) => (a(), i("div", {
+          c.value === "active" ? (a(), i("div", va, [
+            m.value.length ? j("", !0) : (a(), i("div", ha, " No tasks are currently in progress or blocked. ")),
+            (a(!0), i(F, null, H(m.value, (v) => (a(), i("div", {
               key: v.id,
               class: "jr-work-row"
             }, [
               e("span", {
-                class: F(["jr-dot", `st-${v.status}`]),
+                class: D(["jr-dot", `st-${v.status}`]),
                 "aria-hidden": "true"
               }, null, 2),
               e("button", {
@@ -2568,29 +2574,29 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                 class: "jr-work-main",
                 onClick: (K) => s("openTask", v.id)
               }, [
-                e("span", ya, d(v.title), 1),
-                e("span", ka, d([v.parent_task_id ? t.taskTitle(v.parent_task_id) : "", r(Wt)(v.claim || v.description, 120)].filter(Boolean).join(" · ") || "Open branch details"), 1)
-              ], 8, fa),
-              e("div", ma, [
-                I.value.get(v.id) ? (a(), i("span", wa, [
+                e("span", fa, d(v.title), 1),
+                e("span", ya, d([v.parent_task_id ? t.taskTitle(v.parent_task_id) : "", r(Wt)(v.claim || v.description, 120)].filter(Boolean).join(" · ") || "Open branch details"), 1)
+              ], 8, ga),
+              e("div", ka, [
+                I.value.get(v.id) ? (a(), i("span", ma, [
                   h[27] || (h[27] = e("span", {
                     class: "jr-pulse",
                     "aria-hidden": "true"
                   }, null, -1)),
                   U(" " + d(r(At)(I.value.get(v.id).agent_id).label) + " ", 1),
-                  r(ve)(I.value.get(v.id).remaining_s) ? (a(), i(D, { key: 0 }, [
+                  r(ve)(I.value.get(v.id).remaining_s) ? (a(), i(F, { key: 0 }, [
                     U(" · " + d(r(ve)(I.value.get(v.id).remaining_s)), 1)
                   ], 64)) : j("", !0)
                 ])) : (a(), i("span", {
                   key: 1,
-                  class: F(["jr-status", `st-${v.status}`])
+                  class: D(["jr-status", `st-${v.status}`])
                 }, d(r(Qt)(v.status)), 3)),
-                e("span", ja, d(r(at)(v.updated_at, t.now)), 1)
+                e("span", wa, d(r(at)(v.updated_at, t.now)), 1)
               ])
             ]))), 128))
-          ])) : c.value === "ready" ? (a(), i("div", $a, [
-            T.value.length ? j("", !0) : (a(), i("div", xa, " No queued tasks waiting to start. ")),
-            (a(!0), i(D, null, H(T.value, (v) => (a(), i("div", {
+          ])) : c.value === "ready" ? (a(), i("div", ja, [
+            T.value.length ? j("", !0) : (a(), i("div", $a, " No queued tasks waiting to start. ")),
+            (a(!0), i(F, null, H(T.value, (v) => (a(), i("div", {
               key: v.id,
               class: "jr-work-row"
             }, [
@@ -2603,10 +2609,10 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                 class: "jr-work-main",
                 onClick: (K) => s("openTask", v.id)
               }, [
-                e("span", Ca, d(v.title), 1),
-                e("span", Ta, d(v.subtitle), 1)
-              ], 8, _a),
-              e("div", Sa, [
+                e("span", _a, d(v.title), 1),
+                e("span", Ca, d(v.subtitle), 1)
+              ], 8, xa),
+              e("div", Ta, [
                 h[28] || (h[28] = e("span", { class: "jr-status" }, "Ready next", -1)),
                 t.canEdit ? (a(), i("button", {
                   key: 0,
@@ -2614,12 +2620,12 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                   class: "jr-btn-secondary jr-btn-sm",
                   disabled: t.saving,
                   onClick: (K) => s("transitionTask", v.id, "start")
-                }, " Start ", 8, Ea)) : j("", !0)
+                }, " Start ", 8, Sa)) : j("", !0)
               ])
             ]))), 128))
-          ])) : (a(), i("div", Ma, [
-            t.quiet.length ? j("", !0) : (a(), i("div", Ia, " Everything in this journal has recent activity. ")),
-            (a(!0), i(D, null, H(t.quiet, (v) => (a(), i("div", {
+          ])) : (a(), i("div", Ea, [
+            t.quiet.length ? j("", !0) : (a(), i("div", Ma, " Everything in this journal has recent activity. ")),
+            (a(!0), i(F, null, H(t.quiet, (v) => (a(), i("div", {
               key: v.root.id,
               class: "jr-work-row"
             }, [
@@ -2632,10 +2638,10 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                 class: "jr-work-main",
                 onClick: (K) => s("openTask", v.root.id)
               }, [
-                e("span", za, d(v.root.title), 1),
-                e("span", La, d(v.open) + " open of " + d(v.tasks) + " tasks · quiet since " + d(r(at)(v.lastActivityAt, t.now)), 1)
-              ], 8, Aa),
-              e("div", Pa, [
+                e("span", Aa, d(v.root.title), 1),
+                e("span", za, d(v.open) + " open of " + d(v.tasks) + " tasks · quiet since " + d(r(at)(v.lastActivityAt, t.now)), 1)
+              ], 8, Ia),
+              e("div", La, [
                 h[30] || (h[30] = e("span", { class: "jr-status st-stale" }, "Stale", -1)),
                 t.canEdit ? (a(), i("button", {
                   key: 0,
@@ -2643,15 +2649,15 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                   class: "jr-btn-secondary jr-btn-sm",
                   disabled: t.saving,
                   onClick: (K) => s("transitionTask", v.root.id, "fold")
-                }, " Archive ", 8, Ba)) : j("", !0)
+                }, " Archive ", 8, Pa)) : j("", !0)
               ])
             ]))), 128))
           ]))
         ]),
-        e("section", Oa, [
-          e("div", qa, [
-            e("div", Da, [
-              e("div", Fa, [
+        e("section", Ba, [
+          e("div", Oa, [
+            e("div", qa, [
+              e("div", Da, [
                 E(r(L), {
                   icon: "tabler:flag",
                   style: { color: "var(--jr-milestone)" },
@@ -2665,22 +2671,22 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                 onClick: h[13] || (h[13] = (v) => s("switchView", "timeline"))
               }, "Timeline")
             ]),
-            k.value.length ? (a(), i("div", Ua, [
-              (a(!0), i(D, null, H(k.value, (v) => (a(), i("button", {
+            k.value.length ? (a(), i("div", Na, [
+              (a(!0), i(F, null, H(k.value, (v) => (a(), i("button", {
                 key: v.id,
                 type: "button",
                 class: "jr-mini-row",
                 onClick: (K) => s("openEntry", v.id)
               }, [
                 e("span", {
-                  class: F(["jr-kind", `kind-${r(mt)(v.event_type)}`])
+                  class: D(["jr-kind", `kind-${r(mt)(v.event_type)}`])
                 }, d(r(zt)(v.event_type)), 3),
-                e("span", Wa, [
-                  e("span", Ha, d(v.title || r(It)(v, t.taskTitle)), 1),
-                  e("span", Va, d([r(St)(v), r(at)(v.ts, t.now), `#${v.seq.toLocaleString()}`].filter(Boolean).join(" · ")), 1)
+                e("span", Ra, [
+                  e("span", Wa, d(v.title || r(It)(v, t.taskTitle)), 1),
+                  e("span", Ha, d([r(St)(v), r(at)(v.ts, t.now), `#${v.seq.toLocaleString()}`].filter(Boolean).join(" · ")), 1)
                 ])
-              ], 8, Ra))), 128))
-            ])) : (a(), i("div", Na, [
+              ], 8, Ua))), 128))
+            ])) : (a(), i("div", Fa, [
               E(bt, {
                 icon: "tabler:flag",
                 title: "No milestones yet",
@@ -2688,29 +2694,29 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
               })
             ]))
           ]),
-          e("div", Ga, [
-            e("div", Ka, [
-              e("div", Ja, [
+          e("div", Va, [
+            e("div", Ga, [
+              e("div", Ka, [
                 E(r(L), {
                   icon: "tabler:paperclip",
                   "aria-hidden": "true"
                 }),
                 h[33] || (h[33] = e("h2", { class: "jr-card-title" }, "Linked Artifacts", -1)),
-                e("span", Ya, d(r(Mt)(t.stats.artifactCount)), 1)
+                e("span", Ja, d(r(Mt)(t.stats.artifactCount)), 1)
               ])
             ]),
-            t.artifacts.length ? (a(), i("div", Za, [
-              (a(!0), i(D, null, H(t.artifacts.slice(0, 5), (v) => (a(), i("div", {
+            t.artifacts.length ? (a(), i("div", Xa, [
+              (a(!0), i(F, null, H(t.artifacts.slice(0, 5), (v) => (a(), i("div", {
                 key: v.id,
                 class: "jr-mini-row"
               }, [
-                e("span", Qa, d(v.kind || v.artifact_type || "File"), 1),
-                e("span", tr, [
-                  e("span", er, d(v.title || v.name || v.path || v.ref || v.id), 1),
-                  e("span", nr, d([v.path || v.uri, r(at)(v.created_at, t.now)].filter(Boolean).join(" · ")), 1)
+                e("span", Za, d(v.kind || v.artifact_type || "File"), 1),
+                e("span", Qa, [
+                  e("span", tr, d(v.title || v.name || v.path || v.ref || v.id), 1),
+                  e("span", er, d([v.path || v.uri, r(at)(v.created_at, t.now)].filter(Boolean).join(" · ")), 1)
                 ])
               ]))), 128))
-            ])) : (a(), i("div", Xa, [
+            ])) : (a(), i("div", Ya, [
               E(bt, {
                 icon: "tabler:file",
                 title: "No linked artifacts",
@@ -2722,7 +2728,7 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
       ])
     ]));
   }
-}), sr = { class: "jr-modal-head" }, ar = { class: "jr-modal-body" }, rr = { class: "jr-modal-foot" }, ir = { style: { display: "flex", gap: "8px" } }, lr = ["disabled"], dr = /* @__PURE__ */ wt({
+}), or = { class: "jr-modal-head" }, sr = { class: "jr-modal-body" }, ar = { class: "jr-modal-foot" }, rr = { style: { display: "flex", gap: "8px" } }, ir = ["disabled"], lr = /* @__PURE__ */ wt({
   __name: "DigestModal",
   props: {
     digest: {},
@@ -2745,7 +2751,7 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
         onClick: u[3] || (u[3] = Ht(() => {
         }, ["stop"]))
       }, [
-        e("header", sr, [
+        e("header", or, [
           u[5] || (u[5] = e("strong", { style: { "font-family": "var(--kx-font-heading)", "font-size": "16px" } }, "Edit Executive Summary", -1)),
           e("button", {
             type: "button",
@@ -2759,7 +2765,7 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
             })
           ])
         ]),
-        e("div", ar, [
+        e("div", sr, [
           e("div", null, [
             u[6] || (u[6] = e("label", {
               class: "jr-label",
@@ -2776,9 +2782,9 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
             ])
           ])
         ]),
-        e("footer", rr, [
+        e("footer", ar, [
           u[7] || (u[7] = e("span", { style: { "font-size": "12px", color: "var(--p-text-muted-color)" } }, "Shown at the top of Brief and Preview cards", -1)),
-          e("div", ir, [
+          e("div", rr, [
             e("button", {
               type: "button",
               class: "jr-btn-secondary",
@@ -2792,21 +2798,21 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
             }, [
               E(r(L), {
                 icon: t.saving ? "tabler:loader-2" : "tabler:check",
-                class: F({ spin: t.saving }),
+                class: D({ spin: t.saving }),
                 "aria-hidden": "true"
               }, null, 8, ["icon", "class"]),
               U(" " + d(t.saving ? "Saving…" : "Save summary"), 1)
-            ], 8, lr)
+            ], 8, ir)
           ])
         ])
       ])
     ]));
   }
-}), cr = { class: "jr-modal-head" }, ur = { class: "jr-modal-body" }, pr = {
+}), dr = { class: "jr-modal-head" }, cr = { class: "jr-modal-body" }, ur = {
   class: "jr-pills",
   role: "radiogroup",
   "aria-label": "Entry type"
-}, br = ["aria-checked", "onClick"], vr = ["placeholder", "onKeydown"], hr = { style: { display: "flex", "align-items": "center", "justify-content": "space-between", "margin-bottom": "6px" } }, gr = { class: "jr-subtabs" }, fr = ["innerHTML"], yr = { class: "jr-two-fields" }, kr = ["value"], mr = { class: "jr-modal-foot" }, wr = { style: { display: "flex", gap: "8px" } }, jr = ["disabled"], $r = /* @__PURE__ */ wt({
+}, pr = ["aria-checked", "onClick"], br = ["placeholder", "onKeydown"], vr = { style: { display: "flex", "align-items": "center", "justify-content": "space-between", "margin-bottom": "6px" } }, hr = { class: "jr-subtabs" }, gr = ["innerHTML"], fr = { class: "jr-two-fields" }, yr = ["value"], kr = { class: "jr-modal-foot" }, mr = { style: { display: "flex", gap: "8px" } }, wr = ["disabled"], jr = /* @__PURE__ */ wt({
   __name: "EntryComposerModal",
   props: {
     initialKind: {},
@@ -2847,7 +2853,7 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
         onClick: h[8] || (h[8] = Ht(() => {
         }, ["stop"]))
       }, [
-        e("header", cr, [
+        e("header", dr, [
           h[10] || (h[10] = e("strong", { style: { "font-family": "var(--kx-font-heading)", "font-size": "16px" } }, "Log Journal Entry", -1)),
           e("button", {
             type: "button",
@@ -2861,18 +2867,18 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
             })
           ])
         ]),
-        e("div", ur, [
+        e("div", cr, [
           e("div", null, [
             h[11] || (h[11] = e("label", { class: "jr-label" }, "Entry type", -1)),
-            e("div", pr, [
-              (a(), i(D, null, H(m, (v) => e("button", {
+            e("div", ur, [
+              (a(), i(F, null, H(m, (v) => e("button", {
                 key: v.id,
                 type: "button",
                 role: "radio",
                 "aria-checked": c.value === v.id,
-                class: F(["jr-pill", { active: c.value === v.id }]),
+                class: D(["jr-pill", { active: c.value === v.id }]),
                 onClick: (K) => c.value = v.id
-              }, d(v.label), 11, br)), 64))
+              }, d(v.label), 11, pr)), 64))
             ])
           ]),
           e("div", null, [
@@ -2890,26 +2896,26 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                 Ge(Ht(A, ["meta"]), ["enter"]),
                 Ge(Ht(A, ["ctrl"]), ["enter"])
               ]
-            }, null, 40, vr), [
+            }, null, 40, br), [
               [Ut, l.value]
             ])
           ]),
           e("div", null, [
-            e("div", hr, [
+            e("div", vr, [
               h[13] || (h[13] = e("label", {
                 class: "jr-label",
                 for: "jr-comp-body",
                 style: { margin: "0" }
               }, "Details (Markdown supported)", -1)),
-              e("div", gr, [
+              e("div", hr, [
                 e("button", {
                   type: "button",
-                  class: F(["jr-subtab", { active: !b.value }]),
+                  class: D(["jr-subtab", { active: !b.value }]),
                   onClick: h[2] || (h[2] = (v) => b.value = !1)
                 }, "Write", 2),
                 e("button", {
                   type: "button",
-                  class: F(["jr-subtab", { active: b.value }]),
+                  class: D(["jr-subtab", { active: b.value }]),
                   onClick: h[3] || (h[3] = (v) => b.value = !0)
                 }, "Preview", 2)
               ])
@@ -2919,7 +2925,7 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
               class: "jr-prose",
               style: { "min-height": "136px", padding: "12px", "border-radius": "var(--kx-radius-6)", border: "1px solid var(--p-content-border-color)", background: "var(--kx-surface-1)" },
               innerHTML: T.value
-            }, null, 8, fr)) : ht((a(), i("textarea", {
+            }, null, 8, gr)) : ht((a(), i("textarea", {
               key: 1,
               id: "jr-comp-body",
               "onUpdate:modelValue": h[4] || (h[4] = (v) => g.value = v),
@@ -2929,7 +2935,7 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
               [Ut, g.value]
             ])
           ]),
-          e("div", yr, [
+          e("div", fr, [
             e("div", null, [
               h[15] || (h[15] = e("label", {
                 class: "jr-label",
@@ -2942,10 +2948,10 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                 style: { width: "100%" }
               }, [
                 h[14] || (h[14] = e("option", { value: "" }, "No linked task", -1)),
-                (a(!0), i(D, null, H(t.tasks.slice(0, 100), (v) => (a(), i("option", {
+                (a(!0), i(F, null, H(t.tasks.slice(0, 100), (v) => (a(), i("option", {
                   key: v.id,
                   value: v.id
-                }, d(v.title), 9, kr))), 128))
+                }, d(v.title), 9, yr))), 128))
               ], 512), [
                 [wn, u.value]
               ])
@@ -2967,9 +2973,9 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
             ])
           ])
         ]),
-        e("footer", mr, [
+        e("footer", kr, [
           h[17] || (h[17] = e("span", { style: { "font-size": "12px", color: "var(--p-text-muted-color)" } }, "Saved to journal timeline", -1)),
-          e("div", wr, [
+          e("div", mr, [
             e("button", {
               type: "button",
               class: "jr-btn-secondary",
@@ -2983,38 +2989,38 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
             }, [
               E(r(L), {
                 icon: t.saving ? "tabler:loader-2" : "tabler:check",
-                class: F({ spin: t.saving }),
+                class: D({ spin: t.saving }),
                 "aria-hidden": "true"
               }, null, 8, ["icon", "class"]),
               U(" " + d(t.saving ? "Publishing…" : `Publish ${I.value.label}`), 1)
-            ], 8, jr)
+            ], 8, wr)
           ])
         ])
       ])
     ]));
   }
-}), xr = { class: "jr-drawer-head" }, _r = {
+}), $r = { class: "jr-drawer-head" }, xr = {
   key: 0,
   style: { display: "flex", "align-items": "center", gap: "8px" }
-}, Cr = {
+}, _r = {
   class: "jr-mono",
   style: { "font-size": "12px", color: "var(--p-text-muted-color)" }
-}, Tr = {
+}, Cr = {
   key: 1,
   style: { "font-weight": "600", "font-size": "14px" }
-}, Sr = { style: { display: "flex", "align-items": "center", gap: "6px" } }, Er = { class: "jr-drawer-body" }, Mr = {
+}, Tr = { style: { display: "flex", "align-items": "center", gap: "6px" } }, Sr = { class: "jr-drawer-body" }, Er = {
   key: 0,
   class: "kx-loading"
-}, Ir = { style: { margin: "0 0 8px", "font-family": "var(--kx-font-heading)", "font-size": "20px", "line-height": "1.3" } }, Ar = { class: "jr-entry-meta" }, zr = {
+}, Mr = { style: { margin: "0 0 8px", "font-family": "var(--kx-font-heading)", "font-size": "20px", "line-height": "1.3" } }, Ir = { class: "jr-entry-meta" }, Ar = {
   key: 0,
   class: "jr-author"
-}, Lr = { class: "jr-avatar" }, Pr = ["innerHTML"], Br = {
+}, zr = { class: "jr-avatar" }, Lr = ["innerHTML"], Pr = {
   key: 1,
   style: { margin: "0", color: "var(--p-text-muted-color)", "font-size": "13.5px" }
-}, Or = { style: { "border-top": "1px solid var(--p-content-border-color)", "padding-top": "16px", display: "flex", "flex-direction": "column", gap: "10px" } }, qr = { class: "jr-conn-label" }, Dr = { class: "jr-conn-label" }, Fr = { class: "jr-conn-label" }, Nr = { key: 3 }, Ur = { style: { display: "flex", gap: "6px", "flex-wrap": "wrap" } }, Rr = {
+}, Br = { style: { "border-top": "1px solid var(--p-content-border-color)", "padding-top": "16px", display: "flex", "flex-direction": "column", gap: "10px" } }, Or = { class: "jr-conn-label" }, qr = { class: "jr-conn-label" }, Dr = { class: "jr-conn-label" }, Fr = { key: 3 }, Nr = { style: { display: "flex", gap: "6px", "flex-wrap": "wrap" } }, Ur = {
   key: 4,
   style: { display: "flex", gap: "6px", "flex-wrap": "wrap" }
-}, Wr = { style: { display: "flex", gap: "8px", "margin-top": "auto", "padding-top": "14px", "border-top": "1px solid var(--p-content-border-color)", "flex-wrap": "wrap" } }, Hr = /* @__PURE__ */ wt({
+}, Rr = { style: { display: "flex", gap: "8px", "margin-top": "auto", "padding-top": "14px", "border-top": "1px solid var(--p-content-border-color)", "flex-wrap": "wrap" } }, Wr = /* @__PURE__ */ wt({
   __name: "EntryReaderDrawer",
   props: {
     event: {},
@@ -3038,14 +3044,14 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
         onClick: b[7] || (b[7] = Ht(() => {
         }, ["stop"]))
       }, [
-        e("header", xr, [
-          t.event ? (a(), i("div", _r, [
+        e("header", $r, [
+          t.event ? (a(), i("div", xr, [
             e("span", {
-              class: F(["jr-kind", `kind-${r(mt)(t.event.event_type)}`])
+              class: D(["jr-kind", `kind-${r(mt)(t.event.event_type)}`])
             }, d(r(zt)(t.event.event_type)), 3),
-            e("span", Cr, "#" + d(t.event.seq.toLocaleString()), 1)
-          ])) : (a(), i("span", Tr, "Entry")),
-          e("div", Sr, [
+            e("span", _r, "#" + d(t.event.seq.toLocaleString()), 1)
+          ])) : (a(), i("span", Cr, "Entry")),
+          e("div", Tr, [
             t.event ? (a(), i("button", {
               key: 0,
               type: "button",
@@ -3065,8 +3071,8 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
             ])
           ])
         ]),
-        e("div", Er, [
-          t.loading && !t.event ? (a(), i("div", Mr, [
+        e("div", Sr, [
+          t.loading && !t.event ? (a(), i("div", Er, [
             E(r(L), {
               icon: "tabler:loader-2",
               class: "spin",
@@ -3078,23 +3084,23 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
             icon: "tabler:alert-triangle",
             title: "Could not open entry",
             hint: t.error
-          }, null, 8, ["hint"])) : t.event ? (a(), i(D, { key: 2 }, [
+          }, null, 8, ["hint"])) : t.event ? (a(), i(F, { key: 2 }, [
             e("div", null, [
-              e("h2", Ir, d(c.value), 1),
-              e("div", Ar, [
-                l.value ? (a(), i("span", zr, [
-                  e("span", Lr, d(g.value), 1),
+              e("h2", Mr, d(c.value), 1),
+              e("div", Ir, [
+                l.value ? (a(), i("span", Ar, [
+                  e("span", zr, d(g.value), 1),
                   U(" " + d(l.value), 1)
                 ])) : j("", !0),
-                e("span", null, d([r(Jo)(t.event.ts), r(at)(t.event.ts, t.now)].filter(Boolean).join(" · ")), 1)
+                e("span", null, d([r(Ko)(t.event.ts), r(at)(t.event.ts, t.now)].filter(Boolean).join(" · ")), 1)
               ])
             ]),
             u.value ? (a(), i("div", {
               key: 0,
               class: "jr-prose",
               innerHTML: u.value
-            }, null, 8, Pr)) : (a(), i("p", Br, "No additional prose recorded for this entry.")),
-            e("div", Or, [
+            }, null, 8, Lr)) : (a(), i("p", Pr, "No additional prose recorded for this entry.")),
+            e("div", Br, [
               b[14] || (b[14] = e("h3", {
                 class: "jr-section-title",
                 style: { margin: "0" }
@@ -3106,7 +3112,7 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                 onClick: b[2] || (b[2] = (m) => s("openTask", t.event.task_id))
               }, [
                 b[10] || (b[10] = e("span", { class: "jr-conn-rel" }, "Task", -1)),
-                e("span", qr, d(t.taskTitle(t.event.task_id) || t.event.task_id), 1),
+                e("span", Or, d(t.taskTitle(t.event.task_id) || t.event.task_id), 1),
                 E(r(L), {
                   icon: "tabler:chevron-right",
                   "aria-hidden": "true"
@@ -3119,7 +3125,7 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                 onClick: b[3] || (b[3] = (m) => s("openEntry", t.event.supersedes_event_id))
               }, [
                 b[11] || (b[11] = e("span", { class: "jr-conn-rel rel-supersedes" }, "Supersedes", -1)),
-                e("span", Dr, d(t.event.supersedes_event_id), 1),
+                e("span", qr, d(t.event.supersedes_event_id), 1),
                 E(r(L), {
                   icon: "tabler:chevron-right",
                   "aria-hidden": "true"
@@ -3132,16 +3138,16 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                 onClick: b[4] || (b[4] = (m) => s("openEntry", t.event.superseded_by_event_id))
               }, [
                 b[12] || (b[12] = e("span", { class: "jr-conn-rel rel-supersedes" }, "Superseded by", -1)),
-                e("span", Fr, d(t.event.superseded_by_event_id), 1),
+                e("span", Dr, d(t.event.superseded_by_event_id), 1),
                 E(r(L), {
                   icon: "tabler:chevron-right",
                   "aria-hidden": "true"
                 })
               ])) : j("", !0),
-              t.event.linked_file_paths?.length ? (a(), i("div", Nr, [
+              t.event.linked_file_paths?.length ? (a(), i("div", Fr, [
                 b[13] || (b[13] = e("div", { class: "jr-label" }, "Linked files", -1)),
-                e("div", Ur, [
-                  (a(!0), i(D, null, H(t.event.linked_file_paths, (m) => (a(), i("span", {
+                e("div", Nr, [
+                  (a(!0), i(F, null, H(t.event.linked_file_paths, (m) => (a(), i("span", {
                     key: m,
                     class: "jr-chip jr-mono",
                     style: { "font-size": "11.5px" }
@@ -3154,14 +3160,14 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
                   ]))), 128))
                 ])
               ])) : j("", !0),
-              t.event.tags?.length ? (a(), i("div", Rr, [
-                (a(!0), i(D, null, H(t.event.tags, (m) => (a(), i("span", {
+              t.event.tags?.length ? (a(), i("div", Ur, [
+                (a(!0), i(F, null, H(t.event.tags, (m) => (a(), i("span", {
                   key: m,
                   class: "jr-chip"
                 }, "#" + d(m), 1))), 128))
               ])) : j("", !0)
             ]),
-            e("div", Wr, [
+            e("div", Rr, [
               t.canEdit ? (a(), i("button", {
                 key: 0,
                 type: "button",
@@ -3191,31 +3197,31 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
       ])
     ]));
   }
-}), Vr = { style: { padding: "12px 16px", "border-bottom": "1px solid var(--p-content-border-color)", display: "flex", "align-items": "center", gap: "10px" } }, Gr = ["value"], Kr = { class: "jr-subtabs" }, Jr = {
+}), Hr = { style: { padding: "12px 16px", "border-bottom": "1px solid var(--p-content-border-color)", display: "flex", "align-items": "center", gap: "10px" } }, Vr = ["value"], Gr = { class: "jr-subtabs" }, Kr = {
   class: "jr-modal-body",
   style: { padding: "12px 14px", gap: "14px" }
-}, Yr = {
+}, Jr = {
   key: 0,
   style: { margin: "0", color: "var(--jr-blocker)", "font-size": "13px" }
-}, Xr = {
+}, Yr = {
   key: 1,
   class: "kx-loading"
-}, Zr = {
+}, Xr = {
   key: 2,
   style: { margin: "6px 8px", color: "var(--p-text-muted-color)", "font-size": "13px" }
-}, Qr = { key: 0 }, ti = ["onClick"], ei = { style: { flex: "1", "min-width": "0" } }, ni = { style: { "font-size": "13.5px", "font-weight": "600", color: "var(--p-text-color)" } }, oi = {
+}, Zr = { key: 0 }, Qr = ["onClick"], ti = { style: { flex: "1", "min-width": "0" } }, ei = { style: { "font-size": "13.5px", "font-weight": "600", color: "var(--p-text-color)" } }, ni = {
   key: 0,
   style: { "font-size": "12px", color: "var(--p-text-muted-color)", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }
-}, si = {
+}, oi = {
   class: "jr-mono",
   style: { "font-size": "11px", color: "var(--p-text-muted-color)", "flex-shrink": "0" }
-}, ai = { key: 1 }, ri = ["onClick"], ii = { style: { flex: "1", "min-width": "0" } }, li = { style: { "font-size": "13.5px", "font-weight": "600", color: "var(--p-text-color)" } }, di = {
+}, si = { key: 1 }, ai = ["onClick"], ri = { style: { flex: "1", "min-width": "0" } }, ii = { style: { "font-size": "13.5px", "font-weight": "600", color: "var(--p-text-color)" } }, li = {
   key: 0,
   style: { "font-size": "12px", color: "var(--p-text-muted-color)", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }
-}, ci = {
+}, di = {
   key: 2,
   style: { margin: "6px 8px", color: "var(--p-text-muted-color)", "font-size": "13px" }
-}, ui = /* @__PURE__ */ wt({
+}, ci = /* @__PURE__ */ wt({
   __name: "GlobalSearchModal",
   props: {
     query: {},
@@ -3240,7 +3246,7 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
         onClick: l[4] || (l[4] = Ht(() => {
         }, ["stop"]))
       }, [
-        e("div", Vr, [
+        e("div", Hr, [
           E(r(L), {
             icon: "tabler:search",
             style: { width: "16px", height: "16px", color: "var(--p-text-muted-color)", "flex-shrink": "0" },
@@ -3255,16 +3261,16 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
             "aria-label": "Search journal",
             style: { flex: "1", border: "0", background: "none", "font-size": "14.5px", outline: "none", color: "var(--p-text-color)" },
             onInput: l[0] || (l[0] = (g) => o("update:query", g.target.value))
-          }, null, 40, Gr),
-          e("div", Kr, [
+          }, null, 40, Vr),
+          e("div", Gr, [
             e("button", {
               type: "button",
-              class: F(["jr-subtab", { active: t.searchMode === "semantic" }]),
+              class: D(["jr-subtab", { active: t.searchMode === "semantic" }]),
               onClick: l[1] || (l[1] = (g) => o("update:searchMode", "semantic"))
             }, " Smart ", 2),
             e("button", {
               type: "button",
-              class: F(["jr-subtab", { active: t.searchMode === "text" }]),
+              class: D(["jr-subtab", { active: t.searchMode === "text" }]),
               onClick: l[2] || (l[2] = (g) => o("update:searchMode", "text"))
             }, " Exact ", 2)
           ]),
@@ -3280,74 +3286,74 @@ const os = { class: "jr-container" }, ss = { class: "jr-brief" }, as = {
             })
           ])
         ]),
-        e("div", Jr, [
-          t.searchError ? (a(), i("p", Yr, d(t.searchError), 1)) : t.searching ? (a(), i("div", Xr, [
+        e("div", Kr, [
+          t.searchError ? (a(), i("p", Jr, d(t.searchError), 1)) : t.searching ? (a(), i("div", Yr, [
             E(r(L), {
               icon: "tabler:loader-2",
               class: "spin",
               "aria-hidden": "true"
             }),
             l[6] || (l[6] = U(" Searching… ", -1))
-          ])) : t.query.trim() ? (a(), i(D, { key: 3 }, [
-            t.matchedFacts.length ? (a(), i("div", Qr, [
+          ])) : t.query.trim() ? (a(), i(F, { key: 3 }, [
+            t.matchedFacts.length ? (a(), i("div", Zr, [
               l[7] || (l[7] = e("div", {
                 class: "jr-label",
                 style: { padding: "0 10px" }
               }, "Journal Entries", -1)),
-              (a(!0), i(D, null, H(t.matchedFacts.slice(0, 8), (g) => (a(), i("button", {
+              (a(!0), i(F, null, H(t.matchedFacts.slice(0, 8), (g) => (a(), i("button", {
                 key: g.id,
                 type: "button",
                 class: "jr-search-row",
                 onClick: (u) => o("openEntry", g.id)
               }, [
                 e("span", {
-                  class: F(["jr-kind", `kind-${r(mt)(g.event_type)}`])
+                  class: D(["jr-kind", `kind-${r(mt)(g.event_type)}`])
                 }, d(r(zt)(g.event_type)), 3),
-                e("div", ei, [
-                  e("div", ni, d(r(It)(g, t.taskTitle)), 1),
-                  g.body ? (a(), i("div", oi, d(r(Wt)(g.body, 110)), 1)) : j("", !0)
+                e("div", ti, [
+                  e("div", ei, d(r(It)(g, t.taskTitle)), 1),
+                  g.body ? (a(), i("div", ni, d(r(Wt)(g.body, 110)), 1)) : j("", !0)
                 ]),
-                e("span", si, "#" + d(g.seq.toLocaleString()), 1)
-              ], 8, ti))), 128))
+                e("span", oi, "#" + d(g.seq.toLocaleString()), 1)
+              ], 8, Qr))), 128))
             ])) : j("", !0),
-            t.matchedTasks.length ? (a(), i("div", ai, [
+            t.matchedTasks.length ? (a(), i("div", si, [
               l[8] || (l[8] = e("div", {
                 class: "jr-label",
                 style: { padding: "0 10px" }
               }, "Tasks", -1)),
-              (a(!0), i(D, null, H(t.matchedTasks.slice(0, 6), (g) => (a(), i("button", {
+              (a(!0), i(F, null, H(t.matchedTasks.slice(0, 6), (g) => (a(), i("button", {
                 key: g.id,
                 type: "button",
                 class: "jr-search-row",
                 onClick: (u) => o("openTask", g.id)
               }, [
                 e("span", {
-                  class: F(["jr-status", `st-${g.status}`])
+                  class: D(["jr-status", `st-${g.status}`])
                 }, d(r(Qt)(g.status)), 3),
-                e("div", ii, [
-                  e("div", li, d(g.title), 1),
-                  g.description ? (a(), i("div", di, d(r(Wt)(g.description, 110)), 1)) : j("", !0)
+                e("div", ri, [
+                  e("div", ii, d(g.title), 1),
+                  g.description ? (a(), i("div", li, d(r(Wt)(g.description, 110)), 1)) : j("", !0)
                 ])
-              ], 8, ri))), 128))
+              ], 8, ai))), 128))
             ])) : j("", !0),
-            !t.matchedFacts.length && !t.matchedTasks.length ? (a(), i("p", ci, " Nothing matched “" + d(t.query) + "”. Try a broader phrase or switch between Smart and Exact mode. ", 1)) : j("", !0)
-          ], 64)) : (a(), i("p", Zr, " Type a phrase to search across journal entries and tasks by meaning or exact text. "))
+            !t.matchedFacts.length && !t.matchedTasks.length ? (a(), i("p", di, " Nothing matched “" + d(t.query) + "”. Try a broader phrase or switch between Smart and Exact mode. ", 1)) : j("", !0)
+          ], 64)) : (a(), i("p", Xr, " Type a phrase to search across journal entries and tasks by meaning or exact text. "))
         ])
       ])
     ]));
   }
 }), Nt = 232, yt = 108, bn = 132, Ue = 64, Re = 44, We = 48;
-function pi(t) {
+function ui(t) {
   const n = String(t || "").toLowerCase();
   return /unblock|support|verif|evidenc|enable|enforc|prov/.test(n) ? "supports" : /block|threat|invalid|conflict|contradict/.test(n) ? "blocks" : /decid|govern|rule|shape|author/.test(n) ? "decides" : /supersed|replac|succeed/.test(n) ? "supersedes" : "part_of";
 }
-function bi(t) {
+function pi(t) {
   return (t.label || t.kind || "related").replace(/^.*:/, "").replace(/[._-]+/g, " ").trim() || "related";
 }
-function vi(t) {
+function bi(t) {
   return t === "decision" || t === "rule" ? 0 : t === "task" ? 1 : 2;
 }
-function hi(t, n, o = 24) {
+function vi(t, n, o = 24) {
   const s = t.filter((q) => !/^agent:/i.test(q.id) && q.kind.toLowerCase() !== "agent"), c = /* @__PURE__ */ new Map();
   for (const q of n)
     c.set(q.from, (c.get(q.from) || 0) + 1), c.set(q.to, (c.get(q.to) || 0) + 1);
@@ -3356,7 +3362,7 @@ function hi(t, n, o = 24) {
     k.set(q.from, (k.get(q.from) || 0) + 1), k.set(q.to, (k.get(q.to) || 0) + 1);
   const b = [[], [], []];
   for (const q of l)
-    b[vi(mt(q.kind))].push(q);
+    b[bi(mt(q.kind))].push(q);
   const m = b.filter((q) => q.length > 0), I = [], T = /* @__PURE__ */ new Map();
   m.forEach((q, V) => {
     q.sort((J, et) => (k.get(et.id) || 0) - (k.get(J.id) || 0) || J.label.localeCompare(et.label)), q.forEach((J, et) => {
@@ -3395,12 +3401,12 @@ function hi(t, n, o = 24) {
       const N = Math.max(54, (_ - p) * 0.48);
       C = `M ${_} ${f} C ${_ - N} ${f}, ${p + N} ${y}, ${p} ${y}`, R = (_ + p) / 2, Q = (f + y) / 2;
     }
-    const tt = bi(q), S = Math.max(66, tt.length * 6.8 + 18);
+    const tt = pi(q), S = Math.max(66, tt.length * 6.8 + 18);
     A = Math.max(A, R + S / 2 + 12, rt), $ = Math.max($, Q + 18), h.push({
       id: q.id,
       from: q.from,
       to: q.to,
-      tone: pi(q.kind),
+      tone: ui(q.kind),
       label: tt,
       path: C,
       labelX: R,
@@ -3411,7 +3417,7 @@ function hi(t, n, o = 24) {
   const v = Math.max(640, Math.ceil(A + Re)), K = Math.max(420, Math.ceil($ + We));
   return { cards: I, edges: h, width: v, height: K };
 }
-function gi(t, n) {
+function hi(t, n) {
   const o = /* @__PURE__ */ new Set(), s = /* @__PURE__ */ new Set();
   if (!t) return { nodes: o, edges: s };
   o.add(t);
@@ -3419,30 +3425,30 @@ function gi(t, n) {
     (c.from === t || c.to === t) && (o.add(c.from), o.add(c.to), s.add(c.id));
   return { nodes: o, edges: s };
 }
-const fi = {
+const gi = {
   class: "jr-graph-shell",
   "aria-label": "Knowledge and decision graph"
-}, yi = { class: "jr-graph-bar" }, ki = { class: "jr-graph-bar-group" }, mi = ["value"], wi = ["value"], ji = { class: "jr-pills" }, $i = ["onClick"], xi = { class: "jr-graph-bar-group" }, _i = {
+}, fi = { class: "jr-graph-bar" }, yi = { class: "jr-graph-bar-group" }, ki = ["value"], mi = ["value"], wi = { class: "jr-pills" }, ji = ["onClick"], $i = { class: "jr-graph-bar-group" }, xi = {
   key: 0,
   class: "kx-loading kx-loading-centered",
   style: { flex: "1" }
-}, Ci = { class: "kx-loading-inner" }, Ti = {
+}, _i = { class: "kx-loading-inner" }, Ci = {
   key: 3,
   class: "jr-graph-work"
-}, Si = { class: "jr-graph-note jr-tnum" }, Ei = ["width", "height", "viewBox"], Mi = ["id"], Ii = ["fill"], Ai = ["d", "stroke", "stroke-dasharray", "marker-end"], zi = ["x", "y", "width", "stroke"], Li = ["x", "y", "fill"], Pi = ["onClick"], Bi = { class: "jr-gnode-head" }, Oi = { class: "jr-gnode-kind" }, qi = {
+}, Ti = { class: "jr-graph-note jr-tnum" }, Si = ["width", "height", "viewBox"], Ei = ["id"], Mi = ["fill"], Ii = ["d", "stroke", "stroke-dasharray", "marker-end"], Ai = ["x", "y", "width", "stroke"], zi = ["x", "y", "fill"], Li = ["onClick"], Pi = { class: "jr-gnode-head" }, Bi = { class: "jr-gnode-kind" }, Oi = {
   class: "jr-mono",
   style: { "font-size": "10.5px", color: "var(--p-text-muted-color)" }
-}, Di = { class: "jr-gnode-title" }, Fi = { class: "jr-gnode-foot" }, Ni = { class: "jr-graph-hud" }, Ui = {
+}, qi = { class: "jr-gnode-title" }, Di = { class: "jr-gnode-foot" }, Fi = { class: "jr-graph-hud" }, Ni = {
   class: "jr-mono",
   style: { "font-size": "11.5px", "min-width": "40px", "text-align": "center" }
-}, Ri = {
+}, Ui = {
   key: 0,
   class: "jr-inspector",
   "aria-label": "Selected record details"
-}, Wi = { style: { display: "flex", "align-items": "center", "justify-content": "space-between", gap: "8px", "margin-bottom": "8px" } }, Hi = { style: { margin: "0 0 10px", "font-family": "var(--kx-font-heading)", "font-size": "18px", "line-height": "1.3" } }, Vi = ["innerHTML"], Gi = {
+}, Ri = { style: { display: "flex", "align-items": "center", "justify-content": "space-between", gap: "8px", "margin-bottom": "8px" } }, Wi = { style: { margin: "0 0 10px", "font-family": "var(--kx-font-heading)", "font-size": "18px", "line-height": "1.3" } }, Hi = ["innerHTML"], Vi = {
   key: 1,
   style: { margin: "0", color: "var(--p-text-muted-color)", "font-size": "13px" }
-}, Ki = { style: { display: "flex", gap: "8px", "flex-wrap": "wrap" } }, Ji = { key: 0 }, Yi = { class: "jr-section-title" }, Xi = { class: "jr-count-pill jr-tnum" }, Zi = { class: "jr-conn-list" }, Qi = ["onClick"], tl = { class: "jr-conn-label" }, el = { key: 1 }, nl = { class: "jr-section-title" }, ol = { class: "jr-count-pill jr-tnum" }, sl = { class: "jr-conn-list" }, al = ["onClick"], rl = { class: "jr-conn-label" }, il = /* @__PURE__ */ wt({
+}, Gi = { style: { display: "flex", gap: "8px", "flex-wrap": "wrap" } }, Ki = { key: 0 }, Ji = { class: "jr-section-title" }, Yi = { class: "jr-count-pill jr-tnum" }, Xi = { class: "jr-conn-list" }, Zi = ["onClick"], Qi = { class: "jr-conn-label" }, tl = { key: 1 }, el = { class: "jr-section-title" }, nl = { class: "jr-count-pill jr-tnum" }, ol = { class: "jr-conn-list" }, sl = ["onClick"], al = { class: "jr-conn-label" }, rl = /* @__PURE__ */ wt({
   __name: "GraphView",
   props: {
     graphs: {},
@@ -3456,7 +3462,7 @@ const fi = {
   setup(t, { emit: n }) {
     const o = t, s = n, c = B(null), l = B("all"), g = B(!1), u = B(""), k = B(0.95), b = B({ x: 20, y: 24 });
     let m = null, I;
-    const T = M(() => hi(o.graphWindow?.nodes || [], o.graphWindow?.edges || [], 24));
+    const T = M(() => vi(o.graphWindow?.nodes || [], o.graphWindow?.edges || [], 24));
     kt(T, (S) => {
       if (!S.cards.length) {
         u.value = "";
@@ -3464,7 +3470,7 @@ const fi = {
       }
       S.cards.some((N) => N.node.id === u.value) || (u.value = S.cards[0].node.id);
     }, { immediate: !0 });
-    const O = M(() => l.value === "all" ? T.value.cards : T.value.cards.filter((S) => S.role === l.value)), A = M(() => new Set(O.value.map((S) => S.node.id))), $ = M(() => T.value.edges.filter((S) => A.value.has(S.from) && A.value.has(S.to))), h = M(() => gi(u.value, $.value)), v = M(() => T.value.cards.find((S) => S.node.id === u.value) || O.value[0] || null), K = M(() => new Map(T.value.cards.map((S) => [S.node.id, S]))), q = M(() => v.value ? T.value.edges.filter((S) => S.to === v.value.node.id) : []), V = M(() => v.value ? T.value.edges.filter((S) => S.from === v.value.node.id) : []), J = M(() => o.graphs.find((S) => S.id === o.activeGraphId) || o.graphWindow?.graph || null);
+    const O = M(() => l.value === "all" ? T.value.cards : T.value.cards.filter((S) => S.role === l.value)), A = M(() => new Set(O.value.map((S) => S.node.id))), $ = M(() => T.value.edges.filter((S) => A.value.has(S.from) && A.value.has(S.to))), h = M(() => hi(u.value, $.value)), v = M(() => T.value.cards.find((S) => S.node.id === u.value) || O.value[0] || null), K = M(() => new Map(T.value.cards.map((S) => [S.node.id, S]))), q = M(() => v.value ? T.value.edges.filter((S) => S.to === v.value.node.id) : []), V = M(() => v.value ? T.value.edges.filter((S) => S.from === v.value.node.id) : []), J = M(() => o.graphs.find((S) => S.id === o.activeGraphId) || o.graphWindow?.graph || null);
     function et(S) {
       switch (S) {
         case "decision":
@@ -3547,9 +3553,9 @@ const fi = {
       { id: "finding", label: "Findings" },
       { id: "rule", label: "Rules" }
     ];
-    return (S, N) => (a(), i("section", fi, [
-      e("div", yi, [
-        e("div", ki, [
+    return (S, N) => (a(), i("section", gi, [
+      e("div", fi, [
+        e("div", yi, [
           t.graphs.length ? (a(), i("select", {
             key: 0,
             class: "jr-select",
@@ -3557,24 +3563,24 @@ const fi = {
             "aria-label": "Choose graph",
             onChange: N[0] || (N[0] = (w) => s("selectGraph", w.target.value))
           }, [
-            (a(!0), i(D, null, H(t.graphs, (w) => (a(), i("option", {
+            (a(!0), i(F, null, H(t.graphs, (w) => (a(), i("option", {
               key: w.id,
               value: w.id
-            }, d(w.title) + " (" + d(w.node_count.toLocaleString()) + ") ", 9, wi))), 128))
-          ], 40, mi)) : j("", !0),
-          e("div", ji, [
-            (a(), i(D, null, H(tt, (w) => e("button", {
+            }, d(w.title) + " (" + d(w.node_count.toLocaleString()) + ") ", 9, mi))), 128))
+          ], 40, ki)) : j("", !0),
+          e("div", wi, [
+            (a(), i(F, null, H(tt, (w) => e("button", {
               key: w.id,
               type: "button",
-              class: F(["jr-pill", { active: l.value === w.id }]),
+              class: D(["jr-pill", { active: l.value === w.id }]),
               onClick: (it) => l.value = w.id
-            }, d(w.label), 11, $i)), 64))
+            }, d(w.label), 11, ji)), 64))
           ])
         ]),
-        e("div", xi, [
+        e("div", $i, [
           e("button", {
             type: "button",
-            class: F(["jr-pill", { active: g.value }]),
+            class: D(["jr-pill", { active: g.value }]),
             onClick: N[1] || (N[1] = (w) => g.value = !g.value)
           }, [
             E(r(L), {
@@ -3585,8 +3591,8 @@ const fi = {
           ], 2)
         ])
       ]),
-      t.loading && !T.value.cards.length ? (a(), i("div", _i, [
-        e("div", Ci, [
+      t.loading && !T.value.cards.length ? (a(), i("div", xi, [
+        e("div", _i, [
           E(r(L), {
             icon: "tabler:loader-2",
             class: "spin",
@@ -3600,16 +3606,16 @@ const fi = {
         title: "Could not load graph",
         hint: t.error,
         style: { flex: "1", "justify-content": "center" }
-      }, null, 8, ["hint"])) : T.value.cards.length ? (a(), i("div", Ti, [
+      }, null, 8, ["hint"])) : T.value.cards.length ? (a(), i("div", Ci, [
         e("div", {
           ref_key: "stageEl",
           ref: c,
           class: "jr-graph-stage",
           onPointerdown: R
         }, [
-          e("div", Si, [
+          e("div", Ti, [
             U(" Showing " + d(O.value.length) + " connected records ", 1),
-            J.value && J.value.node_count > O.value.length ? (a(), i(D, { key: 0 }, [
+            J.value && J.value.node_count > O.value.length ? (a(), i(F, { key: 0 }, [
               U(" (of " + d(J.value.node_count.toLocaleString()) + " in " + d(J.value.title) + ") ", 1)
             ], 64)) : j("", !0)
           ]),
@@ -3624,7 +3630,7 @@ const fi = {
               viewBox: `0 0 ${T.value.width} ${T.value.height}`
             }, [
               e("defs", null, [
-                (a(), i(D, null, H(["blocks", "decides", "supports", "supersedes", "part_of"], (w) => e("marker", {
+                (a(), i(F, null, H(["blocks", "decides", "supports", "supersedes", "part_of"], (w) => e("marker", {
                   key: w,
                   id: `jr-arrow-${w}`,
                   viewBox: "0 0 10 10",
@@ -3637,20 +3643,20 @@ const fi = {
                   e("path", {
                     d: "M 0 1.5 L 9 5 L 0 8.5 z",
                     fill: _(w)
-                  }, null, 8, Ii)
-                ], 8, Mi)), 64))
+                  }, null, 8, Mi)
+                ], 8, Ei)), 64))
               ]),
-              (a(!0), i(D, null, H($.value, (w) => (a(), i("g", {
+              (a(!0), i(F, null, H($.value, (w) => (a(), i("g", {
                 key: w.id
               }, [
                 e("path", {
-                  class: F(["jr-edge-path", { hi: h.value.edges.has(w.id), dimmed: g.value && !h.value.edges.has(w.id) }]),
+                  class: D(["jr-edge-path", { hi: h.value.edges.has(w.id), dimmed: g.value && !h.value.edges.has(w.id) }]),
                   d: w.path,
                   stroke: _(w.tone),
                   "stroke-dasharray": w.tone === "blocks" ? "5 4" : void 0,
                   "marker-end": `url(#jr-arrow-${w.tone})`
-                }, null, 10, Ai),
-                !g.value || h.value.edges.has(w.id) ? (a(), i(D, { key: 0 }, [
+                }, null, 10, Ii),
+                !g.value || h.value.edges.has(w.id) ? (a(), i(F, { key: 0 }, [
                   e("rect", {
                     x: w.labelX - w.pillWidth / 2,
                     y: w.labelY - 10,
@@ -3660,40 +3666,40 @@ const fi = {
                     fill: "var(--p-content-background)",
                     stroke: h.value.edges.has(w.id) ? _(w.tone) : "var(--p-content-border-color)",
                     "stroke-width": "1"
-                  }, null, 8, zi),
+                  }, null, 8, Ai),
                   e("text", {
                     x: w.labelX,
                     y: w.labelY + 3.5,
                     "text-anchor": "middle",
                     fill: h.value.edges.has(w.id) ? _(w.tone) : "var(--p-text-muted-color)",
                     class: "jr-edge-text"
-                  }, d(w.label), 9, Li)
+                  }, d(w.label), 9, zi)
                 ], 64)) : j("", !0)
               ]))), 128))
-            ], 8, Ei)),
-            (a(!0), i(D, null, H(O.value, (w) => (a(), i("button", {
+            ], 8, Si)),
+            (a(!0), i(F, null, H(O.value, (w) => (a(), i("button", {
               key: w.node.id,
               type: "button",
-              class: F(["jr-gnode", { selected: v.value?.node.id === w.node.id, dimmed: g.value && !h.value.nodes.has(w.node.id) }]),
+              class: D(["jr-gnode", { selected: v.value?.node.id === w.node.id, dimmed: g.value && !h.value.nodes.has(w.node.id) }]),
               style: Ie({ left: `${w.x}px`, top: `${w.y}px`, "--node-accent": et(w.role) }),
               onClick: (it) => u.value = w.node.id
             }, [
-              e("div", Bi, [
-                e("span", Oi, d(r(zt)(w.node.kind)), 1),
-                e("span", qi, d(w.linkCount) + " links", 1)
+              e("div", Pi, [
+                e("span", Bi, d(r(zt)(w.node.kind)), 1),
+                e("span", Oi, d(w.linkCount) + " links", 1)
               ]),
-              e("div", Di, d(w.node.label), 1),
-              e("div", Fi, d([w.node.status ? r(Qt)(w.node.status) : "", r(at)(w.node.updated_at, t.now)].filter(Boolean).join(" · ") || "Connected record"), 1)
-            ], 14, Pi))), 128))
+              e("div", qi, d(w.node.label), 1),
+              e("div", Di, d([w.node.status ? r(Qt)(w.node.status) : "", r(at)(w.node.updated_at, t.now)].filter(Boolean).join(" · ") || "Connected record"), 1)
+            ], 14, Li))), 128))
           ], 4),
-          e("div", Ni, [
+          e("div", Fi, [
             e("button", {
               type: "button",
               class: "jr-btn-ghost",
               "aria-label": "Zoom out",
               onClick: N[2] || (N[2] = (w) => y(-0.15))
             }, "−"),
-            e("span", Ui, d(Math.round(k.value * 100)) + "%", 1),
+            e("span", Ni, d(Math.round(k.value * 100)) + "%", 1),
             e("button", {
               type: "button",
               class: "jr-btn-ghost",
@@ -3711,26 +3717,26 @@ const fi = {
             }, "Fit view")
           ])
         ], 544),
-        v.value ? (a(), i("aside", Ri, [
+        v.value ? (a(), i("aside", Ui, [
           e("div", null, [
-            e("div", Wi, [
+            e("div", Ri, [
               e("span", {
-                class: F(["jr-kind", `kind-${v.value.role}`])
+                class: D(["jr-kind", `kind-${v.value.role}`])
               }, d(r(zt)(v.value.node.kind)), 3),
               v.value.node.status ? (a(), i("span", {
                 key: 0,
-                class: F(["jr-status", `st-${v.value.node.status}`])
+                class: D(["jr-status", `st-${v.value.node.status}`])
               }, d(r(Qt)(v.value.node.status)), 3)) : j("", !0)
             ]),
-            e("h2", Hi, d(v.value.node.label), 1),
+            e("h2", Wi, d(v.value.node.label), 1),
             v.value.node.summary ? (a(), i("div", {
               key: 0,
               class: "jr-prose",
               style: { "font-size": "13.5px" },
               innerHTML: r(Gt)(v.value.node.summary)
-            }, null, 8, Vi)) : (a(), i("p", Gi, "No detailed summary recorded on this node."))
+            }, null, 8, Hi)) : (a(), i("p", Vi, "No detailed summary recorded on this node."))
           ]),
-          e("div", Ki, [
+          e("div", Gi, [
             f(v.value.node.id) ? (a(), i("button", {
               key: 0,
               type: "button",
@@ -3760,50 +3766,50 @@ const fi = {
               onClick: N[6] || (N[6] = (w) => g.value = !g.value)
             }, d(g.value ? "Show full map" : "Isolate connections"), 1)
           ]),
-          q.value.length ? (a(), i("div", Ji, [
-            e("h3", Yi, [
+          q.value.length ? (a(), i("div", Ki, [
+            e("h3", Ji, [
               N[12] || (N[12] = U("Incoming ", -1)),
-              e("span", Xi, d(q.value.length), 1)
+              e("span", Yi, d(q.value.length), 1)
             ]),
-            e("div", Zi, [
-              (a(!0), i(D, null, H(q.value, (w) => (a(), i("button", {
+            e("div", Xi, [
+              (a(!0), i(F, null, H(q.value, (w) => (a(), i("button", {
                 key: w.id,
                 type: "button",
                 class: "jr-conn-row",
                 onClick: (it) => u.value = w.from
               }, [
                 e("span", {
-                  class: F(["jr-conn-rel", `rel-${w.tone}`])
+                  class: D(["jr-conn-rel", `rel-${w.tone}`])
                 }, d(w.label), 3),
-                e("span", tl, d(K.value.get(w.from)?.node.label || w.from), 1),
+                e("span", Qi, d(K.value.get(w.from)?.node.label || w.from), 1),
                 E(r(L), {
                   icon: "tabler:chevron-right",
                   "aria-hidden": "true"
                 })
-              ], 8, Qi))), 128))
+              ], 8, Zi))), 128))
             ])
           ])) : j("", !0),
-          V.value.length ? (a(), i("div", el, [
-            e("h3", nl, [
+          V.value.length ? (a(), i("div", tl, [
+            e("h3", el, [
               N[13] || (N[13] = U("Outgoing ", -1)),
-              e("span", ol, d(V.value.length), 1)
+              e("span", nl, d(V.value.length), 1)
             ]),
-            e("div", sl, [
-              (a(!0), i(D, null, H(V.value, (w) => (a(), i("button", {
+            e("div", ol, [
+              (a(!0), i(F, null, H(V.value, (w) => (a(), i("button", {
                 key: w.id,
                 type: "button",
                 class: "jr-conn-row",
                 onClick: (it) => u.value = w.to
               }, [
                 e("span", {
-                  class: F(["jr-conn-rel", `rel-${w.tone}`])
+                  class: D(["jr-conn-rel", `rel-${w.tone}`])
                 }, d(w.label), 3),
-                e("span", rl, d(K.value.get(w.to)?.node.label || w.to), 1),
+                e("span", al, d(K.value.get(w.to)?.node.label || w.to), 1),
                 E(r(L), {
                   icon: "tabler:chevron-right",
                   "aria-hidden": "true"
                 })
-              ], 8, al))), 128))
+              ], 8, sl))), 128))
             ])
           ])) : j("", !0)
         ])) : j("", !0)
@@ -3816,19 +3822,19 @@ const fi = {
       }))
     ]));
   }
-}), ll = { class: "jr-preview-wrap" }, dl = {
+}), il = { class: "jr-preview-wrap" }, ll = {
   class: "jr-preview-card",
   "aria-label": "Journal summary preview"
-}, cl = { class: "jr-preview-head" }, ul = { class: "jr-brand" }, pl = { class: "jr-brand-mark" }, bl = { class: "jr-brand-text" }, vl = { class: "jr-brand-row" }, hl = { class: "jr-brand-sub" }, gl = { class: "jr-preview-body" }, fl = { class: "jr-preview-digest" }, yl = { class: "jr-preview-stats" }, kl = { class: "jr-pstat-val jr-tnum" }, ml = { class: "jr-pstat" }, wl = { class: "jr-pstat-val jr-tnum" }, jl = { class: "jr-pstat" }, $l = { class: "jr-pstat-val jr-tnum" }, xl = { class: "jr-pstat" }, _l = { class: "jr-pstat-val jr-tnum" }, Cl = {
+}, dl = { class: "jr-preview-head" }, cl = { class: "jr-brand" }, ul = { class: "jr-brand-mark" }, pl = { class: "jr-brand-text" }, bl = { class: "jr-brand-row" }, vl = { class: "jr-brand-sub" }, hl = { class: "jr-preview-body" }, gl = { class: "jr-preview-digest" }, fl = { class: "jr-preview-stats" }, yl = { class: "jr-pstat-val jr-tnum" }, kl = { class: "jr-pstat" }, ml = { class: "jr-pstat-val jr-tnum" }, wl = { class: "jr-pstat" }, jl = { class: "jr-pstat-val jr-tnum" }, $l = { class: "jr-pstat" }, xl = { class: "jr-pstat-val jr-tnum" }, _l = {
   key: 0,
   style: { display: "flex", "flex-direction": "column", gap: "6px" }
-}, Tl = ["onClick"], Sl = { class: "jr-preview-hl-title" }, El = {
+}, Cl = ["onClick"], Tl = { class: "jr-preview-hl-title" }, Sl = {
   class: "jr-mono",
   style: { "font-size": "11px", color: "var(--p-text-muted-color)", "flex-shrink": "0" }
-}, Ml = { class: "jr-preview-foot" }, Il = {
+}, El = { class: "jr-preview-foot" }, Ml = {
   class: "jr-tnum",
   style: { "font-size": "12px", color: "var(--p-text-muted-color)" }
-}, Al = { style: { display: "flex", "align-items": "center", gap: "6px" } }, zl = /* @__PURE__ */ wt({
+}, Il = { style: { display: "flex", "align-items": "center", gap: "6px" } }, Al = /* @__PURE__ */ wt({
   __name: "PreviewCard",
   props: {
     digest: {},
@@ -3848,24 +3854,24 @@ const fi = {
       const b = [], m = o.events.find((T) => gt(T) === "blocker"), I = o.events.find((T) => ["milestone", "decision", "checkpoint"].includes(gt(T)));
       return m && b.push(m), I && I.id !== m?.id && b.push(I), !b.length && o.events[0] && b.push(o.events[0]), b;
     }), u = M(() => o.health.status === "ok" ? "ok" : o.health.status === "degraded" ? "degraded" : "unknown"), k = M(() => u.value === "ok" ? "Healthy" : u.value === "degraded" ? "Behind" : "Ready");
-    return (b, m) => (a(), i("div", ll, [
-      e("article", dl, [
-        e("header", cl, [
-          e("div", ul, [
-            e("span", pl, [
+    return (b, m) => (a(), i("div", il, [
+      e("article", ll, [
+        e("header", dl, [
+          e("div", cl, [
+            e("span", ul, [
               E(r(L), {
                 icon: "tabler:notebook",
                 "aria-hidden": "true"
               })
             ]),
-            e("div", bl, [
-              e("div", vl, [
+            e("div", pl, [
+              e("div", bl, [
                 m[3] || (m[3] = e("span", { class: "jr-brand-title" }, "Journal", -1)),
                 e("span", {
-                  class: F(["jr-health", u.value])
+                  class: D(["jr-health", u.value])
                 }, d(k.value), 3)
               ]),
-              e("span", hl, d([t.digestUpdatedAt ? `Updated ${r(at)(t.digestUpdatedAt, t.now)}` : "", t.activeAgentsCount ? `${t.activeAgentsCount} active` : ""].filter(Boolean).join(" · ") || "Project log & decisions"), 1)
+              e("span", vl, d([t.digestUpdatedAt ? `Updated ${r(at)(t.digestUpdatedAt, t.now)}` : "", t.activeAgentsCount ? `${t.activeAgentsCount} active` : ""].filter(Boolean).join(" · ") || "Project log & decisions"), 1)
             ])
           ]),
           e("button", {
@@ -3880,51 +3886,51 @@ const fi = {
             })
           ])
         ]),
-        e("div", gl, [
-          e("p", fl, d(r(Wt)(t.digest, 240) || "Track executive summaries, decisions, active blockers, tasks, and milestones in one readable journal."), 1),
-          e("div", yl, [
+        e("div", hl, [
+          e("p", gl, d(r(Wt)(t.digest, 240) || "Track executive summaries, decisions, active blockers, tasks, and milestones in one readable journal."), 1),
+          e("div", fl, [
             e("div", {
-              class: F(["jr-pstat", { alert: c.value > 0 }])
+              class: D(["jr-pstat", { alert: c.value > 0 }])
             }, [
-              e("div", kl, d(c.value), 1),
+              e("div", yl, d(c.value), 1),
               m[5] || (m[5] = e("div", { class: "jr-pstat-lbl" }, "Blockers", -1))
             ], 2),
-            e("div", ml, [
-              e("div", wl, d(r(Mt)(t.stats.openTasks)), 1),
+            e("div", kl, [
+              e("div", ml, d(r(Mt)(t.stats.openTasks)), 1),
               m[6] || (m[6] = e("div", { class: "jr-pstat-lbl" }, "Open tasks", -1))
             ]),
-            e("div", jl, [
-              e("div", $l, d(l.value), 1),
+            e("div", wl, [
+              e("div", jl, d(l.value), 1),
               m[7] || (m[7] = e("div", { class: "jr-pstat-lbl" }, "Decisions", -1))
             ]),
-            e("div", xl, [
-              e("div", _l, d(r(Mt)(t.stats.total)), 1),
+            e("div", $l, [
+              e("div", xl, d(r(Mt)(t.stats.total)), 1),
               m[8] || (m[8] = e("div", { class: "jr-pstat-lbl" }, "Entries", -1))
             ])
           ]),
-          g.value.length ? (a(), i("div", Cl, [
-            (a(!0), i(D, null, H(g.value, (I) => (a(), i("button", {
+          g.value.length ? (a(), i("div", _l, [
+            (a(!0), i(F, null, H(g.value, (I) => (a(), i("button", {
               key: I.id,
               type: "button",
               class: "jr-preview-hl",
               onClick: (T) => s("openEntry", I.id)
             }, [
               e("span", {
-                class: F(["jr-kind", `kind-${r(mt)(I.event_type)}`])
+                class: D(["jr-kind", `kind-${r(mt)(I.event_type)}`])
               }, d(r(zt)(I.event_type)), 3),
-              e("span", Sl, d(r(It)(I, t.taskTitle)), 1),
-              e("span", El, d(r(at)(I.ts, t.now)), 1)
-            ], 8, Tl))), 128))
+              e("span", Tl, d(r(It)(I, t.taskTitle)), 1),
+              e("span", Sl, d(r(at)(I.ts, t.now)), 1)
+            ], 8, Cl))), 128))
           ])) : j("", !0)
         ]),
-        e("footer", Ml, [
-          e("span", Il, [
-            t.stats.lastSeq ? (a(), i(D, { key: 0 }, [
+        e("footer", El, [
+          e("span", Ml, [
+            t.stats.lastSeq ? (a(), i(F, { key: 0 }, [
               U("#" + d(t.stats.lastSeq.toLocaleString()) + " · ", 1)
             ], 64)) : j("", !0),
             U(" " + d(r(Mt)(t.stats.artifactCount)) + " artifacts ", 1)
           ]),
-          e("div", Al, [
+          e("div", Il, [
             t.canEdit ? (a(), i("button", {
               key: 0,
               type: "button",
@@ -3947,68 +3953,68 @@ const fi = {
       ])
     ]));
   }
-}), Ll = {
+}), zl = {
   class: "jr-tree-panel",
   "aria-label": "Tasks and branches"
-}, Pl = { class: "jr-tree-head" }, Bl = { style: { display: "flex", "align-items": "center", "justify-content": "space-between", gap: "8px" } }, Ol = {
+}, Ll = { class: "jr-tree-head" }, Pl = { style: { display: "flex", "align-items": "center", "justify-content": "space-between", gap: "8px" } }, Bl = {
   key: 0,
   style: { display: "flex", "flex-direction": "column", gap: "8px", padding: "10px", "border-radius": "var(--kx-radius-8)", background: "var(--kx-surface-1)", border: "1px solid var(--p-content-border-color)" }
-}, ql = { style: { display: "flex", "justify-content": "flex-end", gap: "6px" } }, Dl = ["disabled"], Fl = { class: "jr-input-wrap" }, Nl = { class: "jr-pills" }, Ul = ["onClick"], Rl = {
+}, Ol = { style: { display: "flex", "justify-content": "flex-end", gap: "6px" } }, ql = ["disabled"], Dl = { class: "jr-input-wrap" }, Fl = { class: "jr-pills" }, Nl = ["onClick"], Ul = {
   class: "jr-tree-scroll",
   role: "tree"
-}, Wl = ["aria-selected", "onClick"], Hl = ["aria-label", "onClick"], Vl = {
+}, Rl = ["aria-selected", "onClick"], Wl = ["aria-label", "onClick"], Hl = {
   key: 1,
   style: { width: "18px", "flex-shrink": "0" },
   "aria-hidden": "true"
-}, Gl = ["title"], Kl = {
+}, Vl = ["title"], Gl = {
   key: 2,
   class: "jr-count-pill jr-tnum",
   style: { "font-size": "10.5px" }
-}, Jl = {
+}, Kl = {
   class: "jr-branch-pane",
   "aria-label": "Selected task branch"
-}, Yl = {
+}, Jl = {
   key: 0,
   class: "jr-crumbs",
   "aria-label": "Task hierarchy"
-}, Xl = { key: 0 }, Zl = ["onClick"], Ql = { style: { color: "var(--p-text-color)", "font-weight": "500" } }, td = { class: "jr-branch-head" }, ed = { class: "jr-branch-title" }, nd = { class: "jr-branch-meta" }, od = { class: "jr-branch-pills" }, sd = {
+}, Yl = { key: 0 }, Xl = ["onClick"], Zl = { style: { color: "var(--p-text-color)", "font-weight": "500" } }, Ql = { class: "jr-branch-head" }, td = { class: "jr-branch-title" }, ed = { class: "jr-branch-meta" }, nd = { class: "jr-branch-pills" }, od = {
   key: 0,
   class: "jr-live-pill"
-}, ad = { style: { "font-size": "12px", color: "var(--p-text-muted-color)" } }, rd = {
+}, sd = { style: { "font-size": "12px", color: "var(--p-text-muted-color)" } }, ad = {
   key: 0,
   class: "jr-branch-actions"
-}, id = ["disabled"], ld = ["disabled"], dd = ["disabled"], cd = ["disabled"], ud = ["disabled"], pd = ["disabled"], bd = ["disabled"], vd = {
+}, rd = ["disabled"], id = ["disabled"], ld = ["disabled"], dd = ["disabled"], cd = ["disabled"], ud = ["disabled"], pd = ["disabled"], bd = {
   key: 1,
   class: "kx-loading"
-}, hd = {
+}, vd = {
   key: 0,
   class: "jr-claim-box"
-}, gd = {
+}, hd = {
   key: 0,
   class: "jr-prose",
   style: { "margin-bottom": "6px", "font-weight": "500" }
-}, fd = ["innerHTML"], yd = {
+}, gd = ["innerHTML"], fd = {
   key: 1,
   class: "jr-contract"
-}, kd = {
+}, yd = {
   class: "jr-tnum",
   style: { "font-size": "11.5px", "font-weight": "500" }
-}, md = { class: "jr-contract-body" }, wd = { style: { display: "flex", "flex-wrap": "wrap", gap: "5px" } }, jd = { style: { display: "flex", "flex-wrap": "wrap", gap: "5px" } }, $d = {
+}, kd = { class: "jr-contract-body" }, md = { style: { display: "flex", "flex-wrap": "wrap", gap: "5px" } }, wd = { style: { display: "flex", "flex-wrap": "wrap", gap: "5px" } }, jd = {
   key: 2,
   style: { display: "flex", gap: "16px", "flex-wrap": "wrap" }
-}, xd = { key: 0 }, _d = { style: { display: "flex", gap: "6px", "flex-wrap": "wrap" } }, Cd = ["onClick"], Td = { key: 1 }, Sd = { style: { display: "flex", gap: "6px", "flex-wrap": "wrap" } }, Ed = ["onClick"], Md = { key: 3 }, Id = { class: "jr-section-title" }, Ad = { class: "jr-count-pill jr-tnum" }, zd = {
+}, $d = { key: 0 }, xd = { style: { display: "flex", gap: "6px", "flex-wrap": "wrap" } }, _d = ["onClick"], Cd = { key: 1 }, Td = { style: { display: "flex", gap: "6px", "flex-wrap": "wrap" } }, Sd = ["onClick"], Ed = { key: 3 }, Md = { class: "jr-section-title" }, Id = { class: "jr-count-pill jr-tnum" }, Ad = {
   class: "jr-card",
   style: { overflow: "hidden" }
-}, Ld = ["onClick"], Pd = { class: "jr-work-title" }, Bd = { class: "jr-section-title" }, Od = {
+}, zd = ["onClick"], Ld = { class: "jr-work-title" }, Pd = { class: "jr-section-title" }, Bd = {
   class: "jr-count-pill jr-tnum",
   style: { "margin-left": "4px" }
-}, qd = {
+}, Od = {
   key: 1,
   style: { display: "flex", "flex-direction": "column", gap: "10px" }
-}, Dd = { style: { display: "flex", "align-items": "center", "justify-content": "space-between", gap: "8px", "margin-bottom": "6px", "flex-wrap": "wrap" } }, Fd = { style: { display: "flex", "align-items": "center", gap: "8px", "min-width": "0" } }, Nd = ["onClick"], Ud = {
+}, qd = { style: { display: "flex", "align-items": "center", "justify-content": "space-between", gap: "8px", "margin-bottom": "6px", "flex-wrap": "wrap" } }, Dd = { style: { display: "flex", "align-items": "center", gap: "8px", "min-width": "0" } }, Fd = ["onClick"], Nd = {
   class: "jr-mono",
   style: { "font-size": "11.5px", color: "var(--p-text-muted-color)" }
-}, Rd = ["innerHTML"], Wd = /* @__PURE__ */ wt({
+}, Ud = ["innerHTML"], Rd = /* @__PURE__ */ wt({
   __name: "TasksView",
   props: {
     tasks: {},
@@ -4101,11 +4107,11 @@ const fi = {
       { id: "done", label: "Done" }
     ];
     return (_, f) => (a(), i("div", {
-      class: F(["jr-tasks-layout", { "mobile-detail": u.value }])
+      class: D(["jr-tasks-layout", { "mobile-detail": u.value }])
     }, [
-      e("aside", Ll, [
-        e("div", Pl, [
-          e("div", Bl, [
+      e("aside", zl, [
+        e("div", Ll, [
+          e("div", Pl, [
             f[15] || (f[15] = e("strong", { style: { "font-family": "var(--kx-font-heading)", "font-size": "15px" } }, "Tasks & Branches", -1)),
             t.canEdit ? (a(), i("button", {
               key: 0,
@@ -4120,7 +4126,7 @@ const fi = {
               f[14] || (f[14] = U(" New task ", -1))
             ])) : j("", !0)
           ]),
-          k.value && t.canEdit ? (a(), i("div", Ol, [
+          k.value && t.canEdit ? (a(), i("div", Bl, [
             ht(e("input", {
               "onUpdate:modelValue": f[1] || (f[1] = (p) => b.value = p),
               class: "jr-field",
@@ -4138,7 +4144,7 @@ const fi = {
             }, null, 512), [
               [Ut, m.value]
             ]),
-            e("div", ql, [
+            e("div", Ol, [
               e("button", {
                 type: "button",
                 class: "jr-btn-ghost",
@@ -4149,10 +4155,10 @@ const fi = {
                 class: "jr-btn-primary jr-btn-sm",
                 disabled: !b.value.trim() || t.saving,
                 onClick: J
-              }, "Create", 8, Dl)
+              }, "Create", 8, ql)
             ])
           ])) : j("", !0),
-          e("div", Fl, [
+          e("div", Dl, [
             E(r(L), {
               icon: "tabler:search",
               "aria-hidden": "true"
@@ -4167,27 +4173,27 @@ const fi = {
               [Ut, l.value]
             ])
           ]),
-          e("div", Nl, [
-            (a(), i(D, null, H(et, (p) => e("button", {
+          e("div", Fl, [
+            (a(), i(F, null, H(et, (p) => e("button", {
               key: p.id,
               type: "button",
-              class: F(["jr-pill", { active: c.value === p.id }]),
+              class: D(["jr-pill", { active: c.value === p.id }]),
               onClick: (y) => c.value = p.id
-            }, d(p.label), 11, Ul)), 64))
+            }, d(p.label), 11, Nl)), 64))
           ])
         ]),
-        e("div", Rl, [
+        e("div", Ul, [
           O.value.length ? j("", !0) : (a(), Y(bt, {
             key: 0,
             icon: "tabler:list-check",
             title: "No tasks match",
             hint: "Adjust your filter or create a new task."
           })),
-          (a(!0), i(D, null, H(O.value, (p) => (a(), i("div", {
+          (a(!0), i(F, null, H(O.value, (p) => (a(), i("div", {
             key: p.task.id,
             role: "treeitem",
             "aria-selected": A.value?.id === p.task.id,
-            class: F(["jr-tree-node", { selected: A.value?.id === p.task.id, "is-root": p.depth === 0 }]),
+            class: D(["jr-tree-node", { selected: A.value?.id === p.task.id, "is-root": p.depth === 0 }]),
             style: Ie({ "--depth": p.depth }),
             onClick: (y) => V(p.task.id)
           }, [
@@ -4202,20 +4208,20 @@ const fi = {
                 icon: p.isExpanded ? "tabler:chevron-down" : "tabler:chevron-right",
                 "aria-hidden": "true"
               }, null, 8, ["icon"])
-            ], 8, Hl)) : (a(), i("span", Vl)),
+            ], 8, Wl)) : (a(), i("span", Hl)),
             e("span", {
-              class: F(["jr-dot", `st-${p.task.status}`]),
+              class: D(["jr-dot", `st-${p.task.status}`]),
               "aria-hidden": "true"
             }, null, 2),
             e("span", {
               class: "jr-tree-title",
               title: p.task.title
-            }, d(p.task.title), 9, Gl),
-            p.progress ? (a(), i("span", Kl, d(p.progress), 1)) : j("", !0)
-          ], 14, Wl))), 128))
+            }, d(p.task.title), 9, Vl),
+            p.progress ? (a(), i("span", Gl, d(p.progress), 1)) : j("", !0)
+          ], 14, Rl))), 128))
         ])
       ]),
-      e("section", Jl, [
+      e("section", Kl, [
         e("button", {
           type: "button",
           class: "jr-btn-ghost jr-mobile-back",
@@ -4227,40 +4233,40 @@ const fi = {
           }),
           f[16] || (f[16] = U(" Back to tasks ", -1))
         ]),
-        A.value ? (a(), i(D, { key: 1 }, [
-          t.branch?.ancestors?.length ? (a(), i("nav", Yl, [
-            (a(!0), i(D, null, H(t.branch.ancestors, (p, y) => (a(), i(D, {
+        A.value ? (a(), i(F, { key: 1 }, [
+          t.branch?.ancestors?.length ? (a(), i("nav", Jl, [
+            (a(!0), i(F, null, H(t.branch.ancestors, (p, y) => (a(), i(F, {
               key: p.id
             }, [
-              y ? (a(), i("span", Xl, "/")) : j("", !0),
+              y ? (a(), i("span", Yl, "/")) : j("", !0),
               e("button", {
                 type: "button",
                 onClick: (C) => V(p.id)
-              }, d(p.title), 9, Zl)
+              }, d(p.title), 9, Xl)
             ], 64))), 128)),
             f[17] || (f[17] = e("span", null, "/", -1)),
-            e("span", Ql, d(A.value.title), 1)
+            e("span", Zl, d(A.value.title), 1)
           ])) : j("", !0),
-          e("header", td, [
-            e("h1", ed, d(A.value.title), 1),
-            e("div", nd, [
-              e("div", od, [
+          e("header", Ql, [
+            e("h1", td, d(A.value.title), 1),
+            e("div", ed, [
+              e("div", nd, [
                 e("span", {
-                  class: F(["jr-status", `st-${A.value.status}`])
+                  class: D(["jr-status", `st-${A.value.status}`])
                 }, d(r(Qt)(A.value.status)), 3),
-                $.value ? (a(), i("span", sd, [
+                $.value ? (a(), i("span", od, [
                   f[18] || (f[18] = e("span", {
                     class: "jr-pulse",
                     "aria-hidden": "true"
                   }, null, -1)),
                   U(" " + d(r(At)($.value.agent_id).label) + " · " + d($.value.capability === "WRITE" ? "editing" : "planning") + " ", 1),
-                  r(ve)($.value.remaining_s) ? (a(), i(D, { key: 0 }, [
+                  r(ve)($.value.remaining_s) ? (a(), i(F, { key: 0 }, [
                     U(" (" + d(r(ve)($.value.remaining_s)) + ") ", 1)
                   ], 64)) : j("", !0)
                 ])) : j("", !0),
-                e("span", ad, "Updated " + d(r(at)(A.value.updated_at, t.now)), 1)
+                e("span", sd, "Updated " + d(r(at)(A.value.updated_at, t.now)), 1)
               ]),
-              t.canEdit ? (a(), i("div", rd, [
+              t.canEdit ? (a(), i("div", ad, [
                 A.value.status === "blocked" ? (a(), i("button", {
                   key: 0,
                   type: "button",
@@ -4273,19 +4279,19 @@ const fi = {
                     "aria-hidden": "true"
                   }),
                   f[19] || (f[19] = U(" Unblock ", -1))
-                ], 8, id)) : A.value.status === "open" ? (a(), i("button", {
+                ], 8, rd)) : A.value.status === "open" ? (a(), i("button", {
                   key: 1,
                   type: "button",
                   class: "jr-btn-primary jr-btn-sm",
                   disabled: t.saving,
                   onClick: f[7] || (f[7] = (p) => s("transitionTask", A.value.id, "start"))
-                }, " Start ", 8, ld)) : A.value.status === "in_progress" ? (a(), i(D, { key: 2 }, [
+                }, " Start ", 8, id)) : A.value.status === "in_progress" ? (a(), i(F, { key: 2 }, [
                   e("button", {
                     type: "button",
                     class: "jr-btn-secondary jr-btn-sm",
                     disabled: t.saving,
                     onClick: f[8] || (f[8] = (p) => s("transitionTask", A.value.id, "block"))
-                  }, " Mark blocked ", 8, dd),
+                  }, " Mark blocked ", 8, ld),
                   e("button", {
                     type: "button",
                     class: "jr-btn-primary jr-btn-sm",
@@ -4297,20 +4303,20 @@ const fi = {
                       "aria-hidden": "true"
                     }),
                     f[20] || (f[20] = U(" Complete ", -1))
-                  ], 8, cd)
+                  ], 8, dd)
                 ], 64)) : (a(), i("button", {
                   key: 3,
                   type: "button",
                   class: "jr-btn-secondary jr-btn-sm",
                   disabled: t.saving,
                   onClick: f[10] || (f[10] = (p) => s("transitionTask", A.value.id, "reopen"))
-                }, " Reopen ", 8, ud)),
+                }, " Reopen ", 8, cd)),
                 e("button", {
                   type: "button",
                   class: "jr-btn-secondary jr-btn-sm",
                   disabled: t.saving,
                   onClick: f[11] || (f[11] = (p) => s("focusTask", A.value.id))
-                }, " Focus ", 8, pd),
+                }, " Focus ", 8, ud),
                 e("button", {
                   type: "button",
                   class: "jr-btn-secondary jr-btn-sm",
@@ -4322,11 +4328,11 @@ const fi = {
                     "aria-hidden": "true"
                   }),
                   f[21] || (f[21] = U(" Add note ", -1))
-                ], 8, bd)
+                ], 8, pd)
               ])) : j("", !0)
             ])
           ]),
-          t.branchLoading && !t.branch ? (a(), i("div", vd, [
+          t.branchLoading && !t.branch ? (a(), i("div", bd, [
             E(r(L), {
               icon: "tabler:loader-2",
               class: "spin",
@@ -4338,26 +4344,26 @@ const fi = {
             icon: "tabler:alert-triangle",
             title: "Could not load branch",
             hint: t.branchError
-          }, null, 8, ["hint"])) : (a(), i(D, { key: 3 }, [
-            A.value.claim || A.value.description || A.value.digest ? (a(), i("div", hd, [
+          }, null, 8, ["hint"])) : (a(), i(F, { key: 3 }, [
+            A.value.claim || A.value.description || A.value.digest ? (a(), i("div", vd, [
               f[23] || (f[23] = e("div", { class: "jr-claim-label" }, "Goal & Summary", -1)),
-              A.value.claim ? (a(), i("div", gd, d(A.value.claim), 1)) : j("", !0),
+              A.value.claim ? (a(), i("div", hd, d(A.value.claim), 1)) : j("", !0),
               A.value.description || A.value.digest ? (a(), i("div", {
                 key: 1,
                 class: "jr-prose",
                 innerHTML: r(Gt)(A.value.description || A.value.digest)
-              }, null, 8, fd)) : j("", !0)
+              }, null, 8, gd)) : j("", !0)
             ])) : j("", !0),
-            K.value ? (a(), i("details", yd, [
+            K.value ? (a(), i("details", fd, [
               e("summary", null, [
                 f[24] || (f[24] = e("span", null, "Scope Contract", -1)),
-                e("span", kd, d(K.value.allowed.length) + " allowed · " + d(K.value.forbidden.length) + " forbidden", 1)
+                e("span", yd, d(K.value.allowed.length) + " allowed · " + d(K.value.forbidden.length) + " forbidden", 1)
               ]),
-              e("div", md, [
+              e("div", kd, [
                 e("div", null, [
                   f[25] || (f[25] = e("div", { class: "jr-label" }, "Allowed paths", -1)),
-                  e("div", wd, [
-                    (a(!0), i(D, null, H(K.value.allowed, (p) => (a(), i("span", {
+                  e("div", md, [
+                    (a(!0), i(F, null, H(K.value.allowed, (p) => (a(), i("span", {
                       key: p,
                       class: "jr-path-pill jr-mono"
                     }, d(p), 1))), 128))
@@ -4365,8 +4371,8 @@ const fi = {
                 ]),
                 e("div", null, [
                   f[26] || (f[26] = e("div", { class: "jr-label" }, "Forbidden", -1)),
-                  e("div", jd, [
-                    (a(!0), i(D, null, H(K.value.forbidden, (p) => (a(), i("span", {
+                  e("div", wd, [
+                    (a(!0), i(F, null, H(K.value.forbidden, (p) => (a(), i("span", {
                       key: p,
                       class: "jr-path-pill forbidden jr-mono"
                     }, d(p), 1))), 128))
@@ -4374,11 +4380,11 @@ const fi = {
                 ])
               ])
             ])) : j("", !0),
-            h.value.length || v.value.length ? (a(), i("div", $d, [
-              h.value.length ? (a(), i("div", xd, [
+            h.value.length || v.value.length ? (a(), i("div", jd, [
+              h.value.length ? (a(), i("div", $d, [
                 f[27] || (f[27] = e("div", { class: "jr-label" }, "Waiting on", -1)),
-                e("div", _d, [
-                  (a(!0), i(D, null, H(h.value, (p) => (a(), i("button", {
+                e("div", xd, [
+                  (a(!0), i(F, null, H(h.value, (p) => (a(), i("button", {
                     key: p,
                     type: "button",
                     class: "jr-chip jr-chip-link",
@@ -4389,13 +4395,13 @@ const fi = {
                       "aria-hidden": "true"
                     }),
                     U(" " + d(t.taskTitle(p) || r(Ae)), 1)
-                  ], 8, Cd))), 128))
+                  ], 8, _d))), 128))
                 ])
               ])) : j("", !0),
-              v.value.length ? (a(), i("div", Td, [
+              v.value.length ? (a(), i("div", Cd, [
                 f[28] || (f[28] = e("div", { class: "jr-label" }, "Blocks", -1)),
-                e("div", Sd, [
-                  (a(!0), i(D, null, H(v.value, (p) => (a(), i("button", {
+                e("div", Td, [
+                  (a(!0), i(F, null, H(v.value, (p) => (a(), i("button", {
                     key: p,
                     type: "button",
                     class: "jr-chip jr-chip-link",
@@ -4406,23 +4412,23 @@ const fi = {
                       "aria-hidden": "true"
                     }),
                     U(" " + d(t.taskTitle(p) || r(Ae)), 1)
-                  ], 8, Ed))), 128))
+                  ], 8, Sd))), 128))
                 ])
               ])) : j("", !0)
             ])) : j("", !0),
-            t.branch?.children?.length ? (a(), i("div", Md, [
-              e("h3", Id, [
+            t.branch?.children?.length ? (a(), i("div", Ed, [
+              e("h3", Md, [
                 f[29] || (f[29] = U("Sub-tasks ", -1)),
-                e("span", Ad, d(t.branch.children.length), 1)
+                e("span", Id, d(t.branch.children.length), 1)
               ]),
-              e("div", zd, [
-                (a(!0), i(D, null, H(t.branch.children, (p) => (a(), i("div", {
+              e("div", Ad, [
+                (a(!0), i(F, null, H(t.branch.children, (p) => (a(), i("div", {
                   key: p.id,
                   class: "jr-work-row",
                   style: { padding: "10px 14px" }
                 }, [
                   e("span", {
-                    class: F(["jr-dot", `st-${p.status}`]),
+                    class: D(["jr-dot", `st-${p.status}`]),
                     "aria-hidden": "true"
                   }, null, 2),
                   e("button", {
@@ -4430,19 +4436,19 @@ const fi = {
                     class: "jr-work-main",
                     onClick: (y) => V(p.id)
                   }, [
-                    e("span", Pd, d(p.title), 1)
-                  ], 8, Ld),
+                    e("span", Ld, d(p.title), 1)
+                  ], 8, zd),
                   e("span", {
-                    class: F(["jr-status", `st-${p.status}`])
+                    class: D(["jr-status", `st-${p.status}`])
                   }, d(r(Qt)(p.status)), 3)
                 ]))), 128))
               ])
             ])) : j("", !0),
             e("div", null, [
-              e("div", Bd, [
+              e("div", Pd, [
                 e("span", null, [
                   f[30] || (f[30] = U("Branch Entries ", -1)),
-                  e("span", Od, d(t.branch?.facts?.length || 0), 1)
+                  e("span", Bd, d(t.branch?.facts?.length || 0), 1)
                 ]),
                 t.canEdit ? (a(), i("button", {
                   key: 0,
@@ -4451,30 +4457,30 @@ const fi = {
                   onClick: f[13] || (f[13] = (p) => s("openComposer", "checkpoint", A.value.id))
                 }, " + Log checkpoint ")) : j("", !0)
               ]),
-              t.branch?.facts?.length ? (a(), i("div", qd, [
-                (a(!0), i(D, null, H(t.branch.facts, (p) => (a(), i("article", {
+              t.branch?.facts?.length ? (a(), i("div", Od, [
+                (a(!0), i(F, null, H(t.branch.facts, (p) => (a(), i("article", {
                   key: p.id,
-                  class: F(["jr-fact-card", { "is-blocker": r(gt)(p) === "blocker" }])
+                  class: D(["jr-fact-card", { "is-blocker": r(gt)(p) === "blocker" }])
                 }, [
-                  e("div", Dd, [
-                    e("div", Fd, [
+                  e("div", qd, [
+                    e("div", Dd, [
                       e("span", {
-                        class: F(["jr-kind", `kind-${r(mt)(p.event_type)}`])
+                        class: D(["jr-kind", `kind-${r(mt)(p.event_type)}`])
                       }, d(r(zt)(p.event_type)), 3),
                       e("button", {
                         type: "button",
                         style: { "font-size": "14px", "font-weight": "600", "text-align": "left" },
                         onClick: (y) => s("openEntry", p.id)
-                      }, d(p.title || r(It)(p, t.taskTitle)), 9, Nd)
+                      }, d(p.title || r(It)(p, t.taskTitle)), 9, Fd)
                     ]),
-                    e("span", Ud, " #" + d(p.seq.toLocaleString()) + " · " + d([r(St)(p), r(at)(p.ts, t.now)].filter(Boolean).join(" · ")), 1)
+                    e("span", Nd, " #" + d(p.seq.toLocaleString()) + " · " + d([r(St)(p), r(at)(p.ts, t.now)].filter(Boolean).join(" · ")), 1)
                   ]),
                   p.body ? (a(), i("div", {
                     key: 0,
                     class: "jr-prose",
                     style: { "font-size": "13.5px" },
                     innerHTML: r(Gt)(p.body)
-                  }, null, 8, Rd)) : j("", !0)
+                  }, null, 8, Ud)) : j("", !0)
                 ], 2))), 128))
               ])) : (a(), Y(bt, {
                 key: 0,
@@ -4493,47 +4499,47 @@ const fi = {
       ])
     ], 2));
   }
-}), Hd = {
+}), Wd = {
   key: 0,
   class: "jr-banner-stack"
-}, Vd = {
+}, Hd = {
   class: "jr-card",
   style: { padding: "10px 14px", display: "flex", "align-items": "center", gap: "8px", "border-left": "3px solid var(--p-primary-color)" }
-}, Gd = { style: { "font-size": "13px", "font-weight": "500" } }, Kd = { class: "jr-filter-bar" }, Jd = {
+}, Vd = { style: { "font-size": "13px", "font-weight": "500" } }, Gd = { class: "jr-filter-bar" }, Kd = {
   class: "jr-pills jr-filter-pills",
   role: "group",
   "aria-label": "Filter by entry type"
-}, Yd = ["onClick"], Xd = { class: "jr-filter-controls" }, Zd = { class: "jr-input-wrap" }, Qd = ["value"], tc = { class: "jr-timeline-grid" }, ec = { class: "jr-timeline-main" }, nc = ["id"], oc = { class: "jr-day-head" }, sc = { class: "jr-day-title" }, ac = { class: "jr-day-count jr-tnum" }, rc = { class: "jr-feed" }, ic = { class: "jr-entry-top" }, lc = { class: "jr-entry-badges" }, dc = {
+}, Jd = ["onClick"], Yd = { class: "jr-filter-controls" }, Xd = { class: "jr-input-wrap" }, Zd = ["value"], Qd = { class: "jr-timeline-grid" }, tc = { class: "jr-timeline-main" }, ec = ["id"], nc = { class: "jr-day-head" }, oc = { class: "jr-day-title" }, sc = { class: "jr-day-count jr-tnum" }, ac = { class: "jr-feed" }, rc = { class: "jr-entry-top" }, ic = { class: "jr-entry-badges" }, lc = {
   class: "jr-mono",
   style: { "font-size": "11.5px", color: "var(--p-text-muted-color)" }
-}, cc = ["onClick"], uc = ["innerHTML"], pc = ["onClick"], bc = { class: "jr-entry-foot" }, vc = { class: "jr-entry-meta" }, hc = {
+}, dc = ["onClick"], cc = ["innerHTML"], uc = ["onClick"], pc = { class: "jr-entry-foot" }, bc = { class: "jr-entry-meta" }, vc = {
   key: 0,
   class: "jr-author"
-}, gc = { class: "jr-avatar" }, fc = ["onClick"], yc = ["onClick"], kc = ["aria-expanded", "onClick"], mc = { style: { flex: "1", "min-width": "0", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" } }, wc = {
+}, hc = { class: "jr-avatar" }, gc = ["onClick"], fc = ["onClick"], yc = ["aria-expanded", "onClick"], kc = { style: { flex: "1", "min-width": "0", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" } }, mc = {
   key: 0,
   style: { color: "var(--p-text-color)", "font-weight": "500" }
-}, jc = {
+}, wc = {
   class: "jr-tnum",
   style: { "font-size": "11.5px" }
-}, $c = {
+}, jc = {
   key: 0,
   class: "jr-fold-list"
-}, xc = { key: 0 }, _c = ["onClick"], Cc = {
+}, $c = { key: 0 }, xc = ["onClick"], _c = {
   key: 1,
   style: { display: "flex", "justify-content": "center", "margin-top": "8px" }
-}, Tc = ["disabled"], Sc = {
+}, Cc = ["disabled"], Tc = {
   class: "jr-timeline-rail",
   "aria-label": "Timeline overview"
-}, Ec = { class: "jr-card jr-rail-card" }, Mc = { class: "jr-rail-head" }, Ic = { class: "jr-rail-list" }, Ac = ["onClick"], zc = { class: "jr-count-pill jr-tnum" }, Lc = {
+}, Sc = { class: "jr-card jr-rail-card" }, Ec = { class: "jr-rail-head" }, Mc = { class: "jr-rail-list" }, Ic = ["onClick"], Ac = { class: "jr-count-pill jr-tnum" }, zc = {
   key: 0,
   class: "jr-card jr-rail-card"
-}, Pc = { class: "jr-rail-list" }, Bc = ["onClick"], Oc = {
+}, Lc = { class: "jr-rail-list" }, Pc = ["onClick"], Bc = {
   class: "jr-author",
   style: { "min-width": "0" }
-}, qc = { class: "jr-avatar" }, Dc = { style: { overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" } }, Fc = { class: "jr-count-pill jr-tnum" }, Nc = {
+}, Oc = { class: "jr-avatar" }, qc = { style: { overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" } }, Dc = { class: "jr-count-pill jr-tnum" }, Fc = {
   key: 1,
   class: "jr-card jr-rail-card"
-}, Uc = { class: "jr-rail-list" }, Rc = ["onClick"], Wc = { class: "jr-count-pill jr-tnum" }, Hc = /* @__PURE__ */ wt({
+}, Nc = { class: "jr-rail-list" }, Uc = ["onClick"], Rc = { class: "jr-count-pill jr-tnum" }, Wc = /* @__PURE__ */ wt({
   __name: "TimelineView",
   props: {
     days: {},
@@ -4631,26 +4637,26 @@ const fi = {
       ref: c,
       class: "jr-timeline-wrap"
     }, [
-      t.visited && t.fresh > 0 ? (a(), i("div", Hd, [
-        e("div", Vd, [
+      t.visited && t.fresh > 0 ? (a(), i("div", Wd, [
+        e("div", Hd, [
           p[4] || (p[4] = e("span", {
             class: "jr-dot st-in_progress",
             "aria-hidden": "true"
           }, null, -1)),
-          e("span", Gd, d(t.fresh) + " new since your last visit.", 1)
+          e("span", Vd, d(t.fresh) + " new since your last visit.", 1)
         ])
       ])) : j("", !0),
-      e("div", Kd, [
-        e("div", Jd, [
-          (a(), i(D, null, H(m, (y) => e("button", {
+      e("div", Gd, [
+        e("div", Kd, [
+          (a(), i(F, null, H(m, (y) => e("button", {
             key: y.id,
             type: "button",
-            class: F(["jr-pill", { active: l.value === y.id }]),
+            class: D(["jr-pill", { active: l.value === y.id }]),
             onClick: (C) => l.value = y.id
-          }, d(y.label), 11, Yd)), 64))
+          }, d(y.label), 11, Jd)), 64))
         ]),
-        e("div", Xd, [
-          e("div", Zd, [
+        e("div", Yd, [
+          e("div", Xd, [
             E(r(L), {
               icon: "tabler:search",
               "aria-hidden": "true"
@@ -4671,10 +4677,10 @@ const fi = {
             "aria-label": "Filter by author"
           }, [
             p[5] || (p[5] = e("option", { value: "all" }, "All authors", -1)),
-            (a(!0), i(D, null, H(I.value, (y) => (a(), i("option", {
+            (a(!0), i(F, null, H(I.value, (y) => (a(), i("option", {
               key: y,
               value: y
-            }, d(y), 9, Qd))), 128))
+            }, d(y), 9, Zd))), 128))
           ], 512), [
             [wn, g.value]
           ]),
@@ -4691,8 +4697,8 @@ const fi = {
           ])
         ])
       ]),
-      e("div", tc, [
-        e("div", ec, [
+      e("div", Qd, [
+        e("div", tc, [
           K.value.length ? j("", !0) : (a(), Y(bt, {
             key: 0,
             icon: "tabler:notes",
@@ -4701,61 +4707,61 @@ const fi = {
             cta: "Reset filters",
             onCta: et
           })),
-          (a(!0), i(D, null, H(K.value, (y) => (a(), i("section", {
+          (a(!0), i(F, null, H(K.value, (y) => (a(), i("section", {
             id: $(y.day),
             key: y.day,
             class: "jr-day-group"
           }, [
-            e("div", oc, [
-              e("span", sc, d(y.day), 1),
+            e("div", nc, [
+              e("span", oc, d(y.day), 1),
               p[7] || (p[7] = e("span", {
                 class: "jr-day-line",
                 "aria-hidden": "true"
               }, null, -1)),
-              e("span", ac, d(y.entries.length) + " " + d(y.entries.length === 1 ? "item" : "items"), 1)
+              e("span", sc, d(y.entries.length) + " " + d(y.entries.length === 1 ? "item" : "items"), 1)
             ]),
-            e("div", rc, [
-              (a(!0), i(D, null, H(y.entries, (C) => (a(), i(D, {
+            e("div", ac, [
+              (a(!0), i(F, null, H(y.entries, (C) => (a(), i(F, {
                 key: C.key
               }, [
                 C.kind === "fact" ? (a(), i("article", {
                   key: 0,
-                  class: F(["jr-entry-card", { fresh: C.fresh }])
+                  class: D(["jr-entry-card", { fresh: C.fresh }])
                 }, [
-                  e("div", ic, [
-                    e("div", lc, [
+                  e("div", rc, [
+                    e("div", ic, [
                       e("span", {
-                        class: F(["jr-kind", `kind-${r(mt)(C.event.event_type)}`])
+                        class: D(["jr-kind", `kind-${r(mt)(C.event.event_type)}`])
                       }, d(r(zt)(C.event.event_type)), 3),
-                      (a(!0), i(D, null, H((C.event.tags || []).slice(0, 3), (R) => (a(), i("span", {
+                      (a(!0), i(F, null, H((C.event.tags || []).slice(0, 3), (R) => (a(), i("span", {
                         key: R,
                         class: "jr-chip",
                         style: { "font-size": "11px", padding: "1px 7px" }
                       }, " #" + d(R), 1))), 128))
                     ]),
-                    e("span", dc, " #" + d(C.event.seq.toLocaleString()) + " · " + d(r(Yo)(C.event.ts)), 1)
+                    e("span", lc, " #" + d(C.event.seq.toLocaleString()) + " · " + d(r(Jo)(C.event.ts)), 1)
                   ]),
                   e("h2", {
                     class: "jr-entry-title",
                     onClick: (R) => s("openEntry", C.event.id)
-                  }, d(r(It)(C.event, t.taskTitle)), 9, cc),
-                  C.event.body && C.event.body.trim() !== r(It)(C.event, t.taskTitle) ? (a(), i(D, { key: 0 }, [
+                  }, d(r(It)(C.event, t.taskTitle)), 9, dc),
+                  C.event.body && C.event.body.trim() !== r(It)(C.event, t.taskTitle) ? (a(), i(F, { key: 0 }, [
                     e("div", {
-                      class: F(["jr-prose", { "jr-prose-collapsed": q(C.event.body) && !k.value.has(C.event.id) }]),
+                      class: D(["jr-prose", { "jr-prose-collapsed": q(C.event.body) && !k.value.has(C.event.id) }]),
                       innerHTML: r(Gt)(C.event.body)
-                    }, null, 10, uc),
+                    }, null, 10, cc),
                     q(C.event.body) ? (a(), i("button", {
                       key: 0,
                       type: "button",
                       class: "jr-btn-ghost",
                       style: { "margin-top": "6px", "padding-left": "0", color: "var(--p-primary-color)" },
                       onClick: (R) => V(C.event.id)
-                    }, d(k.value.has(C.event.id) ? "Show less" : "Read full entry"), 9, pc)) : j("", !0)
+                    }, d(k.value.has(C.event.id) ? "Show less" : "Read full entry"), 9, uc)) : j("", !0)
                   ], 64)) : j("", !0),
-                  e("div", bc, [
-                    e("div", vc, [
-                      r(St)(C.event) ? (a(), i("span", hc, [
-                        e("span", gc, d(_(C.event)), 1),
+                  e("div", pc, [
+                    e("div", bc, [
+                      r(St)(C.event) ? (a(), i("span", vc, [
+                        e("span", hc, d(_(C.event)), 1),
                         U(" " + d(r(St)(C.event)), 1)
                       ])) : j("", !0),
                       e("span", null, d(r(at)(C.event.ts, t.now)), 1),
@@ -4770,7 +4776,7 @@ const fi = {
                           "aria-hidden": "true"
                         }),
                         e("span", null, d(t.taskTitle(C.event.task_id) || C.event.task_id), 1)
-                      ], 8, fc)) : j("", !0)
+                      ], 8, gc)) : j("", !0)
                     ]),
                     e("button", {
                       type: "button",
@@ -4782,11 +4788,11 @@ const fi = {
                         icon: "tabler:arrow-up-right",
                         "aria-hidden": "true"
                       })
-                    ], 8, yc)
+                    ], 8, fc)
                   ])
                 ], 2)) : (a(), i("div", {
                   key: 1,
-                  class: F(["jr-fold-card", { open: b.value.has(C.key) }])
+                  class: D(["jr-fold-card", { open: b.value.has(C.key) }])
                 }, [
                   e("button", {
                     type: "button",
@@ -4798,33 +4804,33 @@ const fi = {
                       icon: "tabler:chevron-right",
                       "aria-hidden": "true"
                     }),
-                    e("span", mc, [
-                      C.taskId && t.taskTitle(C.taskId) ? (a(), i("strong", wc, d(t.taskTitle(C.taskId)) + " · ", 1)) : j("", !0),
-                      U(" " + d(r(ts)(C.events)), 1)
+                    e("span", kc, [
+                      C.taskId && t.taskTitle(C.taskId) ? (a(), i("strong", mc, d(t.taskTitle(C.taskId)) + " · ", 1)) : j("", !0),
+                      U(" " + d(r(Qo)(C.events)), 1)
                     ]),
-                    e("span", jc, d(r(at)(C.at, t.now)), 1)
-                  ], 8, kc),
-                  b.value.has(C.key) ? (a(), i("ul", $c, [
-                    (a(!0), i(D, null, H(C.events, (R) => (a(), i("li", {
+                    e("span", wc, d(r(at)(C.at, t.now)), 1)
+                  ], 8, yc),
+                  b.value.has(C.key) ? (a(), i("ul", jc, [
+                    (a(!0), i(F, null, H(C.events, (R) => (a(), i("li", {
                       key: R.id
                     }, [
                       e("span", null, d(r(Sn)(R, t.taskTitle)), 1),
                       e("small", null, d([r(St)(R), r(at)(R.ts, t.now)].filter(Boolean).join(" · ")), 1)
                     ]))), 128)),
-                    C.taskId ? (a(), i("li", xc, [
+                    C.taskId ? (a(), i("li", $c, [
                       e("button", {
                         type: "button",
                         class: "jr-btn-ghost",
                         style: { "padding-left": "0", color: "var(--p-primary-color)" },
                         onClick: (R) => s("openTask", C.taskId)
-                      }, " Open task branch ", 8, _c)
+                      }, " Open task branch ", 8, xc)
                     ])) : j("", !0)
                   ])) : j("", !0)
                 ], 2))
               ], 64))), 128))
             ])
-          ], 8, nc))), 128)),
-          t.moreHistory ? (a(), i("div", Cc, [
+          ], 8, ec))), 128)),
+          t.moreHistory ? (a(), i("div", _c, [
             e("button", {
               type: "button",
               class: "jr-btn-secondary",
@@ -4833,16 +4839,16 @@ const fi = {
             }, [
               E(r(L), {
                 icon: t.loadingMore ? "tabler:loader-2" : "tabler:history",
-                class: F({ spin: t.loadingMore }),
+                class: D({ spin: t.loadingMore }),
                 "aria-hidden": "true"
               }, null, 8, ["icon", "class"]),
               U(" " + d(t.loadingMore ? "Loading earlier entries…" : "Load earlier entries"), 1)
-            ], 8, Tc)
+            ], 8, Cc)
           ])) : j("", !0)
         ]),
-        e("aside", Sc, [
-          e("div", Ec, [
-            e("div", Mc, [
+        e("aside", Tc, [
+          e("div", Sc, [
+            e("div", Ec, [
               p[9] || (p[9] = e("span", { class: "jr-rail-kicker" }, "By type", -1)),
               A.value > 0 ? (a(), i("button", {
                 key: 0,
@@ -4851,51 +4857,51 @@ const fi = {
                 onClick: et
               }, " Reset ")) : j("", !0)
             ]),
-            e("div", Ic, [
-              (a(), i(D, null, H(m, (y) => e("button", {
+            e("div", Mc, [
+              (a(), i(F, null, H(m, (y) => e("button", {
                 key: y.id,
                 type: "button",
-                class: F(["jr-rail-row", { active: l.value === y.id }]),
+                class: D(["jr-rail-row", { active: l.value === y.id }]),
                 onClick: (C) => l.value = y.id
               }, [
                 e("span", null, d(y.label), 1),
-                e("span", zc, d(T.value[y.id] || 0), 1)
-              ], 10, Ac)), 64))
+                e("span", Ac, d(T.value[y.id] || 0), 1)
+              ], 10, Ic)), 64))
             ])
           ]),
-          O.value.length ? (a(), i("div", Lc, [
+          O.value.length ? (a(), i("div", zc, [
             p[10] || (p[10] = e("div", { class: "jr-rail-head" }, [
               e("span", { class: "jr-rail-kicker" }, "Contributors")
             ], -1)),
-            e("div", Pc, [
-              (a(!0), i(D, null, H(O.value, (y) => (a(), i("button", {
+            e("div", Lc, [
+              (a(!0), i(F, null, H(O.value, (y) => (a(), i("button", {
                 key: y.name,
                 type: "button",
-                class: F(["jr-rail-row", { active: g.value === y.name }]),
+                class: D(["jr-rail-row", { active: g.value === y.name }]),
                 onClick: (C) => g.value = g.value === y.name ? "all" : y.name
               }, [
-                e("span", Oc, [
-                  e("span", qc, d(y.initials), 1),
-                  e("span", Dc, d(y.name), 1)
+                e("span", Bc, [
+                  e("span", Oc, d(y.initials), 1),
+                  e("span", qc, d(y.name), 1)
                 ]),
-                e("span", Fc, d(y.count), 1)
-              ], 10, Bc))), 128))
+                e("span", Dc, d(y.count), 1)
+              ], 10, Pc))), 128))
             ])
           ])) : j("", !0),
-          K.value.length > 1 ? (a(), i("div", Nc, [
+          K.value.length > 1 ? (a(), i("div", Fc, [
             p[11] || (p[11] = e("div", { class: "jr-rail-head" }, [
               e("span", { class: "jr-rail-kicker" }, "Jump to day")
             ], -1)),
-            e("div", Uc, [
-              (a(!0), i(D, null, H(K.value, (y) => (a(), i("button", {
+            e("div", Nc, [
+              (a(!0), i(F, null, H(K.value, (y) => (a(), i("button", {
                 key: y.day,
                 type: "button",
                 class: "jr-rail-row",
                 onClick: (C) => h(y.day)
               }, [
                 e("span", null, d(y.day), 1),
-                e("span", Wc, d(y.entries.length), 1)
-              ], 8, Rc))), 128))
+                e("span", Rc, d(y.entries.length), 1)
+              ], 8, Uc))), 128))
             ])
           ])) : j("", !0)
         ])
@@ -4908,13 +4914,13 @@ class Zt extends Error {
     super("This journal was deleted or is no longer shared with you."), this.name = "JournalGoneError";
   }
 }
-function Vc(t) {
+function Hc(t) {
   const n = t, o = n?.response?.status ?? n?.status;
   return typeof o == "number" ? o : void 0;
 }
 function Vt(t) {
   if (t instanceof Zt) return !0;
-  const n = Vc(t);
+  const n = Hc(t);
   return n === 404 || n === 403;
 }
 function Rt(t) {
@@ -4924,14 +4930,14 @@ function Rt(t) {
   return o ? `?${o}` : "";
 }
 function pt(t, n) {
-  return Vt(t) ? new Zt() : new Error(Gc(t, n));
+  return Vt(t) ? new Zt() : new Error(Vc(t, n));
 }
-function Gc(t, n) {
+function Vc(t, n) {
   const o = t, s = o?.response?.data?.error ?? o?.data?.error;
   return typeof s == "string" && s ? s : typeof o?.message == "string" && o.message && !/status code|request failed/i.test(o.message) ? o.message : n;
 }
-const Kc = 200;
-class Jc {
+const Gc = 200;
+class Kc {
   constructor(n) {
     this.journalId = n;
   }
@@ -4942,7 +4948,7 @@ class Jc {
   async state() {
     try {
       const n = Rt({
-        limit: Kc,
+        limit: Gc,
         cursor_limit: 200,
         span_limit: 200,
         task_limit: 1,
@@ -5120,12 +5126,12 @@ class Jc {
     }
   }
 }
-const Yc = 3 * 86400;
+const Jc = 3 * 86400;
 function Ye(t, n) {
-  const o = Math.max(0, Math.floor(n - t)), s = o < 3600 ? "live" : o < Yc ? "recent" : "dormant";
+  const o = Math.max(0, Math.floor(n - t)), s = o < 3600 ? "live" : o < Jc ? "recent" : "dormant";
   return { seconds: o, label: at(t, n), tier: s };
 }
-const Xc = /* @__PURE__ */ new Set([
+const Yc = /* @__PURE__ */ new Set([
   "done",
   "closed",
   "completed",
@@ -5141,9 +5147,9 @@ const Xc = /* @__PURE__ */ new Set([
   "superseded"
 ]);
 function ze(t) {
-  return Xc.has(String(t || "").toLowerCase());
+  return Yc.has(String(t || "").toLowerCase());
 }
-function Zc(t) {
+function Xc(t) {
   const n = new Set(t.map((s) => s.id)), o = /* @__PURE__ */ new Map();
   for (const s of t) {
     const c = s.parent_task_id && s.parent_task_id !== s.id && n.has(s.parent_task_id) ? s.parent_task_id : "", l = o.get(c) || [];
@@ -5152,13 +5158,13 @@ function Zc(t) {
   return o;
 }
 const vn = /* @__PURE__ */ new WeakMap();
-function Qc(t) {
+function Zc(t) {
   const n = vn.get(t);
   if (n) return n;
-  const o = Zc(t), s = { children: o, activity: eu(t, o) };
+  const o = Xc(t), s = { children: o, activity: tu(t, o) };
   return vn.set(t, s), s;
 }
-function tu(t, n, o) {
+function Qc(t, n, o) {
   const s = [], c = [...n.get(t.id) || []];
   for (; c.length; ) {
     const l = c.shift();
@@ -5166,7 +5172,7 @@ function tu(t, n, o) {
   }
   return s;
 }
-function eu(t, n) {
+function tu(t, n) {
   const o = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Set(), c = [], l = (g) => {
     for (c.push({ task: g, opened: !1 }); c.length; ) {
       const u = c.pop(), k = u.task;
@@ -5187,13 +5193,13 @@ function eu(t, n) {
   for (const g of t) s.has(g.id) || l(g);
   return o;
 }
-function nu(t, n) {
-  const { children: o, activity: s } = Qc(t), c = new Map(t.map((u) => [u.id, u])), l = (u) => Ye(s.get(u.id) ?? u.updated_at, n).tier === "dormant", g = [];
+function eu(t, n) {
+  const { children: o, activity: s } = Zc(t), c = new Map(t.map((u) => [u.id, u])), l = (u) => Ye(s.get(u.id) ?? u.updated_at, n).tier === "dormant", g = [];
   for (const u of t) {
     if (!l(u)) continue;
     const k = u.parent_task_id && u.parent_task_id !== u.id ? c.get(u.parent_task_id) : void 0;
     if (k && l(k)) continue;
-    const b = tu(u, o, /* @__PURE__ */ new Set([u.id])), m = s.get(u.id) ?? u.updated_at, I = {
+    const b = Qc(u, o, /* @__PURE__ */ new Set([u.id])), m = s.get(u.id) ?? u.updated_at, I = {
       root: u,
       members: b,
       lastActivityAt: m,
@@ -5210,7 +5216,7 @@ function nu(t, n) {
   }
   return g.sort((u, k) => u.lastActivityAt - k.lastActivityAt || u.root.title.localeCompare(k.root.title));
 }
-function ou(t, n) {
+function nu(t, n) {
   const o = new Map(t.map((l) => [l.id, l])), s = (l) => {
     let g = l;
     const u = /* @__PURE__ */ new Set();
@@ -5218,21 +5224,21 @@ function ou(t, n) {
       u.add(g.id), g = o.get(g.parent_task_id);
     return g;
   }, c = /* @__PURE__ */ new Map();
-  for (const l of nu(t, n)) {
+  for (const l of eu(t, n)) {
     if (!l.openCount && !l.blockedCount) continue;
     const g = s(l.root), u = c.get(g.id) || { root: g, tasks: 0, open: 0, lastActivityAt: 0 };
     u.tasks += l.members.length + 1, u.open += l.openCount + l.blockedCount, u.lastActivityAt = Math.max(u.lastActivityAt, l.lastActivityAt), c.set(g.id, u);
   }
   return [...c.values()].sort((l, g) => l.lastActivityAt - g.lastActivityAt);
 }
-const su = { blocker: "blocker", question: "question" }, hn = { blocked: 0, blocker: 1, question: 2, stalled: 3 };
-function au(t) {
+const ou = { blocker: "blocker", question: "question" }, hn = { blocked: 0, blocker: 1, question: 2, stalled: 3 };
+function su(t) {
   return t.event_type.replace(/^.*:/, "").toLowerCase();
 }
-function ru(t, n) {
+function au(t, n) {
   return String(t.effective_state || t.lifecycle || "active").toLowerCase() === "active" && !t.superseded_by_event_id && !n.has(t.id);
 }
-function iu(t, n, o, s) {
+function ru(t, n, o, s) {
   const c = new Map(t.map((b) => [b.id, b])), l = new Set(n.map((b) => b.supersedes_event_id || "").filter(Boolean)), g = [], u = /* @__PURE__ */ new Set(), k = (b) => {
     const m = b?.parent_task_id ? c.get(b.parent_task_id) : void 0;
     return m ? m.title : "";
@@ -5240,8 +5246,8 @@ function iu(t, n, o, s) {
   for (const b of t)
     b.status === "blocked" && (u.add(b.id), g.push({ ref: { kind: "task", id: b.id }, reason: "blocked", title: b.title, detail: k(b), at: b.updated_at }));
   for (const b of n) {
-    const m = su[au(b)], I = (b.title || b.body || "").trim();
-    if (!m || !I || !ru(b, l)) continue;
+    const m = ou[su(b)], I = (b.title || b.body || "").trim();
+    if (!m || !I || !au(b, l)) continue;
     const T = b.task_id ? c.get(b.task_id) : void 0;
     T && ze(T.status) || g.push({
       ref: { kind: "fact", id: b.id },
@@ -5259,7 +5265,7 @@ function iu(t, n, o, s) {
   }
   return g.sort((b, m) => hn[b.reason] - hn[m.reason] || m.at - b.at);
 }
-function lu(t, n, o) {
+function iu(t, n, o) {
   const s = new Set(n.filter((l) => l.ref.kind === "task").map((l) => l.ref.id)), c = /* @__PURE__ */ new Map();
   for (const l of t.leases)
     s.has(l.task_id) || c.has(l.task_id) || c.set(l.task_id, {
@@ -5270,18 +5276,18 @@ function lu(t, n, o) {
     });
   return [...c.values()].sort((l, g) => g.at - l.at);
 }
-function du(t, n, o) {
+function lu(t, n, o) {
   const s = /* @__PURE__ */ new Map();
   for (const c of [...t].sort((l, g) => g.ts - l.ts || g.seq - l.seq)) {
-    const l = Xo(c.ts, o), g = s.get(l) || [];
+    const l = Yo(c.ts, o), g = s.get(l) || [];
     g.push({ ...c, fresh: n !== null && c.seq > n }), s.set(l, g);
   }
-  return [...s.entries()].map(([c, l]) => ({ day: c, entries: es(l, c) }));
+  return [...s.entries()].map(([c, l]) => ({ day: c, entries: ts(l, c) }));
 }
-function cu(t) {
+function du(t) {
   return t.reduce((n, o) => n + o.entries.filter((s) => s.fresh).length, 0);
 }
-function uu(t, n, o = 20) {
+function cu(t, n, o = 20) {
   const s = n.toLowerCase().split(/\s+/).filter(Boolean);
   return s.length ? t.filter((c) => {
     const l = `${c.title} ${c.description || ""}`.toLowerCase();
@@ -5299,7 +5305,7 @@ const He = {
 function En(t) {
   return `chestor.journal.seen:${t}`;
 }
-function pu(t) {
+function uu(t) {
   try {
     const n = Number(localStorage.getItem(En(t)));
     return Number.isFinite(n) && n > 0 ? n : null;
@@ -5307,7 +5313,7 @@ function pu(t) {
     return null;
   }
 }
-function bu(t, n) {
+function pu(t, n) {
   try {
     n > 0 && localStorage.setItem(En(t), String(n));
   } catch {
@@ -5316,8 +5322,8 @@ function bu(t, n) {
 function ie(t, n) {
   return t instanceof Error ? t.message : n;
 }
-function vu(t, n) {
-  const o = M(() => new Jc(t.value)), s = vt([]), c = B(!1), l = vt([]), g = B(!1), u = B(void 0), k = B(!1), b = vt({}), m = vt([]), I = B({
+function bu(t, n) {
+  const o = M(() => new Kc(t.value)), s = vt([]), c = B(!1), l = vt([]), g = B(!1), u = B(void 0), k = B(!1), b = vt({}), m = vt([]), I = B({
     total: 0,
     lastSeq: 0,
     lastTs: 0,
@@ -5325,14 +5331,14 @@ function vu(t, n) {
     artifactCount: 0
   }), T = vt({ actionable: [] }), O = vt([]), A = B(""), $ = vt(null), h = B(!1), v = B(""), K = vt(He), q = vt([]), V = vt([]), J = B({ status: "unknown" }), et = B(!0), _ = B(!1), f = B(""), p = B(!1), y = B(!1), C = B(null), R = B(Math.floor(Date.now() / 1e3)), Q = B(""), rt = B("semantic"), tt = vt([]), S = B(!1), N = B(""), w = B(null), it = B([]), ct = vt(null), dt = B(!1), jt = B("");
   let $t, te, qt, Lt = 0, xt = 0, _t = 0, Pt = 0;
-  const ge = M(() => iu(s.value, l.value, K.value, R.value)), fe = M(() => new Map(s.value.map((z) => [z.id, z])));
+  const ge = M(() => ru(s.value, l.value, K.value, R.value)), fe = M(() => new Map(s.value.map((z) => [z.id, z])));
   function Ct(z) {
     return z && fe.value.get(z)?.title || "";
   }
-  const ee = M(() => lu(K.value, ge.value, Ct)), Kt = M(() => du(l.value, C.value, R.value)), Pe = M(() => cu(Kt.value)), ye = M(() => Vo(q.value, V.value, R.value)), Be = M(() => Go(ye.value)), Oe = M(() => {
+  const ee = M(() => iu(K.value, ge.value, Ct)), Kt = M(() => lu(l.value, C.value, R.value)), Pe = M(() => du(Kt.value)), ye = M(() => Ho(q.value, V.value, R.value)), Be = M(() => Vo(ye.value)), Oe = M(() => {
     const z = new Map(l.value.map((P) => [P.id, P.task_id]));
-    return new Map(ye.value.map((P) => [P.id, Ko(P, z)]));
-  }), ke = M(() => ou(s.value, R.value)), Jt = M(() => uu(s.value, Q.value)), me = M(() => (b.value.digest || "").trim()), we = M(() => b.value.digest_updated_at || 0), je = M(() => {
+    return new Map(ye.value.map((P) => [P.id, Go(P, z)]));
+  }), ke = M(() => nu(s.value, R.value)), Jt = M(() => cu(s.value, Q.value)), me = M(() => (b.value.digest || "").trim()), we = M(() => b.value.digest_updated_at || 0), je = M(() => {
     const z = b.value.digest_source_seq || 0;
     return z > 0 && I.value.lastSeq > z ? I.value.lastSeq - z : 0;
   });
@@ -5354,7 +5360,7 @@ function vu(t, n) {
         lastTs: P.stats?.last_ts || 0,
         openTasks: P.stats?.open_task_count ?? X.tasks.filter((Yt) => !["done", "closed", "completed", "cancelled", "canceled", "abandoned"].includes(Yt.status)).length,
         artifactCount: P.stats?.artifact_count ?? (P.artifacts || []).length
-      }, T.value = Z || { actionable: [] }, K.value = P.work_control || He, q.value = P.cursors?.items || [], V.value = P.spans?.items || [], J.value = nt, _.value || (C.value = pu(t.value)), bu(t.value, P.stats?.last_seq || 0), _.value = !0;
+      }, T.value = Z || { actionable: [] }, K.value = P.work_control || He, q.value = P.cursors?.items || [], V.value = P.spans?.items || [], J.value = nt, _.value || (C.value = uu(t.value)), pu(t.value, P.stats?.last_seq || 0), _.value = !0;
     }
   }
   async function ne() {
@@ -5612,48 +5618,48 @@ function vu(t, n) {
     focusTask: Ot
   };
 }
-const hu = { class: "jr" }, gu = {
+const vu = { class: "jr" }, hu = {
   key: 0,
   class: "kx-loading kx-loading-centered"
-}, fu = { class: "kx-loading-inner" }, yu = { class: "jr-topbar" }, ku = { class: "jr-topbar-inner" }, mu = { class: "jr-brand" }, wu = { class: "jr-brand-mark" }, ju = { class: "jr-brand-text" }, $u = { class: "jr-brand-row" }, xu = { class: "jr-brand-sub jr-tnum" }, _u = {
+}, gu = { class: "kx-loading-inner" }, fu = { class: "jr-topbar" }, yu = { class: "jr-topbar-inner" }, ku = { class: "jr-brand" }, mu = { class: "jr-brand-mark" }, wu = { class: "jr-brand-text" }, ju = { class: "jr-brand-row" }, $u = { class: "jr-brand-sub jr-tnum" }, xu = {
   class: "jr-nav-tabs",
   "aria-label": "Journal views"
+}, _u = {
+  key: 0,
+  class: "jr-tab-count jr-tnum"
 }, Cu = {
   key: 0,
   class: "jr-tab-count jr-tnum"
-}, Tu = {
-  key: 0,
-  class: "jr-tab-count jr-tnum"
-}, Su = { class: "jr-actions" }, Eu = { class: "jr-activity-wrap" }, Mu = ["aria-expanded"], Iu = {
+}, Tu = { class: "jr-actions" }, Su = { class: "jr-activity-wrap" }, Eu = ["aria-expanded"], Mu = {
   key: 0,
   class: "jr-pulse",
   "aria-hidden": "true"
-}, Au = { class: "jr-tnum" }, zu = {
+}, Iu = { class: "jr-tnum" }, Au = {
   key: 0,
   class: "jr-popover",
   role: "dialog",
   "aria-label": "Active contributors"
-}, Lu = { class: "jr-popover-head" }, Pu = {
+}, zu = { class: "jr-popover-head" }, Lu = {
   key: 0,
   style: { padding: "14px", "font-size": "12.5px", color: "var(--p-text-muted-color)" }
-}, Bu = ["onClick"], Ou = { class: "jr-avatar" }, qu = { style: { flex: "1", "min-width": "0" } }, Du = { style: { display: "flex", "align-items": "center", "justify-content": "space-between", gap: "8px" } }, Fu = { style: { "font-size": "13px" } }, Nu = {
+}, Pu = ["onClick"], Bu = { class: "jr-avatar" }, Ou = { style: { flex: "1", "min-width": "0" } }, qu = { style: { display: "flex", "align-items": "center", "justify-content": "space-between", gap: "8px" } }, Du = { style: { "font-size": "13px" } }, Fu = {
   key: 0,
   class: "jr-tnum",
   style: { "font-size": "11px", color: "var(--jr-milestone)", "font-weight": "600" }
-}, Uu = { style: { "font-size": "11.5px", color: "var(--p-text-muted-color)" } }, Ru = { style: { "font-size": "12px", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap", "margin-top": "2px" } }, Wu = {
+}, Nu = { style: { "font-size": "11.5px", color: "var(--p-text-muted-color)" } }, Uu = { style: { "font-size": "12px", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap", "margin-top": "2px" } }, Ru = {
   key: 0,
   class: "jr-container",
   style: { "padding-bottom": "0" }
-}, Hu = { class: "jr-banner-stack" }, Vu = {
+}, Wu = { class: "jr-banner-stack" }, Hu = {
   key: 8,
   class: "jr-toast",
   role: "status"
-}, Gu = /* @__PURE__ */ wt({
+}, Vu = /* @__PURE__ */ wt({
   __name: "JournalApp",
   setup(t) {
     const n = Ln(), o = M(() => n.value?.entryId || ""), s = M(() => (n.value?.mode || "preview") === "preview"), c = M(() => !n.value?.readOnly), l = B("brief"), g = B(!1), u = B(void 0), k = B(void 0), b = B(""), m = B(!1), I = B(!1), T = B(!1), O = B({ open: !1, kind: "note" }), A = B("");
     let $;
-    const h = vu(o, c), {
+    const h = bu(o, c), {
       tasks: v,
       tasksBounded: K,
       events: q,
@@ -5814,9 +5820,9 @@ const hu = { class: "jr" }, gu = {
       window.addEventListener("keydown", on);
     }), tn(() => {
       window.removeEventListener("keydown", on), clearTimeout($);
-    }), (W, x) => (a(), i("div", hu, [
-      !r(ct) && r(it) ? (a(), i("div", gu, [
-        e("div", fu, [
+    }), (W, x) => (a(), i("div", vu, [
+      !r(ct) && r(it) ? (a(), i("div", hu, [
+        e("div", gu, [
           E(r(L), {
             icon: "tabler:loader-2",
             class: "spin",
@@ -5824,7 +5830,7 @@ const hu = { class: "jr" }, gu = {
           }),
           x[17] || (x[17] = U("Opening the journal…", -1))
         ])
-      ])) : r(ct) ? se.value ? (a(), Y(zl, {
+      ])) : r(ct) ? se.value ? (a(), Y(Al, {
         key: 2,
         digest: r(et),
         "digest-updated-at": r(_),
@@ -5839,30 +5845,30 @@ const hu = { class: "jr" }, gu = {
         onOpenFull: z,
         onOpenEntry: P,
         onOpenComposer: x[0] || (x[0] = (G) => Z(G))
-      }, null, 8, ["digest", "digest-updated-at", "health", "active-agents-count", "stats", "tasks", "events", "task-title", "now", "can-edit"])) : (a(), i(D, { key: 3 }, [
-        e("header", yu, [
-          e("div", ku, [
-            e("div", mu, [
-              e("span", wu, [
+      }, null, 8, ["digest", "digest-updated-at", "health", "active-agents-count", "stats", "tasks", "events", "task-title", "now", "can-edit"])) : (a(), i(F, { key: 3 }, [
+        e("header", fu, [
+          e("div", yu, [
+            e("div", ku, [
+              e("span", mu, [
                 E(r(L), {
                   icon: "tabler:notebook",
                   "aria-hidden": "true"
                 })
               ]),
-              e("div", ju, [
-                e("div", $u, [
+              e("div", wu, [
+                e("div", ju, [
                   x[18] || (x[18] = e("span", { class: "jr-brand-title" }, "Journal", -1)),
                   e("span", {
-                    class: F(["jr-health", ae.value])
+                    class: D(["jr-health", ae.value])
                   }, d(Te.value), 3)
                 ]),
-                e("span", xu, d(r(Mt)(r(y).total)) + " entries · " + d(r(Mt)(r(y).openTasks)) + " open tasks ", 1)
+                e("span", $u, d(r(Mt)(r(y).total)) + " entries · " + d(r(Mt)(r(y).openTasks)) + " open tasks ", 1)
               ])
             ]),
-            e("nav", _u, [
+            e("nav", xu, [
               e("button", {
                 type: "button",
-                class: F(["jr-nav-tab", { active: l.value === "brief" }]),
+                class: D(["jr-nav-tab", { active: l.value === "brief" }]),
                 onClick: x[1] || (x[1] = (G) => Ot("brief"))
               }, [
                 E(r(L), {
@@ -5873,7 +5879,7 @@ const hu = { class: "jr" }, gu = {
               ], 2),
               e("button", {
                 type: "button",
-                class: F(["jr-nav-tab", { active: l.value === "timeline" }]),
+                class: D(["jr-nav-tab", { active: l.value === "timeline" }]),
                 onClick: x[2] || (x[2] = (G) => Ot("timeline"))
               }, [
                 E(r(L), {
@@ -5881,11 +5887,11 @@ const hu = { class: "jr" }, gu = {
                   "aria-hidden": "true"
                 }),
                 x[20] || (x[20] = e("span", null, "Timeline", -1)),
-                r(xt) > 0 ? (a(), i("span", Cu, d(r(xt)), 1)) : j("", !0)
+                r(xt) > 0 ? (a(), i("span", _u, d(r(xt)), 1)) : j("", !0)
               ], 2),
               e("button", {
                 type: "button",
-                class: F(["jr-nav-tab", { active: l.value === "tasks" }]),
+                class: D(["jr-nav-tab", { active: l.value === "tasks" }]),
                 onClick: x[3] || (x[3] = (G) => Ot("tasks"))
               }, [
                 E(r(L), {
@@ -5893,11 +5899,11 @@ const hu = { class: "jr" }, gu = {
                   "aria-hidden": "true"
                 }),
                 x[21] || (x[21] = e("span", null, "Tasks", -1)),
-                r(y).openTasks ? (a(), i("span", Tu, d(r(Mt)(r(y).openTasks)), 1)) : j("", !0)
+                r(y).openTasks ? (a(), i("span", Cu, d(r(Mt)(r(y).openTasks)), 1)) : j("", !0)
               ], 2),
               e("button", {
                 type: "button",
-                class: F(["jr-nav-tab", { active: l.value === "graph" }]),
+                class: D(["jr-nav-tab", { active: l.value === "graph" }]),
                 onClick: x[4] || (x[4] = (G) => Ot("graph"))
               }, [
                 E(r(L), {
@@ -5908,7 +5914,7 @@ const hu = { class: "jr" }, gu = {
               ], 2)
             ]),
             x[28] || (x[28] = e("div", { class: "jr-spacer" }, null, -1)),
-            e("div", Su, [
+            e("div", Tu, [
               e("button", {
                 type: "button",
                 class: "jr-search-trigger",
@@ -5922,7 +5928,7 @@ const hu = { class: "jr" }, gu = {
                 x[23] || (x[23] = e("span", { class: "jr-search-lbl" }, "Search journal…", -1)),
                 x[24] || (x[24] = e("span", { class: "jr-kbd" }, "⌘K", -1))
               ]),
-              e("div", Eu, [
+              e("div", Su, [
                 e("button", {
                   type: "button",
                   class: "jr-activity-pill",
@@ -5930,37 +5936,37 @@ const hu = { class: "jr" }, gu = {
                   "aria-label": "Active contributors",
                   onClick: x[6] || (x[6] = (G) => m.value = !m.value)
                 }, [
-                  Bt.value.length ? (a(), i("span", Iu)) : j("", !0),
-                  e("span", Au, d(Bt.value.length), 1),
+                  Bt.value.length ? (a(), i("span", Mu)) : j("", !0),
+                  e("span", Iu, d(Bt.value.length), 1),
                   x[25] || (x[25] = e("span", { class: "jr-act-lbl" }, "active", -1)),
                   E(r(L), {
                     icon: "tabler:chevron-down",
                     style: { width: "14px", height: "14px" },
                     "aria-hidden": "true"
                   })
-                ], 8, Mu),
-                m.value ? (a(), i("div", zu, [
-                  e("div", Lu, [
+                ], 8, Eu),
+                m.value ? (a(), i("div", Au, [
+                  e("div", zu, [
                     e("span", null, "Active right now (" + d(Bt.value.length) + ")", 1),
                     x[26] || (x[26] = e("span", { style: { "font-size": "11px", color: "var(--p-text-muted-color)", "font-weight": "500" } }, "Live sessions", -1))
                   ]),
-                  Bt.value.length ? j("", !0) : (a(), i("div", Pu, " No active editing sessions right now. ")),
-                  (a(!0), i(D, null, H(Bt.value, (G) => (a(), i("button", {
+                  Bt.value.length ? j("", !0) : (a(), i("div", Lu, " No active editing sessions right now. ")),
+                  (a(!0), i(F, null, H(Bt.value, (G) => (a(), i("button", {
                     key: G.id,
                     type: "button",
                     class: "jr-popover-row",
                     onClick: (ot) => G.taskId ? nt(G.taskId) : m.value = !1
                   }, [
-                    e("span", Ou, d(G.initials), 1),
-                    e("div", qu, [
-                      e("div", Du, [
-                        e("strong", Fu, d(G.name), 1),
-                        G.remaining ? (a(), i("span", Nu, d(G.remaining), 1)) : j("", !0)
+                    e("span", Bu, d(G.initials), 1),
+                    e("div", Ou, [
+                      e("div", qu, [
+                        e("strong", Du, d(G.name), 1),
+                        G.remaining ? (a(), i("span", Fu, d(G.remaining), 1)) : j("", !0)
                       ]),
-                      e("div", Uu, d(G.role), 1),
-                      e("div", Ru, d(G.taskTitle), 1)
+                      e("div", Nu, d(G.role), 1),
+                      e("div", Uu, d(G.taskTitle), 1)
                     ])
-                  ], 8, Bu))), 128))
+                  ], 8, Pu))), 128))
                 ])) : j("", !0)
               ]),
               c.value ? (a(), i("button", {
@@ -5979,10 +5985,10 @@ const hu = { class: "jr" }, gu = {
           ])
         ]),
         e("main", {
-          class: F(["jr-main", { "is-graph": l.value === "graph" }])
+          class: D(["jr-main", { "is-graph": l.value === "graph" }])
         }, [
-          r(dt) || Ce.value || r(K) ? (a(), i("div", Wu, [
-            e("div", Hu, [
+          r(dt) || Ce.value || r(K) ? (a(), i("div", Ru, [
+            e("div", Wu, [
               r(dt) ? (a(), Y(r(Me), {
                 key: 0,
                 severity: "error",
@@ -6015,7 +6021,7 @@ const hu = { class: "jr" }, gu = {
               })) : j("", !0)
             ])
           ])) : j("", !0),
-          l.value === "brief" ? (a(), Y(or, {
+          l.value === "brief" ? (a(), Y(nr, {
             key: 1,
             digest: r(et),
             "digest-updated-at": r(_),
@@ -6038,7 +6044,7 @@ const hu = { class: "jr" }, gu = {
             onOpenComposer: Z,
             onOpenDigestModal: x[8] || (x[8] = (G) => T.value = !0),
             onTransitionTask: nn
-          }, null, 8, ["digest", "digest-updated-at", "digest-lag", "stats", "events", "tasks", "artifacts", "frontier", "control", "needs", "quiet", "task-title", "now", "can-edit", "saving"])) : l.value === "timeline" ? (a(), Y(Hc, {
+          }, null, 8, ["digest", "digest-updated-at", "digest-lag", "stats", "events", "tasks", "artifacts", "frontier", "control", "needs", "quiet", "task-title", "now", "can-edit", "saving"])) : l.value === "timeline" ? (a(), Y(Wc, {
             key: 2,
             days: r(Lt),
             events: r(q),
@@ -6053,7 +6059,7 @@ const hu = { class: "jr" }, gu = {
             onOpenTask: nt,
             onOpenSearch: x[9] || (x[9] = (G) => I.value = !0),
             onLoadMore: r($e)
-          }, null, 8, ["days", "events", "fresh", "visited", "more-history", "loading-more", "initial-kind", "task-title", "now", "onLoadMore"])) : l.value === "tasks" ? (a(), Y(Wd, {
+          }, null, 8, ["days", "events", "fresh", "visited", "more-history", "loading-more", "initial-kind", "task-title", "now", "onLoadMore"])) : l.value === "tasks" ? (a(), Y(Rd, {
             key: 3,
             tasks: r(v),
             "selected-task-id": b.value,
@@ -6072,7 +6078,7 @@ const hu = { class: "jr" }, gu = {
             onTransitionTask: nn,
             onFocusTask: In,
             onCreateTask: Mn
-          }, null, 8, ["tasks", "selected-task-id", "branch", "branch-loading", "branch-error", "control", "task-title", "initial-status", "now", "can-edit", "saving"])) : (a(), Y(il, {
+          }, null, 8, ["tasks", "selected-task-id", "branch", "branch-loading", "branch-error", "control", "task-title", "initial-status", "now", "can-edit", "saving"])) : (a(), Y(rl, {
             key: 4,
             graphs: r(R),
             "active-graph-id": r(Q),
@@ -6094,7 +6100,7 @@ const hu = { class: "jr" }, gu = {
         "cta-icon": "tabler:refresh",
         onCta: r(je)
       }, null, 8, ["hint", "onCta"])),
-      Se.value ? (a(), Y(Hr, {
+      Se.value ? (a(), Y(Wr, {
         key: 4,
         event: Ne.value,
         loading: r(me),
@@ -6111,7 +6117,7 @@ const hu = { class: "jr" }, gu = {
         onFollowUp: Z,
         onCopySeq: An
       }, null, 8, ["event", "loading", "error", "task-title", "now", "can-edit", "onClose"])) : j("", !0),
-      O.value.open && c.value ? (a(), Y($r, {
+      O.value.open && c.value ? (a(), Y(jr, {
         key: 5,
         "initial-kind": O.value.kind,
         "initial-task-id": O.value.taskId,
@@ -6120,14 +6126,14 @@ const hu = { class: "jr" }, gu = {
         onClose: x[12] || (x[12] = (G) => O.value.open = !1),
         onSubmit: Yt
       }, null, 8, ["initial-kind", "initial-task-id", "tasks", "saving"])) : j("", !0),
-      T.value && c.value ? (a(), Y(dr, {
+      T.value && c.value ? (a(), Y(lr, {
         key: 6,
         digest: r(et),
         saving: r(jt),
         onClose: x[13] || (x[13] = (G) => T.value = !1),
         onSave: re
       }, null, 8, ["digest", "saving"])) : j("", !0),
-      I.value ? (a(), Y(ui, {
+      I.value ? (a(), Y(ci, {
         key: 7,
         query: r(ee),
         "onUpdate:query": x[14] || (x[14] = (G) => sn(ee) ? ee.value = G : null),
@@ -6142,7 +6148,7 @@ const hu = { class: "jr" }, gu = {
         onOpenTask: nt,
         onClose: x[16] || (x[16] = (G) => I.value = !1)
       }, null, 8, ["query", "search-mode", "matched-tasks", "matched-facts", "searching", "search-error", "task-title"])) : j("", !0),
-      A.value ? (a(), i("div", Vu, [
+      A.value ? (a(), i("div", Hu, [
         E(r(L), {
           icon: "tabler:check",
           "aria-hidden": "true"
@@ -6151,11 +6157,11 @@ const hu = { class: "jr" }, gu = {
       ])) : j("", !0)
     ]));
   }
-}), Zu = {
-  rootComponent: Gu,
+}), Xu = {
+  rootComponent: Vu,
   plugins: [Bn]
 };
 export {
-  Zu as mountConfig
+  Xu as mountConfig
 };
-//# sourceMappingURL=lazy-mount-BT2gMb0Z.js.map
+//# sourceMappingURL=lazy-mount-DWotWbtX.js.map

@@ -117,8 +117,8 @@ wippy-loading, wippy-error { height: 100%; }
 .kg-crumb { max-width: 170px; overflow: hidden; text-overflow: ellipsis; background: transparent; border-color: transparent; }
 .kg-crumb:hover { border-color: var(--kg-line); }
 .kg-crumb.active { color: var(--kg-text); border-color: var(--kg-accent); font-weight: 700; }
-.kg-danger { color: var(--kg-danger); }
-.kg-danger:hover { border-color: color-mix(in srgb, var(--kg-danger) 45%, var(--kg-line)) !important; color: var(--kg-danger) !important; background: color-mix(in srgb, var(--kg-danger) 6%, transparent); }
+.kg-danger { color: var(--kx-ink-danger); }
+.kg-danger:hover { border-color: color-mix(in srgb, var(--kg-danger) 45%, var(--kg-line)) !important; color: var(--kx-ink-danger) !important; background: color-mix(in srgb, var(--kg-danger) 6%, transparent); }
 .kg-block { width: 100%; margin-top: 14px; }
 .kg-muted { color: var(--kg-muted); font-size: var(--kg-fs-meta); }
 
@@ -127,7 +127,7 @@ wippy-loading, wippy-error { height: 100%; }
   border: 0; background: transparent; border-radius: 8px;
   color: var(--kg-muted); font-size: 15px; line-height: 1; cursor: pointer;
 }
-.kg-x:hover { color: var(--kg-danger); background: color-mix(in srgb, var(--kg-danger) 8%, transparent); }
+.kg-x:hover { color: var(--kx-ink-danger); background: color-mix(in srgb, var(--kg-danger) 8%, transparent); }
 .kg-x--chev { font-size: 13px; }
 .kg-x--chev:hover { color: var(--kg-accent); background: color-mix(in srgb, var(--kg-accent) 8%, transparent); }
 
@@ -141,7 +141,7 @@ wippy-loading, wippy-error { height: 100%; }
   color: var(--kg-text); border-radius: 10px; font-size: var(--kg-fs-body);
 }
 .kg-error span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.kg-error-x { border: 0; background: transparent; color: var(--kg-danger); cursor: pointer; font-size: 14px; line-height: 1; padding: 0; }
+.kg-error-x { border: 0; background: transparent; color: var(--kx-ink-danger); cursor: pointer; font-size: 14px; line-height: 1; padding: 0; }
 
 /* ── Body: full-screen flex, collapsible sides ── */
 .kg-body { position: relative; flex: 1; min-height: 0; display: flex; background: var(--kg-bg); }
@@ -225,7 +225,7 @@ wippy-loading, wippy-error { height: 100%; }
 .g-dot { width: 7px; height: 7px; border-radius: 2px; background: var(--node-color); flex-shrink: 0; }
 .g-type { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--node-color); font-size: 10px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; }
 /* Caption-row chips share one height so status/count center on the type row. */
-.g-status { display: inline-flex; align-items: center; height: 14px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; padding: 0 5px; border-radius: 3px; background: color-mix(in srgb, var(--kg-info) 14%, transparent); color: var(--kg-info); }
+.g-status { display: inline-flex; align-items: center; height: 14px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; padding: 0 5px; border-radius: 3px; background: color-mix(in srgb, var(--kg-info) 14%, transparent); color: var(--kx-ink-info); }
 .g-clip { display: inline-flex; align-items: center; gap: 2px; height: 14px; padding: 0 5px; border-radius: 3px; background: color-mix(in srgb, var(--kg-text) 7%, transparent); color: var(--kg-text); font-size: 9px; font-weight: 700; }
 .g-count { min-width: 16px; height: 14px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; border-radius: 3px; background: color-mix(in srgb, var(--node-color) 14%, transparent); color: var(--kg-text); font-size: 9px; font-weight: 700; }
 .g-name { margin-top: 4px; font-size: 14px; line-height: 1.25; font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -322,7 +322,7 @@ wippy-loading, wippy-error { height: 100%; }
 .kg-desc-preview p { margin: 0 0 4px; }
 .kg-desc-preview code { font-size: var(--kg-fs-meta); background: color-mix(in srgb, var(--kg-text) 8%, transparent); padding: 0 3px; border-radius: 2px; }
 .kg-desc-preview ul, .kg-desc-preview ol { margin: 3px 0; padding-left: 16px; }
-.kg-desc-preview a { color: var(--kg-info); }
+.kg-desc-preview a { color: var(--kx-ink-info); }
 .kg-editrow { margin: 4px 0; }
 
 .kg-colorrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
@@ -357,7 +357,7 @@ wippy-loading, wippy-error { height: 100%; }
 .kg-tags-edit { display: flex; flex-wrap: wrap; gap: var(--kg-1); margin-bottom: var(--kg-2); }
 .kg-tagchip { display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 4px 0 8px; border-radius: 8px; background: color-mix(in srgb, var(--kg-muted) 11%, transparent); color: var(--kg-muted); font-size: var(--kg-fs-meta); font-weight: 650; }
 .kg-tagx { border: 0; background: none; color: var(--kg-muted); cursor: pointer; font-size: var(--kg-fs-body); line-height: 1; padding: 0; }
-.kg-tagx:hover { color: var(--kg-danger); }
+.kg-tagx:hover { color: var(--kx-ink-danger); }
 
 .kg-section-head {
   display: flex; align-items: center; gap: var(--kg-2);
@@ -403,7 +403,7 @@ wippy-loading, wippy-error { height: 100%; }
 .kg-url { display: flex; align-items: center; gap: 5px; }
 .kg-url .kg-input { flex: 1; }
 .kg-url-go { flex-shrink: 0; color: var(--kg-muted); text-decoration: none; font-size: 13px; }
-.kg-url-go:hover { color: var(--kg-info); }
+.kg-url-go:hover { color: var(--kx-ink-info); }
 .kg-component-picker { display: grid; gap: 6px; }
 /* Holds the picker height until the component picker is mounted. */
 .kg-component-picker > span[role="status"] { display: flex; align-items: center; min-height: 36px; }
@@ -454,8 +454,8 @@ wippy-loading, wippy-error { height: 100%; }
 .kg-ctx { position: absolute; min-width: 168px; max-height: 60vh; overflow-y: auto; background: var(--kg-panel); border: 1px solid var(--kg-line); border-radius: 8px; padding: 4px; box-shadow: 0 8px 26px rgba(0, 0, 0, .2); }
 .kg-ctx-item { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--kg-text); font: inherit; font-size: var(--kg-fs-body); padding: 6px 10px; cursor: pointer; border-radius: 8px; white-space: nowrap; }
 .kg-ctx-item:hover { background: color-mix(in srgb, var(--kg-accent) 10%, transparent); color: var(--kg-accent); }
-.kg-ctx-danger { color: var(--kg-danger); }
-.kg-ctx-danger:hover { background: color-mix(in srgb, var(--kg-danger) 10%, transparent); color: var(--kg-danger); }
+.kg-ctx-danger { color: var(--kx-ink-danger); }
+.kg-ctx-danger:hover { background: color-mix(in srgb, var(--kg-danger) 10%, transparent); color: var(--kx-ink-danger); }
 
 /* ── Vue Flow chrome ── */
 .vue-flow__node { background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; }

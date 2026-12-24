@@ -11,7 +11,11 @@
     "package.json"
   ],
   "type": "module",
+  "workspaces": [
+    "./.wippy/npm/@*/*"
+  ],
   "dependencies": {
+    "@kickside/ui-kit": "*",
     "@vue-flow/background": "^1.3.2",
     "@vue-flow/controls": "^1.1.3",
     "@vue-flow/core": "^1.48.2",

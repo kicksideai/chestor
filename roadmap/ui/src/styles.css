@@ -1,3 +1,5 @@
+@import "@kickside/ui-kit/kx-tokens.css";
+
 /* ── Type scale ─────────────────────────────────────────────────────────────
    One scale, four roles. Every piece of text in the component maps to one:
      --rm-fs-label 10px  section labels / kickers / column heads / legend keys
@@ -397,7 +399,7 @@ button { border: 0; background: none; cursor: pointer; }
   position: absolute;
   top: 2px;
   left: 4px;
-  color: var(--rm-today);
+  color: var(--kx-ink-danger);
   font-size: var(--rm-fs-label);
   font-weight: 600;
   letter-spacing: .06em;
@@ -651,7 +653,7 @@ button { border: 0; background: none; cursor: pointer; }
 .rm-btn:disabled { opacity: .5; cursor: default; }
 .rm-btn--mini { height: 22px; padding: 0 var(--rm-2); font-size: var(--rm-fs-meta); }
 .rm-btn--primary { border-color: var(--rm-accent); background: var(--rm-accent-soft); color: var(--rm-text); font-weight: 600; }
-.rm-btn--danger { width: 100%; border-color: color-mix(in srgb, var(--rm-danger) 40%, var(--rm-line)); color: var(--rm-danger-ink); }
+.rm-btn--danger { width: 100%; border-color: color-mix(in srgb, var(--rm-danger) 40%, var(--rm-line)); color: var(--kx-ink-danger); }
 
 /* ── Legend ── */
 .rm-legend { display: flex; flex-direction: column; gap: var(--rm-4); }
@@ -706,7 +708,7 @@ button { border: 0; background: none; cursor: pointer; }
 }
 .rm-ctx-item:hover { background: var(--rm-hover); }
 .rm-ctx-item:disabled { color: var(--rm-muted); cursor: default; background: none; }
-.rm-ctx-danger { color: var(--rm-danger-ink); }
+.rm-ctx-danger { color: var(--kx-ink-danger); }
 
 /* ── Responsiveness against the frame the workspace gave us ── */
 @container roadmap (max-width: 1040px) {

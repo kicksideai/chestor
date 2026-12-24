@@ -37,19 +37,19 @@ wippy-loading, wippy-error { height: 100%; }
   line-height: 1.55;
 
   /* Derived semantic role inks & borders — 100% inherited from platform theme */
-  --jr-decision: var(--p-help-color, var(--p-help-500));
+  --jr-decision: var(--kx-ink-help);
   --jr-decision-wash: var(--kx-wash-help);
   --jr-decision-border: color-mix(in srgb, var(--p-help-500) 32%, var(--p-content-border-color));
 
-  --jr-milestone: var(--p-success-color, var(--p-success-500));
+  --jr-milestone: var(--kx-ink-success);
   --jr-milestone-wash: var(--kx-wash-success);
   --jr-milestone-border: color-mix(in srgb, var(--p-success-500) 32%, var(--p-content-border-color));
 
-  --jr-blocker: var(--p-danger-color, var(--p-danger-500));
+  --jr-blocker: var(--kx-ink-danger);
   --jr-blocker-wash: var(--kx-wash-danger);
   --jr-blocker-border: color-mix(in srgb, var(--p-danger-500) 34%, var(--p-content-border-color));
 
-  --jr-checkpoint: var(--p-info-color, var(--p-info-500));
+  --jr-checkpoint: var(--kx-ink-info);
   --jr-checkpoint-wash: var(--kx-wash-info);
   --jr-checkpoint-border: color-mix(in srgb, var(--p-info-500) 32%, var(--p-content-border-color));
 
@@ -57,7 +57,7 @@ wippy-loading, wippy-error { height: 100%; }
   --jr-finding-wash: color-mix(in srgb, var(--p-accent-500, var(--p-info-500)) 12%, var(--p-content-background));
   --jr-finding-border: color-mix(in srgb, var(--p-accent-500, var(--p-info-500)) 30%, var(--p-content-border-color));
 
-  --jr-handoff: var(--p-warn-color, var(--p-warn-500));
+  --jr-handoff: var(--kx-ink-warn);
   --jr-handoff-wash: var(--kx-wash-warn);
   --jr-handoff-border: color-mix(in srgb, var(--p-warn-500) 32%, var(--p-content-border-color));
 

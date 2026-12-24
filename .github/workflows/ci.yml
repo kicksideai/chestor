@@ -65,9 +65,13 @@ jobs:
           make -C workspace ui-kit
           make -C journal ui-kit
           make -C graph ui-kit
+          make -C db-schema ui-kit
+          make -C roadmap ui-kit
       - uses: kicksideai/.github/actions/legal-check@b4a18c9aa7f266a6a09d884684622a6945a02ae5
         with:
           base: ${{ github.event.pull_request.base.sha }}
+      - name: Check text colours
+        uses: kicksideai/.github/actions/text-inks@84995cf45e906d30492cc4a91d0760b6ffb4644e
   select-modules:
     name: Affected modules
     runs-on: ubuntu-24.04

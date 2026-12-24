@@ -1,3 +1,4 @@
+@import "@kickside/ui-kit/kx-tokens.css";
 @import "@wippy-fe/theme/theme-config.css";
 @import "@kickside/ui-kit/component-deletion.css";
 @import "@kickside/ui-kit/kx-cut.css";
@@ -147,25 +148,25 @@ wippy-loading, wippy-error { height: 100%; }
 .km-iconbtn.bordered { border-color: var(--km-border); }
 .km-iconbtn.on { color: var(--km-primary); background: color-mix(in srgb, var(--km-primary) 12%, transparent); }
 .km-iconbtn.danger:hover {
-  color: var(--p-danger-600, var(--p-danger-500));
+  color: var(--kx-ink-danger);
   background: color-mix(in srgb, var(--p-danger-500) 12%, transparent);
 }
 .km-iconbtn.tone-ok {
-  color: var(--p-success-600, var(--p-success-500));
+  color: var(--kx-ink-success);
   background: color-mix(in srgb, var(--p-success-500) 10%, transparent);
 }
 .km-iconbtn.tone-ok:hover,
 .km-iconbtn.tone-ok.on {
-  color: var(--p-success-600, var(--p-success-500));
+  color: var(--kx-ink-success);
   background: color-mix(in srgb, var(--p-success-500) 16%, transparent);
 }
 .km-iconbtn.tone-bad {
-  color: var(--p-danger-600, var(--p-danger-500));
+  color: var(--kx-ink-danger);
   background: color-mix(in srgb, var(--p-danger-500) 10%, transparent);
 }
 .km-iconbtn.tone-bad:hover,
 .km-iconbtn.tone-bad.on {
-  color: var(--p-danger-600, var(--p-danger-500));
+  color: var(--kx-ink-danger);
   background: color-mix(in srgb, var(--p-danger-500) 16%, transparent);
 }
 .km-iconbtn:disabled { opacity: .4; cursor: default; background: transparent; color: var(--km-muted); }
@@ -378,10 +379,10 @@ wippy-loading, wippy-error { height: 100%; }
 .km-pill-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
 .t-muted { color: var(--km-muted); background: var(--km-sunken); }
-.t-ok { color: var(--p-success-600, var(--p-success-500)); background: color-mix(in srgb, var(--p-success-500) 14%, transparent); }
-.t-bad { color: var(--p-danger-600, var(--p-danger-500)); background: color-mix(in srgb, var(--p-danger-500) 14%, transparent); }
-.t-warn { color: var(--p-warn-600, var(--p-warn-500)); background: color-mix(in srgb, var(--p-warn-500) 18%, transparent); }
-.t-info { color: var(--p-info-600, var(--p-info-500)); background: color-mix(in srgb, var(--p-info-500) 14%, transparent); }
+.t-ok { color: var(--kx-ink-success); background: color-mix(in srgb, var(--p-success-500) 14%, transparent); }
+.t-bad { color: var(--kx-ink-danger); background: color-mix(in srgb, var(--p-danger-500) 14%, transparent); }
+.t-warn { color: var(--kx-ink-warn); background: color-mix(in srgb, var(--p-warn-500) 18%, transparent); }
+.t-info { color: var(--kx-ink-info); background: color-mix(in srgb, var(--p-info-500) 14%, transparent); }
 .t-accent { color: var(--km-primary); background: color-mix(in srgb, var(--km-primary) 13%, transparent); }
 
 /* dots reuse tone color but keep a solid fill */
@@ -407,7 +408,7 @@ wippy-loading, wippy-error { height: 100%; }
 .km-notice-text { flex: 1; min-width: 0; }
 .km-notice.t-info { color: var(--km-fg); background: var(--km-sunken); }
 .km-notice.t-error {
-  color: var(--p-danger-600, var(--p-danger-500));
+  color: var(--kx-ink-danger);
   border-color: color-mix(in srgb, var(--p-danger-500) 32%, var(--km-border));
   background: color-mix(in srgb, var(--p-danger-500) 9%, transparent);
 }
@@ -1113,8 +1114,8 @@ wippy-loading, wippy-error { height: 100%; }
 .km-test-result svg { width: 16px; height: 16px; flex: 0 0 auto; }
 .km-test-result span { min-width: 0; overflow-wrap: anywhere; }
 .km-test-result.testing { color: var(--km-muted); background: var(--km-sunken); }
-.km-test-result.ok { color: var(--p-success-600, var(--p-success-500)); background: color-mix(in srgb, var(--p-success-500) 12%, transparent); }
-.km-test-result.fail { color: var(--p-danger-600, var(--p-danger-500)); background: color-mix(in srgb, var(--p-danger-500) 10%, transparent); }
+.km-test-result.ok { color: var(--kx-ink-success); background: color-mix(in srgb, var(--p-success-500) 12%, transparent); }
+.km-test-result.fail { color: var(--kx-ink-danger); background: color-mix(in srgb, var(--p-danger-500) 10%, transparent); }
 
 /* ── Model probe result ────────────────────────────────────────────────── */
 .km-probe {
@@ -1422,7 +1423,7 @@ wippy-loading, wippy-error { height: 100%; }
   display: flex; align-items: center; gap: 8px;
   padding: 10px 12px; border-radius: var(--km-radius-sm); font-size: 12.5px;
 }
-.ob-result.fail { background: color-mix(in srgb, var(--p-danger-500) 12%, transparent); color: var(--p-danger-700); }
+.ob-result.fail { background: color-mix(in srgb, var(--p-danger-500) 12%, transparent); color: var(--kx-ink-danger); }
 .ob-result svg { width: 16px; height: 16px; flex: none; }
 
 /* Provider tiles */
@@ -1518,7 +1519,7 @@ wippy-loading, wippy-error { height: 100%; }
 .ws-row-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; }
 .ws-row-del { opacity: 0; border: 0; background: transparent; color: var(--km-muted); cursor: pointer; width: 24px; height: 24px; border-radius: 8px; }
 .ws-row:hover .ws-row-del { opacity: 1; }
-.ws-row-del:hover { color: var(--p-danger-color); background: var(--km-hover); }
+.ws-row-del:hover { color: var(--kx-ink-danger); background: var(--km-hover); }
 .ws-row-del svg { width: 15px; height: 15px; }
 
 .ws-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; padding: 12px; }
@@ -1605,7 +1606,7 @@ wippy-loading, wippy-error { height: 100%; }
 .ws-menu-item { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border: 0; background: transparent; color: var(--km-fg); font: inherit; font-size: 12.5px; text-align: left; border-radius: 8px; cursor: pointer; }
 .ws-menu-item:hover { background: var(--km-hover); }
 .ws-menu-item svg { width: 15px; height: 15px; color: var(--km-muted); }
-.ws-menu-danger { color: var(--p-danger-color); }
+.ws-menu-danger { color: var(--kx-ink-danger); }
 .ws-menu-danger svg { color: currentColor; }
 .ws-menu-div { height: 1px; background: var(--km-border); margin: 4px 0; }
 

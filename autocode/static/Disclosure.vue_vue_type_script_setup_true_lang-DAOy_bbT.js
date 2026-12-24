@@ -1016,7 +1016,10 @@ const Vn = /* @__PURE__ */ Ue({
       "onUpdate:value": o[0] || (o[0] = (a) => n.value = a === "content")
     }, {
       default: m(() => [
-        w(x(J), { value: "content" }, {
+        w(x(J), {
+          class: "kx-disclosure-panel",
+          value: "content"
+        }, {
           default: m(() => [
             w(x(G), { class: "kx-disclosure-toggle" }, {
               default: m(() => [

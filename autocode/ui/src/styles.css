@@ -59,7 +59,7 @@ wippy-loading, wippy-error { height: 100%; }
 }
 .ac-btn:hover { border-color: var(--p-primary-color); }
 .ac-btn.primary { background: var(--p-primary-color); border-color: var(--p-primary-color); color: var(--p-primary-contrast-color); font-weight: 600; }
-.ac-btn.danger { color: var(--p-danger-color); border-color: color-mix(in srgb, var(--p-danger-color) 50%, transparent); }
+.ac-btn.danger { color: var(--kx-ink-danger); border-color: color-mix(in srgb, var(--p-danger-color) 50%, transparent); }
 .ac-btn:disabled { opacity: 0.5; cursor: default; }
 .ac-link { font: inherit; cursor: pointer; color: var(--p-primary-color); background: transparent; border: none; padding: 0; }
 .ac-link:hover { text-decoration: underline; }
@@ -73,10 +73,10 @@ wippy-loading, wippy-error { height: 100%; }
 .ac-row-actions { display: flex; gap: 2px; flex: none; }
 /* Status tones on kx-tag-sm pills. */
 .ac-tone { background: var(--kx-overlay-hover); color: var(--p-text-muted-color); }
-.ac-tone.ready, .ac-tone.succeeded, .ac-tone.passed { background: var(--kx-wash-success); color: var(--p-success-color); }
+.ac-tone.ready, .ac-tone.succeeded, .ac-tone.passed { background: var(--kx-wash-success); color: var(--kx-ink-success); }
 .ac-tone.running, .ac-tone.preparing, .ac-tone.queued { background: var(--kx-wash-primary); color: var(--p-primary-color); }
-.ac-tone.cooling { background: var(--kx-wash-warn); color: var(--p-warn-color); }
-.ac-tone.failed { background: var(--kx-wash-danger); color: var(--p-danger-color); }
+.ac-tone.cooling { background: var(--kx-wash-warn); color: var(--kx-ink-warn); }
+.ac-tone.failed { background: var(--kx-wash-danger); color: var(--kx-ink-danger); }
 
 .ac-pre {
   margin: 0; padding: 10px 12px; border-radius: var(--kx-radius-8); white-space: pre-wrap; overflow-wrap: anywhere;
@@ -104,7 +104,7 @@ wippy-loading, wippy-error { height: 100%; }
 .ac-event.assistant .ac-event-kind { color: var(--p-primary-color); }
 .ac-event.tool .ac-event-text { color: var(--p-primary-color); }
 .ac-event.tool_result .ac-event-text, .ac-event.log .ac-event-text, .ac-event.reasoning .ac-event-text { color: var(--p-text-muted-color); }
-.ac-event.tool_error .ac-event-kind, .ac-event.error .ac-event-kind, .ac-event.error .ac-event-text { color: var(--p-danger-color); }
+.ac-event.tool_error .ac-event-kind, .ac-event.error .ac-event-kind, .ac-event.error .ac-event-text { color: var(--kx-ink-danger); }
 .ac-result { display: flex; flex-direction: column; gap: 6px; }
 .ac-pulse { animation: ac-pulse 1.4s ease-in-out infinite; padding: 4px 0 0 92px; }
 @keyframes ac-pulse { 50% { opacity: 0.4; } }
