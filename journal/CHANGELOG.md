@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.21](https://github.com/kicksideai/chestor/compare/journal-v0.3.20...journal-v0.3.21) (2026-12-25)
+
+
+### Bug Fixes
+
+* **chestor:** redact 5xx HTTP errors, migrate automation ports, and harden module boundaries ([#175](https://github.com/kicksideai/chestor/issues/175)) ([8006252](https://github.com/kicksideai/chestor/commit/8006252148875443d619105e495096f5c6ada9e7))
+
 ## [0.3.20](https://github.com/kicksideai/chestor/compare/journal-v0.3.19...journal-v0.3.20) (2026-12-24)
 
 

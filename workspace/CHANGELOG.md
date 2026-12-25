@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.17](https://github.com/kicksideai/chestor/compare/workspace-v0.2.16...workspace-v0.2.17) (2026-12-25)
+
+
+### Bug Fixes
+
+* **chestor:** redact 5xx HTTP errors, migrate automation ports, and harden module boundaries ([#175](https://github.com/kicksideai/chestor/issues/175)) ([8006252](https://github.com/kicksideai/chestor/commit/8006252148875443d619105e495096f5c6ada9e7))
+
 ## [0.2.16](https://github.com/kicksideai/chestor/compare/workspace-v0.2.15...workspace-v0.2.16) (2026-12-25)
 
 
