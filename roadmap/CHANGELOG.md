@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.12](https://github.com/kicksideai/chestor/compare/roadmap-v0.2.11...roadmap-v0.2.12) (2026-12-25)
+
+
+### Bug Fixes
+
+* **chestor:** redact 5xx HTTP errors, migrate automation ports, and harden module boundaries ([#175](https://github.com/kicksideai/chestor/issues/175)) ([8006252](https://github.com/kicksideai/chestor/commit/8006252148875443d619105e495096f5c6ada9e7))
+
 ## [0.2.11](https://github.com/kicksideai/chestor/compare/roadmap-v0.2.10...roadmap-v0.2.11) (2026-12-25)
 
 
