@@ -58,16 +58,20 @@ function patch(patchBody: Record<string, unknown>) {
   if (props.selection) emit('patch', props.selection.kind, props.selection.id, patchBody)
 }
 
-function patchText(event: Event, key: string) {
-  patch({ [key]: (event.target as HTMLInputElement | HTMLTextAreaElement).value })
+function patchText(event: Event, key: string, current?: string) {
+  const value = (event.target as HTMLInputElement | HTMLTextAreaElement).value
+  if (current !== undefined && value === current) return
+  patch({ [key]: value })
 }
 
 function patchSelect(event: Event, key: string) {
   patch({ [key]: (event.target as HTMLSelectElement).value })
 }
 
-function patchOrder(event: Event) {
-  patch({ sort_order: Math.round(Number((event.target as HTMLInputElement).value) || 0) })
+function patchOrder(event: Event, current?: number) {
+  const value = Math.round(Number((event.target as HTMLInputElement).value) || 0)
+  if (current !== undefined && value === current) return
+  patch({ sort_order: value })
 }
 
 const suggestionCopy = computed(() => {
@@ -108,11 +112,11 @@ const suggestionCopy = computed(() => {
       <div v-else-if="layer" class="rm-form">
         <label class="rm-field">
           <span>Title</span>
-          <input class="rm-input" type="text" :value="layer.title" :disabled="!editable" @change="patchText($event, 'title')" />
+          <input class="rm-input" type="text" :value="layer.title" :disabled="!editable" @change="patchText($event, 'title', layer.title)" @keydown.enter.prevent="patchText($event, 'title', layer.title)" />
         </label>
         <label class="rm-field">
           <span>Description</span>
-          <input class="rm-input" type="text" :value="layer.description" :disabled="!editable" @change="patchText($event, 'description')" />
+          <input class="rm-input" type="text" :value="layer.description" :disabled="!editable" @change="patchText($event, 'description', layer.description)" @keydown.enter.prevent="patchText($event, 'description', layer.description)" />
         </label>
         <div class="rm-field-row">
           <label class="rm-field">
@@ -123,7 +127,7 @@ const suggestionCopy = computed(() => {
           </label>
           <label class="rm-field rm-field--narrow">
             <span>Order</span>
-            <input class="rm-input" type="number" :value="layer.sort_order" :disabled="!editable" @change="patchOrder" />
+            <input class="rm-input" type="number" :value="layer.sort_order" :disabled="!editable" @change="patchOrder($event, layer.sort_order)" @keydown.enter.prevent="patchOrder($event, layer.sort_order)" />
           </label>
         </div>
         <p class="rm-note">Order runs bottom to top: the foundation is 0.</p>
@@ -132,26 +136,26 @@ const suggestionCopy = computed(() => {
       <div v-else-if="outcome" class="rm-form">
         <label class="rm-field">
           <span>Title</span>
-          <input class="rm-input" type="text" :value="outcome.title" :disabled="!editable" @change="patchText($event, 'title')" />
+          <input class="rm-input" type="text" :value="outcome.title" :disabled="!editable" @change="patchText($event, 'title', outcome.title)" @keydown.enter.prevent="patchText($event, 'title', outcome.title)" />
         </label>
         <label class="rm-field">
           <span>Why it exists</span>
-          <textarea class="rm-input rm-input--area" rows="3" :value="outcome.description" :disabled="!editable" @change="patchText($event, 'description')"></textarea>
+          <textarea class="rm-input rm-input--area" rows="3" :value="outcome.description" :disabled="!editable" @change="patchText($event, 'description', outcome.description)"></textarea>
         </label>
         <label class="rm-field rm-field--narrow">
           <span>Order</span>
-          <input class="rm-input" type="number" :value="outcome.sort_order" :disabled="!editable" @change="patchOrder" />
+          <input class="rm-input" type="number" :value="outcome.sort_order" :disabled="!editable" @change="patchOrder($event, outcome.sort_order)" @keydown.enter.prevent="patchOrder($event, outcome.sort_order)" />
         </label>
       </div>
 
       <div v-else-if="milestone" class="rm-form">
         <label class="rm-field">
           <span>Title</span>
-          <input class="rm-input" type="text" :value="milestone.title" :disabled="!editable" @change="patchText($event, 'title')" />
+          <input class="rm-input" type="text" :value="milestone.title" :disabled="!editable" @change="patchText($event, 'title', milestone.title)" @keydown.enter.prevent="patchText($event, 'title', milestone.title)" />
         </label>
         <label class="rm-field">
           <span>Description</span>
-          <input class="rm-input" type="text" :value="milestone.description" :disabled="!editable" @change="patchText($event, 'description')" />
+          <input class="rm-input" type="text" :value="milestone.description" :disabled="!editable" @change="patchText($event, 'description', milestone.description)" @keydown.enter.prevent="patchText($event, 'description', milestone.description)" />
         </label>
         <div class="rm-field-row">
           <label class="rm-field">
@@ -188,7 +192,7 @@ const suggestionCopy = computed(() => {
         </label>
         <label class="rm-field">
           <span>Note</span>
-          <input class="rm-input" type="text" :value="dependency.note" :disabled="!editable" @change="patchText($event, 'note')" />
+          <input class="rm-input" type="text" :value="dependency.note" :disabled="!editable" @change="patchText($event, 'note', dependency.note)" @keydown.enter.prevent="patchText($event, 'note', dependency.note)" />
         </label>
         <p class="rm-note">Only a requires edge sits on the critical path; informs is advisory.</p>
       </div>

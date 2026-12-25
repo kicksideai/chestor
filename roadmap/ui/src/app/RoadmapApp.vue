@@ -99,12 +99,22 @@ const LENS_ICONS: Record<Lens, string> = {
 }
 
 // ── State write path ──
-function setState(next: RoadmapState, committed = false) {
+function setState(next: RoadmapState, committed = false): boolean {
+  const currentSeq = state.value?.seq
+  if (
+    committed &&
+    typeof next.seq === 'number' &&
+    typeof currentSeq === 'number' &&
+    next.seq < currentSeq
+  ) {
+    return false
+  }
   const reconciled = reconcilePendingMoves(next, pendingMoves, committed)
   const settings = reconciled.settings || DEFAULT_SETTINGS
   state.value = {
     entry_id: reconciled.entry_id || entryId.value,
     thread_id: reconciled.thread_id || '',
+    seq: typeof reconciled.seq === 'number' ? reconciled.seq : undefined,
     settings: {
       period_kind: settings.period_kind || 'quarter',
       origin: settings.origin || '',
@@ -131,6 +141,7 @@ function setState(next: RoadmapState, committed = false) {
     lens.value = isFull.value ? state.value.settings.default_lens : 'timeline'
   }
   if (selection.value && !resolveSelection(selection.value)) selection.value = null
+  return true
 }
 
 function resolveSelection(current: Selection): boolean {
@@ -170,7 +181,9 @@ function enqueueMutation(task: () => Promise<void>): Promise<void> {
 
 async function applyNow(commands: C.Command[], options: { moveRevision?: number } = {}) {
   try {
-    setState(await client.value.apply(commands))
+    const next = await client.value.apply(commands)
+    loadRevision += 1
+    setState(next)
     error.value = ''
   } catch (err) {
     if (options.moveRevision !== undefined) {
@@ -195,7 +208,9 @@ async function runHistoryNow(action: 'undo' | 'redo') {
   if (action === 'redo' && !snapshot.can_redo) return
   try {
     pendingMoves.clear()
-    setState(action === 'undo' ? await client.value.undo() : await client.value.redo())
+    const next = action === 'undo' ? await client.value.undo() : await client.value.redo()
+    loadRevision += 1
+    setState(next)
     error.value = ''
   } catch (err) {
     error.value = err instanceof Error ? err.message : `Couldn’t ${action}.`

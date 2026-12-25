@@ -174,6 +174,7 @@ local function append_validated(entry_id: string, events: { any }): (any?, any?,
     -- reads independently serve the latest committed projection snapshot.
     local roadmap, berr = build_from_raw(next_raw, entry_id, tid)
     if berr or not roadmap then return nil, berr end
+    roadmap.seq = stack_seq
     return roadmap, nil, tid, pre_raw, stack_seq
 end
 
@@ -245,11 +246,17 @@ function M.redo(entry_id: string): (any?, any?)
 end
 
 function M.state(entry_id: string): (any?, any?)
-    local _, tid, err = open_roadmap(entry_id, ACCESS.READ)
-    if err or not tid then return nil, err end
+    local c, tid, err = open_roadmap(entry_id, ACCESS.READ)
+    if err or not c or not tid then return nil, err end
     local raw, rerr = read_raw(tid)
     if rerr then return nil, rerr end
-    return build_from_raw(raw, entry_id, tid)
+    local cursor_pair, cursor_err = c:get_projection_cursor({ thread_id = tid, kind = types.PROJECTION_KIND })
+    if cursor_err and not errors.is(cursor_err, errors.NOT_FOUND) then return nil, cursor_err end
+    local cursor = type(cursor_pair) == "table" and (cursor_pair :: any).cursor or nil
+    local roadmap, berr = build_from_raw(raw, entry_id, tid)
+    if berr or not roadmap then return nil, berr end
+    roadmap.seq = tonumber(type(cursor) == "table" and (cursor :: any).last_seq or 0) or 0
+    return roadmap, nil
 end
 
 function M.initiatives(entry_id: string, options: any): (any?, any?)

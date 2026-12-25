@@ -87,6 +87,7 @@ export interface Counts {
 export interface RoadmapState {
   entry_id: string
   thread_id: string
+  seq?: number
   settings: Settings
   current_period: string
   /**
