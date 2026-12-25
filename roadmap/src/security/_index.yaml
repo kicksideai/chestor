@@ -4,6 +4,7 @@ entries:
 - name: roadmap_endpoint_access
   kind: security.policy
   meta:
+    private: true
     comment: Authenticated users may reach the roadmap product endpoints and trait
       tools.
   groups: []
@@ -14,6 +15,8 @@ entries:
     effect: allow
 - name: member_discovery
   kind: security.policy
+  meta:
+    private: true
   groups: []
   policy:
     resources:

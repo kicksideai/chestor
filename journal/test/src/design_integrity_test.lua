@@ -44,7 +44,8 @@ local run_cases = test.run_cases(function()
             for _, vector in ipairs({ {}, { 1, 0, 0 } }) do
                 local value, err = embeddings.search(handle, "journal", vector, 10)
                 test.is_nil(value)
-                test.eq(err, "embedding vector dimensions do not match the index dimensions")
+                test.is_true(errors.is(err, errors.INVALID))
+                test.eq(err:message(), "embedding vector dimensions do not match the index dimensions")
             end
         end)
 
@@ -129,7 +130,8 @@ local run_cases = test.run_cases(function()
                 local value, err = judge.for_model("class:nano")("prompt")
                 judge._llm = previous
                 test.is_nil(value)
-                test.eq(err, "refine model returned no text")
+                test.is_true(errors.is(err, errors.UNAVAILABLE))
+                test.eq(err:message(), "refine model returned no text")
             end
         end)
 

@@ -22,7 +22,7 @@ local handlers = require("handlers")
 local M = {}
 
 -- Resolve the current folder title and placement; folder identity survives edits.
-local function ensure_folder(parent_id, name)
+local function ensure_folder(parent_id: string, name: string): (string?, error?)
     local children, list_err = handlers.list(parent_id)
     if not children then return nil, list_err end
     for _, child in ipairs(children) do
@@ -34,7 +34,7 @@ local function ensure_folder(parent_id, name)
 end
 
 -- Walk `segments` from parent_id, ensuring a folder per segment; returns the deepest id.
-local function ensure_path(parent_id, segments, resolved)
+local function ensure_path(parent_id: string, segments: { string }, resolved: { [string]: string }?): (string?, error?)
     local pid = parent_id
     for _, seg in ipairs(segments) do
         local key = pid .. "/" .. seg
@@ -62,21 +62,21 @@ end
 -- The grouping folder name for an archive: its filename with a trailing archive extension
 -- stripped ("project.zip" -> "project").
 local ARCHIVE_EXT = { zip = true, tar = true, gz = true, tgz = true, rar = true, ["7z"] = true }
-local function archive_folder_name(name)
+local function archive_folder_name(name: any): string
     local base, ext = tostring(name):match("^(.-)%.([%w]+)$")
     if base and base ~= "" and ext and ARCHIVE_EXT[ext:lower()] then return base end
     return tostring(name)
 end
 
-local function target_parent(target)
-    if type(target) == "string" and target ~= "" then return target end
+local function target_parent(target: any): (string?, error?)
+    if type(target) == "string" and target ~= "" then return target, nil end
     local id = handlers.uploads_container_id()
-    if not id then return nil, "uploads container unavailable" end
-    return id
+    if not id then return nil, errors.new({ kind = errors.UNAVAILABLE, message = "uploads container unavailable" }) end
+    return id, nil
 end
 
 -- The archive owner calls this stage with its manifest before admitting members.
-local function prepare_archive(meta, paths)
+local function prepare_archive(meta: any, paths: { string }): ({ [string]: any }?, error?)
     local members = {}
     if #paths == 0 then return { success = true, members = members } end
     local parent_id, parent_err = target_parent(meta.target_parent_id)
@@ -105,7 +105,7 @@ end
 -- Files an upload as a workspace file component. A duplicate request is the same bytes
 -- uploaded again: the account's existing upload is filed under the folder this request
 -- names, once per folder, whether or not the first upload's entry still exists.
-local function file_upload(params, duplicate)
+local function file_upload(params: any, duplicate: boolean): ({ [string]: any }?, error?)
     params = type(params) == "table" and params or {}
     local meta = type(params.metadata) == "table" and params.metadata or {}
 
@@ -134,7 +134,7 @@ local function file_upload(params, duplicate)
     end
 
     local upload_id = tostring(params.upload_id or "")
-    if upload_id == "" then return nil, "upload_id required" end
+    if upload_id == "" then return nil, errors.new({ kind = errors.INVALID, message = "upload_id required" }) end
 
     -- Idempotent: a re-run of the stage finds the file already filed and skips.
     if not duplicate and handlers.find_by_upload(upload_id) then return { success = true, skipped = "exists" } end
@@ -183,15 +183,16 @@ local function file_upload(params, duplicate)
             extension = ext,
         },
     })
-    if err or not entry then return nil, "create file entry failed: " .. tostring(err) end
-    return { success = true, entry_id = entry.id }
+    if err then return nil, errors.wrap(err, "create file entry failed") end
+    if not entry then return nil, errors.new({ kind = errors.INTERNAL, message = "create file entry failed: empty result" }) end
+    return { success = true, entry_id = entry.id }, nil
 end
 
-function M.process(params)
+function M.process(params: any): ({ [string]: any }?, error?)
     return file_upload(params, false)
 end
 
-function M.place_duplicate(params)
+function M.place_duplicate(params: any): ({ [string]: any }?, error?)
     return file_upload(params, true)
 end
 

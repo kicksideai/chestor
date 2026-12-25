@@ -62,7 +62,7 @@ end
 
 local function handler(input: any): (any?, error?)
     local journal_id, id_err = support.journal_id(input)
-    if not journal_id then return { success = false, error = id_err } end
+    if not journal_id then return { success = false, error = tostring(id_err) } end
     local verb = support.trim(input and input.verb)
     local data = type(input and input.data) == "table" and input.data or {}
     -- A protocol verb is work too: it opens or extends the acting identity's

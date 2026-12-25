@@ -120,19 +120,36 @@ local function define_tests()
             end
         end)
 
-        test.it("registers every database output as a thread event", function()
+        test.it("registers every database output as a thread event and standalone automation port", function()
             local binding, err = registry.get(types.DB_IMPL)
             test.is_nil(err)
             test.not_nil(binding)
             local data = binding.data or binding
             local meta = binding.meta or data.meta
+            test.is_nil(meta.ports)
+            local declared: { [string]: boolean } = {}
             for _, event in ipairs(meta.events.output) do
+                declared[tostring(event.type)] = true
                 local declaration, derr = registry.get(event.type)
                 test.is_nil(derr, event.type)
                 test.not_nil(declaration, event.type)
                 local d = declaration.data or declaration
                 test.eq((declaration.meta or d.meta).type, "kickside.core.threads.event", event.type)
             end
+            local entries, perr = registry.find({ ["meta.type"] = "kickside.automation.port" })
+            test.is_nil(perr)
+            local port_count = 0
+            for _, port in ipairs(entries or {}) do
+                local id = tostring((port :: any).id or "")
+                if id:sub(1, #"chestor.db_schema.ports:") == "chestor.db_schema.ports:" then
+                    port_count = port_count + 1
+                    test.eq(tostring(entry_value(port, "binding")), types.DB_IMPL, id)
+                    local ev = tostring(entry_value(port, "event"))
+                    test.is_true(declared[ev], id)
+                    test.not_nil(registry.get(ev), id)
+                end
+            end
+            test.eq(port_count, #meta.events.output)
         end)
 
         test.it("routes migrations and runtime SQL through the same target_db requirement", function()

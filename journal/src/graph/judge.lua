@@ -15,10 +15,14 @@ M.MAX_TOKENS = 900
 -- error string; the caller decides that only the refine pass is lost.
 function M.for_model(model: string): any
     local resolved = db.trim(model)
-    return function(prompt_text: string): (string?, string?)
+    return function(prompt_text: string): (string?, error?)
         local engine = M._llm
-        if type(engine) ~= "table" then return nil, "no model runtime is configured" end
-        if resolved == "" then return nil, "refine model is required" end
+        if type(engine) ~= "table" then
+            return nil, errors.new({ kind = errors.UNAVAILABLE, message = "no model runtime is configured" })
+        end
+        if resolved == "" then
+            return nil, errors.new({ kind = errors.INVALID, message = "refine model is required" })
+        end
         local response, err = (engine :: any).generate(prompt_text, {
             model = resolved,
             temperature = 0,
@@ -28,7 +32,7 @@ function M.for_model(model: string): any
         if err then return nil, err end
         local text = type(response) == "table" and response.result or nil
         if type(text) ~= "string" or db.trim(text) == "" then
-            return nil, "refine model returned no text"
+            return nil, errors.new({ kind = errors.UNAVAILABLE, message = "refine model returned no text" })
         end
         return text, nil
     end

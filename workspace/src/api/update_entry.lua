@@ -1,15 +1,15 @@
-local http = require("http")
 local handlers = require("handlers")
 local support = require("support")
 
-local function handler()
+local function handler(): (any?, error?)
     local req, res = support.context()
-    if not req or not res then return nil, "no http context" end
+    if not req or not res then return nil, errors.new({ kind = errors.INTERNAL, message = "no http context" }) end
     local input, body_err = support.body(req)
-    if not input then return support.respond_error(res, http.STATUS.BAD_REQUEST, body_err) end
+    if not input then support.fail(res, body_err); return nil, nil end
     local entry, err = handlers.update(req:param("id"), input)
-    if err then return support.fail(res, err) end
+    if err then support.fail(res, err); return nil, nil end
     res:write_json({ success = true, entry = entry })
+    return nil, nil
 end
 
 return { handler = handler }

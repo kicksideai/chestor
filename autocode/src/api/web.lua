@@ -26,14 +26,29 @@ function M.fail(res: http.Response, status: number, message: string): ()
     M.reply(res, status, {success = false, error = message, kind = err:kind(), retryable = false, details = err:details()})
 end
 
+local function public_server_message(status: number): string
+    if status == M.STATUS.SERVICE_UNAVAILABLE then return "Service unavailable." end
+    if status == M.STATUS.GATEWAY_TIMEOUT then return "Request timed out." end
+    return "Internal server error."
+end
+
+local function public_server_details(details: unknown): {[string]: unknown}
+    if type(details) == "table" and type((details :: {[string]: unknown}).code) == "string" then
+        return {code = (details :: {[string]: unknown}).code}
+    end
+    return {}
+end
+
 function M.fail_with(res: http.Response, err: error?): ()
     local status = http_errors.classify(err)
     local native = boundary.native(err) or boundary.error(errors.INTERNAL, "autocode.internal", "request failed")
     if status >= 500 then
-        logger:error("autocode request failed", { status = status, kind = native:kind(), error = native:message() })
+        logger:error("autocode request failed", { status = status, kind = native:kind(), error = native:message(), details = native:details() })
+        M.reply(res, status, {success = false, error = public_server_message(status), kind = native:kind(),
+            retryable = native:retryable(), details = public_server_details(native:details())})
+        return
     end
-    local message = status == 500 and "Internal server error." or native:message()
-    M.reply(res, status, {success = false, error = message, kind = native:kind(),
+    M.reply(res, status, {success = false, error = native:message(), kind = native:kind(),
         retryable = native:retryable(), details = native:details()})
 end
 

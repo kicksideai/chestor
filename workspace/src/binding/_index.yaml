@@ -5,7 +5,7 @@ entries:
   - name: handlers
     kind: library.lua
     source: file://handlers.lua
-    modules: [contract, funcs, security]
+    modules: [contract, funcs, logger, security]
     imports:
       component: kickside.component:component
       entry_types: chestor.workspace:entry_types

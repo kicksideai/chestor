@@ -34,13 +34,13 @@ local GENERIC_THREAD_IMPL = "kickside.core:thread"
 -- creatable kind resolves to a real popup web component, never an ad-hoc shell dialog.
 local GENERIC_CREATE_TAG = "wc-entry-create"
 
-local function meta_of(entry)
+local function meta_of(entry: any): { [string]: any }
     return entry.meta or (entry.data and entry.data.meta) or {}
 end
 
 -- Resolve a web-component tag from a `view` value: a view.component entry id -> its
 -- tag_name, else the value used as a literal tag.
-local function tag_of(view)
+local function tag_of(view: any): string?
     if type(view) ~= "string" or view == "" then return nil end
     local e = registry.get(view)
     if e then
@@ -51,7 +51,7 @@ local function tag_of(view)
 end
 
 -- The manage UI a kind mounts in the tree, or nil. Reads nested component.manage.view.
-local function manage_ui(meta)
+local function manage_ui(meta: { [string]: any }): { [string]: any }?
     local comp = type(meta.component) == "table" and meta.component or {}
     local block = type(comp.manage) == "table" and comp.manage or nil
     local view = block and block.view
@@ -67,7 +67,7 @@ end
 -- True when the declared view.component entry opts into the host-owned footer
 -- protocol by declaring a `submit-nonce` prop. The shell renders Cancel/Create
 -- and bumps the nonce; views without it own their own chrome and buttons.
-local function create_uses_submit_nonce(view)
+local function create_uses_submit_nonce(view: any): boolean?
     if type(view) ~= "string" or view == "" then return nil end
     local e = registry.get(view)
     if not e then return nil end
@@ -84,7 +84,7 @@ end
 -- tag the shell mounts -- there is no ad-hoc fallback. Legacy FLAT component.create_ui_id
 -- is NOT read here on purpose: a create UI that belongs to another surface (an
 -- automation's own create) must not pull the kind into the workspace "+".
-local function create_ui(meta)
+local function create_ui(meta: { [string]: any }): { [string]: any }?
     local comp = type(meta.component) == "table" and meta.component or {}
     local block = comp.create
     if type(block) ~= "table" then return nil end
@@ -96,7 +96,7 @@ local function create_ui(meta)
     }
 end
 
-local function first_class(raw)
+local function first_class(raw: any): string?
     if type(raw) == "table" then
         local v = raw[1]
         return (type(v) == "string" and v ~= "") and v or nil
@@ -105,7 +105,7 @@ local function first_class(raw)
     return nil
 end
 
-local function label_of(meta)
+local function label_of(meta: { [string]: any }): string
     if type(meta.title) == "string" and meta.title ~= "" then return meta.title end
     local c = tostring(first_class(meta.class) or "")
     return c:sub(1, 1):upper() .. c:sub(2)
@@ -117,7 +117,7 @@ end
 -- link via reference, automation on its own surface) declare no component.create: they
 -- stay visible in the tree but out of "+". This is the whole gate -- no creatable/picker
 -- flags.
-local function creatable(meta)
+local function creatable(meta: { [string]: any }): boolean
     -- Installable automation types (meta.type = kickside.automation) are offered
     -- inside the aggregate "Automation" create popup (one "+" entry), never as their
     -- own "+" kinds. They stay in the tree (their instances render by impl).
@@ -125,7 +125,7 @@ local function creatable(meta)
     return meta.container == true or create_ui(meta) ~= nil
 end
 
-local function all_kinds()
+local function all_kinds(): ({ { id: string, meta: { [string]: any } } }?, error?)
     -- registry.find is version-aware: the runtime caches a query within one registry
     -- version and invalidates that cache when a changeset is applied. Do not retain a
     -- second, process-lifetime cache here or bindings installed at runtime never become
@@ -143,7 +143,7 @@ local function all_kinds()
 end
 
 -- Public kinds for the create picker + tree chips.
-function M.list(opts)
+function M.list(opts: { creatable_only: boolean? }?): ({ { [string]: any } }?, error?)
     opts = opts or {}
     local kinds, err = all_kinds()
     if err then return nil, err end
@@ -175,7 +175,7 @@ function M.list(opts)
 end
 
 -- Resolve a kind by class -> { impl = <binding id>, meta }. Used by create + read.
-function M.kind_for(class)
+function M.kind_for(class: string?): ({ impl: string, meta: { [string]: any } }?, error?)
     if not class or class == "" then return nil, errors.new({ kind = errors.INVALID, message = "class required" }) end
     local kinds, err = all_kinds()
     if err then return nil, err end
@@ -188,7 +188,7 @@ end
 -- A component's kind meta, resolved from its impl id (the contract.binding). Every
 -- component renders in the tree EXCEPT the generic thread impl, which returns nil so
 -- the tree skips it.
-function M.kind_by_impl(impl_id)
+function M.kind_by_impl(impl_id: string?): { [string]: any }?
     if not impl_id or impl_id == "" then return nil end
     if impl_id == GENERIC_THREAD_IMPL then return nil end
     local e = registry.get(impl_id)
@@ -203,7 +203,7 @@ function M.kind_by_impl(impl_id)
     return km
 end
 
-function M.require_creatable(class)
+function M.require_creatable(class: string?): error?
     local k, err = M.kind_for(class)
     if err then return err end
     if not creatable(k.meta) then
@@ -222,7 +222,7 @@ end
 
 -- A kind whose meta carries a provision block is pinned: the workspace provisions and
 -- owns its instance, so the tree must not move or delete it.
-function M.is_pinned(meta)
+function M.is_pinned(meta: any): boolean
     return type(meta) == "table" and type(meta.provision) == "table"
 end
 

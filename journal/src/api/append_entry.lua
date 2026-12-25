@@ -3,7 +3,7 @@ local support = require("support")
 
 local function handler()
     local req, res = support.context()
-    if not req or not res then return nil, "no http context" end
+    if not req or not res then return nil, errors.new({ kind = errors.INTERNAL, message = "no http context" }) end
     local id, id_err = support.journal_id(req)
     if not id then return support.write(res, "journal", nil, id_err) end
     local body, body_err = support.body(req)
@@ -27,9 +27,9 @@ local function handler()
             span_id = (attached :: any).span_id,
         })
         ;(value :: any).span_id = (attached :: any).span_id
-        if advance_err then (value :: any).cursor_error = tostring(advance_err) end
+        if advance_err then (value :: any).cursor_error = support.public_error(advance_err, "journal cursor advance failed") end
     end
-    if value and attach_err then (value :: any).span_error = tostring(attach_err) end
+    if value and attach_err then (value :: any).span_error = support.public_error(attach_err, "journal span attach failed") end
     support.write(res, "journal", value, err)
 end
 

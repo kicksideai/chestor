@@ -3,11 +3,11 @@ local handlers = require("handlers")
 -- CreateWorkspaceEntry tool: registers a new workspace entry through the same
 -- creatable-gated path as the "+" picker. `type` is the kind class (see
 -- ListWorkspaceEntryTypes); omitting parent_id places the entry at the root.
-local function trim(v)
+local function trim(v: any): string
     return type(v) == "string" and (v:gsub("^%s*(.-)%s*$", "%1")) or ""
 end
 
-local function handle(args)
+local function handle(args: any): ({ [string]: any }?, error?)
     args = type(args) == "table" and args or {}
     local etype = trim(args.type)
     if etype == "" then return { success = false, error = "type is required (an entry kind class from ListWorkspaceEntryTypes)" } end

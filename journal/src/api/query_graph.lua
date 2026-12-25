@@ -3,7 +3,7 @@ local support = require("support")
 
 local function handler()
     local req, res = support.context()
-    if not req or not res then return nil, "no http context" end
+    if not req or not res then return nil, errors.new({ kind = errors.INTERNAL, message = "no http context" }) end
     local id, id_err = support.journal_id(req)
     if not id then support.write(res, "window", nil, id_err); return end
     local graph_id = tostring(req:param("graph_id") or "")

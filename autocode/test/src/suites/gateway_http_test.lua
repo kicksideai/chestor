@@ -4,13 +4,28 @@ local api = require("api")
 local stub = require("stub")
 local function cases()
     test.describe("autocode gateway HTTP errors", function()
-        test.it("adds the redacted full native envelope to HTTP failures", function()
-            stub.state = {logs = {}, error = errors.new({kind = errors.CONFLICT, message = "conflict fixture-bearer-value", retryable = false,
-                details = {code = "fixture.conflict", revision = 9, password = "fixture-password-value"}})}
+        test.it("redacts internal messages and details from HTTP 500 gateway failures", function()
+            stub.state = {logs = {}, error = errors.new({kind = errors.CONFLICT, message = "sql error fixture-bearer-value", retryable = false,
+                details = {code = "fixture.conflict", revision = 9, cause = "sqlite busy", password = "fixture-password-value"}})}
             api.mcp()
+            test.eq(stub.state.status, 500)
+            test.eq(stub.state.body.error, "run gateway unavailable")
+            test.eq(stub.state.body.code, "autocode.gateway_unavailable")
             test.eq(stub.state.body.kind, errors.CONFLICT); test.is_false(stub.state.body.retryable)
-            test.eq(stub.state.body.details.code, "fixture.conflict"); test.eq(stub.state.body.details.revision, 9)
-            test.eq(stub.state.body.details.password, "[redacted]")
+            test.eq(stub.state.body.details.code, "fixture.conflict")
+            test.is_nil(stub.state.body.details.revision)
+            test.is_nil(stub.state.body.details.cause)
+            test.is_nil(stub.state.body.details.password)
+            test.eq(stub.state.body.error_native.message, "run gateway unavailable")
+            test.is_nil(stub.state.body.error_native.details.cause)
+        end)
+        test.it("handles nil gateway errors without crashing", function()
+            stub.state = {logs = {}, error = nil}
+            api.mcp()
+            test.eq(stub.state.status, 500)
+            test.eq(stub.state.body.code, "autocode.gateway_unavailable")
+            test.eq(stub.state.body.kind, errors.INTERNAL)
+            test.eq(#stub.state.logs, 1)
         end)
         test.it("never labels non-credential native failures as bad bearer tokens", function()
             for _, kind in ipairs({errors.PERMISSION_DENIED, errors.UNAVAILABLE, errors.INTERNAL, errors.INVALID}) do

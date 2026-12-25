@@ -36,7 +36,7 @@ end
 
 local function handler(input: any): (any?, error?)
     local journal_id, id_err = support.journal_id(input)
-    if not journal_id then return { success = false, error = id_err } end
+    if not journal_id then return { success = false, error = tostring(id_err) } end
     local view = support.trim(input and input.view)
     if view == "" then view = "context" end
     local value: any = nil

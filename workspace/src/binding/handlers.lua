@@ -9,6 +9,7 @@
 local component = require("component")
 local contract = require("contract")
 local funcs = require("funcs")
+local logger = require("logger")
 local security = require("security")
 local kinds = require("entry_types")
 local consts = require("consts")
@@ -36,14 +37,14 @@ local function normalize_parent_placement(parent_id: any): (string?, boolean, er
     return nil, false, errors.new({ kind = errors.INVALID, message = "parent_id must be a string, false, null, or omitted" })
 end
 
-local function svc()
+local function svc(): (any?, error?)
     local s, err = component.get_service()
     if err then return nil, errors.wrap(err, consts.ERROR.SERVICE) end
     if not s then return nil, errors.new({ kind = errors.UNAVAILABLE, message = consts.ERROR.SERVICE }) end
     return s
 end
 
-local function threads()
+local function threads(): (any?, error?)
     local def, err = contract.get("kickside.core:threads")
     if not def then return nil, err end
     local c, oerr = def:with_actor(security.actor()):with_scope(security.scope()):open()
@@ -60,7 +61,7 @@ end
 
 -- A component row + its kind meta -> the entry shape the shell speaks. type is the
 -- kind class; renderer/container come from the kind, name/icon from the instance.
-local function entry_of(comp, km)
+local function entry_of(comp: any, km: any): { [string]: any }?
     if not comp then return nil end
     local meta = comp.meta or {}
     return {
@@ -83,7 +84,7 @@ local function entry_of(comp, km)
     }
 end
 
-function M.get(id)
+function M.get(id: string): ({ [string]: any }?, error?)
     local rows, err = component.query({
         component_ids = { id },
         access_mask = ACCESS.READ,
@@ -100,7 +101,7 @@ end
 -- Children of a parent (root when nil). list_children is access-filtered; we
 -- additionally keep only workspace-nestable kinds (other modules' root components
 -- -- inbox, etc. -- aren't tree kinds and are skipped).
-function M.list(parent_id, options)
+function M.list(parent_id: string?, options: any?): (any?, error?)
     local s, err = svc()
     if not s then return nil, err end
     local paged = type(options) == "table"
@@ -138,7 +139,7 @@ function M.list(parent_id, options)
     return out
 end
 
-function M.breadcrumbs(id)
+function M.breadcrumbs(id: string): ({ { [string]: any } }?, error?)
     local trail = {}
     local cursor = id
     local guard = 0
@@ -153,7 +154,7 @@ function M.breadcrumbs(id)
     return trail, nil
 end
 
-local function register_entry(input, opts)
+local function register_entry(input: any, opts: any): ({ [string]: any }?, error?)
     input = input or {}
     opts = opts or {}
     local etype = tostring(input.type or "folder")
@@ -215,28 +216,28 @@ end
 
 -- Create = user-facing entry creation. It is limited to workspace-creatable kinds:
 -- folders/custom kinds in the "+" picker, not file blobs owned by upload materialization.
-function M.create(input)
+function M.create(input: any): ({ [string]: any }?, error?)
     return register_entry(input, { require_creatable = true })
 end
 
 -- Materialize = trusted component-backed producers filing an already-created resource
 -- into the workspace tree. It bypasses only the UI creatability gate; it still requires
 -- a declared workspace kind and write access to the destination parent.
-function M.materialize(input)
+function M.materialize(input: any): ({ [string]: any }?, error?)
     return register_entry(input, { require_creatable = false })
 end
 
 -- True if a component the actor can read already carries this upload_id, i.e. the
 -- blob is already filed as a workspace component. Lets the upload stage stay
 -- idempotent across pipeline re-runs.
-function M.find_by_upload(upload_id)
+function M.find_by_upload(upload_id: string?): boolean
     if not upload_id or upload_id == "" then return false end
     local ctx = select(1, component.get_context_by_meta({ upload_id = tostring(upload_id) }, ACCESS.READ))
     return ctx ~= nil
 end
 
 -- True if the actor can read a file component under parent_id that carries this upload_id.
-function M.find_by_upload_in(upload_id, parent_id)
+function M.find_by_upload_in(upload_id: string?, parent_id: string?): boolean
     if not upload_id or upload_id == "" or not parent_id or parent_id == "" then return false end
     local rows = select(1, component.query({
         impl_ids = { "chestor.workspace:file" },
@@ -267,27 +268,44 @@ end
 
 -- Delete every `file` component that points at this upload. Runs when the underlying
 -- upload is deleted, so the blob's disappearance can't leave a dangling file entry.
--- Returns the count reaped.
-function M.delete_by_upload(upload_id)
-    if not upload_id or upload_id == "" then return 0 end
-    local rows = select(1, component.query({
+-- Returns the count reaped and any error encountered so callers can retry or report.
+function M.delete_by_upload(upload_id: string?): (number, error?)
+    if not upload_id or upload_id == "" then return 0, nil end
+    local rows, qerr = component.query({
         impl_ids = { "chestor.workspace:file" },
         include = { meta = true },
         access_mask = ACCESS.DELETE,
         limit = 1000,
-    }))
+    })
+    if qerr then
+        logger:error("workspace delete_by_upload query failed", {
+            upload_id = tostring(upload_id),
+            error = tostring(qerr),
+        })
+        return 0, qerr
+    end
     local n = 0
+    local first_err: error? = nil
     for _, r in ipairs((rows or {}) :: { any }) do
         local m = (r :: any).meta or {}
         if tostring(m.upload_id) == tostring(upload_id) then
             local id = (r :: any).id or (r :: any).component_id
             if id then
                 local _, derr = M.delete(tostring(id))
-                if not derr then n = n + 1 end
+                if not derr then
+                    n = n + 1
+                elseif not errors.is(derr, errors.NOT_FOUND) then
+                    logger:error("workspace delete_by_upload entry delete failed", {
+                        upload_id = tostring(upload_id),
+                        entry_id = tostring(id),
+                        error = tostring(derr),
+                    })
+                    if not first_err then first_err = derr end
+                end
             end
         end
     end
-    return n
+    return n, first_err
 end
 
 -- Public render meta (title/icon/color/status) is a partial upsert through the
@@ -295,7 +313,7 @@ end
 -- private context commands, so meta written there never persists. An empty
 -- icon/color clears the override (delete the key) so the entry falls back to its
 -- kind default, matching the picker's reset.
-function M.update(id, fields)
+function M.update(id: string, fields: any): ({ [string]: any }?, error?)
     local level, err = component.validate_access(id, ACCESS.WRITE)
     if err then return nil, err end
     if not level or (level & ACCESS.WRITE) ~= ACCESS.WRITE then
@@ -320,18 +338,18 @@ end
 -- A component is pinned when its kind binding carries a provision block (the
 -- workspace owns the instance: inbox/uploads/etc.). pinned move/delete is rejected and
 -- the delete cascade skips pinned descendants.
-local function is_pinned(comp: any)
+local function is_pinned(comp: any): boolean
     if not comp then return false end
     local km = kinds.kind_by_impl(comp.impl_id)
     return kinds.is_pinned(km)
 end
 
-local function pinned_by_id(s, id)
+local function pinned_by_id(s: any, id: string): boolean
     local comp = s:get({ component_id = id })
     return is_pinned(comp)
 end
 
-function M.move(id, new_parent_id, position)
+function M.move(id: string, new_parent_id: any, position: number?): ({ [string]: any }?, error?)
     local level, err = component.validate_access(id, ACCESS.WRITE)
     if err then return nil, err end
     if not level or (level & ACCESS.WRITE) ~= ACCESS.WRITE then
@@ -367,7 +385,7 @@ function M.move(id, new_parent_id, position)
     return M.get(id)
 end
 
-function M.reorder(id, position)
+function M.reorder(id: string, position: number): ({ [string]: any }?, error?)
     local s, serr = svc()
     if not s then return nil, serr end
     local placed, err = s:set_placement({ component_id = id, position = position })
@@ -384,7 +402,7 @@ end
 -- (a schema drops its thread). A pinned entry (its kind carries provision) is rejected
 -- as the target or as a descendant before any delete starts. The workspace stays
 -- type-agnostic.
-function M.delete(id)
+function M.delete(id: string): ({ [string]: any }?, error?)
     local level, err = component.validate_access(id, ACCESS.DELETE)
     if err then return nil, err end
     if not level or (level & ACCESS.DELETE) ~= ACCESS.DELETE then
@@ -446,7 +464,7 @@ function M.delete(id)
     }
 end
 
-function M.grant_access(id, subject, access_mask)
+function M.grant_access(id: string, subject: any, access_mask: number?): ({ [string]: any }?, error?)
     local level, err = component.validate_access(id, ACCESS.ADMIN)
     if err then return nil, err end
     if not level or (level & ACCESS.ADMIN) ~= ACCESS.ADMIN then
@@ -463,7 +481,7 @@ function M.grant_access(id, subject, access_mask)
     return { id = id, granted = true }
 end
 
-function M.revoke_access(id, subject)
+function M.revoke_access(id: string, subject: any): ({ [string]: any }?, error?)
     local level, err = component.validate_access(id, ACCESS.ADMIN)
     if err then return nil, err end
     if not level or (level & ACCESS.ADMIN) ~= ACCESS.ADMIN then
@@ -482,7 +500,7 @@ end
 
 -- Agent-facing markdown: delegate to the kind's declared read formatter, else a
 -- generic summary.
-function M.read(id)
+function M.read(id: string): ({ [string]: any }?, error?)
     local entry = M.get(id)
     if not entry then return nil, errors.new({ kind = errors.NOT_FOUND, message = consts.ERROR.NOT_FOUND }) end
     local kind = select(1, kinds.kind_for(entry.type))

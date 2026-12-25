@@ -2,11 +2,11 @@ local handlers = require("handlers")
 
 -- ListWorkspaceEntries tool: access-filtered children of a parent folder, or the
 -- workspace root when parent_id is omitted. Pages with limit and an opaque cursor.
-local function trim(v)
+local function trim(v: any): string
     return type(v) == "string" and (v:gsub("^%s*(.-)%s*$", "%1")) or ""
 end
 
-local function handle(args)
+local function handle(args: any): ({ [string]: any }?, error?)
     args = type(args) == "table" and args or {}
     local parent = nil
     if trim(args.parent_id) ~= "" then parent = trim(args.parent_id) end

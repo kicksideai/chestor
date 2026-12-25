@@ -50,7 +50,8 @@ function M.handle(req: any): any
         return pack(value, err)
     end
     if op == "delete_by_upload" then
-        return { ok = true, count = handlers.delete_by_upload(tostring(input.upload_id or "")) }
+        local count, err = handlers.delete_by_upload(tostring(input.upload_id or ""))
+        return { ok = err == nil, count = count, err = err and tostring(err) or nil }
     end
     if op == "find_by_upload" then
         return { ok = true, found = handlers.find_by_upload(tostring(input.upload_id or "")) }

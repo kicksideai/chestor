@@ -5,6 +5,7 @@ entries:
   - name: roadmap_tables_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operation that creates the normalized roadmap read-model tables.
     source: file://01_create_roadmap_tables_ops.lua
 

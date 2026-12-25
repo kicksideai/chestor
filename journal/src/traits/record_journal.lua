@@ -101,7 +101,7 @@ end
 
 local function handler(input: any): any
     local journal_id, id_err = support.journal_id(input)
-    if not journal_id then return { success = false, error = id_err } end
+    if not journal_id then return { success = false, error = tostring(id_err) } end
     local kind = support.trim(input and input.kind)
     local data = type(input and input.data) == "table" and input.data or {}
     local self_id = support.trim(input and (input :: any).agent_id)

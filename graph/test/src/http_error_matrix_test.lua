@@ -15,7 +15,10 @@ return test.run_cases(function()
                 write_json = function(_, v) response = v end }
             support.write(res, "items", nil, failure)
             test.eq(status, expected_status)
-            local expected_error = expected_status == 500 and "Internal server error." or tostring(failure)
+            local expected_error = expected_status == 503 and "Service unavailable."
+                or expected_status == 504 and "Request timed out."
+                or expected_status >= 500 and "Internal server error."
+                or tostring(failure)
             test.eq(encode(response), encode({ success = false, error = expected_error }))
         end
         for _, row in ipairs({ { errors.INVALID, 400 }, { errors.PERMISSION_DENIED, 403 }, { errors.NOT_FOUND, 404 },

@@ -6,7 +6,7 @@ local support = require("support")
 -- command and appends nothing, so a partial write is never observable.
 local function handler()
     local req, res = support.context()
-    if not req or not res then return nil, "no http context" end
+    if not req or not res then return nil, errors.new({ kind = errors.INTERNAL, message = "no http context" }) end
     local body, decode_err = json.decode(tostring(req:body() or ""))
     if decode_err or type(body) ~= "table" then
         support.write(res, "roadmap", nil, errors.new({ message = "invalid json body", kind = errors.INVALID }))
