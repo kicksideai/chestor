@@ -12,7 +12,7 @@ class e extends r {
   }
   static get vueConfig() {
     return {
-      ...n(() => import("./lazy-mount-BZukcdas.js").then((o) => o.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the database schema. Reload the page to try again.", timeout: 3e4 })
+      ...n(() => import("./lazy-mount-DoJoOeNS.js").then((o) => o.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the database schema. Reload the page to try again.", timeout: 3e4 })
     };
   }
 }

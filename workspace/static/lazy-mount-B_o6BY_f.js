@@ -157,7 +157,11 @@ function Re(n, r) {
     "read-only": String(n.access_level != null && (n.access_level & 2) !== 2)
   };
 }
-const Ne = () => ue(), Be = () => de(), Me = {
+const Ne = () => ue(), Be = () => de();
+function Me(n) {
+  return n === 0 ? "Deletes this folder. It is empty." : `Deletes this folder and ${n === null ? "everything in it" : n === 1 ? "1 entry" : `${n} entries`}. Uploaded files stay in Files.`;
+}
+const Le = {
   key: 0,
   class: "ws-renderer-fail"
 }, wt = /* @__PURE__ */ Z({
@@ -200,7 +204,7 @@ const Ne = () => ue(), Be = () => de(), Me = {
     }), (w, k) => (a(), b("div", {
       class: q(["ws-renderer-host", { "ws-renderer-flow": n.fill === !1 }])
     }, [
-      u.value ? (a(), b("div", Me, [
+      u.value ? (a(), b("div", Le, [
         f(s(St), { tone: "error" }, {
           default: P(() => [
             k[1] || (k[1] = C("Content is unavailable. ", -1)),
@@ -223,7 +227,7 @@ const Ne = () => ue(), Be = () => de(), Me = {
       ])
     ], 2));
   }
-}), Le = /* @__PURE__ */ Z({
+}), Oe = /* @__PURE__ */ Z({
   __name: "MenuLayer",
   props: {
     x: {},
@@ -263,12 +267,12 @@ const Ne = () => ue(), Be = () => de(), Me = {
       ], 4)
     ], 544));
   }
-}), Oe = ["onKeydown"], We = {
+}), We = ["onKeydown"], Fe = {
   class: "ws-dialog",
   role: "dialog",
   "aria-modal": "true",
   "aria-label": "Sharing"
-}, Fe = { class: "ws-dialog-foot" }, Ve = /* @__PURE__ */ Z({
+}, Ve = { class: "ws-dialog-foot" }, Ue = /* @__PURE__ */ Z({
   __name: "ShareHost",
   props: {
     config: {}
@@ -309,7 +313,7 @@ const Ne = () => ue(), Be = () => de(), Me = {
         onKeydown: Ct(I(_, ["stop"]), ["esc"]),
         onClick: I(_, ["self"])
       }, [
-        i("section", We, [
+        i("section", Fe, [
           f(s(St), {
             tone: "error",
             onDismiss: _
@@ -319,7 +323,7 @@ const Ne = () => ue(), Be = () => de(), Me = {
             ])]),
             _: 1
           }),
-          i("div", Fe, [
+          i("div", Ve, [
             f(s(F), {
               "aria-label": "Retry sharing",
               onClick: k
@@ -340,22 +344,22 @@ const Ne = () => ue(), Be = () => de(), Me = {
             })
           ])
         ])
-      ], 40, Oe)) : h("", !0)
+      ], 40, We)) : h("", !0)
     ], 64));
   }
-}), Ue = { class: "ws-cv-section" }, Ke = { class: "ws-cv-row" }, He = { class: "ws-cv-v" }, qe = { class: "ws-cv-row" }, Ge = { class: "ws-cv-v" }, Xe = { class: "ws-cv-row" }, Je = { class: "ws-cv-v" }, Ye = {
+}), Ke = { class: "ws-cv-section" }, He = { class: "ws-cv-row" }, qe = { class: "ws-cv-v" }, Ge = { class: "ws-cv-row" }, Xe = { class: "ws-cv-v" }, Je = { class: "ws-cv-row" }, Ye = { class: "ws-cv-v" }, Ze = {
   key: 0,
   class: "ws-cv-section"
-}, Ze = {
+}, Qe = {
   key: 0,
   class: "ws-cv-row"
-}, Qe = { class: "ws-cv-v" }, to = {
+}, to = { class: "ws-cv-v" }, no = {
   key: 1,
   class: "ws-cv-row"
-}, no = { class: "ws-cv-v" }, eo = {
+}, eo = { class: "ws-cv-v" }, oo = {
   key: 1,
   class: "ws-cv-section"
-}, oo = { class: "ws-cv-k" }, ro = { class: "ws-cv-v" }, _n = /* @__PURE__ */ Z({
+}, ro = { class: "ws-cv-k" }, lo = { class: "ws-cv-v" }, _n = /* @__PURE__ */ Z({
   __name: "ComponentView",
   props: {
     entry: {},
@@ -390,38 +394,38 @@ const Ne = () => ue(), Be = () => de(), Me = {
     return (g, c) => (a(), b("div", {
       class: q(["ws-cv", `ws-cv--${n.mode || "preview"}`])
     }, [
-      i("div", Ue, [
-        i("div", Ke, [
+      i("div", Ke, [
+        i("div", He, [
           c[0] || (c[0] = i("span", { class: "ws-cv-k" }, "Type", -1)),
-          i("span", He, $(d.value), 1)
+          i("span", qe, $(d.value), 1)
         ]),
-        i("div", qe, [
+        i("div", Ge, [
           c[1] || (c[1] = i("span", { class: "ws-cv-k" }, "Status", -1)),
-          i("span", Ge, $(n.entry.status || "active"), 1)
+          i("span", Xe, $(n.entry.status || "active"), 1)
         ]),
-        i("div", Xe, [
+        i("div", Je, [
           c[2] || (c[2] = i("span", { class: "ws-cv-k" }, "Access", -1)),
-          i("span", Je, $(w.value), 1)
+          i("span", Ye, $(w.value), 1)
         ])
       ]),
-      S.value || _.value ? (a(), b("div", Ye, [
-        S.value ? (a(), b("div", Ze, [
+      S.value || _.value ? (a(), b("div", Ze, [
+        S.value ? (a(), b("div", Qe, [
           c[3] || (c[3] = i("span", { class: "ws-cv-k" }, "Created", -1)),
-          i("span", Qe, $(S.value), 1)
+          i("span", to, $(S.value), 1)
         ])) : h("", !0),
-        _.value ? (a(), b("div", to, [
+        _.value ? (a(), b("div", no, [
           c[4] || (c[4] = i("span", { class: "ws-cv-k" }, "Updated", -1)),
-          i("span", no, $(_.value), 1)
+          i("span", eo, $(_.value), 1)
         ])) : h("", !0)
       ])) : h("", !0),
-      k.value.length ? (a(), b("div", eo, [
+      k.value.length ? (a(), b("div", oo, [
         c[5] || (c[5] = i("div", { class: "ws-cv-sec-title" }, "Metadata", -1)),
         (a(!0), b(M, null, ot(k.value, (y) => (a(), b("div", {
           key: y.k,
           class: "ws-cv-row"
         }, [
-          i("span", oo, $(y.k), 1),
-          i("span", ro, $(y.v), 1)
+          i("span", ro, $(y.k), 1),
+          i("span", lo, $(y.v), 1)
         ]))), 128))
       ])) : h("", !0)
     ], 2));
@@ -431,24 +435,24 @@ var jn = {
   name: "SpinnerIcon",
   extends: ce
 };
-function lo(n) {
-  return uo(n) || so(n) || io(n) || ao();
+function ao(n) {
+  return co(n) || uo(n) || so(n) || io();
 }
-function ao() {
+function io() {
   throw new TypeError(`Invalid attempt to spread non-iterable instance.
 In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`);
 }
-function io(n, r) {
+function so(n, r) {
   if (n) {
     if (typeof n == "string") return en(n, r);
     var l = {}.toString.call(n).slice(8, -1);
     return l === "Object" && n.constructor && (l = n.constructor.name), l === "Map" || l === "Set" ? Array.from(n) : l === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(l) ? en(n, r) : void 0;
   }
 }
-function so(n) {
+function uo(n) {
   if (typeof Symbol < "u" && n[Symbol.iterator] != null || n["@@iterator"] != null) return Array.from(n);
 }
-function uo(n) {
+function co(n) {
   if (Array.isArray(n)) return en(n);
 }
 function en(n, r) {
@@ -456,20 +460,20 @@ function en(n, r) {
   for (var l = 0, u = Array(r); l < r; l++) u[l] = n[l];
   return u;
 }
-function co(n, r, l, u, p, d) {
+function bo(n, r, l, u, p, d) {
   return a(), b("svg", G({
     width: "14",
     height: "14",
     viewBox: "0 0 14 14",
     fill: "none",
     xmlns: "http://www.w3.org/2000/svg"
-  }, n.pti()), lo(r[0] || (r[0] = [i("path", {
+  }, n.pti()), ao(r[0] || (r[0] = [i("path", {
     d: "M6.99701 14C5.85441 13.999 4.72939 13.7186 3.72012 13.1832C2.71084 12.6478 1.84795 11.8737 1.20673 10.9284C0.565504 9.98305 0.165424 8.89526 0.041387 7.75989C-0.0826496 6.62453 0.073125 5.47607 0.495122 4.4147C0.917119 3.35333 1.59252 2.4113 2.46241 1.67077C3.33229 0.930247 4.37024 0.413729 5.4857 0.166275C6.60117 -0.0811796 7.76026 -0.0520535 8.86188 0.251112C9.9635 0.554278 10.9742 1.12227 11.8057 1.90555C11.915 2.01493 11.9764 2.16319 11.9764 2.31778C11.9764 2.47236 11.915 2.62062 11.8057 2.73C11.7521 2.78503 11.688 2.82877 11.6171 2.85864C11.5463 2.8885 11.4702 2.90389 11.3933 2.90389C11.3165 2.90389 11.2404 2.8885 11.1695 2.85864C11.0987 2.82877 11.0346 2.78503 10.9809 2.73C9.9998 1.81273 8.73246 1.26138 7.39226 1.16876C6.05206 1.07615 4.72086 1.44794 3.62279 2.22152C2.52471 2.99511 1.72683 4.12325 1.36345 5.41602C1.00008 6.70879 1.09342 8.08723 1.62775 9.31926C2.16209 10.5513 3.10478 11.5617 4.29713 12.1803C5.48947 12.7989 6.85865 12.988 8.17414 12.7157C9.48963 12.4435 10.6711 11.7264 11.5196 10.6854C12.3681 9.64432 12.8319 8.34282 12.8328 7C12.8328 6.84529 12.8943 6.69692 13.0038 6.58752C13.1132 6.47812 13.2616 6.41667 13.4164 6.41667C13.5712 6.41667 13.7196 6.47812 13.8291 6.58752C13.9385 6.69692 14 6.84529 14 7C14 8.85651 13.2622 10.637 11.9489 11.9497C10.6356 13.2625 8.85432 14 6.99701 14Z",
     fill: "currentColor"
   }, null, -1)])), 16);
 }
-jn.render = co;
-var bo = `
+jn.render = bo;
+var po = `
     .p-badge {
         display: inline-flex;
         border-radius: dt('badge.border.radius');
@@ -544,7 +548,7 @@ var bo = `
         min-width: dt('badge.xl.min.width');
         height: dt('badge.xl.height');
     }
-`, po = {
+`, vo = {
   root: function(r) {
     var l = r.props, u = r.instance;
     return ["p-badge p-component", {
@@ -561,11 +565,11 @@ var bo = `
       "p-badge-contrast": l.severity === "contrast"
     }];
   }
-}, vo = on.extend({
+}, fo = on.extend({
   name: "badge",
-  style: bo,
-  classes: po
-}), fo = {
+  style: po,
+  classes: vo
+}), go = {
   name: "BaseBadge",
   extends: rn,
   props: {
@@ -582,7 +586,7 @@ var bo = `
       default: null
     }
   },
-  style: vo,
+  style: fo,
   provide: function() {
     return {
       $pcBadge: this,
@@ -599,13 +603,13 @@ function Dt(n) {
   }, Dt(n);
 }
 function An(n, r, l) {
-  return (r = go(r)) in n ? Object.defineProperty(n, r, { value: l, enumerable: !0, configurable: !0, writable: !0 }) : n[r] = l, n;
+  return (r = mo(r)) in n ? Object.defineProperty(n, r, { value: l, enumerable: !0, configurable: !0, writable: !0 }) : n[r] = l, n;
 }
-function go(n) {
-  var r = mo(n, "string");
+function mo(n) {
+  var r = yo(n, "string");
   return Dt(r) == "symbol" ? r : r + "";
 }
-function mo(n, r) {
+function yo(n, r) {
   if (Dt(n) != "object" || !n) return n;
   var l = n[Symbol.toPrimitive];
   if (l !== void 0) {
@@ -617,7 +621,7 @@ function mo(n, r) {
 }
 var In = {
   name: "Badge",
-  extends: fo,
+  extends: go,
   inheritAttrs: !1,
   computed: {
     dataP: function() {
@@ -627,17 +631,17 @@ var In = {
       }, this.severity, this.severity), this.size, this.size));
     }
   }
-}, yo = ["data-p"];
-function ko(n, r, l, u, p, d) {
+}, ko = ["data-p"];
+function wo(n, r, l, u, p, d) {
   return a(), b("span", G({
     class: n.cx("root"),
     "data-p": d.dataP
   }, n.ptmi("root")), [st(n.$slots, "default", {}, function() {
     return [C($(n.value), 1)];
-  })], 16, yo);
+  })], 16, ko);
 }
-In.render = ko;
-var wo = `
+In.render = wo;
+var ho = `
     .p-button {
         display: inline-flex;
         cursor: pointer;
@@ -1297,13 +1301,13 @@ function Et(n) {
   }, Et(n);
 }
 function tt(n, r, l) {
-  return (r = ho(r)) in n ? Object.defineProperty(n, r, { value: l, enumerable: !0, configurable: !0, writable: !0 }) : n[r] = l, n;
+  return (r = xo(r)) in n ? Object.defineProperty(n, r, { value: l, enumerable: !0, configurable: !0, writable: !0 }) : n[r] = l, n;
 }
-function ho(n) {
-  var r = xo(n, "string");
+function xo(n) {
+  var r = Co(n, "string");
   return Et(r) == "symbol" ? r : r + "";
 }
-function xo(n, r) {
+function Co(n, r) {
   if (Et(n) != "object" || !n) return n;
   var l = n[Symbol.toPrimitive];
   if (l !== void 0) {
@@ -1313,7 +1317,7 @@ function xo(n, r) {
   }
   return (r === "string" ? String : Number)(n);
 }
-var Co = {
+var $o = {
   root: function(r) {
     var l = r.instance, u = r.props;
     return ["p-button p-component", tt(tt(tt(tt(tt(tt(tt(tt(tt({
@@ -1329,11 +1333,11 @@ var Co = {
     return ["p-button-icon", tt({}, "p-button-icon-".concat(l.iconPos), l.label)];
   },
   label: "p-button-label"
-}, $o = on.extend({
+}, So = on.extend({
   name: "button",
-  style: wo,
-  classes: Co
-}), So = {
+  style: ho,
+  classes: $o
+}), Do = {
   name: "BaseButton",
   extends: rn,
   props: {
@@ -1422,7 +1426,7 @@ var Co = {
       default: null
     }
   },
-  style: $o,
+  style: So,
   provide: function() {
     return {
       $pcButton: this,
@@ -1439,13 +1443,13 @@ function _t(n) {
   }, _t(n);
 }
 function W(n, r, l) {
-  return (r = Do(r)) in n ? Object.defineProperty(n, r, { value: l, enumerable: !0, configurable: !0, writable: !0 }) : n[r] = l, n;
+  return (r = Eo(r)) in n ? Object.defineProperty(n, r, { value: l, enumerable: !0, configurable: !0, writable: !0 }) : n[r] = l, n;
 }
-function Do(n) {
-  var r = Eo(n, "string");
+function Eo(n) {
+  var r = _o(n, "string");
   return _t(r) == "symbol" ? r : r + "";
 }
-function Eo(n, r) {
+function _o(n, r) {
   if (_t(n) != "object" || !n) return n;
   var l = n[Symbol.toPrimitive];
   if (l !== void 0) {
@@ -1457,7 +1461,7 @@ function Eo(n, r) {
 }
 var Rn = {
   name: "Button",
-  extends: So,
+  extends: Do,
   inheritAttrs: !1,
   inject: {
     $pcFluid: {
@@ -1521,8 +1525,8 @@ var Rn = {
   directives: {
     ripple: pe
   }
-}, _o = ["data-p"], Ao = ["data-p"];
-function zo(n, r, l, u, p, d) {
+}, Ao = ["data-p"], zo = ["data-p"];
+function Po(n, r, l, u, p, d) {
   var S = Cn("SpinnerIcon"), _ = Cn("Badge"), w = ge("ripple");
   return n.asChild ? st(n.$slots, "default", {
     key: 1,
@@ -1555,13 +1559,13 @@ function zo(n, r, l, u, p, d) {
             key: 0,
             class: [n.cx("icon"), n.icon, n.iconClass],
             "data-p": d.dataIconP
-          }, n.ptm("icon")), null, 16, _o)) : h("", !0)];
+          }, n.ptm("icon")), null, 16, Ao)) : h("", !0)];
         }), n.label ? (a(), b("span", G({
           key: 2,
           class: n.cx("label")
         }, n.ptm("label"), {
           "data-p": d.dataLabelP
-        }), $(n.label), 17, Ao)) : h("", !0), n.badge ? (a(), z(_, {
+        }), $(n.label), 17, zo)) : h("", !0), n.badge ? (a(), z(_, {
           key: 3,
           value: n.badge,
           class: q(n.badgeClass),
@@ -1574,8 +1578,8 @@ function zo(n, r, l, u, p, d) {
     _: 3
   }, 16, ["class", "data-p"])), [[w]]);
 }
-Rn.render = zo;
-var Po = `
+Rn.render = Po;
+var To = `
     .p-progressspinner {
         position: relative;
         margin: 0 auto;
@@ -1648,15 +1652,15 @@ var Po = `
             stroke: dt('progressspinner.color.four');
         }
     }
-`, To = {
+`, jo = {
   root: "p-progressspinner",
   spin: "p-progressspinner-spin",
   circle: "p-progressspinner-circle"
-}, jo = on.extend({
+}, Io = on.extend({
   name: "progressspinner",
-  style: Po,
-  classes: To
-}), Io = {
+  style: To,
+  classes: jo
+}), Ro = {
   name: "BaseProgressSpinner",
   extends: rn,
   props: {
@@ -1673,7 +1677,7 @@ var Po = `
       default: "2s"
     }
   },
-  style: jo,
+  style: Io,
   provide: function() {
     return {
       $pcProgressSpinner: this,
@@ -1682,7 +1686,7 @@ var Po = `
   }
 }, Nn = {
   name: "ProgressSpinner",
-  extends: Io,
+  extends: Ro,
   inheritAttrs: !1,
   computed: {
     svgStyle: function() {
@@ -1691,8 +1695,8 @@ var Po = `
       };
     }
   }
-}, Ro = ["fill", "stroke-width"];
-function No(n, r, l, u, p, d) {
+}, No = ["fill", "stroke-width"];
+function Bo(n, r, l, u, p, d) {
   return a(), b("div", G({
     class: n.cx("root"),
     role: "progressbar"
@@ -1708,10 +1712,10 @@ function No(n, r, l, u, p, d) {
     fill: n.fill,
     "stroke-width": n.strokeWidth,
     strokeMiterlimit: "10"
-  }, n.ptm("circle")), null, 16, Ro)], 16))], 16);
+  }, n.ptm("circle")), null, 16, No)], 16))], 16);
 }
-Nn.render = No;
-const Bo = { key: 0 }, zn = /* @__PURE__ */ Z({
+Nn.render = Bo;
+const Mo = { key: 0 }, zn = /* @__PURE__ */ Z({
   __name: "ComponentDeletion",
   props: {
     state: {}
@@ -1731,7 +1735,7 @@ const Bo = { key: 0 }, zn = /* @__PURE__ */ Z({
       l.value ? (a(), b(M, { key: 0 }, [
         i("span", null, [
           p[3] || (p[3] = C("Deletion failed", -1)),
-          n.state.deletion_job?.last_error ? (a(), b("span", Bo, ": " + $(n.state.deletion_job.last_error), 1)) : h("", !0)
+          n.state.deletion_job?.last_error ? (a(), b("span", Mo, ": " + $(n.state.deletion_job.last_error), 1)) : h("", !0)
         ]),
         f(s(Rn), {
           label: "Retry deletion",
@@ -1753,10 +1757,10 @@ const Bo = { key: 0 }, zn = /* @__PURE__ */ Z({
 function ht(n) {
   return !!n && typeof n == "object" && !Array.isArray(n);
 }
-function Mo(n, r) {
+function Lo(n, r) {
   return n;
 }
-function Lo(n, r, l) {
+function Oo(n, r, l) {
   const u = ht(n) ? n : {}, p = [
     u,
     ht(u.data) ? u.data : null,
@@ -1771,17 +1775,17 @@ function Lo(n, r, l) {
     return d.event === "component.deleting" && typeof d.deletion_job_id == "string" && d.deletion_job_id ? { event: d.event, component_id: w, deletion_job_id: d.deletion_job_id } : d.event !== "component.meta.changed" ? { event: d.event, component_id: w } : {
       event: "component.meta.changed",
       component_id: w,
-      meta: Mo(ht(d.meta) ? d.meta : {}),
+      meta: Lo(ht(d.meta) ? d.meta : {}),
       deleted: Array.isArray(d.deleted) ? d.deleted.map(String) : []
     };
   }
   return null;
 }
-function Oo(n, r) {
-  const l = Lo(n, r);
+function Wo(n, r) {
+  const l = Oo(n, r);
   return l && l.event !== "component.meta.changed" ? l : null;
 }
-function Wo(n, r, l, u) {
+function Fo(n, r, l, u) {
   const p = /* @__PURE__ */ new Set(), d = /* @__PURE__ */ new Map();
   function S(k, g) {
     const c = n.value.find((L) => r(L) === k), y = d.get(k), m = g?.job_id || y?.state.deletion_job_id || c?.deletion_job_id, T = y ? y.state.deletion_job_id : c?.deleting_at ? c.deletion_job_id : void 0;
@@ -1813,7 +1817,7 @@ function Wo(n, r, l, u) {
       y.deletion_job === void 0 && T?.deletion_job_id === y.deletion_job_id && (y.deletion_job = T?.deletion_job);
     }
   }, { immediate: !0 }), w = xe("@message", (k) => {
-    const g = Oo(k);
+    const g = Wo(k);
     if (!g) return;
     const c = n.value.find((y) => r(y) === g.component_id);
     g.event === "component.deleted" ? (c && !p.has(g.component_id) && (l?.(g.component_id), u?.(g.component_id)), p.add(g.component_id), d.delete(g.component_id), n.value = n.value.filter((y) => r(y) !== g.component_id)) : c && S(g.component_id, { job_id: g.deletion_job_id });
@@ -1823,12 +1827,12 @@ function Wo(n, r, l, u) {
   }), { acceptDeletion: S };
 }
 const xt = "data-kx-cut-title";
-function Fo(n) {
+function Vo(n) {
   return n.scrollWidth > n.clientWidth + 1 ? !0 : n.scrollHeight > n.clientHeight + 1;
 }
 function Qt(n, r) {
   const l = (r ?? n.textContent ?? "").replace(/\s+/g, " ").trim();
-  if (l && Fo(n))
+  if (l && Vo(n))
     n.hasAttribute(xt) || n.setAttribute(xt, n.getAttribute("title") ?? ""), n.setAttribute("title", l);
   else if (n.hasAttribute(xt)) {
     const u = n.getAttribute(xt) ?? "";
@@ -1847,40 +1851,40 @@ const tn = {
   unmounted(n) {
     n.__kxCut?.observer?.disconnect(), delete n.__kxCut;
   }
-}, Vo = { class: "ws-strip" }, Uo = { class: "ws-crumbs" }, Ko = ["title", "onClick", "onDragover", "onDrop"], Ho = { class: "ws-body" }, qo = {
+}, Uo = { class: "ws-strip" }, Ko = { class: "ws-crumbs" }, Ho = ["title", "onClick", "onDragover", "onDrop"], qo = { class: "ws-body" }, Go = {
   key: 0,
   class: "ws-drop-hint"
-}, Go = {
+}, Xo = {
   key: 2,
   class: "ws-list"
-}, Xo = ["draggable", "onDragstart", "onDragover", "onDrop", "onClick", "onDblclick", "onKeydown", "onContextmenu"], Jo = { class: "ws-row-name kx-cut" }, Yo = { class: "ws-age" }, Zo = ["aria-label", "onClick"], Qo = {
+}, Jo = ["draggable", "onDragstart", "onDragover", "onDrop", "onClick", "onDblclick", "onKeydown", "onContextmenu"], Yo = { class: "ws-row-name kx-cut" }, Zo = { class: "ws-age" }, Qo = ["aria-label", "onClick"], tr = {
   key: 3,
   class: "ws-grid"
-}, tr = ["draggable", "onDragstart", "onDragover", "onDrop", "onClick", "onDblclick", "onKeydown", "onContextmenu"], nr = ["aria-label", "onClick"], er = ["title"], or = { class: "ws-preview-head" }, rr = { class: "ws-preview-title kx-cut" }, lr = {
+}, nr = ["draggable", "onDragstart", "onDragover", "onDrop", "onClick", "onDblclick", "onKeydown", "onContextmenu"], er = ["aria-label", "onClick"], or = ["title"], rr = { class: "ws-preview-head" }, lr = { class: "ws-preview-title kx-cut" }, ar = {
   key: 5,
   class: "ws-menu-div"
-}, ar = { class: "ws-dialog" }, ir = {
+}, ir = { class: "ws-dialog" }, sr = {
   class: "ws-dialog-head",
   id: "ws-new-heading"
-}, sr = { class: "ws-type-grid" }, ur = ["title", "onClick"], dr = ["aria-label"], cr = { class: "ws-dialog-head" }, br = { class: "ws-create-body" }, pr = { class: "ws-dialog-foot" }, vr = {
+}, ur = { class: "ws-type-grid" }, dr = ["title", "onClick"], cr = ["aria-label"], br = { class: "ws-dialog-head" }, pr = { class: "ws-create-body" }, vr = { class: "ws-dialog-foot" }, fr = {
   key: 1,
   class: "ws-create-panel"
-}, fr = { class: "ws-dialog" }, gr = { class: "ws-dialog-head" }, mr = {
+}, gr = { class: "ws-dialog" }, mr = { class: "ws-dialog-head" }, yr = {
   key: 0,
-  class: "ws-confirm-body"
-}, yr = {
-  key: 1,
   class: "ws-confirm-body"
 }, kr = {
+  key: 1,
+  class: "ws-confirm-body"
+}, wr = {
   key: 2,
   class: "ws-confirm-body"
-}, wr = { class: "ws-dialog-foot" }, hr = { class: "ws-dialog-head" }, xr = { class: "ws-name-row" }, Cr = { class: "ws-swatches" }, $r = ["title", "aria-label", "onClick"], Sr = { class: "ws-meta-grid" }, Dr = { class: "ws-dialog-foot" }, Er = { class: "ws-dialog" }, _r = { class: "ws-dialog-head" }, Ar = { class: "ws-move-crumbs" }, zr = ["onClick"], Pr = { class: "ws-move-list" }, Tr = ["onClick"], jr = {
+}, hr = { class: "ws-dialog-foot" }, xr = { class: "ws-dialog-head" }, Cr = { class: "ws-name-row" }, $r = { class: "ws-swatches" }, Sr = ["title", "aria-label", "onClick"], Dr = { class: "ws-meta-grid" }, Er = { class: "ws-dialog-foot" }, _r = { class: "ws-dialog" }, Ar = { class: "ws-dialog-head" }, zr = { class: "ws-move-crumbs" }, Pr = ["onClick"], Tr = { class: "ws-move-list" }, jr = ["onClick"], Ir = {
   key: 0,
   class: "ws-move-none"
-}, Ir = { class: "ws-dialog-foot" }, Rr = {
+}, Rr = { class: "ws-dialog-foot" }, Nr = {
   key: 9,
   class: "ws-manage"
-}, Nr = { class: "ws-manage-head" }, Br = { class: "ws-manage-title kx-cut" }, Mr = "wc-entry-create", Lr = /* @__PURE__ */ Z({
+}, Br = { class: "ws-manage-head" }, Mr = { class: "ws-manage-title kx-cut" }, Lr = "wc-entry-create", Or = /* @__PURE__ */ Z({
   __name: "Workspace",
   setup(n) {
     const r = ke(), l = Ne(), u = Be(), p = { READ: 1, WRITE: 2, DELETE: 4, ADMIN: 8 };
@@ -2009,7 +2013,7 @@ const tn = {
       mode: "create"
     })), On = N(
       () => B.value?.create?.submit_nonce && pt.value ? String(pt.value) : ""
-    ), Wn = N(() => B.value?.create?.view === Mr), Fn = N(() => B.value?.create?.submit_nonce === !0);
+    ), Wn = N(() => B.value?.create?.view === Lr), Fn = N(() => B.value?.create?.submit_nonce === !0);
     function Vn(o) {
       L.value = !1, pt.value = 0, ut.value = !1, B.value = o;
     }
@@ -2164,7 +2168,7 @@ const tn = {
           E.value = t instanceof Error ? t.message : "failed to delete";
         }
     }
-    const { acceptDeletion: ne } = Wo(
+    const { acceptDeletion: ne } = Fo(
       w,
       (o) => o.id,
       (o) => {
@@ -2223,7 +2227,7 @@ const tn = {
       class: "ws",
       onClick: X
     }, [
-      i("div", Vo, [
+      i("div", Uo, [
         i("button", {
           class: q(["ws-home", { "ws-crumb--drop": Q.value && K.value === "" }]),
           title: "Workspace root",
@@ -2235,7 +2239,7 @@ const tn = {
         }, [
           f(s(A), { icon: "tabler:home" })
         ], 34),
-        i("div", Uo, [
+        i("div", Ko, [
           (a(!0), b(M, null, ot(g.value, (e) => (a(), b(M, {
             key: e.id
           }, [
@@ -2247,7 +2251,7 @@ const tn = {
               onDragover: I((v) => K.value = e.id, ["prevent"]),
               onDragleave: t[4] || (t[4] = (v) => K.value = null),
               onDrop: (v) => Kt(e.id)
-            }, $(e.name), 43, Ko)
+            }, $(e.name), 43, Ho)
           ], 64))), 128))
         ]),
         t[51] || (t[51] = i("span", { class: "ws-spacer" }, null, -1)),
@@ -2319,21 +2323,21 @@ const tn = {
         ]),
         _: 1
       })) : h("", !0),
-      i("div", Ho, [
+      i("div", qo, [
         i("div", {
           class: q(["ws-list-pane", { "ws-list-pane--aside": m.value, "ws-list-pane--drop": dt.value }]),
           onDragover: t[15] || (t[15] = I((e) => dt.value = !Q.value, ["prevent"])),
           onDragleave: t[16] || (t[16] = (e) => dt.value = !1),
           onDrop: Xn
         }, [
-          dt.value ? (a(), b("div", qo, [
+          dt.value ? (a(), b("div", Go, [
             f(s(A), { icon: "tabler:upload" }),
             t[53] || (t[53] = C(" Drop to upload", -1))
           ])) : h("", !0),
           T.value ? (a(), z(s(En), {
             key: 1,
             label: "Loading…"
-          })) : At.value.length && V.value === "list" ? (a(), b("div", Go, [
+          })) : At.value.length && V.value === "list" ? (a(), b("div", Xo, [
             (a(!0), b(M, null, ot(At.value, (e) => (a(), b("div", {
               key: e.id,
               class: q(["ws-row", {
@@ -2364,7 +2368,7 @@ const tn = {
                 class: "ws-row-ico",
                 style: nt({ color: gt(e) })
               }, null, 8, ["icon", "style"]),
-              $t((a(), b("span", Jo, [
+              $t((a(), b("span", Yo, [
                 C($(e.name), 1)
               ])), [
                 [s(tn)]
@@ -2379,7 +2383,7 @@ const tn = {
                 ]),
                 _: 2
               }, 1024),
-              i("span", Yo, $(Ln(e.updated_at)), 1),
+              i("span", Zo, $(Ln(e.updated_at)), 1),
               i("button", {
                 class: "ws-row-menu",
                 title: "Actions",
@@ -2387,9 +2391,9 @@ const tn = {
                 onClick: I((v) => jt(e, v), ["stop"])
               }, [
                 f(s(A), { icon: "tabler:dots" })
-              ], 8, Zo)
-            ], 42, Xo))), 128))
-          ])) : At.value.length ? (a(), b("div", Qo, [
+              ], 8, Qo)
+            ], 42, Jo))), 128))
+          ])) : At.value.length ? (a(), b("div", tr, [
             (a(!0), b(M, null, ot(At.value, (e) => (a(), b("div", {
               key: e.id,
               class: q(["ws-tile", {
@@ -2420,7 +2424,7 @@ const tn = {
                 onClick: I((v) => jt(e, v), ["stop"])
               }, [
                 f(s(A), { icon: "tabler:dots" })
-              ], 8, nr),
+              ], 8, er),
               f(s(A), {
                 icon: ft(e),
                 class: "ws-tile-ico",
@@ -2429,12 +2433,12 @@ const tn = {
               i("span", {
                 class: "ws-tile-name",
                 title: e.name
-              }, $(e.name), 9, er),
+              }, $(e.name), 9, or),
               f(zn, {
                 state: e,
                 onRetry: (v) => Rt(e)
               }, null, 8, ["state", "onRetry"])
-            ], 42, tr))), 128))
+            ], 42, nr))), 128))
           ])) : w.value.length ? (a(), z(s(Zt), {
             key: 4,
             icon: "tabler:search-off",
@@ -2471,12 +2475,12 @@ const tn = {
             class: "ws-preview",
             style: nt({ "--ws-preview-width": Bt.value + "px" })
           }, [
-            i("div", or, [
+            i("div", rr, [
               f(s(A), {
                 icon: ft(m.value),
                 style: nt({ color: gt(m.value) })
               }, null, 8, ["icon", "style"]),
-              $t((a(), b("span", rr, [
+              $t((a(), b("span", lr, [
                 C($(m.value.name), 1)
               ])), [
                 [s(tn)]
@@ -2523,7 +2527,7 @@ const tn = {
           ], 4)
         ], 64)) : h("", !0)
       ]),
-      j.entry ? (a(), z(Le, {
+      j.entry ? (a(), z(Oe, {
         key: 2,
         x: j.x,
         y: j.y,
@@ -2590,7 +2594,7 @@ const tn = {
             f(s(A), { icon: "tabler:package-export" }),
             t[62] || (t[62] = C(" Export", -1))
           ]),
-          d(j.entry, p.DELETE) ? (a(), b("div", lr)) : h("", !0),
+          d(j.entry, p.DELETE) ? (a(), b("div", ar)) : h("", !0),
           d(j.entry, p.DELETE) ? (a(), b("button", {
             key: 6,
             class: "ws-menu-item ws-menu-danger",
@@ -2610,8 +2614,8 @@ const tn = {
         "aria-labelledby": "ws-new-heading",
         onClick: t[30] || (t[30] = I((e) => L.value = !1, ["self"]))
       }, [
-        i("div", ar, [
-          i("div", ir, [
+        i("div", ir, [
+          i("div", sr, [
             t[64] || (t[64] = C("New entry", -1)),
             t[65] || (t[65] = i("span", { class: "ws-spacer" }, null, -1)),
             f(s(O), {
@@ -2621,7 +2625,7 @@ const tn = {
               onClick: t[29] || (t[29] = (e) => L.value = !1)
             })
           ]),
-          i("div", sr, [
+          i("div", ur, [
             (a(!0), b(M, null, ot(Mn.value, (e) => (a(), b("button", {
               key: e.value,
               type: "button",
@@ -2634,7 +2638,7 @@ const tn = {
                 style: nt({ color: e.color })
               }, null, 8, ["icon", "style"]),
               i("span", null, $(e.label), 1)
-            ], 8, ur))), 128))
+            ], 8, dr))), 128))
           ])
         ])
       ])) : h("", !0),
@@ -2664,7 +2668,7 @@ const tn = {
           "aria-modal": "true",
           "aria-label": `New ${B.value.label}`
         }, [
-          i("div", cr, [
+          i("div", br, [
             C("New " + $(B.value.label), 1),
             t[66] || (t[66] = i("span", { class: "ws-spacer" }, null, -1)),
             f(s(O), {
@@ -2674,7 +2678,7 @@ const tn = {
               onClick: lt
             }, null, 8, ["label"])
           ]),
-          i("div", br, [
+          i("div", pr, [
             f(wt, {
               tag: B.value.create.view,
               attrs: Ut.value,
@@ -2683,7 +2687,7 @@ const tn = {
               class: "ws-create-mount"
             }, null, 8, ["tag", "attrs", "submit-nonce"])
           ]),
-          i("div", pr, [
+          i("div", vr, [
             f(s(F), {
               variant: "ghost",
               disabled: ut.value,
@@ -2705,7 +2709,7 @@ const tn = {
               _: 1
             }, 8, ["disabled"])
           ])
-        ], 8, dr)) : (a(), b("div", vr, [
+        ], 8, cr)) : (a(), b("div", fr, [
           f(wt, {
             tag: B.value.create.view,
             attrs: Ut.value,
@@ -2721,10 +2725,10 @@ const tn = {
           Y.value = null, at.value = null;
         }, ["self"]))
       }, [
-        i("div", fr, [
-          i("div", gr, "Delete " + $(S(Y.value) ? "folder" : "entry"), 1),
-          S(Y.value) ? (a(), b("div", mr, " Deletes this folder and " + $(at.value ?? "…") + " entries. Uploaded files stay in Files. ", 1)) : Y.value.type === "file" ? (a(), b("div", yr, "Removes it from the workspace. The file stays in Files.")) : (a(), b("div", kr, "Deletes this entry from the workspace.")),
-          i("div", wr, [
+        i("div", gr, [
+          i("div", mr, "Delete " + $(S(Y.value) ? "folder" : "entry"), 1),
+          S(Y.value) ? (a(), b("div", yr, $(s(Me)(at.value)), 1)) : Y.value.type === "file" ? (a(), b("div", kr, "Removes it from the workspace. The file stays in Files.")) : (a(), b("div", wr, "Deletes this entry from the workspace.")),
+          i("div", hr, [
             f(s(F), {
               variant: "ghost",
               onClick: t[31] || (t[31] = (e) => {
@@ -2758,7 +2762,7 @@ const tn = {
           ref: hn,
           class: "ws-dialog"
         }, [
-          i("div", hr, [
+          i("div", xr, [
             t[71] || (t[71] = C("Properties", -1)),
             t[72] || (t[72] = i("span", { class: "ws-spacer" }, null, -1)),
             f(s(O), {
@@ -2780,7 +2784,7 @@ const tn = {
           })) : h("", !0),
           f(s(Sn), { label: "Name" }, {
             default: P(() => [
-              i("div", xr, [
+              i("div", Cr, [
                 f(s(we), {
                   modelValue: D.icon,
                   "onUpdate:modelValue": t[35] || (t[35] = (e) => D.icon = e),
@@ -2796,7 +2800,7 @@ const tn = {
           }),
           f(s(Sn), { label: "Color" }, {
             default: P(() => [
-              i("div", Cr, [
+              i("div", $r, [
                 (a(), b(M, null, ot(ee, (e) => i("button", {
                   key: e.value,
                   type: "button",
@@ -2810,12 +2814,12 @@ const tn = {
                     key: 0,
                     icon: "tabler:ban"
                   }))
-                ], 14, $r)), 64))
+                ], 14, Sr)), 64))
               ])
             ]),
             _: 1
           }),
-          i("div", Sr, [
+          i("div", Dr, [
             i("div", null, [
               t[73] || (t[73] = i("span", null, "Type", -1)),
               i("span", null, $(Vt(D.entry)), 1)
@@ -2837,7 +2841,7 @@ const tn = {
               i("code", null, $(sn(D.entry.updated_at)), 1)
             ])
           ]),
-          i("div", Dr, [
+          i("div", Er, [
             f(s(F), {
               variant: "ghost",
               onClick: t[37] || (t[37] = (e) => D.open = !1)
@@ -2865,8 +2869,8 @@ const tn = {
         class: "ws-modal",
         onClick: t[42] || (t[42] = I((e) => J.value = null, ["self"]))
       }, [
-        i("div", Er, [
-          i("div", _r, [
+        i("div", _r, [
+          i("div", Ar, [
             C("Move “" + $(J.value.name) + "”", 1),
             t[80] || (t[80] = i("span", { class: "ws-spacer" }, null, -1)),
             f(s(O), {
@@ -2876,7 +2880,7 @@ const tn = {
               onClick: t[39] || (t[39] = (e) => J.value = null)
             })
           ]),
-          i("div", Ar, [
+          i("div", zr, [
             i("button", {
               class: "ws-crumb",
               onClick: t[40] || (t[40] = (e) => It(null))
@@ -2890,10 +2894,10 @@ const tn = {
               i("button", {
                 class: "ws-crumb",
                 onClick: (v) => It(e.id)
-              }, $(e.name), 9, zr)
+              }, $(e.name), 9, Pr)
             ], 64))), 128))
           ]),
-          i("div", Pr, [
+          i("div", Tr, [
             Xt.value ? (a(), z(s(En), {
               key: 0,
               label: "Loading…"
@@ -2912,11 +2916,11 @@ const tn = {
                   icon: "tabler:chevron-right",
                   class: "ws-move-into"
                 })
-              ], 8, Tr))), 128)),
-              Gt.value.length ? h("", !0) : (a(), b("p", jr, "No folders here."))
+              ], 8, jr))), 128)),
+              Gt.value.length ? h("", !0) : (a(), b("p", Ir, "No folders here."))
             ], 64))
           ]),
-          i("div", Ir, [
+          i("div", Rr, [
             f(s(F), {
               variant: "ghost",
               onClick: t[41] || (t[41] = (e) => J.value = null)
@@ -2939,8 +2943,8 @@ const tn = {
           ])
         ])
       ])) : h("", !0),
-      R.value ? (a(), b("div", Rr, [
-        i("div", Nr, [
+      R.value ? (a(), b("div", Nr, [
+        i("div", Br, [
           f(s(O), {
             icon: "tabler:arrow-left",
             label: "Back",
@@ -2951,7 +2955,7 @@ const tn = {
             icon: ft(R.value),
             style: nt({ color: gt(R.value) })
           }, null, 8, ["icon", "style"]),
-          $t((a(), b("span", Br, [
+          $t((a(), b("span", Mr, [
             C($(R.value.name), 1)
           ])), [
             [s(tn)]
@@ -2995,7 +2999,7 @@ const tn = {
           class: "ws-manage-body"
         }, null, 8, ["entry"]))
       ])) : h("", !0),
-      et.value ? (a(), z(Ve, {
+      et.value ? (a(), z(Ue, {
         key: 10,
         config: le.value,
         onClose: t[47] || (t[47] = (e) => et.value = null),
@@ -3003,11 +3007,11 @@ const tn = {
       }, null, 8, ["config"])) : h("", !0)
     ]));
   }
-}), Kr = {
-  rootComponent: Lr,
+}), Hr = {
+  rootComponent: Or,
   plugins: [ve]
 };
 export {
-  Kr as mountConfig
+  Hr as mountConfig
 };
-//# sourceMappingURL=lazy-mount-DIL7aefP.js.map
+//# sourceMappingURL=lazy-mount-B_o6BY_f.js.map
