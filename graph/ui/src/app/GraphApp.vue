@@ -196,7 +196,16 @@ function rebuild(refit = false) {
   }
 }
 
-function setState(next: GraphState, refit = false, options: { committed?: boolean; preserveCanvas?: boolean } = {}) {
+function setState(next: GraphState, refit = false, options: { committed?: boolean; preserveCanvas?: boolean } = {}): boolean {
+  const currentSeq = state.value?.seq
+  if (
+    options.committed === true &&
+    typeof next.seq === 'number' &&
+    typeof currentSeq === 'number' &&
+    next.seq < currentSeq
+  ) {
+    return false
+  }
   const reconciled = reconcilePendingLayouts(next, pendingLayouts, options.committed === true)
   state.value = {
     ...reconciled,
@@ -214,6 +223,7 @@ function setState(next: GraphState, refit = false, options: { committed?: boolea
     can_redo: reconciled.can_redo === true,
   }
   if (!options.preserveCanvas) rebuild(refit)
+  return true
 }
 
 async function load(refit = false, committed = false) {
@@ -244,6 +254,7 @@ async function applyNow(commands: C.Command[], refit = false, options: { layoutR
   try {
     const { data } = await api.post(`${base()}/apply`, { commands })
     if (!data.success) throw new Error(data.error || 'apply failed')
+    loadRevision += 1
     setState(data.graph, refit, { preserveCanvas: options.preserveCanvas })
     error.value = ''
   } catch (err) {
@@ -268,6 +279,7 @@ async function runHistoryNow(action: 'undo' | 'redo') {
     pendingLayouts.clear()
     const { data } = await api.post(`${base()}/${action}`, {})
     if (!data.success) throw new Error(data.error || `${action} failed`)
+    loadRevision += 1
     setState(data.graph)
     error.value = ''
   } catch (err) {

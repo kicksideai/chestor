@@ -1450,17 +1450,40 @@ local function define_tests()
             test.is_true(loaded.ok, tostring(loaded.err))
             test.eq(loaded.graph.thread_id, entry_id)
             test.eq((loaded.graph.counts :: any).nodes, 0)
+            test.eq(loaded.graph.seq, 0)
+
+            local applied = call_probe(user_id, "apply", {
+                entry_id = entry_id,
+                commands = {
+                    { type = "chestor.graph.events:node.added", body = { id = "seq-node-1", type = "note", name = "Seq Node" } },
+                },
+            })
+            test.is_true(applied.ok, tostring(applied.err))
+            test.is_true(type(applied.graph.seq) == "number" and applied.graph.seq > 0, "apply returns positive monotonic seq")
 
             local observed, observe_err = threads(user_id):observe_projection({
                 thread_id = entry_id,
                 kind = "chestor.graph:state",
+                through = "head",
             })
             test.is_nil(observe_err)
             test.not_nil(observed)
             test.eq(type(observed.token), "string")
+            local awaited, await_err = threads(user_id):await_projection({
+                thread_id = entry_id,
+                token = observed.token,
+            })
+            test.is_nil(await_err)
+            test.is_true(awaited and awaited.covered == true)
+
+            local projected = call_probe(user_id, "state", { entry_id = entry_id })
+            test.is_true(projected.ok, tostring(projected.err))
+            test.eq(projected.graph.seq, applied.graph.seq)
+            test.eq((projected.graph.counts :: any).nodes, 1)
+
             local events = call_probe(user_id, "list_events", { thread_id = entry_id })
             test.is_true(events.ok, tostring(events.err))
-            test.eq(#events.result.events, 0)
+            test.eq(#events.result.events, 1)
 
             local children = list_children(user_id, entry_id)
             test.eq(#children, 0)
