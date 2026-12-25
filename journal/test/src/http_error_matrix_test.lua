@@ -15,7 +15,10 @@ return test.run_cases(function()
                 write_json = function(_, v) response = v end }
             support.write(res, "items", nil, failure)
             test.eq(status, expected_status)
-            local expected_error = expected_status == 500 and "Internal server error." or tostring(failure)
+            local expected_error = expected_status == 503 and "Service unavailable."
+                or expected_status == 504 and "Request timed out."
+                or expected_status >= 500 and "Internal server error."
+                or tostring(failure)
             test.eq(encode(response), encode({ success = false, error = expected_error }))
         end
         for _, row in ipairs({ { errors.INVALID, 400 }, { errors.PERMISSION_DENIED, 403 }, { errors.NOT_FOUND, 404 },
@@ -30,6 +33,12 @@ return test.run_cases(function()
         test.it("leaves plain string failures internal", function()
             exercise("not_found", 500)
             exercise("permission denied invalid not found", 500)
+        end)
+        test.it("redacts 5xx messages through public_error while preserving 4xx messages", function()
+            test.eq(support.public_error(errors.new({ kind = errors.INTERNAL, message = "sql syntax error" })), "Internal server error.")
+            test.eq(support.public_error(errors.new({ kind = errors.UNAVAILABLE, message = "db pool exhausted" })), "Service unavailable.")
+            test.eq(support.public_error(errors.new({ kind = errors.TIMEOUT, message = "lock wait timeout" })), "Request timed out.")
+            test.eq(support.public_error(errors.new({ kind = errors.CONFLICT, message = "stale revision" })), "stale revision")
         end)
     end)
 end)

@@ -5,6 +5,7 @@ entries:
   - name: ops
     kind: library.lua
     meta:
+      private: true
       internal: true
       comment: Journal-owned SQL connection, dialect, placeholder, and JSON helpers.
     source: file://ops.lua
@@ -15,6 +16,7 @@ entries:
   - name: reader
     kind: library.lua
     meta:
+      private: true
       internal: true
       reader: true
       comment: Journal read side for timeline, tasks, artifacts, stats, exact search, time buckets, and pending embeddings.
@@ -27,6 +29,7 @@ entries:
   - name: retrieval_state
     kind: library.lua
     meta:
+      private: true
       internal: true
       comment: Canonical effective lifecycle for current-truth and historical Journal retrieval.
     source: file://retrieval_state.lua
@@ -34,6 +37,7 @@ entries:
   - name: cursors
     kind: library.lua
     meta:
+      private: true
       internal: true
       reader: true
       comment: Durable per-agent cursor, bounded episode, audit coverage, and integration receipt read model, plus the monotonic cursor position advance.
@@ -45,6 +49,7 @@ entries:
   - name: spans
     kind: library.lua
     meta:
+      private: true
       internal: true
       reader: true
       comment: Implicit work-span episodes; keyset-paginated span reads plus the open, extend, and idle-seal write path the position seam drives.
@@ -56,6 +61,7 @@ entries:
   - name: writer
     kind: library.lua
     meta:
+      private: true
       internal: true
       writer: true
       comment: Journal teardown write side; all row deletion remains behind the component deletable binding.
@@ -66,6 +72,7 @@ entries:
   - name: embeddings
     kind: library.lua
     meta:
+      private: true
       internal: true
       comment: Journal embedding persistence and bounded semantic ranking.
     source: file://embeddings.lua
@@ -79,6 +86,7 @@ entries:
   - name: search_text
     kind: library.lua
     meta:
+      private: true
       internal: true
       comment: Canonical text document for Journal projection, exact search, and embeddings.
     source: file://search_text.lua
@@ -89,6 +97,7 @@ entries:
   - name: branch_digests
     kind: library.lua
     meta:
+      private: true
       internal: true
       comment: Per-branch digest state; deterministic det-1 generator plus the guarded monotonic/provenance write path (X7, I7.1/I7.2).
     source: file://branch_digests.lua
@@ -99,6 +108,7 @@ entries:
   - name: projector
     kind: library.lua
     meta:
+      private: true
       internal: true
       comment: Idempotent event-to-read-model fold and public component-meta snapshot builder.
     source: file://projector.lua
@@ -131,6 +141,7 @@ entries:
   - name: graph_reader
     kind: library.lua
     meta:
+      private: true
       internal: true
       reader: true
       comment: Bounded Journal graph catalog, window, search, evidence, backlink, and delta reads.
@@ -142,6 +153,7 @@ entries:
   - name: graph_writer
     kind: library.lua
     meta:
+      private: true
       internal: true
       writer: true
       comment: Projector-only Journal graph mutations and revision bookkeeping.
@@ -151,6 +163,7 @@ entries:
   - name: graph_jobs
     kind: library.lua
     meta:
+      private: true
       internal: true
       writer: true
       comment: Durable idempotent Journal graph job intents; kickside/jobs owns leases, retry backoff, and run outcomes.
@@ -160,6 +173,7 @@ entries:
   - name: graph_facts
     kind: library.lua
     meta:
+      private: true
       internal: true
       writer: true
       comment: Derivation key index behind correlation chaining and bounded affinity candidate generation.
@@ -169,6 +183,7 @@ entries:
   - name: graph_assembly
     kind: library.lua
     meta:
+      private: true
       internal: true
       writer: true
       comment: On-demand map assembly run ledger with queued/dispatched/running accounting and the last-run summary read.

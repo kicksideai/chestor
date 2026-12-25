@@ -5,6 +5,7 @@ entries:
   - name: schema_materialized_tables_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operation that creates normalized database-schema read-model tables.
     source: file://01_create_schema_materialized_tables_ops.lua
 

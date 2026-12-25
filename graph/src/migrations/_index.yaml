@@ -5,6 +5,7 @@ entries:
   - name: graph_materialized_tables_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operation that creates the normalized graph read-model tables.
     source: file://01_create_graph_materialized_tables_ops.lua
 
@@ -26,6 +27,7 @@ entries:
   - name: graph_history_stack_order_ops
     kind: library.lua
     meta:
+      private: true
       comment: Adds explicit event-sequence ordering to the portable undo/redo history stacks.
     source: file://02_add_history_stack_order_ops.lua
 

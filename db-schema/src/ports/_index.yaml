@@ -1,0 +1,152 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: chestor.db_schema.ports
+
+# Automation trigger ports. Each is its own registry entry naming the binding it
+# watches and the event face it starts on; the port catalog classifies an entry
+# carrying `event` as a source.
+
+entries:
+  - name: table_added
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Schema table added
+      icon: tabler:table-plus
+    binding: chestor.db_schema:database
+    event: chestor.db_schema.events:table.added
+
+  - name: table_updated
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Schema table updated
+      icon: tabler:table-options
+    binding: chestor.db_schema:database
+    event: chestor.db_schema.events:table.updated
+
+  - name: table_removed
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Schema table removed
+      icon: tabler:table-minus
+    binding: chestor.db_schema:database
+    event: chestor.db_schema.events:table.removed
+
+  - name: column_added
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Schema column added
+      icon: tabler:column-insert-right
+    binding: chestor.db_schema:database
+    event: chestor.db_schema.events:column.added
+
+  - name: column_updated
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Schema column updated
+      icon: tabler:columns-2
+    binding: chestor.db_schema:database
+    event: chestor.db_schema.events:column.updated
+
+  - name: column_removed
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Schema column removed
+      icon: tabler:column-remove
+    binding: chestor.db_schema:database
+    event: chestor.db_schema.events:column.removed
+
+  - name: columns_reordered
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Schema columns reordered
+      icon: tabler:arrows-sort
+    binding: chestor.db_schema:database
+    event: chestor.db_schema.events:columns.reordered
+
+  - name: relation_added
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Schema relation added
+      icon: tabler:git-branch
+    binding: chestor.db_schema:database
+    event: chestor.db_schema.events:relation.added
+
+  - name: relation_updated
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Schema relation updated
+      icon: tabler:git-branch
+    binding: chestor.db_schema:database
+    event: chestor.db_schema.events:relation.updated
+
+  - name: relation_removed
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Schema relation removed
+      icon: tabler:git-branch-deleted
+    binding: chestor.db_schema:database
+    event: chestor.db_schema.events:relation.removed
+
+  - name: index_added
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Schema index added
+      icon: tabler:key
+    binding: chestor.db_schema:database
+    event: chestor.db_schema.events:index.added
+
+  - name: index_updated
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Schema index updated
+      icon: tabler:key
+    binding: chestor.db_schema:database
+    event: chestor.db_schema.events:index.updated
+
+  - name: index_removed
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Schema index removed
+      icon: tabler:key-off
+    binding: chestor.db_schema:database
+    event: chestor.db_schema.events:index.removed
+
+  - name: layout_position_set
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Schema layout position set
+      icon: tabler:layout
+    binding: chestor.db_schema:database
+    event: chestor.db_schema.events:layout.position-set
+
+  - name: layout_position_cleared
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Schema layout position cleared
+      icon: tabler:layout-off
+    binding: chestor.db_schema:database
+    event: chestor.db_schema.events:layout.position-cleared
+
+  - name: layout_viewport_set
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Schema layout viewport set
+      icon: tabler:focus-2
+    binding: chestor.db_schema:database
+    event: chestor.db_schema.events:layout.viewport-set

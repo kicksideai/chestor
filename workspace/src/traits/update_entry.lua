@@ -2,11 +2,11 @@ local handlers = require("handlers")
 
 -- UpdateWorkspaceEntry tool: partial upsert of an entry's render meta
 -- (name/icon/status). An empty icon clears the override back to the kind default.
-local function trim(v)
+local function trim(v: any): string
     return type(v) == "string" and (v:gsub("^%s*(.-)%s*$", "%1")) or ""
 end
 
-local function handle(args)
+local function handle(args: any): ({ [string]: any }?, error?)
     args = type(args) == "table" and args or {}
     local id = trim(args.id)
     if id == "" then return { success = false, error = "id is required" } end

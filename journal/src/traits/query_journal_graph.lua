@@ -4,7 +4,7 @@ local M = {}
 
 function M.handle(input: any): (any?, any?)
     local journal_id, id_err = support.journal_id(input)
-    if not journal_id then return { success = false, error = id_err } end
+    if not journal_id then return { success = false, error = tostring(id_err) } end
     local value, err = graph.query(journal_id, support.trim(input and input.graph_id), input or {})
     if err then return nil, err end
     local mode = string.lower(support.trim(input and input.mode))

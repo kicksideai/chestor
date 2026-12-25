@@ -3,6 +3,8 @@ namespace: chestor.journal.security
 entries:
 - name: member_access
   kind: security.policy
+  meta:
+    private: true
   groups: []
   policy:
     resources:
@@ -12,6 +14,8 @@ entries:
     effect: allow
 - name: member_discovery
   kind: security.policy
+  meta:
+    private: true
   groups: []
   policy:
     resources:

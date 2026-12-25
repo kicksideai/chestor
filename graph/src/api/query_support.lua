@@ -25,13 +25,19 @@ function M.options(req: any): any
     return options
 end
 
+local function public_server_message(status: number): string
+    if status == http.STATUS.SERVICE_UNAVAILABLE then return "Service unavailable." end
+    if status == http.STATUS.GATEWAY_TIMEOUT then return "Request timed out." end
+    return "Internal server error."
+end
+
 function M.write(res: any, key: string, value: any, err: any)
     if err then
         local status = http_errors.classify(err)
         if status >= 500 then
             logger:error("graph request failed", { status = status, error = tostring(err) })
         end
-        local message = status == 500 and "Internal server error." or tostring(err)
+        local message = status >= 500 and public_server_message(status) or tostring(err)
         res:set_status(status)
         res:write_json({ success = false, error = message })
     else

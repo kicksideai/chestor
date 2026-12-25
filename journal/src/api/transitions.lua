@@ -1,4 +1,5 @@
 local commands = require("commands")
+local support = require("support")
 local thread_log = require("thread_log")
 
 -- The HTTP adapter over the guarded transition commands. Task state moves only
@@ -114,7 +115,7 @@ function M.apply(journal_id: string, task_id: any, body: any): (any?, any?)
         local result, err = run(journal_id, payload(source, target, span_id))
         local entry: any = nil
         if err then
-            entry = { task_id = target, success = false, error = tostring(err) }
+            entry = { task_id = target, success = false, error = support.public_error(err, "journal transition failed") }
             failed = failed + 1
         else
             entry = type(result) == "table" and result or { success = false, error = "command returned no result" }
@@ -140,7 +141,7 @@ function M.apply(journal_id: string, task_id: any, body: any): (any?, any?)
         refused = refused,
         failed = failed,
     }
-    if attach_err then out.span_error = tostring(attach_err) end
+    if attach_err then out.span_error = support.public_error(attach_err, "journal span attach failed") end
     if span_id then out.span_id = span_id end
     if attached and seq > 0 then
         local advanced, advance_err = commands.advance_cursor(journal_id, {
@@ -149,7 +150,7 @@ function M.apply(journal_id: string, task_id: any, body: any): (any?, any?)
             seq = seq,
             span_id = span_id,
         })
-        if advance_err then out.cursor_error = tostring(advance_err)
+        if advance_err then out.cursor_error = support.public_error(advance_err, "journal cursor advance failed")
         elseif advanced then
             out.cursor_id = (advanced :: any).cursor_id
             out.cursor_seq = (advanced :: any).cursor_seq

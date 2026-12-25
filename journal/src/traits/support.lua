@@ -26,10 +26,10 @@ function M.summary_rows(rows: any, fields: any?): { any }
     return out
 end
 
-function M.journal_id(params: any): (string?, string?)
+function M.journal_id(params: any): (string?, error?)
     local source = type(params) == "table" and params or {}
     local id = M.trim(source.journal_id or source.id)
-    if id == "" then return nil, "journal_id is required" end
+    if id == "" then return nil, errors.new({ kind = errors.INVALID, message = "journal_id is required" }) end
     return id, nil
 end
 

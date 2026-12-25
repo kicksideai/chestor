@@ -7,7 +7,7 @@ local M = {}
 
 function M.get()
     local req, res = support.context()
-    if not req or not res then return nil, "no http context" end
+    if not req or not res then return nil, errors.new({ kind = errors.INTERNAL, message = "no http context" }) end
     local id = tostring(req:param("id") or "")
     local db, db_err = materializer.open_db()
     if not db then

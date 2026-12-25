@@ -9,11 +9,14 @@ local handlers = require("handlers")
 
 local M = {}
 
-function M.process(params)
+function M.process(params: any): ({ success: boolean }?, error?)
     params = type(params) == "table" and params or {}
     local upload_id = tostring(params.upload_id or "")
-    if upload_id ~= "" then handlers.delete_by_upload(upload_id) end
-    return { success = true }
+    if upload_id ~= "" then
+        local _, err = handlers.delete_by_upload(upload_id)
+        if err then return nil, err end
+    end
+    return { success = true }, nil
 end
 
 return M

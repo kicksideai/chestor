@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: chestor.graph.ports
+
+# Automation trigger ports. Each is its own registry entry naming the binding it
+# watches and the event face it starts on; the port catalog classifies an entry
+# carrying `event` as a source.
+
+entries:
+  - name: node_added
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Graph node added
+      icon: tabler:circle-plus
+    binding: chestor.graph:graph_kind
+    event: chestor.graph.events:node.added
+
+  - name: node_updated
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Graph node updated
+      icon: tabler:circle-dot
+    binding: chestor.graph:graph_kind
+    event: chestor.graph.events:node.updated
+
+  - name: node_removed
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Graph node removed
+      icon: tabler:circle-minus
+    binding: chestor.graph:graph_kind
+    event: chestor.graph.events:node.removed
+
+  - name: edge_added
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Graph edge added
+      icon: tabler:arrow-narrow-right
+    binding: chestor.graph:graph_kind
+    event: chestor.graph.events:edge.added
+
+  - name: edge_updated
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Graph edge updated
+      icon: tabler:arrows-exchange
+    binding: chestor.graph:graph_kind
+    event: chestor.graph.events:edge.updated
+
+  - name: edge_removed
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Graph edge removed
+      icon: tabler:unlink
+    binding: chestor.graph:graph_kind
+    event: chestor.graph.events:edge.removed
+
+  - name: material_attached
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Graph material attached
+      icon: tabler:paperclip
+    binding: chestor.graph:graph_kind
+    event: chestor.graph.events:material.attached
+
+  - name: material_updated
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Graph material updated
+      icon: tabler:file-pencil
+    binding: chestor.graph:graph_kind
+    event: chestor.graph.events:material.updated
+
+  - name: material_detached
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Graph material detached
+      icon: tabler:file-off
+    binding: chestor.graph:graph_kind
+    event: chestor.graph.events:material.detached

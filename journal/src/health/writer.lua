@@ -168,11 +168,11 @@ function M.execute(args: any): (any?, error?)
     return { success = true, health = snapshot }, nil
 end
 
-function M.run(args: any): (any?, string?)
+function M.run(args: any): (any?, error?)
     args = type(args) == "table" and args or {}
     if type(args.payload) == "table" then args = args.payload end
     local journal_id = tostring(args.journal_id or "")
-    if journal_id == "" then return nil, "journal_id is required" end
+    if journal_id == "" then return nil, errors.new({ kind = errors.INVALID, message = "journal_id is required" }) end
     return background_identity.run(journal_id, "chestor.journal.health:writer", "chestor.journal.health:writer_tick", { journal_id = journal_id })
 end
 

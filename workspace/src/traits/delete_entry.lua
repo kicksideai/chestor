@@ -5,11 +5,11 @@ local handlers = require("handlers")
 -- containing a pinned entry; irreversible. Deletion runs as a durable job, so the
 -- answer is the component deletion receipt: in_progress with the job_id while
 -- cleanup continues, deleted once the entry is gone.
-local function trim(v)
+local function trim(v: any): string
     return type(v) == "string" and (v:gsub("^%s*(.-)%s*$", "%1")) or ""
 end
 
-local function handle(args)
+local function handle(args: any): ({ [string]: any }?, error?)
     args = type(args) == "table" and args or {}
     local id = trim(args.id)
     if id == "" then return { success = false, error = "id is required" } end

@@ -57,6 +57,7 @@ entries:
   - name: target_db
     kind: ns.requirement
     meta:
+      value_kind: db.sql
       comment: SQL database resource backing the journal read model.
     targets:
       - entry: chestor.journal.migrations:01_create_journal_tables
@@ -112,6 +113,7 @@ entries:
   - name: api_router
     kind: ns.requirement
     meta:
+      value_kind: http.router
       comment: HTTP router the journal endpoints attach to.
     targets:
       - entry: chestor.journal.api:get_journal.endpoint
@@ -178,6 +180,7 @@ entries:
   - name: ui_server
     kind: ns.requirement
     meta:
+      value_kind: http.service
       comment: HTTP server the clean-sheet Journal renderer static mount attaches to.
     targets:
       - entry: chestor.journal:ui_static
@@ -302,140 +305,6 @@ entries:
             schema: { request_id: string, graph_id: string, title: string, description: "string?", kind: string, lifecycle: string, sources: "object?", maintainer: "object?", retention: "object?", write_policy: "object?", layout: "object?", expected_config_revision: "integer?" }
           - type: chestor.journal.events:graph.operations.requested
             schema: { request_id: string, graph_id: string, expected_revision: "integer?", origin: string, source_event_ids: "string[]?", provenance: "object?", operations: "object[]" }
-      ports:
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:entry.appended
-          title: Journal entry appended
-          announced: true
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:task.upserted
-          title: Journal task upserted
-          announced: true
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:task.closed
-          title: Journal task closed
-          announced: true
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:task.focused
-          title: Journal task focused
-          announced: true
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:task.linked
-          title: Journal tasks linked
-          announced: true
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:task.unlinked
-          title: Journal task dependency removed
-          announced: true
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:task.transitioned
-          title: Journal task transitioned
-          announced: true
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:verification.requested
-          title: Journal verification requested
-          announced: true
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:verification.receipt
-          title: Journal verification receipt recorded
-          announced: true
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:cursor.updated
-          title: Journal agent cursor updated
-          announced: true
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:audit.coverage.recorded
-          title: Journal audit coverage recorded
-          announced: true
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:integration.recorded
-          title: Journal child result integration recorded
-          announced: true
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:reference.linked
-          title: Journal graph node reference linked
-          announced: true
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:reference.unlinked
-          title: Journal graph node reference removed
-          announced: true
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:digest.updated
-          title: Journal digest updated
-          announced: true
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:checkpoint.created
-          title: Journal checkpoint created
-          announced: true
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:artifact.linked
-          title: Journal artifact linked
-          announced: true
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:graph.configuration.requested
-          title: Journal graph configuration requested
-          announced: true
-        - dir: out
-          mode: trigger
-          via: thread
-          class: journal
-          type: chestor.journal.events:graph.operations.requested
-          title: Journal graph operations requested
-          announced: true
       projections:
         - kind: "chestor.journal:state"
           projection_key: state
@@ -501,6 +370,8 @@ entries:
 
   - name: background_deferred_owner
     kind: security.policy
+    meta:
+      private: true
     policy:
       resources: [chestor.journal.health:writer, chestor.journal.embedding:worker]
       actions: [kickside.execution.defer]

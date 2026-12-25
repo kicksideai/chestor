@@ -231,6 +231,7 @@ entries:
     imports:
       http_errors: kickside.contract:http_errors
       commands: chestor.journal.write:commands
+      support: chestor.journal.api:support
       thread_log: chestor.journal:thread_log
 
   - name: transition_task

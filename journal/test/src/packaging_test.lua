@@ -218,14 +218,21 @@ local function define_tests()
                 test.eq(state_events[event_type], true, "state projection must materialize " .. tostring(event_type))
             end
 
+            test.is_nil(m.ports)
             local expected_port_count = 0
             for _, _ in pairs(types.EVENT_SET) do expected_port_count = expected_port_count + 1 end
+            local port_entries, perr = registry.find({ ["meta.type"] = "kickside.automation.port" })
+            test.is_nil(perr)
             local port_count = 0
-            for _, port in ipairs((m.ports or {}) :: { any }) do
-                port_count = port_count + 1
-                test.eq(port.announced, true)
-                test.eq(port.class, "journal")
-                test.not_nil(event_types[tostring((port :: any).type)])
+            for _, port in ipairs(port_entries or {}) do
+                local id = tostring((port :: any).id or "")
+                if id:sub(1, #"chestor.journal.ports:") == "chestor.journal.ports:" then
+                    port_count = port_count + 1
+                    test.eq(tostring(entry_value(port, "binding")), types.JOURNAL_IMPL, id)
+                    local ev = tostring(entry_value(port, "event"))
+                    test.not_nil(event_types[ev], id)
+                    test.not_nil(meta(port).title, id)
+                end
             end
             test.eq(port_count, expected_port_count)
         end)

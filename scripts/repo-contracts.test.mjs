@@ -145,3 +145,27 @@ test('every published module declares and ships a non-empty user-facing Hub READ
   const findings = checkRepoModuleReadmes(root, { parseYaml: text => parse(text, { version: '1.1', maxAliasCount: -1 }) })
   assert.deepEqual(findings, [])
 })
+
+test('published modules exclude static source maps from bundles', () => {
+  const missing = []
+  for (const { path, manifest } of modules) {
+    if (!existsSync(url(`${path}/static`))) continue
+    const excludes = manifest.exclude ?? []
+    if (!excludes.includes('static/**/*.map')) missing.push(`${path}/wippy.yaml: missing static/**/*.map exclude`)
+  }
+  assert.deepEqual(missing, [])
+})
+
+test('contract bindings do not declare deprecated meta.ports', () => {
+  const deprecated = modules.flatMap(({ entries }) => entries
+    .filter(entry => entry.kind === 'contract.binding' && entry.meta.ports !== undefined)
+    .map(entry => `${entry.file}: ${entry.id}`))
+  assert.deepEqual(deprecated, [])
+})
+
+test('resource requirements declare meta.value_kind', () => {
+  const missing = modules.flatMap(({ entries }) => entries
+    .filter(entry => entry.kind === 'ns.requirement' && entry.default === undefined && !entry.meta.value_kind)
+    .map(entry => `${entry.file}: ${entry.id}`))
+  assert.deepEqual(missing, [])
+})

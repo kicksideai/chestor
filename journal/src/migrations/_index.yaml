@@ -5,6 +5,7 @@ entries:
   - name: journal_tables_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operations for Chestor journal read-model/search tables.
     source: file://01_create_journal_tables_ops.lua
 
@@ -38,6 +39,7 @@ entries:
   - name: journal_graph_tables_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operations for Journal-owned graph catalog, projection, evidence, changes, and jobs.
     source: file://03_create_journal_graph_tables_ops.lua
 
@@ -69,6 +71,7 @@ entries:
   - name: journal_drop_sessions_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operations dropping the Chestor journal session table, columns, and indexes.
     source: file://05_drop_sessions_ops.lua
 
@@ -87,6 +90,7 @@ entries:
   - name: journal_task_graph_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operations for the task-graph model (events.task_id, tasks.result, task dependency edges, journal state row).
     source: file://06_task_graph_ops.lua
 
@@ -106,6 +110,7 @@ entries:
   - name: journal_enforcement_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operations for the enforcement core (leases, per-task fencing grants, receipts, command ledger, task revision/gate columns, dependency tombstones).
     source: file://07_enforcement_ops.lua
 
@@ -125,6 +130,7 @@ entries:
   - name: journal_replay_integrity_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operations for canonical replay columns (event payload hash, fold outcome, digest provenance, projection input hash).
     source: file://08_replay_integrity_ops.lua
 
@@ -144,6 +150,7 @@ entries:
   - name: journal_branch_digests_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operations for per-branch digest state and the task waiver annotation column.
     source: file://09_branch_digests_ops.lua
 
@@ -163,6 +170,7 @@ entries:
   - name: journal_agent_cursors_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operations for durable per-agent cursors, bounded episodes, audit coverage, integration receipts, provenance columns, and native vector storage.
     source: file://10_agent_cursors_ops.lua
 
@@ -182,6 +190,7 @@ entries:
   - name: journal_generic_cursor_position_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operations adding ontology-neutral graph/node addresses to durable cursors.
     source: file://11_generic_cursor_position_ops.lua
 
@@ -201,6 +210,7 @@ entries:
   - name: journal_cursor_context_refs_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operations adding explicit bounded context attachments to durable cursors.
     source: file://12_cursor_context_refs_ops.lua
 
@@ -220,6 +230,7 @@ entries:
   - name: journal_graph_hierarchy_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operations adding indexed parent and commissioning-anchor addresses to generic graphs.
     source: file://13_graph_hierarchy_ops.lua
 
@@ -239,6 +250,7 @@ entries:
   - name: journal_graph_hierarchy_backfill_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operation recovering indexed graph ancestry from legacy config JSON.
     source: file://14_backfill_graph_hierarchy_ops.lua
 
@@ -258,6 +270,7 @@ entries:
   - name: journal_cursor_origin_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operations distinguishing agent-opened cursors from automatically maintained ones.
     source: file://15_cursor_origin_ops.lua
 
@@ -277,6 +290,7 @@ entries:
   - name: journal_graph_assembly_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operations for the deterministic derivation index and the on-demand map assembly ledger.
     source: file://16_graph_assembly_ops.lua
 
@@ -296,6 +310,7 @@ entries:
   - name: journal_work_spans_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operations for implicit work spans and the span stamp every fact carries.
     source: file://17_work_spans_ops.lua
 
@@ -315,6 +330,7 @@ entries:
   - name: journal_cursor_revision_claim_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operations for the cursor revision claim the optimistic-concurrency guard writes.
     source: file://18_cursor_revision_claim_ops.lua
 
@@ -333,6 +349,8 @@ entries:
 
   - name: journal_state_event_sequence_ops
     kind: library.lua
+    meta:
+      private: true
     source: file://20_state_event_sequence_ops.lua
 
   - name: 20_state_event_sequence
@@ -349,6 +367,7 @@ entries:
   - name: journal_auto_cursor_identity_ops
     kind: library.lua
     meta:
+      private: true
       comment: Migration operations folding duplicate automatic cursors and enforcing one automatic position per identity.
     source: file://19_auto_cursor_identity_ops.lua
 

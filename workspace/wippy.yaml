@@ -25,6 +25,8 @@ exclude:
   - "ui/node_modules:**"
   - "ui/.wippy/**"
   - "build-inputs/**"
+  - "static/*.map"
+  - "static/**/*.map"
   - "test/**"
   - "tests/**"
   - "test-support/**"

@@ -2,7 +2,7 @@ local entry_types = require("entry_types")
 
 -- ListWorkspaceEntryTypes tool: the kinds the workspace can create. Each row's
 -- `value` is the class string CreateWorkspaceEntry takes as `type`.
-local function handle(args)
+local function handle(args: any): ({ [string]: any }?, error?)
     args = type(args) == "table" and args or {}
     local limit = args.limit == nil and 25 or args.limit
     if type(limit) ~= "number" or limit % 1 ~= 0 or limit < 1 then

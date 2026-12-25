@@ -1,0 +1,179 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: chestor.journal.ports
+
+# Automation trigger ports. Each is its own registry entry naming the binding it
+# watches and the event face it starts on; the port catalog classifies an entry
+# carrying `event` as a source.
+
+entries:
+  - name: entry_appended
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal entry appended
+      icon: tabler:timeline-event-plus
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:entry.appended
+
+  - name: task_upserted
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal task upserted
+      icon: tabler:checklist
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:task.upserted
+
+  - name: task_closed
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal task closed
+      icon: tabler:circle-check
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:task.closed
+
+  - name: task_focused
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal task focused
+      icon: tabler:target
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:task.focused
+
+  - name: task_linked
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal tasks linked
+      icon: tabler:link
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:task.linked
+
+  - name: task_unlinked
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal task dependency removed
+      icon: tabler:unlink
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:task.unlinked
+
+  - name: task_transitioned
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal task transitioned
+      icon: tabler:arrows-right-left
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:task.transitioned
+
+  - name: verification_requested
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal verification requested
+      icon: tabler:shield-question
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:verification.requested
+
+  - name: verification_receipt
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal verification receipt recorded
+      icon: tabler:shield-check
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:verification.receipt
+
+  - name: cursor_updated
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal agent cursor updated
+      icon: tabler:cursor-text
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:cursor.updated
+
+  - name: audit_coverage_recorded
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal audit coverage recorded
+      icon: tabler:file-check
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:audit.coverage.recorded
+
+  - name: integration_recorded
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal child result integration recorded
+      icon: tabler:git-merge
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:integration.recorded
+
+  - name: reference_linked
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal graph node reference linked
+      icon: tabler:bookmark-plus
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:reference.linked
+
+  - name: reference_unlinked
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal graph node reference removed
+      icon: tabler:bookmark-minus
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:reference.unlinked
+
+  - name: digest_updated
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal digest updated
+      icon: tabler:notes
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:digest.updated
+
+  - name: checkpoint_created
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal checkpoint created
+      icon: tabler:flag
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:checkpoint.created
+
+  - name: artifact_linked
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal artifact linked
+      icon: tabler:paperclip
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:artifact.linked
+
+  - name: graph_configuration_requested
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal graph configuration requested
+      icon: tabler:settings
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:graph.configuration.requested
+
+  - name: graph_operations_requested
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Journal graph operations requested
+      icon: tabler:hierarchy-2
+    binding: chestor.journal:journal_kind
+    event: chestor.journal.events:graph.operations.requested

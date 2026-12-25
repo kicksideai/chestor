@@ -5,7 +5,7 @@ local support = require("support")
 -- view state and never changes what is stored.
 local function handler()
     local req, res = support.context()
-    if not req or not res then return nil, "no http context" end
+    if not req or not res then return nil, errors.new({ kind = errors.INTERNAL, message = "no http context" }) end
     local value, err = roadmap.state(support.entry_id(req))
     support.write(res, "roadmap", value, err)
 end

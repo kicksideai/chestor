@@ -429,11 +429,13 @@ function M.search_nodes(db: any, journal_id: string, graph_id: string, query_vec
 end
 
 function M.search(db: any, journal_id: string, query_vector: any, limit: number,
-    model: string?, model_version: string?, opts: any?): (any?, string?)
+    model: string?, model_version: string?, opts: any?): (any?, error?)
     local wanted = math.max(1, math.floor(tonumber(limit) or 20))
-    if type(query_vector) ~= "table" then return nil, "query embedding must be an array" end
+    if type(query_vector) ~= "table" then
+        return nil, errors.new({ kind = errors.INVALID, message = "query embedding must be an array" })
+    end
     if #query_vector ~= types.EMBEDDING_DIMENSIONS then
-        return nil, "embedding vector dimensions do not match the index dimensions"
+        return nil, errors.new({ kind = errors.INVALID, message = "embedding vector dimensions do not match the index dimensions" })
     end
     model = db_ops.trim(model) ~= "" and model or types.EMBEDDING_MODEL
     model_version = db_ops.trim(model_version) ~= "" and model_version or types.EMBEDDING_MODEL_VERSION

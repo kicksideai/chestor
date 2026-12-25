@@ -24,6 +24,8 @@ exclude:
   - "app.env:**"
   - "ui/node_modules/**"
   - "ui/node_modules:**"
+  - "static/*.map"
+  - "static/**/*.map"
   - "test/**"
   - "tests/**"
   - "test-support/**"

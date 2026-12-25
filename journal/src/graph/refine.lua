@@ -84,9 +84,9 @@ end
 -- whether the pair is related, uses a relation from the fixed vocabulary, and
 -- carries a confidence in [0,1]. Anything else is rejected rather than
 -- repaired, and a response that yields nothing readable is a parse failure.
-function M.parse(text: any, size: number): (any?, string?)
+function M.parse(text: any, size: number): (any?, error?)
     local body = db.trim(text)
-    if body == "" then return nil, "judge returned no text" end
+    if body == "" then return nil, errors.new({ kind = errors.INVALID, message = "judge returned no text" }) end
     local judgments: { any } = {}
     local seen: any = {}
     local rejected = 0
@@ -119,7 +119,7 @@ function M.parse(text: any, size: number): (any?, string?)
             judgments[#judgments + 1] = judgment
         end
     end
-    if #judgments == 0 then return nil, "judge returned no readable judgment" end
+    if #judgments == 0 then return nil, errors.new({ kind = errors.INVALID, message = "judge returned no readable judgment" }) end
     return { judgments = judgments, rejected = rejected }, nil
 end
 
@@ -216,7 +216,7 @@ function M.plan(candidates: { any }, opts: any, judge: any): (any?, error?)
             else
                 local result, parse_err = M.parse(answer, #batch)
                 if result then parsed = result; last_error = nil; break end
-                last_error = parse_err
+                last_error = tostring(parse_err)
             end
         end
         if parsed == nil then
