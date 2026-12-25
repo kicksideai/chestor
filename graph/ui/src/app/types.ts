@@ -72,6 +72,7 @@ export interface LayoutPosition {
 export interface GraphState {
   entry_id?: string
   thread_id?: string
+  seq?: number
   nodes: GraphNode[]
   edges: GraphEdge[]
   materials: GraphMaterial[]

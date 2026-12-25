@@ -19,11 +19,17 @@ import type { GraphNode as StateNode, GraphState, GraphTypeDef } from './types'
 const props = ref<{ entryId: string; mode: string; readOnly?: boolean }>({ entryId: 'g1', mode: 'full', readOnly: false })
 const get = vi.fn()
 const post = vi.fn()
+const topicHandlers = new Map<string, Set<() => void>>()
 
 vi.mock('@iconify/vue', () => ({ Icon: { template: '<span aria-hidden="true" />' } }))
 vi.mock('@wippy-fe/proxy', () => ({
   api: { get: (url: string) => get(url), post: (url: string, body: unknown) => post(url, body) },
-  on: () => () => {},
+  on: (topic: string, handler: () => void) => {
+    let set = topicHandlers.get(topic)
+    if (!set) { set = new Set(); topicHandlers.set(topic, set) }
+    set.add(handler)
+    return () => { set?.delete(handler) }
+  },
 }))
 vi.mock('@wippy-fe/webcomponent-vue', () => ({
   useProps: () => props,
@@ -51,9 +57,10 @@ vi.mock('@vue-flow/background', () => ({ Background: { template: '<div />' } }))
 vi.mock('@vue-flow/controls', () => ({ Controls: { template: '<div />' } }))
 vi.mock('@vue-flow/minimap', () => ({ MiniMap: { template: '<div />' } }))
 
-function graphState(nodes: StateNode[]): GraphState {
+function graphState(nodes: StateNode[], seq = 0): GraphState {
   return {
     thread_id: 't1',
+    seq,
     nodes,
     edges: [],
     materials: [],
@@ -75,6 +82,7 @@ function graphState(nodes: StateNode[]): GraphState {
 beforeEach(() => {
   get.mockReset()
   post.mockReset()
+  topicHandlers.clear()
   props.value = { entryId: 'g1', mode: 'full', readOnly: false }
 })
 
@@ -121,6 +129,30 @@ it('uses the shared EmptyState for an empty graph and adds a node from its CTA',
   await cta.trigger('click')
   await flushPromises()
   expect(post).toHaveBeenCalledWith('/api/v1/workspace/graphs/g1/apply', expect.objectContaining({ commands: expect.any(Array) }))
+  wrapper.unmount()
+})
+
+it('keeps a newly added node when a stale thread-append refresh returns the pre-projection snapshot', async () => {
+  const empty = graphState([], 0)
+  const withNode = graphState([{ id: 'n1', type: 'service', name: 'New node', sort_order: 1 }], 1)
+  get.mockResolvedValue({ data: { success: true, graph: empty } })
+  post.mockResolvedValue({ data: { success: true, graph: withNode } })
+
+  const wrapper = mount(GraphApp, { global: { plugins: [PrimeVuePlugin] } })
+  await flushPromises()
+
+  expect(wrapper.get('.kg-count').text()).toBe('0 nodes · 0 edges')
+  await wrapper.get('.kg-empty .kx-empty button').trigger('click')
+  await flushPromises()
+  expect(wrapper.get('.kg-count').text()).toBe('1 nodes · 0 edges')
+
+  // Simulate kickside.thread.t1 arriving right after POST /apply while the
+  // projection read still returns the stale seq=0 empty graph.
+  for (const handler of topicHandlers.get('kickside.thread.t1') || []) handler()
+  await flushPromises()
+
+  expect(wrapper.get('.kg-count').text()).toBe('1 nodes · 0 edges')
+  expect(wrapper.find('.kg-empty').exists()).toBe(false)
   wrapper.unmount()
 })
 

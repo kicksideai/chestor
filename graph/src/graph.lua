@@ -846,9 +846,13 @@ function M.state(entry_id: string): (any?, error?)
     if not tid then return nil, terr end
     local raw, rerr = read_raw(tid)
     if rerr then return nil, rerr end
+    local cursor_pair, cursor_err = c:get_projection_cursor({ thread_id = tid, kind = types.PROJECTION_KIND })
+    if cursor_err and not errors.is(cursor_err, errors.NOT_FOUND) then return nil, cursor_err end
+    local cursor = type(cursor_pair) == "table" and (cursor_pair :: any).cursor or nil
     local graph = M.build(raw or M.empty_state())
     graph.entry_id = entry_id
     graph.thread_id = tid
+    graph.seq = tonumber(type(cursor) == "table" and (cursor :: any).last_seq or 0) or 0
     local herr = attach_history_flags(graph, tid)
     if herr then return nil, herr end
     return graph, nil
@@ -918,6 +922,7 @@ local function append_validated(entry_id: string, events: { any }): (any?, error
     local graph = M.build(next_raw)
     graph.entry_id = entry_id
     graph.thread_id = tid
+    graph.seq = stack_seq
     local herr = attach_history_flags(graph, tid)
     if herr then return nil, herr end
     return graph, nil, tid, pre_raw, stack_seq, (appended :: any).token
