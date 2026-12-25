@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.11](https://github.com/kicksideai/chestor/compare/roadmap-v0.2.10...roadmap-v0.2.11) (2026-12-25)
+
+
+### Bug Fixes
+
+* **roadmap:** commit inspector inputs on Enter and guard stale projection refreshes ([#173](https://github.com/kicksideai/chestor/issues/173)) ([fb90875](https://github.com/kicksideai/chestor/commit/fb908751a2ea37c4e8673bf57cd7ed511c5fefdc))
+
 ## [0.2.10](https://github.com/kicksideai/chestor/compare/roadmap-v0.2.9...roadmap-v0.2.10) (2026-12-24)
 
 
