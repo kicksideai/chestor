@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.11](https://github.com/kicksideai/chestor/compare/graph-v0.2.10...graph-v0.2.11) (2026-12-25)
+
+
+### Bug Fixes
+
+* **graph:** ignore stale projection reads after local graph edits ([#169](https://github.com/kicksideai/chestor/issues/169)) ([590c8da](https://github.com/kicksideai/chestor/commit/590c8dacbbc0155d68d09cbc1dd44fd1be362d69))
+
 ## [0.2.10](https://github.com/kicksideai/chestor/compare/graph-v0.2.9...graph-v0.2.10) (2026-12-24)
 
 
