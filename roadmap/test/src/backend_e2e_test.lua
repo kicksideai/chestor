@@ -198,13 +198,23 @@ local function define_tests()
             local entry_id = roadmap_component(user_id, "Platform Roadmap")
             local commands = seed_commands()
 
+            local initial = probe(user_id, "state", { entry_id = entry_id })
+            test.is_true((initial :: any).ok, tostring((initial :: any).err))
+            test.eq((initial :: any).roadmap.seq, 0)
+
             local applied = probe(user_id, "apply", { entry_id = entry_id, commands = commands })
             test.is_true((applied :: any).ok, tostring((applied :: any).err))
             test.eq((applied :: any).roadmap.thread_id, entry_id)
+            test.is_true(type((applied :: any).roadmap.seq) == "number" and (applied :: any).roadmap.seq > 0, "apply returns positive monotonic seq")
             test.eq((applied :: any).roadmap.counts.layers, 2)
             test.eq((applied :: any).roadmap.counts.initiatives, 3)
             test.eq((applied :: any).roadmap.counts.dependencies, 1)
             test.eq((applied :: any).roadmap.counts.milestones, 1)
+
+            await_head(user_id, entry_id)
+            local projected = probe(user_id, "state", { entry_id = entry_id })
+            test.is_true((projected :: any).ok, tostring((projected :: any).err))
+            test.eq((projected :: any).roadmap.seq, (applied :: any).roadmap.seq)
 
             local events = probe(user_id, "list_events", { thread_id = entry_id })
             test.is_true((events :: any).ok, tostring((events :: any).err))

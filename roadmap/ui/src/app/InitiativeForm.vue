@@ -31,8 +31,10 @@ function titleOf(id: string): string {
 const needs = computed(() => [...props.trace.needs])
 const unlocks = computed(() => [...props.trace.unlocks])
 
-function patchText(event: Event, key: string) {
-  emit('patch', { [key]: (event.target as HTMLInputElement | HTMLTextAreaElement).value })
+function patchText(event: Event, key: string, current?: string) {
+  const value = (event.target as HTMLInputElement | HTMLTextAreaElement).value
+  if (current !== undefined && value === current) return
+  emit('patch', { [key]: value })
 }
 
 function patchSelect(event: Event, key: string) {
@@ -41,6 +43,7 @@ function patchSelect(event: Event, key: string) {
 
 function patchSpan(event: Event) {
   const value = Math.max(1, Math.round(Number((event.target as HTMLInputElement).value) || 1))
+  if (value === props.initiative.span) return
   emit('patch', { span: value })
 }
 
@@ -51,7 +54,9 @@ function patchProgress(event: Event) {
 
 function patchTags(event: Event) {
   const raw = (event.target as HTMLInputElement).value
-  emit('patch', { tags: raw.split(',').map(t => t.trim()).filter(Boolean) })
+  const next = raw.split(',').map(t => t.trim()).filter(Boolean)
+  if (next.join(',') === props.initiative.tags.join(',')) return
+  emit('patch', { tags: next })
 }
 </script>
 
@@ -59,12 +64,12 @@ function patchTags(event: Event) {
   <div class="rm-form">
     <label class="rm-field">
       <span>Title</span>
-      <input class="rm-input" type="text" :value="initiative.title" :disabled="!editable" @change="patchText($event, 'title')" />
+      <input class="rm-input" type="text" :value="initiative.title" :disabled="!editable" @change="patchText($event, 'title', initiative.title)" @keydown.enter.prevent="patchText($event, 'title', initiative.title)" />
     </label>
 
     <label class="rm-field">
       <span>Description</span>
-      <textarea class="rm-input rm-input--area" rows="3" :value="initiative.description" :disabled="!editable" @change="patchText($event, 'description')"></textarea>
+      <textarea class="rm-input rm-input--area" rows="3" :value="initiative.description" :disabled="!editable" @change="patchText($event, 'description', initiative.description)"></textarea>
     </label>
 
     <div class="rm-field-row">
@@ -115,7 +120,7 @@ function patchTags(event: Event) {
       </label>
       <label class="rm-field rm-field--narrow">
         <span>Span</span>
-        <input class="rm-input" type="number" min="1" :value="initiative.span" :disabled="!editable" @change="patchSpan" />
+        <input class="rm-input" type="number" min="1" :value="initiative.span" :disabled="!editable" @change="patchSpan" @keydown.enter.prevent="patchSpan" />
       </label>
     </div>
 
@@ -136,11 +141,11 @@ function patchTags(event: Event) {
     <div class="rm-field-row">
       <label class="rm-field">
         <span>Owner</span>
-        <input class="rm-input" type="text" :value="initiative.owner" :disabled="!editable" @change="patchText($event, 'owner')" />
+        <input class="rm-input" type="text" :value="initiative.owner" :disabled="!editable" @change="patchText($event, 'owner', initiative.owner)" @keydown.enter.prevent="patchText($event, 'owner', initiative.owner)" />
       </label>
       <label class="rm-field">
         <span>Tags</span>
-        <input class="rm-input" type="text" :value="initiative.tags.join(', ')" :disabled="!editable" @change="patchTags" />
+        <input class="rm-input" type="text" :value="initiative.tags.join(', ')" :disabled="!editable" @change="patchTags" @keydown.enter.prevent="patchTags" />
       </label>
     </div>
 
