@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.9](https://github.com/kicksideai/chestor/compare/db-schema-v0.2.8...db-schema-v0.2.9) (2026-12-25)
+
+
+### Bug Fixes
+
+* **workspace,db-schema:** counts read in words ([#171](https://github.com/kicksideai/chestor/issues/171)) ([7a2a450](https://github.com/kicksideai/chestor/commit/7a2a4502bf230711fd6e7d42e13fbf3db5710d5f))
+
 ## [0.2.8](https://github.com/kicksideai/chestor/compare/db-schema-v0.2.7...db-schema-v0.2.8) (2026-12-24)
 
 

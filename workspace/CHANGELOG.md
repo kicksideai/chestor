@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.16](https://github.com/kicksideai/chestor/compare/workspace-v0.2.15...workspace-v0.2.16) (2026-12-25)
+
+
+### Bug Fixes
+
+* **workspace,db-schema:** counts read in words ([#171](https://github.com/kicksideai/chestor/issues/171)) ([7a2a450](https://github.com/kicksideai/chestor/commit/7a2a4502bf230711fd6e7d42e13fbf3db5710d5f))
+
 ## [0.2.15](https://github.com/kicksideai/chestor/compare/workspace-v0.2.14...workspace-v0.2.15) (2026-12-24)
 
 
