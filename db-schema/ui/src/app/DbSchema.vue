@@ -17,6 +17,7 @@ import { Controls } from '@vue-flow/controls'
 import { MiniMap } from '@vue-flow/minimap'
 import SchemaNode from './SchemaNode.vue'
 import ContextMenu from './ContextMenu.vue'
+import { schemaSummary } from './summary'
 import { EV, inverseBatch, type Cmd, type StateSnap } from './history'
 import { buildDbml, buildSql } from './export'
 
@@ -440,7 +441,7 @@ onBeforeUnmount(() => {
       <button v-if="canEdit" class="de-btn de-ghost" title="Auto layout" @click="autoLayout">Arrange</button>
       <button class="de-btn de-ghost" title="Export schema" @click="exportMenu($event)">Export</button>
       <span class="de-spacer" />
-      <span class="de-muted de-sm">{{ tables.length }} tables · {{ colCount() }} cols · {{ relations.length }} rel · live</span>
+      <span class="de-muted de-sm">{{ schemaSummary(tables.length, colCount(), relations.length) }} · live</span>
     </div>
 
     <div class="de-flow-wrap">

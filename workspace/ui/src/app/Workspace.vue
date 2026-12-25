@@ -7,6 +7,7 @@ import type { Entry, EntryType } from '../types'
 import { useComponentEvents, useComponentProps } from '../constants'
 import { useWorkspaceApi } from './useWorkspaceApi'
 import { Button, EmptyState, FormField, IconButton, IconField, Notice, Pill, SearchField, Spinner, TextInput } from './shared'
+import { folderDeletionText } from './deletionText'
 import EntryRenderer from './EntryRenderer.vue'
 import MenuLayer from './MenuLayer.vue'
 import ShareHost from './ShareHost.vue'
@@ -678,7 +679,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
       <div class="ws-dialog">
         <div class="ws-dialog-head">Delete {{ isContainer(confirmingDelete) ? 'folder' : 'entry' }}</div>
         <div v-if="isContainer(confirmingDelete)" class="ws-confirm-body">
-          Deletes this folder and {{ deleteDescendantCount ?? '…' }} entries. Uploaded files stay in Files.
+          {{ folderDeletionText(deleteDescendantCount) }}
         </div>
         <div v-else-if="confirmingDelete.type === 'file'" class="ws-confirm-body">Removes it from the workspace. The file stays in Files.</div>
         <div v-else class="ws-confirm-body">Deletes this entry from the workspace.</div>
