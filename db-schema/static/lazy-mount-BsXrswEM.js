@@ -9952,7 +9952,7 @@ const m0 = {
       const z = $, K = z?.response?.data?.error;
       return typeof K == "string" && K ? K : typeof z?.message == "string" && z.message && !/request failed|status code/i.test(z.message) ? z.message : D;
     }
-    const y = () => `/api/v1/workspace/db-schema/${n.value}`, x = () => r.value.find(($) => $.id === h.value) || null, R = () => s.value.find(($) => $.id === v.value) || null, Y = ($) => r.value.find((D) => D.id === $)?.name || "?", V = ($) => {
+    const y = () => `/api/v1/workspace/db-schema/${encodeURIComponent(n.value)}`, x = () => r.value.find(($) => $.id === h.value) || null, R = () => s.value.find(($) => $.id === v.value) || null, Y = ($) => r.value.find((D) => D.id === $)?.name || "?", V = ($) => {
       for (const D of r.value) {
         const z = (D.columns || []).find((K) => K.id === $);
         if (z) return z.name;
@@ -10595,4 +10595,4 @@ const m0 = {
 export {
   m_ as mountConfig
 };
-//# sourceMappingURL=lazy-mount-DoJoOeNS.js.map
+//# sourceMappingURL=lazy-mount-BsXrswEM.js.map

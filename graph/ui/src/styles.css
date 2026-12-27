@@ -336,7 +336,8 @@ wippy-loading, wippy-error { height: 100%; }
 .kg-inline-field.kg-wrap { flex-wrap: wrap; }
 .kg-mini-label { font-size: var(--kg-fs-label); color: var(--kg-muted); min-width: 46px; flex-shrink: 0; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
 .kg-chip { font-size: var(--kg-fs-meta); padding: 3px 8px; border-radius: 8px; border: 1px solid var(--kg-line); background: var(--kg-surface); color: var(--kg-muted); cursor: pointer; font-family: inherit; font-weight: 600; transition: color .12s, border-color .12s, background .12s; }
-.kg-chip:hover { color: var(--kg-text); border-color: color-mix(in srgb, var(--kg-muted) 45%, var(--kg-line)); }
+button.kg-chip:hover { color: var(--kg-text); border-color: color-mix(in srgb, var(--kg-muted) 45%, var(--kg-line)); }
+span.kg-chip { cursor: default; }
 .kg-chip.active { background: color-mix(in srgb, var(--kg-accent) 12%, transparent); color: var(--kg-accent); border-color: color-mix(in srgb, var(--kg-accent) 28%, var(--kg-line)); }
 .kg-chiprow { display: flex; flex-wrap: wrap; gap: 4px; }
 

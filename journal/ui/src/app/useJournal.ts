@@ -219,13 +219,20 @@ export function useJournal(entryId: ComputedRef<string>, canEdit: ComputedRef<bo
 
   async function loadGraphWindow(graphId?: string, nodeId?: string) {
     const generation = ++graphGeneration
+    graphError.value = ''
     if (!graphs.value.length) {
+      graphLoading.value = true
       try {
         const list = await client.value.graphs()
         if (generation !== graphGeneration) return
         graphs.value = list
-      } catch {
-        // Ignore catalog error; fall through to empty state.
+      } catch (cause) {
+        if (generation === graphGeneration) {
+          graphError.value = message(cause, 'Couldn’t load the relationship map.')
+          graphWindow.value = null
+          graphLoading.value = false
+        }
+        return
       }
     }
     const targetId = graphId || activeGraphId.value
@@ -235,6 +242,7 @@ export function useJournal(entryId: ComputedRef<string>, canEdit: ComputedRef<bo
       || ''
     if (!targetId) {
       graphWindow.value = { nodes: [], edges: [] }
+      graphLoading.value = false
       return
     }
     activeGraphId.value = targetId
@@ -412,6 +420,7 @@ export function useJournal(entryId: ComputedRef<string>, canEdit: ComputedRef<bo
     graphs.value = []
     activeGraphId.value = ''
     graphWindow.value = null
+    graphError.value = ''
     frontier.value = { actionable: [] }
     control.value = EMPTY_CONTROL
     spans.value = []

@@ -1,9 +1,9 @@
 import { u as ue, a as de, s as ce, B as on, b as Pn, c as be, d as rn, f as Mt, R as pe, P as ve } from "./wc-runtime-B0OetHdg.js";
-import { defineComponent as Z, openBlock as a, createElementBlock as b, normalizeClass as q, createBlock as z, unref as s, createVNode as f, createElementVNode as i, createCommentVNode as h, renderSlot as st, toDisplayString as $, withCtx as P, createTextVNode as C, ref as x, onMounted as Lt, watch as bt, onBeforeUnmount as Ot, withDirectives as $t, vShow as fe, nextTick as nn, withModifiers as I, normalizeStyle as nt, Fragment as M, withKeys as Ct, computed as N, renderList as ot, mergeProps as G, resolveComponent as Cn, resolveDirective as ge, resolveDynamicComponent as me, reactive as $n, onUnmounted as ye } from "vue";
+import { defineComponent as Z, openBlock as a, createElementBlock as b, normalizeClass as q, createBlock as z, unref as s, createVNode as f, createElementVNode as i, createCommentVNode as h, renderSlot as st, toDisplayString as $, withCtx as P, createTextVNode as x, ref as C, onMounted as Lt, watch as bt, onBeforeUnmount as Ot, withDirectives as $t, vShow as fe, nextTick as nn, withModifiers as j, normalizeStyle as nt, Fragment as M, withKeys as xt, computed as N, renderList as ot, mergeProps as G, resolveComponent as xn, resolveDirective as ge, resolveDynamicComponent as me, reactive as $n, onUnmounted as ye } from "vue";
 import { Icon as A } from "@iconify/vue";
-import { d as F, c as St, u as ke, _ as Sn, a as we, b as he } from "./Notice.vue_vue_type_script_setup_true_lang-Cz2etgDv.js";
-import { loadByTagName as Tn, on as xe } from "@wippy-fe/proxy";
-const Ce = ["aria-label", "title", "disabled"], $e = {
+import { d as F, c as St, u as ke, _ as Sn, a as we, b as he } from "./Notice.vue_vue_type_script_setup_true_lang-DnfoABy6.js";
+import { loadByTagName as In, on as Ce } from "@wippy-fe/proxy";
+const xe = ["aria-label", "title", "disabled"], $e = {
   key: 0,
   class: "km-spin",
   "aria-hidden": "true"
@@ -34,7 +34,7 @@ const Ce = ["aria-label", "title", "disabled"], $e = {
         icon: n.icon,
         "aria-hidden": "true"
       }, null, 8, ["icon"]))
-    ], 10, Ce));
+    ], 10, xe));
   }
 }), Se = { class: "km-search" }, De = ["value", "placeholder"], Ee = /* @__PURE__ */ Z({
   __name: "SearchField",
@@ -107,7 +107,7 @@ const Ce = ["aria-label", "title", "disabled"], $e = {
       n.label ? (a(), b("span", ze, $(n.label), 1)) : h("", !0)
     ]));
   }
-}), Pe = { class: "km-empty" }, Te = { class: "km-empty-title" }, je = {
+}), Pe = { class: "km-empty" }, Ie = { class: "km-empty-title" }, Te = {
   key: 0,
   class: "km-empty-hint"
 }, Zt = /* @__PURE__ */ Z({
@@ -128,21 +128,21 @@ const Ce = ["aria-label", "title", "disabled"], $e = {
         class: "km-empty-ico",
         "aria-hidden": "true"
       }, null, 8, ["icon"]),
-      i("div", Te, $(n.title), 1),
-      n.hint ? (a(), b("p", je, $(n.hint), 1)) : h("", !0),
+      i("div", Ie, $(n.title), 1),
+      n.hint ? (a(), b("p", Te, $(n.hint), 1)) : h("", !0),
       n.cta ? (a(), z(F, {
         key: 1,
         icon: n.ctaIcon,
         onClick: p[0] || (p[0] = (d) => l("cta"))
       }, {
         default: P(() => [
-          C($(n.cta), 1)
+          x($(n.cta), 1)
         ]),
         _: 1
       }, 8, ["icon"])) : h("", !0)
     ]));
   }
-}), Ie = [
+}), je = [
   { label: "Accent", value: "var(--p-primary-color)" },
   { label: "Muted", value: "var(--p-text-muted-color)" },
   { label: "Soft accent", value: "color-mix(in srgb, var(--p-primary-color) 45%, var(--p-text-color))" },
@@ -173,10 +173,10 @@ const Le = {
     submitNonce: { default: "" }
   },
   setup(n) {
-    const r = n, l = x(null), u = x(!1);
+    const r = n, l = C(null), u = C(!1);
     let p = null, d = 0;
     async function S(w) {
-      if (!customElements.get(w) && (await Tn(w, { timeoutMs: 8e3 }), !customElements.get(w)))
+      if (!customElements.get(w) && (await In(w, { timeoutMs: 8e3 }), !customElements.get(w)))
         throw new Error("Content is unavailable.");
     }
     async function _() {
@@ -188,10 +188,10 @@ const Le = {
           const m = customElements.get(g);
           Promise.resolve().then(() => m.preloadImplementation?.()).catch(() => {
           });
-          const T = k.ownerDocument.createElement(g);
-          for (const [E, V] of Object.entries(c))
-            V != null && V !== "" && T.setAttribute(E, String(V));
-          r.submitNonce && T.setAttribute("submit-nonce", r.submitNonce), T.style.display = "block", T.style.width = "100%", y === !1 || (T.style.height = "100%"), T.style.minHeight = "0", p = T, k.replaceChildren(T);
+          const I = k.ownerDocument.createElement(g);
+          for (const [E, U] of Object.entries(c))
+            U != null && U !== "" && I.setAttribute(E, String(U));
+          r.submitNonce && I.setAttribute("submit-nonce", r.submitNonce), I.style.display = "block", I.style.width = "100%", y === !1 || (I.style.height = "100%"), I.style.minHeight = "0", p = I, k.replaceChildren(I);
         } catch {
           w === d && l.value === k && (u.value = !0);
         }
@@ -207,10 +207,10 @@ const Le = {
       u.value ? (a(), b("div", Le, [
         f(s(St), { tone: "error" }, {
           default: P(() => [
-            k[1] || (k[1] = C("Content is unavailable. ", -1)),
+            k[1] || (k[1] = x("Content is unavailable. ", -1)),
             f(s(F), { onClick: _ }, {
               default: P(() => [...k[0] || (k[0] = [
-                C("Retry", -1)
+                x("Retry", -1)
               ])]),
               _: 1
             })
@@ -235,7 +235,7 @@ const Le = {
   },
   emits: ["close"],
   setup(n, { emit: r }) {
-    const l = n, u = x(null), p = x(null), d = x({ left: "0px", top: "0px", visibility: "hidden" });
+    const l = n, u = C(null), p = C(null), d = C({ left: "0px", top: "0px", visibility: "hidden" });
     function S() {
       const w = u.value?.getBoundingClientRect(), k = p.value?.getBoundingClientRect();
       if (!w || !k) return;
@@ -253,14 +253,14 @@ const Le = {
       ref: u,
       class: "ws-menu-layer",
       onClick: k[1] || (k[1] = (g) => _("close")),
-      onContextmenu: k[2] || (k[2] = I((g) => _("close"), ["prevent"]))
+      onContextmenu: k[2] || (k[2] = j((g) => _("close"), ["prevent"]))
     }, [
       i("div", {
         ref_key: "panel",
         ref: p,
         class: "ws-menu",
         style: nt(d.value),
-        onClick: k[0] || (k[0] = I(() => {
+        onClick: k[0] || (k[0] = j(() => {
         }, ["stop"]))
       }, [
         st(w.$slots, "default")
@@ -272,16 +272,16 @@ const Le = {
   role: "dialog",
   "aria-modal": "true",
   "aria-label": "Sharing"
-}, Ve = { class: "ws-dialog-foot" }, Ue = /* @__PURE__ */ Z({
+}, Ue = { class: "ws-dialog-foot" }, Ve = /* @__PURE__ */ Z({
   __name: "ShareHost",
   props: {
     config: {}
   },
   emits: ["close", "changed"],
   setup(n, { emit: r }) {
-    const l = n, u = r, p = x(null);
+    const l = n, u = r, p = C(null);
     let d = null;
-    const S = x(!1);
+    const S = C(!1);
     function _() {
       u("close");
     }
@@ -291,7 +291,7 @@ const Le = {
     async function k() {
       if (S.value = !1, !!p.value)
         try {
-          if (await Tn("kickside-share", { timeoutMs: 8e3 }), !customElements.get("kickside-share")) throw new Error("Sharing is unavailable.");
+          if (await In("kickside-share", { timeoutMs: 8e3 }), !customElements.get("kickside-share")) throw new Error("Sharing is unavailable.");
           d = document.createElement("kickside-share"), l.config && d.setAttribute("config", l.config), d.addEventListener("close", _), d.addEventListener("changed", w), p.value.appendChild(d);
         } catch {
           S.value = !0;
@@ -310,8 +310,8 @@ const Le = {
       S.value ? (a(), b("div", {
         key: 0,
         class: "ws-modal",
-        onKeydown: Ct(I(_, ["stop"]), ["esc"]),
-        onClick: I(_, ["self"])
+        onKeydown: xt(j(_, ["stop"]), ["esc"]),
+        onClick: j(_, ["self"])
       }, [
         i("section", Fe, [
           f(s(St), {
@@ -319,17 +319,17 @@ const Le = {
             onDismiss: _
           }, {
             default: P(() => [...c[0] || (c[0] = [
-              C("Sharing is unavailable.", -1)
+              x("Sharing is unavailable.", -1)
             ])]),
             _: 1
           }),
-          i("div", Ve, [
+          i("div", Ue, [
             f(s(F), {
               "aria-label": "Retry sharing",
               onClick: k
             }, {
               default: P(() => [...c[1] || (c[1] = [
-                C("Retry", -1)
+                x("Retry", -1)
               ])]),
               _: 1
             }),
@@ -338,7 +338,7 @@ const Le = {
               onClick: _
             }, {
               default: P(() => [...c[2] || (c[2] = [
-                C("Close", -1)
+                x("Close", -1)
               ])]),
               _: 1
             })
@@ -386,8 +386,8 @@ const Le = {
       const g = r.entry.meta || {}, c = [];
       for (const [y, m] of Object.entries(g)) {
         if (l.has(y) || m == null || typeof m == "object") continue;
-        const T = String(m);
-        T !== "" && c.push({ k: y.replace(/[_-]/g, " "), v: T });
+        const I = String(m);
+        I !== "" && c.push({ k: y.replace(/[_-]/g, " "), v: I });
       }
       return c;
     });
@@ -431,7 +431,7 @@ const Le = {
     ], 2));
   }
 });
-var jn = {
+var Tn = {
   name: "SpinnerIcon",
   extends: ce
 };
@@ -472,7 +472,7 @@ function bo(n, r, l, u, p, d) {
     fill: "currentColor"
   }, null, -1)])), 16);
 }
-jn.render = bo;
+Tn.render = bo;
 var po = `
     .p-badge {
         display: inline-flex;
@@ -619,7 +619,7 @@ function yo(n, r) {
   }
   return (r === "string" ? String : Number)(n);
 }
-var In = {
+var jn = {
   name: "Badge",
   extends: go,
   inheritAttrs: !1,
@@ -637,10 +637,10 @@ function wo(n, r, l, u, p, d) {
     class: n.cx("root"),
     "data-p": d.dataP
   }, n.ptmi("root")), [st(n.$slots, "default", {}, function() {
-    return [C($(n.value), 1)];
+    return [x($(n.value), 1)];
   })], 16, ko);
 }
-In.render = wo;
+jn.render = wo;
 var ho = `
     .p-button {
         display: inline-flex;
@@ -1301,13 +1301,13 @@ function Et(n) {
   }, Et(n);
 }
 function tt(n, r, l) {
-  return (r = xo(r)) in n ? Object.defineProperty(n, r, { value: l, enumerable: !0, configurable: !0, writable: !0 }) : n[r] = l, n;
+  return (r = Co(r)) in n ? Object.defineProperty(n, r, { value: l, enumerable: !0, configurable: !0, writable: !0 }) : n[r] = l, n;
 }
-function xo(n) {
-  var r = Co(n, "string");
+function Co(n) {
+  var r = xo(n, "string");
   return Et(r) == "symbol" ? r : r + "";
 }
-function Co(n, r) {
+function xo(n, r) {
   if (Et(n) != "object" || !n) return n;
   var l = n[Symbol.toPrimitive];
   if (l !== void 0) {
@@ -1519,15 +1519,15 @@ var Rn = {
     }
   },
   components: {
-    SpinnerIcon: jn,
-    Badge: In
+    SpinnerIcon: Tn,
+    Badge: jn
   },
   directives: {
     ripple: pe
   }
 }, Ao = ["data-p"], zo = ["data-p"];
 function Po(n, r, l, u, p, d) {
-  var S = Cn("SpinnerIcon"), _ = Cn("Badge"), w = ge("ripple");
+  var S = xn("SpinnerIcon"), _ = xn("Badge"), w = ge("ripple");
   return n.asChild ? st(n.$slots, "default", {
     key: 1,
     class: q(n.cx("root")),
@@ -1579,7 +1579,7 @@ function Po(n, r, l, u, p, d) {
   }, 16, ["class", "data-p"])), [[w]]);
 }
 Rn.render = Po;
-var To = `
+var Io = `
     .p-progressspinner {
         position: relative;
         margin: 0 auto;
@@ -1652,14 +1652,14 @@ var To = `
             stroke: dt('progressspinner.color.four');
         }
     }
-`, jo = {
+`, To = {
   root: "p-progressspinner",
   spin: "p-progressspinner-spin",
   circle: "p-progressspinner-circle"
-}, Io = on.extend({
+}, jo = on.extend({
   name: "progressspinner",
-  style: To,
-  classes: jo
+  style: Io,
+  classes: To
 }), Ro = {
   name: "BaseProgressSpinner",
   extends: rn,
@@ -1677,7 +1677,7 @@ var To = `
       default: "2s"
     }
   },
-  style: Io,
+  style: jo,
   provide: function() {
     return {
       $pcProgressSpinner: this,
@@ -1727,14 +1727,14 @@ const Mo = { key: 0 }, zn = /* @__PURE__ */ Z({
       key: 0,
       class: "component-deletion",
       role: "status",
-      onClick: p[1] || (p[1] = I(() => {
+      onClick: p[1] || (p[1] = j(() => {
       }, ["stop"])),
-      onKeydown: p[2] || (p[2] = I(() => {
+      onKeydown: p[2] || (p[2] = j(() => {
       }, ["stop"]))
     }, [
       l.value ? (a(), b(M, { key: 0 }, [
         i("span", null, [
-          p[3] || (p[3] = C("Deletion failed", -1)),
+          p[3] || (p[3] = x("Deletion failed", -1)),
           n.state.deletion_job?.last_error ? (a(), b("span", Mo, ": " + $(n.state.deletion_job.last_error), 1)) : h("", !0)
         ]),
         f(s(Rn), {
@@ -1742,7 +1742,7 @@ const Mo = { key: 0 }, zn = /* @__PURE__ */ Z({
           severity: "secondary",
           size: "small",
           outlined: "",
-          onClick: p[0] || (p[0] = I((d) => u.$emit("retry"), ["stop"]))
+          onClick: p[0] || (p[0] = j((d) => u.$emit("retry"), ["stop"]))
         })
       ], 64)) : (a(), b(M, { key: 1 }, [
         f(s(Nn), {
@@ -1788,15 +1788,15 @@ function Wo(n, r) {
 function Fo(n, r, l, u) {
   const p = /* @__PURE__ */ new Set(), d = /* @__PURE__ */ new Map();
   function S(k, g) {
-    const c = n.value.find((L) => r(L) === k), y = d.get(k), m = g?.job_id || y?.state.deletion_job_id || c?.deletion_job_id, T = y ? y.state.deletion_job_id : c?.deleting_at ? c.deletion_job_id : void 0;
-    if ((y || c?.deleting_at) && m === T || m && y?.superseded.has(m)) return;
+    const c = n.value.find((L) => r(L) === k), y = d.get(k), m = g?.job_id || y?.state.deletion_job_id || c?.deletion_job_id, I = y ? y.state.deletion_job_id : c?.deleting_at ? c.deletion_job_id : void 0;
+    if ((y || c?.deleting_at) && m === I || m && y?.superseded.has(m)) return;
     const E = {
       deleting_at: y?.state.deleting_at || c?.deleting_at || (/* @__PURE__ */ new Date()).toISOString(),
       deletion_job_id: m
-    }, V = new Set(y?.superseded);
+    }, U = new Set(y?.superseded);
     for (const L of [y?.state.deletion_job_id, c?.deletion_job_id])
-      L && L !== m && V.add(L);
-    d.set(k, { state: E, superseded: V }), c && (Object.assign(c, E), c.deletion_job = void 0);
+      L && L !== m && U.add(L);
+    d.set(k, { state: E, superseded: U }), c && (Object.assign(c, E), c.deletion_job = void 0);
   }
   const _ = bt(() => n.value, (k, g = []) => {
     const c = k.filter((y) => !p.has(r(y)));
@@ -1813,10 +1813,10 @@ function Fo(n, r, l, u) {
         const E = y.deletion_job_id;
         y.deleting_at && E && E !== m.state.deletion_job_id && !m.superseded.has(E) && (m.state.deletion_job_id && m.superseded.add(m.state.deletion_job_id), m.state.deletion_job_id = E), E !== m.state.deletion_job_id && (y.deletion_job = void 0), Object.assign(y, m.state);
       }
-      const T = g.find((E) => r(E) === r(y));
-      y.deletion_job === void 0 && T?.deletion_job_id === y.deletion_job_id && (y.deletion_job = T?.deletion_job);
+      const I = g.find((E) => r(E) === r(y));
+      y.deletion_job === void 0 && I?.deletion_job_id === y.deletion_job_id && (y.deletion_job = I?.deletion_job);
     }
-  }, { immediate: !0 }), w = xe("@message", (k) => {
+  }, { immediate: !0 }), w = Ce("@message", (k) => {
     const g = Wo(k);
     if (!g) return;
     const c = n.value.find((y) => r(y) === g.component_id);
@@ -1826,17 +1826,17 @@ function Fo(n, r, l, u) {
     _(), typeof w == "function" && w();
   }), { acceptDeletion: S };
 }
-const xt = "data-kx-cut-title";
-function Vo(n) {
+const Ct = "data-kx-cut-title";
+function Uo(n) {
   return n.scrollWidth > n.clientWidth + 1 ? !0 : n.scrollHeight > n.clientHeight + 1;
 }
 function Qt(n, r) {
   const l = (r ?? n.textContent ?? "").replace(/\s+/g, " ").trim();
-  if (l && Vo(n))
-    n.hasAttribute(xt) || n.setAttribute(xt, n.getAttribute("title") ?? ""), n.setAttribute("title", l);
-  else if (n.hasAttribute(xt)) {
-    const u = n.getAttribute(xt) ?? "";
-    u ? n.setAttribute("title", u) : n.removeAttribute("title"), n.removeAttribute(xt);
+  if (l && Uo(n))
+    n.hasAttribute(Ct) || n.setAttribute(Ct, n.getAttribute("title") ?? ""), n.setAttribute("title", l);
+  else if (n.hasAttribute(Ct)) {
+    const u = n.getAttribute(Ct) ?? "";
+    u ? n.setAttribute("title", u) : n.removeAttribute("title"), n.removeAttribute(Ct);
   }
 }
 const tn = {
@@ -1851,7 +1851,7 @@ const tn = {
   unmounted(n) {
     n.__kxCut?.observer?.disconnect(), delete n.__kxCut;
   }
-}, Uo = { class: "ws-strip" }, Ko = { class: "ws-crumbs" }, Ho = ["title", "onClick", "onDragover", "onDrop"], qo = { class: "ws-body" }, Go = {
+}, Vo = { class: "ws-strip" }, Ko = { class: "ws-crumbs" }, Ho = ["title", "onClick", "onDragover", "onDrop"], qo = { class: "ws-body" }, Go = {
   key: 0,
   class: "ws-drop-hint"
 }, Xo = {
@@ -1878,7 +1878,7 @@ const tn = {
 }, wr = {
   key: 2,
   class: "ws-confirm-body"
-}, hr = { class: "ws-dialog-foot" }, xr = { class: "ws-dialog-head" }, Cr = { class: "ws-name-row" }, $r = { class: "ws-swatches" }, Sr = ["title", "aria-label", "onClick"], Dr = { class: "ws-meta-grid" }, Er = { class: "ws-dialog-foot" }, _r = { class: "ws-dialog" }, Ar = { class: "ws-dialog-head" }, zr = { class: "ws-move-crumbs" }, Pr = ["onClick"], Tr = { class: "ws-move-list" }, jr = ["onClick"], Ir = {
+}, hr = { class: "ws-dialog-foot" }, Cr = { class: "ws-dialog-head" }, xr = { class: "ws-name-row" }, $r = { class: "ws-swatches" }, Sr = ["title", "aria-label", "onClick"], Dr = { class: "ws-meta-grid" }, Er = { class: "ws-dialog-foot" }, _r = { class: "ws-dialog" }, Ar = { class: "ws-dialog-head" }, zr = { class: "ws-move-crumbs" }, Pr = ["onClick"], Ir = { class: "ws-move-list" }, Tr = ["onClick"], jr = {
   key: 0,
   class: "ws-move-none"
 }, Rr = { class: "ws-dialog-foot" }, Nr = {
@@ -1900,7 +1900,7 @@ const tn = {
       const t = Number(o), v = [[p.READ, "Read"], [p.WRITE, "Write"], [p.DELETE, "Delete"], [p.ADMIN, "Admin"]].filter(([H]) => (t & H) === H).map(([, H]) => H);
       return v.length ? v.join(" · ") : "None";
     }
-    const w = x([]), k = x(""), g = x([]), c = x(null), y = x(null), m = x(null), T = x(!1), E = x(""), V = x(localStorage.getItem("ws-view") || "list"), L = x(!1), B = x(null), pt = x(0), ut = x(!1), ln = x(null), Wt = x(!1), dt = x(!1), vt = N(() => {
+    const w = C([]), k = C(""), g = C([]), c = C(null), y = C(null), m = C(null), I = C(!1), E = C(""), U = C(localStorage.getItem("ws-view") || "list"), L = C(!1), B = C(null), pt = C(0), ut = C(!1), ln = C(null), Wt = C(!1), dt = C(!1), vt = N(() => {
       const o = {};
       for (const t of r.types.value) o[t.value] = t;
       return o;
@@ -1921,7 +1921,7 @@ const tn = {
     function gt(o) {
       return o.meta?.color || vt.value[o.type]?.color || "var(--km-muted)";
     }
-    function Vt(o) {
+    function Ut(o) {
       const t = Bn.value.has(o.type) ? "" : vt.value[o.type]?.label;
       return t ? t.toUpperCase() : ((o.type || "item").split(".").pop() || "item").replace(/[_-]+/g, " ").toUpperCase();
     }
@@ -1947,19 +1947,19 @@ const tn = {
     }
     function un(o, t) {
       const e = Re(o, t), v = o.meta?.upload_id;
-      return v && (e["source-url"] = `/api/v1/uploads/${v}/raw`, e["content-type"] = o.meta?.content_type || "", e.filename = o.name), e;
+      return v && (e["source-url"] = `/api/v1/uploads/${encodeURIComponent(v)}/raw`, e["content-type"] = o.meta?.content_type || "", e.filename = o.name), e;
     }
-    const R = x(null), dn = N(() => String(l.value.route || "").replace(/^\/+|\/+$/g, "").split("/")[0] || "");
+    const R = C(null), dn = N(() => String(l.value.route || "").replace(/^\/+|\/+$/g, "").split("/")[0] || "");
     function Pt(o) {
       X(), u("navigate", o.id);
     }
-    function Tt() {
+    function It() {
       u("navigate", c.value || "");
     }
     async function cn() {
       const o = dn.value;
       if (!o) {
-        R.value = null, (c.value !== null || w.value.length === 0) && await U(null);
+        R.value = null, (c.value !== null || w.value.length === 0) && await V(null);
         return;
       }
       let t = w.value.find((v) => v.id === o) || null;
@@ -1975,17 +1975,17 @@ const tn = {
         return;
       }
       if (S(t)) {
-        R.value = null, c.value !== o && await U(o);
+        R.value = null, c.value !== o && await V(o);
         return;
       }
       const e = t.parent_id ?? null;
-      (c.value !== e || w.value.length === 0) && await U(e), R.value = t;
+      (c.value !== e || w.value.length === 0) && await V(e), R.value = t;
     }
     bt(dn, cn);
     let mt = 0;
-    async function U(o) {
+    async function V(o) {
       const t = o === c.value && w.value.length > 0;
-      c.value = o, t || (m.value = null, k.value = "", T.value = !0), X(), E.value = "";
+      c.value = o, t || (m.value = null, k.value = "", I.value = !0), X(), E.value = "";
       const e = ++mt;
       try {
         const v = await r.list(o);
@@ -1997,7 +1997,7 @@ const tn = {
         if (e !== mt) return;
         E.value = v instanceof Error ? v.message : "failed to load", t || (w.value = []);
       } finally {
-        e === mt && (T.value = !1);
+        e === mt && (I.value = !1);
       }
     }
     function rt(o) {
@@ -2007,20 +2007,20 @@ const tn = {
       }
       m.value = m.value?.id === o.id ? null : o;
     }
-    const Ut = N(() => ({
+    const Vt = N(() => ({
       type: B.value?.value || "",
       "parent-id": c.value || "",
       mode: "create"
     })), On = N(
       () => B.value?.create?.submit_nonce && pt.value ? String(pt.value) : ""
     ), Wn = N(() => B.value?.create?.view === Lr), Fn = N(() => B.value?.create?.submit_nonce === !0);
-    function Vn(o) {
+    function Un(o) {
       L.value = !1, pt.value = 0, ut.value = !1, B.value = o;
     }
     function lt() {
       B.value = null, pt.value = 0, ut.value = !1;
     }
-    function Un() {
+    function Vn() {
       ut.value || (pt.value += 1);
     }
     function Kn(o) {
@@ -2028,11 +2028,11 @@ const tn = {
       ut.value = t?.saving === !0;
     }
     function bn() {
-      lt(), U(c.value);
+      lt(), V(c.value);
     }
     function Hn() {
-      U(c.value);
-      for (const o of [900, 2200, 4500]) setTimeout(() => U(c.value), o);
+      V(c.value);
+      for (const o of [900, 2200, 4500]) setTimeout(() => V(c.value), o);
     }
     async function pn(o, t) {
       Wt.value = !0, E.value = "";
@@ -2060,7 +2060,7 @@ const tn = {
       const t = o.dataTransfer?.files;
       t?.length && vn(Array.from(t), c.value);
     }
-    const Q = x(null), K = x(null);
+    const Q = C(null), K = C(null);
     function fn(o, t) {
       if (!d(t, p.WRITE)) {
         o.preventDefault();
@@ -2075,7 +2075,7 @@ const tn = {
       const e = Q.value;
       if (Q.value = null, K.value = null, !(!e || e === o) && !(t && !d(t, p.WRITE)))
         try {
-          await r.move(e, o), U(c.value);
+          await r.move(e, o), V(c.value);
         } catch (v) {
           E.value = v instanceof Error ? v.message : "move failed";
         }
@@ -2092,22 +2092,22 @@ const tn = {
     function yn(o, t) {
       S(t) && (o.preventDefault(), K.value = t.id);
     }
-    const j = $n({ entry: null, x: 0, y: 0 });
-    function jt(o, t) {
-      t.preventDefault(), t.stopPropagation(), j.entry = o, j.x = t.clientX, j.y = t.clientY;
+    const T = $n({ entry: null, x: 0, y: 0 });
+    function Tt(o, t) {
+      t.preventDefault(), t.stopPropagation(), T.entry = o, T.x = t.clientX, T.y = t.clientY;
     }
     function X() {
-      j.entry = null;
+      T.entry = null;
     }
-    const yt = x("");
+    const yt = C("");
     let kn;
     function Jn(o) {
       yt.value = o, clearTimeout(kn), kn = setTimeout(() => {
         yt.value = "";
       }, 1800);
     }
-    const J = x(null), Ht = x(null), qt = x([]), Gt = x([]), Xt = x(!1);
-    async function It(o) {
+    const J = C(null), Ht = C(null), qt = C([]), Gt = C([]), Xt = C(!1);
+    async function jt(o) {
       Xt.value = !0;
       try {
         Ht.value = o;
@@ -2120,7 +2120,7 @@ const tn = {
       }
     }
     function Yn(o) {
-      X(), J.value = o, It(c.value);
+      X(), J.value = o, jt(c.value);
     }
     async function Zn() {
       const o = J.value;
@@ -2128,7 +2128,7 @@ const tn = {
       const t = Ht.value;
       if (J.value = null, t !== (o.parent_id ?? null))
         try {
-          await r.move(o.id, t), Jn(`Moved to ${qt.value.at(-1)?.name || "root"}`), U(c.value);
+          await r.move(o.id, t), Jn(`Moved to ${qt.value.at(-1)?.name || "root"}`), V(c.value);
         } catch (e) {
           E.value = e instanceof Error ? e.message : "move failed";
         }
@@ -2149,7 +2149,7 @@ const tn = {
         v[o.key === "ArrowDown" ? H + 1 : H - 1]?.focus();
       } else o.key === "F2" && d(t, p.WRITE) ? (o.preventDefault(), Nt(t)) : o.key === "Delete" && d(t, p.DELETE) && (o.preventDefault(), Rt(t));
     }
-    const Y = x(null), at = x(null);
+    const Y = C(null), at = C(null);
     async function Rt(o) {
       if (X(), Y.value = o, at.value = null, S(o))
         try {
@@ -2163,7 +2163,7 @@ const tn = {
       if (Y.value = null, at.value = null, !!o)
         try {
           const t = await r.remove(o.id);
-          t.in_progress && ne(o.id, t), m.value?.id === o.id && (m.value = null), R.value?.id === o.id && Tt(), U(c.value);
+          t.in_progress && ne(o.id, t), m.value?.id === o.id && (m.value = null), R.value?.id === o.id && It(), V(c.value);
         } catch (t) {
           E.value = t instanceof Error ? t.message : "failed to delete";
         }
@@ -2174,10 +2174,10 @@ const tn = {
       (o) => {
         m.value?.id === o && (m.value = null);
       },
-      () => U(c.value)
+      () => V(c.value)
     ), D = $n(
       { open: !1, entry: null, name: "", icon: "", color: "" }
-    ), ee = [{ label: "Default", value: "" }, ...Ie], ct = x(""), hn = x(null);
+    ), ee = [{ label: "Default", value: "" }, ...je], ct = C(""), hn = C(null);
     function Nt(o) {
       X(), D.entry = o, D.name = o.name, D.icon = o.meta?.icon || "", D.color = o.meta?.color || "", ct.value = "", D.open = !0, nn(() => {
         const t = hn.value?.querySelector('.ws-name-row input[type="text"], .ws-name-row input:not([type])');
@@ -2188,24 +2188,24 @@ const tn = {
       if (D.entry) {
         ct.value = "";
         try {
-          await r.update(D.entry.id, { name: D.name.trim() || D.entry.name, icon: D.icon, color: D.color }), D.open = !1, U(c.value);
+          await r.update(D.entry.id, { name: D.name.trim() || D.entry.name, icon: D.icon, color: D.color }), D.open = !1, V(c.value);
         } catch (o) {
           ct.value = o instanceof Error ? o.message : "failed to save";
         }
       }
     }
     function re() {
-      V.value = V.value === "list" ? "grid" : "list", localStorage.setItem("ws-view", V.value);
+      U.value = U.value === "list" ? "grid" : "list", localStorage.setItem("ws-view", U.value);
     }
-    const et = x(null), le = N(() => {
+    const et = C(null), le = N(() => {
       const o = et.value;
       return o ? JSON.stringify({
         resource_id: o.id,
         title: o.name,
-        access_url: `/api/v1/component-access/grants/${o.id}`,
-        share_url: `/api/v1/component-access/share/${o.id}`
+        access_url: `/api/v1/component-access/grants/${encodeURIComponent(o.id)}`,
+        share_url: `/api/v1/component-access/share/${encodeURIComponent(o.id)}`
       }) : "";
-    }), Bt = x(parseInt(localStorage.getItem("ws-panel-w") || "440", 10)), Jt = x(!1);
+    }), Bt = C(parseInt(localStorage.getItem("ws-panel-w") || "440", 10)), Jt = C(!1);
     let it = null;
     function ae(o) {
       o.preventDefault(), it = { pointerId: o.pointerId, x: o.clientX, width: Bt.value }, Jt.value = !0, o.currentTarget.setPointerCapture(o.pointerId);
@@ -2218,22 +2218,22 @@ const tn = {
     function Yt() {
       it && (it = null, Jt.value = !1, localStorage.setItem("ws-panel-w", String(Bt.value)));
     }
-    function xn(o) {
-      o.key === "Escape" && (X(), Y.value ? (Y.value = null, at.value = null) : L.value ? L.value = !1 : B.value ? B.value = null : et.value ? et.value = null : J.value ? J.value = null : D.open ? D.open = !1 : R.value && Tt());
+    function Cn(o) {
+      o.key === "Escape" && (X(), Y.value ? (Y.value = null, at.value = null) : L.value ? L.value = !1 : B.value ? B.value = null : et.value ? et.value = null : J.value ? J.value = null : D.open ? D.open = !1 : R.value && It());
     }
     return Lt(async () => {
-      window.addEventListener("keydown", xn), await r.loadTypes(), r.error.value && (E.value = r.error.value), await cn();
-    }), ye(() => window.removeEventListener("keydown", xn)), (o, t) => (a(), b("div", {
+      window.addEventListener("keydown", Cn), await r.loadTypes(), r.error.value && (E.value = r.error.value), await cn();
+    }), ye(() => window.removeEventListener("keydown", Cn)), (o, t) => (a(), b("div", {
       class: "ws",
       onClick: X
     }, [
-      i("div", Uo, [
+      i("div", Vo, [
         i("button", {
           class: q(["ws-home", { "ws-crumb--drop": Q.value && K.value === "" }]),
           title: "Workspace root",
           "aria-label": "Workspace root",
           onClick: t[0] || (t[0] = (e) => s(u)("navigate", "")),
-          onDragover: t[1] || (t[1] = I((e) => K.value = "", ["prevent"])),
+          onDragover: t[1] || (t[1] = j((e) => K.value = "", ["prevent"])),
           onDragleave: t[2] || (t[2] = (e) => K.value = null),
           onDrop: t[3] || (t[3] = (e) => Kt(null))
         }, [
@@ -2248,7 +2248,7 @@ const tn = {
               class: q(["ws-crumb", { "ws-crumb--drop": Q.value && K.value === e.id }]),
               title: e.name,
               onClick: (v) => s(u)("navigate", e.id),
-              onDragover: I((v) => K.value = e.id, ["prevent"]),
+              onDragover: j((v) => K.value = e.id, ["prevent"]),
               onDragleave: t[4] || (t[4] = (v) => K.value = null),
               onDrop: (v) => Kt(e.id)
             }, $(e.name), 43, Ho)
@@ -2262,8 +2262,8 @@ const tn = {
           class: "ws-filter"
         }, null, 8, ["modelValue"]),
         f(s(O), {
-          icon: V.value === "list" ? "tabler:layout-grid" : "tabler:list",
-          label: V.value === "list" ? "Grid view" : "List view",
+          icon: U.value === "list" ? "tabler:layout-grid" : "tabler:list",
+          label: U.value === "list" ? "Grid view" : "List view",
           size: "sm",
           onClick: re
         }, null, 8, ["icon", "label"]),
@@ -2281,7 +2281,7 @@ const tn = {
           onClick: t[7] || (t[7] = (e) => L.value = !0)
         }, {
           default: P(() => [...t[50] || (t[50] = [
-            C("New", -1)
+            x("New", -1)
           ])]),
           _: 1
         }),
@@ -2300,14 +2300,14 @@ const tn = {
         onDismiss: t[9] || (t[9] = (e) => E.value = "")
       }, {
         default: P(() => [
-          C($(E.value) + " ", 1),
+          x($(E.value) + " ", 1),
           f(s(F), {
             variant: "ghost",
             small: "",
-            onClick: t[8] || (t[8] = (e) => U(c.value))
+            onClick: t[8] || (t[8] = (e) => V(c.value))
           }, {
             default: P(() => [...t[52] || (t[52] = [
-              C("Retry", -1)
+              x("Retry", -1)
             ])]),
             _: 1
           })
@@ -2319,25 +2319,25 @@ const tn = {
         onDismiss: t[10] || (t[10] = (e) => yt.value = "")
       }, {
         default: P(() => [
-          C($(yt.value), 1)
+          x($(yt.value), 1)
         ]),
         _: 1
       })) : h("", !0),
       i("div", qo, [
         i("div", {
           class: q(["ws-list-pane", { "ws-list-pane--aside": m.value, "ws-list-pane--drop": dt.value }]),
-          onDragover: t[15] || (t[15] = I((e) => dt.value = !Q.value, ["prevent"])),
+          onDragover: t[15] || (t[15] = j((e) => dt.value = !Q.value, ["prevent"])),
           onDragleave: t[16] || (t[16] = (e) => dt.value = !1),
           onDrop: Xn
         }, [
           dt.value ? (a(), b("div", Go, [
             f(s(A), { icon: "tabler:upload" }),
-            t[53] || (t[53] = C(" Drop to upload", -1))
+            t[53] || (t[53] = x(" Drop to upload", -1))
           ])) : h("", !0),
-          T.value ? (a(), z(s(En), {
+          I.value ? (a(), z(s(En), {
             key: 1,
             label: "Loading…"
-          })) : At.value.length && V.value === "list" ? (a(), b("div", Xo, [
+          })) : At.value.length && U.value === "list" ? (a(), b("div", Xo, [
             (a(!0), b(M, null, ot(At.value, (e) => (a(), b("div", {
               key: e.id,
               class: q(["ws-row", {
@@ -2356,11 +2356,11 @@ const tn = {
               onClick: (v) => rt(e),
               onDblclick: (v) => S(e) ? s(u)("navigate", e.id) : Pt(e),
               onKeydown: [
-                Ct((v) => rt(e), ["enter"]),
-                Ct(I((v) => rt(e), ["prevent"]), ["space"]),
+                xt((v) => rt(e), ["enter"]),
+                xt(j((v) => rt(e), ["prevent"]), ["space"]),
                 (v) => wn(v, e)
               ],
-              onContextmenu: (v) => jt(e, v)
+              onContextmenu: (v) => Tt(e, v)
             }, [
               t[54] || (t[54] = i("span", { class: "ws-edge" }, null, -1)),
               f(s(A), {
@@ -2369,7 +2369,7 @@ const tn = {
                 style: nt({ color: gt(e) })
               }, null, 8, ["icon", "style"]),
               $t((a(), b("span", Yo, [
-                C($(e.name), 1)
+                x($(e.name), 1)
               ])), [
                 [s(tn)]
               ]),
@@ -2379,7 +2379,7 @@ const tn = {
               }, null, 8, ["state", "onRetry"]),
               f(s(Dn), { tone: "muted" }, {
                 default: P(() => [
-                  C($(Vt(e)), 1)
+                  x($(Ut(e)), 1)
                 ]),
                 _: 2
               }, 1024),
@@ -2388,7 +2388,7 @@ const tn = {
                 class: "ws-row-menu",
                 title: "Actions",
                 "aria-label": `Actions for ${e.name}`,
-                onClick: I((v) => jt(e, v), ["stop"])
+                onClick: j((v) => Tt(e, v), ["stop"])
               }, [
                 f(s(A), { icon: "tabler:dots" })
               ], 8, Qo)
@@ -2411,17 +2411,17 @@ const tn = {
               onClick: (v) => rt(e),
               onDblclick: (v) => S(e) ? s(u)("navigate", e.id) : Pt(e),
               onKeydown: [
-                Ct((v) => rt(e), ["enter"]),
-                Ct(I((v) => rt(e), ["prevent"]), ["space"]),
+                xt((v) => rt(e), ["enter"]),
+                xt(j((v) => rt(e), ["prevent"]), ["space"]),
                 (v) => wn(v, e)
               ],
-              onContextmenu: (v) => jt(e, v)
+              onContextmenu: (v) => Tt(e, v)
             }, [
               i("button", {
                 class: "ws-row-menu ws-tile-menu",
                 title: "Actions",
                 "aria-label": `Actions for ${e.name}`,
-                onClick: I((v) => jt(e, v), ["stop"])
+                onClick: j((v) => Tt(e, v), ["stop"])
               }, [
                 f(s(A), { icon: "tabler:dots" })
               ], 8, er),
@@ -2481,7 +2481,7 @@ const tn = {
                 style: nt({ color: gt(m.value) })
               }, null, 8, ["icon", "style"]),
               $t((a(), b("span", lr, [
-                C($(m.value.name), 1)
+                x($(m.value.name), 1)
               ])), [
                 [s(tn)]
               ]),
@@ -2527,81 +2527,81 @@ const tn = {
           ], 4)
         ], 64)) : h("", !0)
       ]),
-      j.entry ? (a(), z(Oe, {
+      T.entry ? (a(), z(Oe, {
         key: 2,
-        x: j.x,
-        y: j.y,
+        x: T.x,
+        y: T.y,
         onClose: X
       }, {
         default: P(() => [
-          S(j.entry) ? (a(), b("button", {
+          S(T.entry) ? (a(), b("button", {
             key: 0,
             class: "ws-menu-item",
             onClick: t[21] || (t[21] = (e) => {
-              s(u)("navigate", j.entry.id), X();
+              s(u)("navigate", T.entry.id), X();
             })
           }, [
             f(s(A), { icon: "tabler:folder-open" }),
-            t[56] || (t[56] = C(" Open", -1))
+            t[56] || (t[56] = x(" Open", -1))
           ])) : (a(), b(M, { key: 1 }, [
             i("button", {
               class: "ws-menu-item",
               onClick: t[22] || (t[22] = (e) => {
-                rt(j.entry), X();
+                rt(T.entry), X();
               })
             }, [
               f(s(A), { icon: "tabler:eye" }),
-              t[57] || (t[57] = C(" Preview", -1))
+              t[57] || (t[57] = x(" Preview", -1))
             ]),
             i("button", {
               class: "ws-menu-item",
-              onClick: t[23] || (t[23] = (e) => Pt(j.entry))
+              onClick: t[23] || (t[23] = (e) => Pt(T.entry))
             }, [
               f(s(A), { icon: "tabler:maximize" }),
-              t[58] || (t[58] = C(" Open", -1))
+              t[58] || (t[58] = x(" Open", -1))
             ])
           ], 64)),
-          d(j.entry, p.WRITE) ? (a(), b("button", {
+          d(T.entry, p.WRITE) ? (a(), b("button", {
             key: 2,
             class: "ws-menu-item",
-            onClick: t[24] || (t[24] = (e) => Nt(j.entry))
+            onClick: t[24] || (t[24] = (e) => Nt(T.entry))
           }, [
             f(s(A), { icon: "tabler:cursor-text" }),
-            t[59] || (t[59] = C(" Rename…", -1))
+            t[59] || (t[59] = x(" Rename…", -1))
           ])) : h("", !0),
-          d(j.entry, p.WRITE) ? (a(), b("button", {
+          d(T.entry, p.WRITE) ? (a(), b("button", {
             key: 3,
             class: "ws-menu-item",
-            onClick: t[25] || (t[25] = (e) => Yn(j.entry))
+            onClick: t[25] || (t[25] = (e) => Yn(T.entry))
           }, [
             f(s(A), { icon: "tabler:folder-symlink" }),
-            t[60] || (t[60] = C(" Move to…", -1))
+            t[60] || (t[60] = x(" Move to…", -1))
           ])) : h("", !0),
-          d(j.entry, p.ADMIN) ? (a(), b("button", {
+          d(T.entry, p.ADMIN) ? (a(), b("button", {
             key: 4,
             class: "ws-menu-item",
             onClick: t[26] || (t[26] = (e) => {
-              et.value = j.entry, X();
+              et.value = T.entry, X();
             })
           }, [
             f(s(A), { icon: "tabler:user-plus" }),
-            t[61] || (t[61] = C(" Share…", -1))
+            t[61] || (t[61] = x(" Share…", -1))
           ])) : h("", !0),
           i("button", {
             class: "ws-menu-item",
-            onClick: t[27] || (t[27] = (e) => Qn(j.entry))
+            onClick: t[27] || (t[27] = (e) => Qn(T.entry))
           }, [
             f(s(A), { icon: "tabler:package-export" }),
-            t[62] || (t[62] = C(" Export", -1))
+            t[62] || (t[62] = x(" Export", -1))
           ]),
-          d(j.entry, p.DELETE) ? (a(), b("div", ar)) : h("", !0),
-          d(j.entry, p.DELETE) ? (a(), b("button", {
+          d(T.entry, p.DELETE) ? (a(), b("div", ar)) : h("", !0),
+          d(T.entry, p.DELETE) ? (a(), b("button", {
             key: 6,
             class: "ws-menu-item ws-menu-danger",
-            onClick: t[28] || (t[28] = (e) => Rt(j.entry))
+            onClick: t[28] || (t[28] = (e) => Rt(T.entry))
           }, [
             f(s(A), { icon: "tabler:trash" }),
-            t[63] || (t[63] = C(" Delete", -1))
+            t[63] || (t[63] = x(" Delete", -1))
           ])) : h("", !0)
         ]),
         _: 1
@@ -2612,11 +2612,11 @@ const tn = {
         role: "dialog",
         "aria-modal": "true",
         "aria-labelledby": "ws-new-heading",
-        onClick: t[30] || (t[30] = I((e) => L.value = !1, ["self"]))
+        onClick: t[30] || (t[30] = j((e) => L.value = !1, ["self"]))
       }, [
         i("div", ir, [
           i("div", sr, [
-            t[64] || (t[64] = C("New entry", -1)),
+            t[64] || (t[64] = x("New entry", -1)),
             t[65] || (t[65] = i("span", { class: "ws-spacer" }, null, -1)),
             f(s(O), {
               icon: "tabler:x",
@@ -2631,7 +2631,7 @@ const tn = {
               type: "button",
               class: "ws-type-btn",
               title: e.description || e.label,
-              onClick: (v) => Vn(e)
+              onClick: (v) => Un(e)
             }, [
               f(s(A), {
                 icon: e.icon,
@@ -2647,11 +2647,11 @@ const tn = {
         class: "ws-modal",
         onCreated: bn,
         onClose: lt,
-        onClick: I(lt, ["self"])
+        onClick: j(lt, ["self"])
       }, [
         f(wt, {
           tag: B.value.create.view,
-          attrs: Ut.value
+          attrs: Vt.value
         }, null, 8, ["tag", "attrs"])
       ], 32)) : B.value?.create?.view ? (a(), b("div", {
         key: 5,
@@ -2659,7 +2659,7 @@ const tn = {
         onCreated: bn,
         onClose: lt,
         onSubmitState: Kn,
-        onClick: I(lt, ["self"])
+        onClick: j(lt, ["self"])
       }, [
         Fn.value ? (a(), b("div", {
           key: 0,
@@ -2669,7 +2669,7 @@ const tn = {
           "aria-label": `New ${B.value.label}`
         }, [
           i("div", br, [
-            C("New " + $(B.value.label), 1),
+            x("New " + $(B.value.label), 1),
             t[66] || (t[66] = i("span", { class: "ws-spacer" }, null, -1)),
             f(s(O), {
               icon: "tabler:x",
@@ -2681,7 +2681,7 @@ const tn = {
           i("div", pr, [
             f(wt, {
               tag: B.value.create.view,
-              attrs: Ut.value,
+              attrs: Vt.value,
               "submit-nonce": On.value,
               fill: !1,
               class: "ws-create-mount"
@@ -2694,17 +2694,17 @@ const tn = {
               onClick: lt
             }, {
               default: P(() => [...t[67] || (t[67] = [
-                C("Cancel", -1)
+                x("Cancel", -1)
               ])]),
               _: 1
             }, 8, ["disabled"]),
             f(s(F), {
               icon: "tabler:check",
               disabled: ut.value,
-              onClick: Un
+              onClick: Vn
             }, {
               default: P(() => [...t[68] || (t[68] = [
-                C("Create", -1)
+                x("Create", -1)
               ])]),
               _: 1
             }, 8, ["disabled"])
@@ -2712,7 +2712,7 @@ const tn = {
         ], 8, cr)) : (a(), b("div", fr, [
           f(wt, {
             tag: B.value.create.view,
-            attrs: Ut.value,
+            attrs: Vt.value,
             fill: !1,
             class: "ws-create-mount"
           }, null, 8, ["tag", "attrs"])
@@ -2721,7 +2721,7 @@ const tn = {
       Y.value ? (a(), b("div", {
         key: 6,
         class: "ws-modal",
-        onClick: t[32] || (t[32] = I((e) => {
+        onClick: t[32] || (t[32] = j((e) => {
           Y.value = null, at.value = null;
         }, ["self"]))
       }, [
@@ -2736,7 +2736,7 @@ const tn = {
               })
             }, {
               default: P(() => [...t[69] || (t[69] = [
-                C("Cancel", -1)
+                x("Cancel", -1)
               ])]),
               _: 1
             }),
@@ -2745,7 +2745,7 @@ const tn = {
               onClick: te
             }, {
               default: P(() => [...t[70] || (t[70] = [
-                C("Delete", -1)
+                x("Delete", -1)
               ])]),
               _: 1
             })
@@ -2755,15 +2755,15 @@ const tn = {
       D.open && D.entry ? (a(), b("div", {
         key: 7,
         class: "ws-modal",
-        onClick: t[38] || (t[38] = I((e) => D.open = !1, ["self"]))
+        onClick: t[38] || (t[38] = j((e) => D.open = !1, ["self"]))
       }, [
         i("div", {
           ref_key: "propsDialogEl",
           ref: hn,
           class: "ws-dialog"
         }, [
-          i("div", xr, [
-            t[71] || (t[71] = C("Properties", -1)),
+          i("div", Cr, [
+            t[71] || (t[71] = x("Properties", -1)),
             t[72] || (t[72] = i("span", { class: "ws-spacer" }, null, -1)),
             f(s(O), {
               icon: "tabler:x",
@@ -2778,13 +2778,13 @@ const tn = {
             onDismiss: t[34] || (t[34] = (e) => ct.value = "")
           }, {
             default: P(() => [
-              C($(ct.value), 1)
+              x($(ct.value), 1)
             ]),
             _: 1
           })) : h("", !0),
           f(s(Sn), { label: "Name" }, {
             default: P(() => [
-              i("div", Cr, [
+              i("div", xr, [
                 f(s(we), {
                   modelValue: D.icon,
                   "onUpdate:modelValue": t[35] || (t[35] = (e) => D.icon = e),
@@ -2822,7 +2822,7 @@ const tn = {
           i("div", Dr, [
             i("div", null, [
               t[73] || (t[73] = i("span", null, "Type", -1)),
-              i("span", null, $(Vt(D.entry)), 1)
+              i("span", null, $(Ut(D.entry)), 1)
             ]),
             i("div", null, [
               t[74] || (t[74] = i("span", null, "Status", -1)),
@@ -2847,7 +2847,7 @@ const tn = {
               onClick: t[37] || (t[37] = (e) => D.open = !1)
             }, {
               default: P(() => [...t[78] || (t[78] = [
-                C("Close", -1)
+                x("Close", -1)
               ])]),
               _: 1
             }),
@@ -2857,7 +2857,7 @@ const tn = {
               onClick: oe
             }, {
               default: P(() => [...t[79] || (t[79] = [
-                C("Save", -1)
+                x("Save", -1)
               ])]),
               _: 1
             })) : h("", !0)
@@ -2867,11 +2867,11 @@ const tn = {
       J.value ? (a(), b("div", {
         key: 8,
         class: "ws-modal",
-        onClick: t[42] || (t[42] = I((e) => J.value = null, ["self"]))
+        onClick: t[42] || (t[42] = j((e) => J.value = null, ["self"]))
       }, [
         i("div", _r, [
           i("div", Ar, [
-            C("Move “" + $(J.value.name) + "”", 1),
+            x("Move “" + $(J.value.name) + "”", 1),
             t[80] || (t[80] = i("span", { class: "ws-spacer" }, null, -1)),
             f(s(O), {
               icon: "tabler:x",
@@ -2883,7 +2883,7 @@ const tn = {
           i("div", zr, [
             i("button", {
               class: "ws-crumb",
-              onClick: t[40] || (t[40] = (e) => It(null))
+              onClick: t[40] || (t[40] = (e) => jt(null))
             }, [
               f(s(A), { icon: "tabler:home" })
             ]),
@@ -2893,11 +2893,11 @@ const tn = {
               t[81] || (t[81] = i("span", { class: "ws-sep" }, "/", -1)),
               i("button", {
                 class: "ws-crumb",
-                onClick: (v) => It(e.id)
+                onClick: (v) => jt(e.id)
               }, $(e.name), 9, Pr)
             ], 64))), 128))
           ]),
-          i("div", Tr, [
+          i("div", Ir, [
             Xt.value ? (a(), z(s(En), {
               key: 0,
               label: "Loading…"
@@ -2905,7 +2905,7 @@ const tn = {
               (a(!0), b(M, null, ot(Gt.value, (e) => (a(), b("button", {
                 key: e.id,
                 class: "ws-move-folder",
-                onClick: (v) => It(e.id)
+                onClick: (v) => jt(e.id)
               }, [
                 f(s(A), {
                   icon: ft(e),
@@ -2916,8 +2916,8 @@ const tn = {
                   icon: "tabler:chevron-right",
                   class: "ws-move-into"
                 })
-              ], 8, jr))), 128)),
-              Gt.value.length ? h("", !0) : (a(), b("p", Ir, "No folders here."))
+              ], 8, Tr))), 128)),
+              Gt.value.length ? h("", !0) : (a(), b("p", jr, "No folders here."))
             ], 64))
           ]),
           i("div", Rr, [
@@ -2926,7 +2926,7 @@ const tn = {
               onClick: t[41] || (t[41] = (e) => J.value = null)
             }, {
               default: P(() => [...t[82] || (t[82] = [
-                C("Cancel", -1)
+                x("Cancel", -1)
               ])]),
               _: 1
             }),
@@ -2936,7 +2936,7 @@ const tn = {
               onClick: Zn
             }, {
               default: P(() => [...t[83] || (t[83] = [
-                C("Move here", -1)
+                x("Move here", -1)
               ])]),
               _: 1
             }, 8, ["disabled"])
@@ -2949,20 +2949,20 @@ const tn = {
             icon: "tabler:arrow-left",
             label: "Back",
             size: "sm",
-            onClick: t[43] || (t[43] = (e) => Tt())
+            onClick: t[43] || (t[43] = (e) => It())
           }),
           f(s(A), {
             icon: ft(R.value),
             style: nt({ color: gt(R.value) })
           }, null, 8, ["icon", "style"]),
           $t((a(), b("span", Mr, [
-            C($(R.value.name), 1)
+            x($(R.value.name), 1)
           ])), [
             [s(tn)]
           ]),
           f(s(Dn), { tone: "muted" }, {
             default: P(() => [
-              C($(Vt(R.value)), 1)
+              x($(Ut(R.value)), 1)
             ]),
             _: 1
           }),
@@ -2984,7 +2984,7 @@ const tn = {
             icon: "tabler:x",
             label: "Close",
             size: "sm",
-            onClick: t[46] || (t[46] = (e) => Tt())
+            onClick: t[46] || (t[46] = (e) => It())
           })
         ]),
         zt(R.value) ? (a(), z(wt, {
@@ -2999,11 +2999,11 @@ const tn = {
           class: "ws-manage-body"
         }, null, 8, ["entry"]))
       ])) : h("", !0),
-      et.value ? (a(), z(Ue, {
+      et.value ? (a(), z(Ve, {
         key: 10,
         config: le.value,
         onClose: t[47] || (t[47] = (e) => et.value = null),
-        onChanged: t[48] || (t[48] = (e) => U(c.value))
+        onChanged: t[48] || (t[48] = (e) => V(c.value))
       }, null, 8, ["config"])) : h("", !0)
     ]));
   }
@@ -3014,4 +3014,4 @@ const tn = {
 export {
   Hr as mountConfig
 };
-//# sourceMappingURL=lazy-mount-B_o6BY_f.js.map
+//# sourceMappingURL=lazy-mount-BUfIcEiV.js.map

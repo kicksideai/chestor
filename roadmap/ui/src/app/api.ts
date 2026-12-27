@@ -22,7 +22,7 @@ export function humanError(err: unknown, fallback: string): string {
 export class RoadmapApi {
   constructor(private readonly roadmapId: string) {}
 
-  private base(): string { return `/api/v1/workspace/roadmaps/${this.roadmapId}` }
+  private base(): string { return `/api/v1/workspace/roadmaps/${encodeURIComponent(this.roadmapId)}` }
 
   /** The full snapshot: settings, every collection, current period, history position. */
   async state(): Promise<RoadmapState> {

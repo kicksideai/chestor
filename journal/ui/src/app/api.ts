@@ -34,7 +34,7 @@ export const RECENT_FACTS = 200
 export class JournalApi {
   constructor(private readonly journalId: string) {}
 
-  private base() { return `/api/v1/workspace/journals/${this.journalId}` }
+  private base() { return `/api/v1/workspace/journals/${encodeURIComponent(this.journalId)}` }
 
   /** Counts, executive summary, newest facts, artifacts, graphs, agent positions, spans and live editing sessions. */
   async state(): Promise<JournalState> {
@@ -121,12 +121,9 @@ export class JournalApi {
   async graphs(limit = 50): Promise<JournalGraph[]> {
     try {
       const { data } = await api.get(`${this.base()}/graphs${query({ limit })}`)
-      if (!data.success) return []
+      if (!data.success) throw new Error(data.error || 'failed to load graphs')
       return data.graphs || []
-    } catch (err) {
-      if (isGone(err)) throw new JournalGoneError()
-      return []
-    }
+    } catch (err) { throw failure(err, 'Couldn’t load the relationship map.') }
   }
 
   /** Focused window of one graph for readable card-based exploration. */

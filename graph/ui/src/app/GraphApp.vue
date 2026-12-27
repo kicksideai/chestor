@@ -108,7 +108,7 @@ const nodeTypes = { graphNode: markRaw(GraphNode), boundary: markRaw(BoundaryNod
 const flowId = `graph-${entryId.value || 'entry'}-${props.value?.mode || 'preview'}`
 const { fitView, getSelectedNodes, setCenter, viewport, screenToFlowCoordinate, getNodes, onNodesInitialized } = useVueFlow(flowId)
 
-const base = () => `/api/v1/workspace/graphs/${entryId.value}`
+const base = () => `/api/v1/workspace/graphs/${encodeURIComponent(entryId.value)}`
 
 // Human error surface: prefer the server's message (validation copy like
 // "node parent cycle refused" is already human), map known stack-exhaustion

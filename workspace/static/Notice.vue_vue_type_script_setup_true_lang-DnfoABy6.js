@@ -1,8 +1,8 @@
-import { ref as v, defineComponent as $, onMounted as F, watch as S, onBeforeUnmount as D, openBlock as m, createElementBlock as y, createElementVNode as w, createTextVNode as L, toDisplayString as E, createCommentVNode as V, normalizeClass as C, createBlock as j, unref as x, renderSlot as A, createVNode as I } from "vue";
-import { api as d, loadByTagName as M } from "@wippy-fe/proxy";
-import { Icon as B } from "@iconify/vue";
+import { ref as v, defineComponent as $, onMounted as U, watch as N, onBeforeUnmount as T, openBlock as m, createElementBlock as y, createElementVNode as w, createTextVNode as F, toDisplayString as C, createCommentVNode as B, normalizeClass as V, createBlock as D, unref as E, renderSlot as I, createVNode as R } from "vue";
+import { api as d, loadByTagName as L } from "@wippy-fe/proxy";
+import { Icon as x } from "@iconify/vue";
 const p = "/api/v1/workspace/entries";
-function T(e, s) {
+function S(e, s) {
   const o = e?.response?.data ?? e?.data;
   return typeof o?.error == "string" && o.error ? o.error : e instanceof Error ? e.message : s;
 }
@@ -10,77 +10,77 @@ function Y() {
   const e = v([]), s = v("");
   async function o() {
     try {
-      const { data: a } = await d.get(`${p}/types`);
-      a.success && (e.value = a.types ?? []);
-    } catch (a) {
-      s.value = T(a, "failed to load types");
-    }
-  }
-  async function u(a) {
-    const t = a ? `${p}?parent_id=${encodeURIComponent(a)}` : p;
-    try {
-      const { data: n } = await d.get(t);
-      if (!n.success) throw new Error(n.error || "Could not load this folder.");
-      return n.entries ?? [];
+      const { data: n } = await d.get(`${p}/types`);
+      n.success && (e.value = n.types ?? []);
     } catch (n) {
-      throw new Error(T(n, "Could not load this folder."));
+      s.value = S(n, "failed to load types");
     }
   }
-  async function i(a) {
-    const { data: t } = await d.get(`${p}/${a}`);
+  async function u(n) {
+    const t = n ? `${p}?parent_id=${encodeURIComponent(n)}` : p;
+    try {
+      const { data: a } = await d.get(t);
+      if (!a.success) throw new Error(a.error || "Could not load this folder.");
+      return a.entries ?? [];
+    } catch (a) {
+      throw new Error(S(a, "Could not load this folder."));
+    }
+  }
+  async function i(n) {
+    const { data: t } = await d.get(`${p}/${encodeURIComponent(n)}`);
     return t.success ? t.entry : null;
   }
-  async function c(a) {
-    const { data: t } = await d.get(`${p}/${a}/breadcrumbs`);
+  async function c(n) {
+    const { data: t } = await d.get(`${p}/${encodeURIComponent(n)}/breadcrumbs`);
     return t.success ? t.breadcrumbs ?? [] : [];
   }
-  async function k(a) {
-    const { data: t } = await d.post(p, a);
+  async function k(n) {
+    const { data: t } = await d.post(p, n);
     if (!t.success) throw new Error(t.error || "failed to create");
     return t.entry;
   }
-  async function r(a, t) {
-    const n = new FormData();
-    n.append("file", a), n.append("metadata", JSON.stringify({ target_parent_id: t ?? "", filename: a.name }));
-    const { data: f } = await d.post("/api/v1/uploads", n, { headers: { "Content-Type": "multipart/form-data" } }), N = f.uuid || f.upload_id || f.id || f.upload?.id;
-    if (!N) throw new Error(f.error || "upload failed");
-    return String(N);
+  async function r(n, t) {
+    const a = new FormData();
+    a.append("file", n), a.append("metadata", JSON.stringify({ target_parent_id: t ?? "", filename: n.name }));
+    const { data: f } = await d.post("/api/v1/uploads", a, { headers: { "Content-Type": "multipart/form-data" } }), A = f.uuid || f.upload_id || f.id || f.upload?.id;
+    if (!A) throw new Error(f.error || "upload failed");
+    return String(A);
   }
-  async function b(a, t) {
-    const { data: n } = await d.put(`${p}/${a}`, t);
-    if (!n.success) throw new Error(n.error || "failed to update");
-    return n.entry;
+  async function b(n, t) {
+    const { data: a } = await d.put(`${p}/${encodeURIComponent(n)}`, t);
+    if (!a.success) throw new Error(a.error || "failed to update");
+    return a.entry;
   }
-  async function g(a) {
+  async function g(n) {
     const { data: t } = await d.post(
       "/api/v1/transfer/export",
-      { component_ids: [a] },
+      { component_ids: [n] },
       { responseType: "blob" }
     );
     return t;
   }
-  async function _(a, t) {
-    const { data: n } = await d.post(`${p}/${a}/move`, { parent_id: t ?? "" });
-    if (!n.success) throw new Error(n.error || "failed to move");
+  async function _(n, t) {
+    const { data: a } = await d.post(`${p}/${encodeURIComponent(n)}/move`, { parent_id: t ?? "" });
+    if (!a.success) throw new Error(a.error || "failed to move");
   }
-  async function l(a) {
-    const { data: t } = await d.delete(`${p}/${a}`);
+  async function l(n) {
+    const { data: t } = await d.delete(`${p}/${encodeURIComponent(n)}`);
     if (!t.success) throw new Error(t.error || "failed to delete");
     return { in_progress: t.in_progress === !0, job_id: t.job_id };
   }
-  async function h(a) {
-    const t = await u(a);
-    let n = t.length;
+  async function h(n) {
+    const t = await u(n);
+    let a = t.length;
     for (const f of t)
-      (f.type === "folder" || f.container) && (n += await h(f.id));
-    return n;
+      (f.type === "folder" || f.container) && (a += await h(f.id));
+    return a;
   }
   return { types: e, error: s, loadTypes: o, list: u, get: i, breadcrumbs: c, create: k, uploadFile: r, update: b, move: _, remove: l, countDescendants: h, exportEntry: g };
 }
-const O = { class: "wc-iconfield" }, P = {
+const j = { class: "wc-iconfield" }, M = {
   key: 0,
   role: "status"
-}, R = {
+}, O = {
   key: 1,
   role: "alert"
 }, Z = /* @__PURE__ */ $({
@@ -101,7 +101,7 @@ const O = { class: "wc-iconfield" }, P = {
       if (h) {
         if (c.value = !0, k.value = "", !customElements.get("wc-icon-picker"))
           try {
-            await M("wc-icon-picker", { timeoutMs: 8e3 });
+            await L("wc-icon-picker", { timeoutMs: 8e3 });
           } catch {
             l === b && (k.value = "Icon picker is unavailable."), l === b && (c.value = !1);
             return;
@@ -109,29 +109,29 @@ const O = { class: "wc-iconfield" }, P = {
         l !== b || i.value !== h || (r = document.createElement("wc-icon-picker"), r.setAttribute("value", o.modelValue || ""), o.fallback && r.setAttribute("fallback", o.fallback), r.addEventListener("select", g), h.replaceChildren(r), c.value = !1);
       }
     }
-    return F(() => {
+    return U(() => {
       _();
-    }), S(() => o.modelValue, (l) => {
+    }), N(() => o.modelValue, (l) => {
       r && r.getAttribute("value") !== l && r.setAttribute("value", l || "");
-    }), S(() => o.fallback, (l) => {
+    }), N(() => o.fallback, (l) => {
       r && (l ? r.setAttribute("fallback", l) : r.removeAttribute("fallback"));
-    }), D(() => {
+    }), T(() => {
       b += 1, r && r.removeEventListener("select", g), r = null;
-    }), (l, h) => (m(), y("div", O, [
+    }), (l, h) => (m(), y("div", j, [
       w("div", {
         ref_key: "host",
         ref: i
       }, null, 512),
-      c.value ? (m(), y("span", P, "Loading icon picker…")) : k.value ? (m(), y("span", R, [
-        L(E(k.value) + " ", 1),
+      c.value ? (m(), y("span", M, "Loading icon picker…")) : k.value ? (m(), y("span", O, [
+        F(C(k.value) + " ", 1),
         w("button", {
           type: "button",
           onClick: _
         }, "Retry")
-      ])) : V("", !0)
+      ])) : B("", !0)
     ]));
   }
-}), U = ["type", "disabled"], z = {
+}), P = ["type", "disabled"], z = {
   key: 0,
   class: "km-spin",
   "aria-hidden": "true"
@@ -150,17 +150,17 @@ const O = { class: "wc-iconfield" }, P = {
     const o = s;
     return (u, i) => (m(), y("button", {
       type: e.type,
-      class: C(["km-btn", [`km-btn-${e.variant}`, e.small && "sm"]]),
+      class: V(["km-btn", [`km-btn-${e.variant}`, e.small && "sm"]]),
       disabled: e.disabled || e.loading,
       onClick: i[0] || (i[0] = (c) => o("click"))
     }, [
-      e.loading ? (m(), y("span", z)) : e.icon ? (m(), j(x(B), {
+      e.loading ? (m(), y("span", z)) : e.icon ? (m(), D(E(x), {
         key: 1,
         icon: e.icon,
         "aria-hidden": "true"
-      }, null, 8, ["icon"])) : V("", !0),
-      A(u.$slots, "default")
-    ], 10, U));
+      }, null, 8, ["icon"])) : B("", !0),
+      I(u.$slots, "default")
+    ], 10, P));
   }
 }), G = { class: "km-field" }, J = { class: "km-field-label" }, W = {
   key: 0,
@@ -173,12 +173,12 @@ const O = { class: "wc-iconfield" }, P = {
   },
   setup(e) {
     return (s, o) => (m(), y("label", G, [
-      w("span", J, E(e.label), 1),
-      A(s.$slots, "default"),
-      e.help ? (m(), y("small", W, E(e.help), 1)) : V("", !0)
+      w("span", J, C(e.label), 1),
+      I(s.$slots, "default"),
+      e.help ? (m(), y("small", W, C(e.help), 1)) : B("", !0)
     ]));
   }
-}), q = ["type", "value", "placeholder", "readonly", "disabled", "autocomplete", "min", "max", "step"], ae = /* @__PURE__ */ $({
+}), q = ["type", "value", "placeholder", "readonly", "disabled", "autocomplete", "min", "max", "step"], ne = /* @__PURE__ */ $({
   __name: "TextInput",
   props: {
     modelValue: {},
@@ -200,7 +200,7 @@ const O = { class: "wc-iconfield" }, P = {
       o("update:modelValue", c.value);
     }
     return (i, c) => (m(), y("input", {
-      class: C(["km-input", e.mono && "mono"]),
+      class: V(["km-input", e.mono && "mono"]),
       type: e.type,
       value: e.modelValue,
       placeholder: e.placeholder,
@@ -213,7 +213,7 @@ const O = { class: "wc-iconfield" }, P = {
       onInput: u
     }, null, 42, q));
   }
-}), H = { class: "km-notice-text" }, ne = /* @__PURE__ */ $({
+}), H = { class: "km-notice-text" }, ae = /* @__PURE__ */ $({
   __name: "Notice",
   props: {
     tone: { default: "info" }
@@ -222,22 +222,22 @@ const O = { class: "wc-iconfield" }, P = {
   setup(e, { emit: s }) {
     const o = s;
     return (u, i) => (m(), y("div", {
-      class: C(["km-notice", `t-${e.tone}`]),
+      class: V(["km-notice", `t-${e.tone}`]),
       role: "status"
     }, [
-      I(x(B), {
+      R(E(x), {
         icon: e.tone === "error" ? "tabler:alert-triangle" : "tabler:info-circle",
         "aria-hidden": "true"
       }, null, 8, ["icon"]),
       w("span", H, [
-        A(u.$slots, "default")
+        I(u.$slots, "default")
       ]),
       w("button", {
         class: "km-notice-x",
         "aria-label": "Dismiss",
         onClick: i[0] || (i[0] = (c) => o("dismiss"))
       }, [
-        I(x(B), {
+        R(E(x), {
           icon: "tabler:x",
           "aria-hidden": "true"
         })
@@ -248,9 +248,9 @@ const O = { class: "wc-iconfield" }, P = {
 export {
   te as _,
   Z as a,
-  ae as b,
-  ne as c,
+  ne as b,
+  ae as c,
   ee as d,
   Y as u
 };
-//# sourceMappingURL=Notice.vue_vue_type_script_setup_true_lang-Cz2etgDv.js.map
+//# sourceMappingURL=Notice.vue_vue_type_script_setup_true_lang-DnfoABy6.js.map
