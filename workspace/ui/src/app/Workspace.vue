@@ -142,7 +142,7 @@ function attrsFor(e: Entry, mode: 'preview' | 'full'): Record<string, string> {
   const a = rendererAttrs(e, mode)
   const uploadId = e.meta?.upload_id as string | undefined
   if (uploadId) {
-    a['source-url'] = `/api/v1/uploads/${uploadId}/raw`
+    a['source-url'] = `/api/v1/uploads/${encodeURIComponent(uploadId)}/raw`
     a['content-type'] = (e.meta?.content_type as string) || ''
     a['filename'] = e.name
   }
@@ -481,8 +481,8 @@ const shareConfig = computed(() => {
   return JSON.stringify({
     resource_id: e.id,
     title: e.name,
-    access_url: `/api/v1/component-access/grants/${e.id}`,
-    share_url: `/api/v1/component-access/share/${e.id}`,
+    access_url: `/api/v1/component-access/grants/${encodeURIComponent(e.id)}`,
+    share_url: `/api/v1/component-access/share/${encodeURIComponent(e.id)}`,
   })
 })
 

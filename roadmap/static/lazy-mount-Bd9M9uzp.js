@@ -1536,7 +1536,7 @@ class Go {
     this.roadmapId = n;
   }
   base() {
-    return `/api/v1/workspace/roadmaps/${this.roadmapId}`;
+    return `/api/v1/workspace/roadmaps/${encodeURIComponent(this.roadmapId)}`;
   }
   /** The full snapshot: settings, every collection, current period, history position. */
   async state() {
@@ -2355,4 +2355,4 @@ const Ms = { class: "rm-top" }, Ss = { class: "rm-brand" }, Ts = {
 export {
   Ws as mountConfig
 };
-//# sourceMappingURL=lazy-mount-DIXprAW-.js.map
+//# sourceMappingURL=lazy-mount-Bd9M9uzp.js.map

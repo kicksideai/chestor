@@ -66,7 +66,7 @@ function errorMessage(error: unknown, fallback: string): string {
   return fallback
 }
 
-const base = () => `/api/v1/workspace/db-schema/${entryId.value}`
+const base = () => `/api/v1/workspace/db-schema/${encodeURIComponent(entryId.value)}`
 const selectedTable = () => tables.value.find(t => t.id === selectedTableId.value) || null
 const selectedRelation = () => relations.value.find(r => r.id === selectedRelationId.value) || null
 const relTableName = (id?: string) => tables.value.find(t => t.id === id)?.name || '?'

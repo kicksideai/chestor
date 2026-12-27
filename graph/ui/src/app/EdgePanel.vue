@@ -96,7 +96,7 @@ function toggleMat(id: string) {
     <label class="kg-label">Type</label>
     <div class="kg-chiprow">
       <button v-for="d in edgeTypes" :key="d.id" class="kg-chip" :class="{ active: edge.type === d.id }" @click="setType(d.id)">{{ d.title || d.id }}</button>
-      <button v-if="!edgeTypes.length" class="kg-chip active">{{ edge.type }}</button>
+      <span v-if="!edgeTypes.length" class="kg-chip active">{{ edge.type }}</span>
     </div>
 
     <label class="kg-label">Direction</label>

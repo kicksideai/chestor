@@ -17,7 +17,7 @@ class e extends o {
     };
   }
   static get vueConfig() {
-    return r(() => import("./EntryCreate-nArTTV9z.js").then((t) => ({ rootComponent: t.default })), { surface: "compact", loading: "Loading the create form…", failed: "Could not load the create form. Reload the page to try again.", delay: 200, timeout: 3e4 });
+    return r(() => import("./EntryCreate-BQU3fYg5.js").then((t) => ({ rootComponent: t.default })), { surface: "compact", loading: "Loading the create form…", failed: "Could not load the create form. Reload the page to try again.", delay: 200, timeout: 3e4 });
   }
 }
 async function f() {

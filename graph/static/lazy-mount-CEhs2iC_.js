@@ -14452,7 +14452,7 @@ const Jk = { class: "kg-component-picker" }, Qk = { class: "kg-component-path" }
             class: Ne(["kg-chip", { active: e.edge.type === M.id }]),
             onClick: (L) => v(M.id)
           }, fe(M.title || M.id), 11, wE))), 128)),
-          e.edgeTypes.length ? se("", !0) : (D(), F("button", _E, fe(e.edge.type), 1))
+          e.edgeTypes.length ? se("", !0) : (D(), F("span", _E, fe(e.edge.type), 1))
         ]),
         C[22] || (C[22] = I("label", { class: "kg-label" }, "Direction", -1)),
         I("div", kE, [
@@ -15285,7 +15285,7 @@ const n2 = { class: "kg-top" }, o2 = { class: "kg-breadcrumbs" }, r2 = ["title",
     }), xe(d, (k) => {
       $.value && $.value.id !== k && ($.value = null);
     });
-    const z = { graphNode: Zt(G_), boundary: Zt(U_), portalNode: Zt(j_) }, x = `graph-${n.value || "entry"}-${t.value?.mode || "preview"}`, { fitView: V, getSelectedNodes: ne, setCenter: H, viewport: q, screenToFlowCoordinate: Y, getNodes: Z, onNodesInitialized: ee } = ze(x), ae = () => `/api/v1/workspace/graphs/${n.value}`;
+    const z = { graphNode: Zt(G_), boundary: Zt(U_), portalNode: Zt(j_) }, x = `graph-${n.value || "entry"}-${t.value?.mode || "preview"}`, { fitView: V, getSelectedNodes: ne, setCenter: H, viewport: q, screenToFlowCoordinate: Y, getNodes: Z, onNodesInitialized: ee } = ze(x), ae = () => `/api/v1/workspace/graphs/${encodeURIComponent(n.value)}`;
     function ye(k) {
       const E = k, B = E?.response?.data?.error ?? E?.data?.error;
       return typeof B == "string" && B ? B : k instanceof Error && k.message && !/^request failed/i.test(k.message) && !/status code/i.test(k.message) ? k.message : "";
@@ -16256,4 +16256,4 @@ const n2 = { class: "kg-top" }, o2 = { class: "kg-breadcrumbs" }, r2 = ["title",
 export {
   X2 as mountConfig
 };
-//# sourceMappingURL=lazy-mount-CX2EiIsA.js.map
+//# sourceMappingURL=lazy-mount-CEhs2iC_.js.map

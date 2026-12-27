@@ -282,3 +282,44 @@ it('uses the inherited muted text token for canvas hints and keeps keyboard focu
 
   expect(stylesCss).toMatch(/\.vue-flow__node\.selectable:focus-visible[^{]*\{[^}]*outline:\s*var\(--p-focus-ring-width\)\s+var\(--p-focus-ring-style\)\s+var\(--p-focus-ring-color\)/)
 })
+
+it('percent-encodes entryId in graph read and apply API paths', async () => {
+  props.value = { entryId: 'a/b?c#d', mode: 'full', readOnly: false }
+  const empty = graphState([])
+  const withNode = graphState([{ id: 'n1', type: 'service', name: 'New node', sort_order: 1 }])
+  get.mockResolvedValue({ data: { success: true, graph: empty } })
+  post.mockResolvedValue({ data: { success: true, graph: withNode } })
+
+  const wrapper = mount(GraphApp, { global: { plugins: [PrimeVuePlugin] } })
+  await flushPromises()
+
+  expect(get).toHaveBeenCalledWith('/api/v1/workspace/graphs/a%2Fb%3Fc%23d')
+
+  await wrapper.get('.kg-empty .kx-empty button').trigger('click')
+  await flushPromises()
+
+  expect(post).toHaveBeenCalledWith(
+    '/api/v1/workspace/graphs/a%2Fb%3Fc%23d/apply',
+    expect.objectContaining({ commands: expect.any(Array) }),
+  )
+  wrapper.unmount()
+})
+
+it('renders a non-interactive fallback chip in EdgePanel when edgeTypes is empty', () => {
+  const wrapper = mount(EdgePanel, {
+    props: {
+      edge: { id: 'e1', type: 'relates-to', source_id: 'n1', target_id: 'n2' },
+      edgeTypes: [],
+      materialTypes: [],
+      materials: [],
+      sourceName: 'Source',
+      targetName: 'Target',
+    },
+  })
+
+  const typeChipRow = wrapper.findAll('.kg-chiprow')[0]
+  expect(typeChipRow.findAll('button:not([disabled])')).toHaveLength(0)
+  const fallbackChip = typeChipRow.get('span.kg-chip.active')
+  expect(fallbackChip.text()).toBe('relates-to')
+  wrapper.unmount()
+})

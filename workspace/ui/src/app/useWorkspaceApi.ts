@@ -37,12 +37,12 @@ export function useWorkspaceApi() {
   }
 
   async function get(id: string): Promise<Entry | null> {
-    const { data } = await api.get(`${BASE}/${id}`)
+    const { data } = await api.get(`${BASE}/${encodeURIComponent(id)}`)
     return data.success ? (data.entry as Entry) : null
   }
 
   async function breadcrumbs(id: string): Promise<{ id: string; name: string; type: string }[]> {
-    const { data } = await api.get(`${BASE}/${id}/breadcrumbs`)
+    const { data } = await api.get(`${BASE}/${encodeURIComponent(id)}/breadcrumbs`)
     return data.success ? (data.breadcrumbs ?? []) : []
   }
 
@@ -69,7 +69,7 @@ export function useWorkspaceApi() {
 
   // Patch mutable display fields (name/icon/color/status). Used by Properties.
   async function update(id: string, fields: Record<string, unknown>): Promise<Entry> {
-    const { data } = await api.put(`${BASE}/${id}`, fields)
+    const { data } = await api.put(`${BASE}/${encodeURIComponent(id)}`, fields)
     if (!data.success) throw new Error(data.error || 'failed to update')
     return data.entry as Entry
   }
@@ -86,14 +86,14 @@ export function useWorkspaceApi() {
   async function move(id: string, parentId: string | null): Promise<void> {
     // Root is the empty string on the wire: JSON null decodes server-side to
     // "argument absent" and the move silently no-ops.
-    const { data } = await api.post(`${BASE}/${id}/move`, { parent_id: parentId ?? '' })
+    const { data } = await api.post(`${BASE}/${encodeURIComponent(id)}/move`, { parent_id: parentId ?? '' })
     if (!data.success) throw new Error(data.error || 'failed to move')
   }
 
   // A large entry is released at once while its bounded cleanup continues durably;
   // in_progress reports that accepted continuation and job_id the job that runs it.
   async function remove(id: string): Promise<{ in_progress: boolean; job_id?: string | null }> {
-    const { data } = await api.delete(`${BASE}/${id}`)
+    const { data } = await api.delete(`${BASE}/${encodeURIComponent(id)}`)
     if (!data.success) throw new Error(data.error || 'failed to delete')
     return { in_progress: data.in_progress === true, job_id: data.job_id }
   }
