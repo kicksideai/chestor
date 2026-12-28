@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.18](https://github.com/kicksideai/chestor/compare/workspace-v0.2.17...workspace-v0.2.18) (2026-12-28)
+
+
+### Bug Fixes
+
+* **ui:** surface journal graph errors, encode API path IDs, and remove dead EdgePanel chip button ([#177](https://github.com/kicksideai/chestor/issues/177)) ([046f410](https://github.com/kicksideai/chestor/commit/046f4108336787301c836c5517c543742da5d314))
+
 ## [0.2.17](https://github.com/kicksideai/chestor/compare/workspace-v0.2.16...workspace-v0.2.17) (2026-12-25)
 
 
