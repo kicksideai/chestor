@@ -352,6 +352,13 @@ local function read_raw(tid)
     return raw, err
 end
 
+local function read_projection_seq(c: any, tid: string): (number?, error?)
+    local cursor_pair, cursor_err = c:get_projection_cursor({ thread_id = tid, kind = types.PROJECTION_KIND })
+    if cursor_err and not errors.is(cursor_err, errors.NOT_FOUND) then return nil, cursor_err end
+    local cursor = type(cursor_pair) == "table" and (cursor_pair :: any).cursor or nil
+    return tonumber(type(cursor) == "table" and (cursor :: any).last_seq or 0) or 0, nil
+end
+
 local function read_materialized(entry_id: string, result_key: string, reader: (any, string) -> (any?, error?)): (any?, error?)
     local c, err = threads()
     if not c then return nil, err end
@@ -376,9 +383,12 @@ function M.state(entry_id)
 
     local raw, rerr = read_at_head(c, tid, materializer.raw_state)
     if rerr then empty.thread_id = tid; return empty, rerr end
+    local seq, serr = read_projection_seq(c, tid)
+    if serr then empty.thread_id = tid; return empty, serr end
     local s = M.build(raw or M.empty_state())
     s.entry_id = entry_id
     s.thread_id = tid  -- the realtime topic is kickside.thread.<thread_id>
+    s.seq = seq
     return s
 end
 
@@ -437,9 +447,13 @@ function M.apply(entry_id, commands)
     end
     raw, rerr = read_raw(tid)
     if rerr then return nil, rerr end
+    local cursor_seq, serr = read_projection_seq(c, tid)
+    if serr then return nil, serr end
+    local appended_seq = tonumber(appended and (appended :: any).max_seq) or 0
     local s = M.build(raw)
     s.entry_id = entry_id
     s.thread_id = tid
+    s.seq = math.max(cursor_seq or 0, appended_seq)
     return s
 end
 

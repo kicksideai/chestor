@@ -5,7 +5,7 @@ import { ref } from 'vue'
 import Inspector from './Inspector.vue'
 import RoadmapApp from './RoadmapApp.vue'
 import { EMPTY_TRACE } from './trace'
-import type { RoadmapState } from './types'
+import type { Initiative, RoadmapState } from './types'
 
 const props = ref<{ entryId: string; mode: string; readOnly?: boolean }>({ entryId: 'rm1', mode: 'full', readOnly: false })
 const get = vi.fn()
@@ -26,7 +26,11 @@ vi.mock('@wippy-fe/webcomponent-vue', () => ({
   useProps: () => props,
 }))
 
-function roadmapState(layers: RoadmapState['layers'], seq = 0): RoadmapState {
+function roadmapState(
+  layers: RoadmapState['layers'],
+  seq = 0,
+  initiatives: RoadmapState['initiatives'] = [],
+): RoadmapState {
   return {
     entry_id: 'rm1',
     thread_id: 't1',
@@ -35,12 +39,38 @@ function roadmapState(layers: RoadmapState['layers'], seq = 0): RoadmapState {
     current_period: '2026-Q1',
     layers,
     outcomes: [],
-    initiatives: [],
+    initiatives,
     dependencies: [],
     milestones: [],
-    counts: { layers: layers.length, outcomes: 0, initiatives: 0, dependencies: 0, milestones: 0 },
+    counts: { layers: layers.length, outcomes: 0, initiatives: initiatives.length, dependencies: 0, milestones: 0 },
     can_undo: seq > 0,
     can_redo: false,
+  }
+}
+
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  const promise = new Promise<T>(r => { resolve = r })
+  return { promise, resolve }
+}
+
+function sampleInitiative(title: string): Initiative {
+  return {
+    id: 'i1',
+    title,
+    description: '',
+    layer_id: 'l1',
+    outcome_id: '',
+    start_period: '2026-Q1',
+    span: 1,
+    status: 'planned',
+    size: 'M',
+    confidence: 'med',
+    progress: 0,
+    owner: '',
+    tags: [],
+    properties: {},
+    sort_order: 0,
   }
 }
 
@@ -78,6 +108,110 @@ describe('roadmap inspector and stale projection guard', () => {
     })
     await titleInput.trigger('change')
     expect(wrapper.emitted('patch')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
+  it('preserves a second initiative title edit when edit #1 resolves while edit #2 is being typed or in flight', async () => {
+    const layers = [{ id: 'l1', title: 'Platform', description: '', color: '#000', icon: '', sort_order: 0 }]
+    const initial = roadmapState(layers, 1, [sampleInitiative('Billing v2')])
+    const wrapper = mount(Inspector, {
+      props: {
+        state: initial,
+        selection: { kind: 'initiative', id: 'i1' },
+        trace: EMPTY_TRACE,
+        editable: true,
+        suggestion: null,
+      },
+    })
+
+    const titleInput = wrapper.get('aside input[type="text"]')
+    await titleInput.trigger('focus')
+    await titleInput.setValue('Billing v2 staging')
+    await titleInput.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('patch')).toEqual([['initiative', 'i1', { title: 'Billing v2 staging' }]])
+
+    // User immediately edits title to edit #2 while /apply #1 is still in flight.
+    await titleInput.setValue('Billing v2 GA')
+
+    // /apply #1 resolves with "Billing v2 staging" — must NOT clobber the active draft!
+    await wrapper.setProps({
+      state: roadmapState(layers, 2, [sampleInitiative('Billing v2 staging')]),
+    })
+    expect((titleInput.element as HTMLInputElement).value).toBe('Billing v2 GA')
+
+    // Committing edit #2 on Enter sends the second patch, and subsequent blur/change deduplicates cleanly.
+    await titleInput.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('patch')).toEqual([
+      ['initiative', 'i1', { title: 'Billing v2 staging' }],
+      ['initiative', 'i1', { title: 'Billing v2 GA' }],
+    ])
+
+    await titleInput.trigger('change')
+    await titleInput.trigger('blur')
+    expect(wrapper.emitted('patch')).toHaveLength(2)
+
+    await wrapper.setProps({
+      state: roadmapState(layers, 3, [sampleInitiative('Billing v2 GA')]),
+    })
+    expect((titleInput.element as HTMLInputElement).value).toBe('Billing v2 GA')
+    wrapper.unmount()
+  })
+
+  it('converges rapid consecutive initiative title commits in RoadmapApp while /apply #1 is in flight', async () => {
+    const layers = [{ id: 'l1', title: 'Platform', description: '', color: '#000', icon: '', sort_order: 0 }]
+    const initial = roadmapState(layers, 1, [sampleInitiative('Billing v2')])
+    get.mockResolvedValue({ data: { success: true, roadmap: initial } })
+
+    const apply1 = deferred<{ data: { success: boolean; roadmap: RoadmapState } }>()
+    const apply2 = deferred<{ data: { success: boolean; roadmap: RoadmapState } }>()
+    post
+      .mockReturnValueOnce(apply1.promise)
+      .mockReturnValueOnce(apply2.promise)
+
+    const wrapper = mount(RoadmapApp)
+    await flushPromises()
+
+    // Select the initiative bar to open InitiativeForm in the inspector.
+    await wrapper.get('.rm-bar').trigger('click')
+    await flushPromises()
+
+    const titleInput = wrapper.get('aside input[type="text"]')
+    expect((titleInput.element as HTMLInputElement).value).toBe('Billing v2')
+
+    // Commit edit #1 ("Billing v2 staging") while /apply #1 stays pending.
+    await titleInput.trigger('focus')
+    await titleInput.setValue('Billing v2 staging')
+    await titleInput.trigger('keydown', { key: 'Enter' })
+    expect(post).toHaveBeenCalledTimes(1)
+
+    // Immediately commit edit #2 ("Billing v2 GA") and blur before /apply #1 resolves.
+    await titleInput.setValue('Billing v2 GA')
+    await titleInput.trigger('keydown', { key: 'Enter' })
+    await titleInput.trigger('change')
+    await titleInput.trigger('blur')
+
+    // /apply #2 must wait behind /apply #1 in the serialized mutation queue.
+    expect(post).toHaveBeenCalledTimes(1)
+
+    // /apply #1 resolves — input must keep "Billing v2 GA", and /apply #2 fires next.
+    apply1.resolve({ data: { success: true, roadmap: roadmapState(layers, 2, [sampleInitiative('Billing v2 staging')]) } })
+    await flushPromises()
+
+    expect((titleInput.element as HTMLInputElement).value).toBe('Billing v2 GA')
+    expect(post).toHaveBeenCalledTimes(2)
+    expect(post.mock.calls[0][1]).toEqual({
+      commands: [expect.objectContaining({ body: expect.objectContaining({ id: 'i1', title: 'Billing v2 staging' }) })],
+    })
+    expect(post.mock.calls[1][1]).toEqual({
+      commands: [expect.objectContaining({ body: expect.objectContaining({ id: 'i1', title: 'Billing v2 GA' }) })],
+    })
+
+    // /apply #2 resolves — state and input converge to "Billing v2 GA".
+    apply2.resolve({ data: { success: true, roadmap: roadmapState(layers, 3, [sampleInitiative('Billing v2 GA')]) } })
+    await flushPromises()
+
+    expect((titleInput.element as HTMLInputElement).value).toBe('Billing v2 GA')
+    expect(wrapper.get('.rm-bar').text()).toContain('Billing v2 GA')
     wrapper.unmount()
   })
 

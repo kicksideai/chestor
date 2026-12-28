@@ -3,6 +3,7 @@
 // select; the period pickers are built from the roadmap's own period rules.
 import { computed } from 'vue'
 import ConfidenceMeter from './ConfidenceMeter.vue'
+import { useDraftField } from './draft'
 import { periodChoices, periodLongLabel } from './periods'
 import type { Trace } from './trace'
 import { CONFIDENCES, SIZES, STATUSES, type Initiative, type Layer, type Outcome, type RoadmapState } from './types'
@@ -31,32 +32,49 @@ function titleOf(id: string): string {
 const needs = computed(() => [...props.trace.needs])
 const unlocks = computed(() => [...props.trace.unlocks])
 
-function patchText(event: Event, key: string, current?: string) {
-  const value = (event.target as HTMLInputElement | HTMLTextAreaElement).value
-  if (current !== undefined && value === current) return
-  emit('patch', { [key]: value })
-}
+const entityKey = () => props.initiative.id
+
+const titleDraft = useDraftField({
+  entityKey,
+  source: () => props.initiative.title,
+  onCommit: title => emit('patch', { title }),
+})
+
+const descriptionDraft = useDraftField({
+  entityKey,
+  source: () => props.initiative.description,
+  onCommit: description => emit('patch', { description }),
+})
+
+const spanDraft = useDraftField<number>({
+  entityKey,
+  source: () => String(props.initiative.span),
+  normalize: raw => Math.max(1, Math.round(Number(raw) || 1)),
+  format: String,
+  onCommit: span => emit('patch', { span }),
+})
+
+const ownerDraft = useDraftField({
+  entityKey,
+  source: () => props.initiative.owner,
+  onCommit: owner => emit('patch', { owner }),
+})
+
+const tagsDraft = useDraftField<string[]>({
+  entityKey,
+  source: () => props.initiative.tags.join(', '),
+  normalize: raw => raw.split(',').map(t => t.trim()).filter(Boolean),
+  format: tags => tags.join(', '),
+  onCommit: tags => emit('patch', { tags }),
+})
 
 function patchSelect(event: Event, key: string) {
   emit('patch', { [key]: (event.target as HTMLSelectElement).value })
 }
 
-function patchSpan(event: Event) {
-  const value = Math.max(1, Math.round(Number((event.target as HTMLInputElement).value) || 1))
-  if (value === props.initiative.span) return
-  emit('patch', { span: value })
-}
-
 function patchProgress(event: Event) {
   const value = Math.min(1, Math.max(0, Number((event.target as HTMLInputElement).value) / 100))
   emit('patch', { progress: value })
-}
-
-function patchTags(event: Event) {
-  const raw = (event.target as HTMLInputElement).value
-  const next = raw.split(',').map(t => t.trim()).filter(Boolean)
-  if (next.join(',') === props.initiative.tags.join(',')) return
-  emit('patch', { tags: next })
 }
 </script>
 
@@ -64,12 +82,31 @@ function patchTags(event: Event) {
   <div class="rm-form">
     <label class="rm-field">
       <span>Title</span>
-      <input class="rm-input" type="text" :value="initiative.title" :disabled="!editable" @change="patchText($event, 'title', initiative.title)" @keydown.enter.prevent="patchText($event, 'title', initiative.title)" />
+      <input
+        class="rm-input"
+        type="text"
+        :value="titleDraft.value"
+        :disabled="!editable"
+        @focus="titleDraft.onFocus"
+        @input="titleDraft.onInput"
+        @change="titleDraft.commit"
+        @keydown.enter.prevent="titleDraft.commit"
+        @blur="titleDraft.onBlur"
+      />
     </label>
 
     <label class="rm-field">
       <span>Description</span>
-      <textarea class="rm-input rm-input--area" rows="3" :value="initiative.description" :disabled="!editable" @change="patchText($event, 'description', initiative.description)"></textarea>
+      <textarea
+        class="rm-input rm-input--area"
+        rows="3"
+        :value="descriptionDraft.value"
+        :disabled="!editable"
+        @focus="descriptionDraft.onFocus"
+        @input="descriptionDraft.onInput"
+        @change="descriptionDraft.commit"
+        @blur="descriptionDraft.onBlur"
+      ></textarea>
     </label>
 
     <div class="rm-field-row">
@@ -120,7 +157,18 @@ function patchTags(event: Event) {
       </label>
       <label class="rm-field rm-field--narrow">
         <span>Span</span>
-        <input class="rm-input" type="number" min="1" :value="initiative.span" :disabled="!editable" @change="patchSpan" @keydown.enter.prevent="patchSpan" />
+        <input
+          class="rm-input"
+          type="number"
+          min="1"
+          :value="spanDraft.value"
+          :disabled="!editable"
+          @focus="spanDraft.onFocus"
+          @input="spanDraft.onInput"
+          @change="spanDraft.commit"
+          @keydown.enter.prevent="spanDraft.commit"
+          @blur="spanDraft.onBlur"
+        />
       </label>
     </div>
 
@@ -141,11 +189,31 @@ function patchTags(event: Event) {
     <div class="rm-field-row">
       <label class="rm-field">
         <span>Owner</span>
-        <input class="rm-input" type="text" :value="initiative.owner" :disabled="!editable" @change="patchText($event, 'owner', initiative.owner)" @keydown.enter.prevent="patchText($event, 'owner', initiative.owner)" />
+        <input
+          class="rm-input"
+          type="text"
+          :value="ownerDraft.value"
+          :disabled="!editable"
+          @focus="ownerDraft.onFocus"
+          @input="ownerDraft.onInput"
+          @change="ownerDraft.commit"
+          @keydown.enter.prevent="ownerDraft.commit"
+          @blur="ownerDraft.onBlur"
+        />
       </label>
       <label class="rm-field">
         <span>Tags</span>
-        <input class="rm-input" type="text" :value="initiative.tags.join(', ')" :disabled="!editable" @change="patchTags" @keydown.enter.prevent="patchTags" />
+        <input
+          class="rm-input"
+          type="text"
+          :value="tagsDraft.value"
+          :disabled="!editable"
+          @focus="tagsDraft.onFocus"
+          @input="tagsDraft.onInput"
+          @change="tagsDraft.commit"
+          @keydown.enter.prevent="tagsDraft.commit"
+          @blur="tagsDraft.onBlur"
+        />
       </label>
     </div>
 

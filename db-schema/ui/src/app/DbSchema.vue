@@ -17,6 +17,7 @@ import { Controls } from '@vue-flow/controls'
 import { MiniMap } from '@vue-flow/minimap'
 import SchemaNode from './SchemaNode.vue'
 import ContextMenu from './ContextMenu.vue'
+import { createDraftStore } from './drafts'
 import { schemaSummary } from './summary'
 import { EV, inverseBatch, type Cmd, type StateSnap } from './history'
 import { buildDbml, buildSql } from './export'
@@ -126,21 +127,74 @@ function rebuildFlow() {
   edges.value = nextEdges
 }
 
-function setState(s: any) {
-  tables.value = s?.tables ?? []
-  relations.value = s?.relations ?? []
-  if (s?.thread_id) threadId.value = s.thread_id
-  rebuildFlow()
+const drafts = createDraftStore()
+let currentSeq: number | undefined
+let loadRevision = 0
+let mutationTail: Promise<void> = Promise.resolve()
+
+function collectDraftEntries(nextTables: Table[], nextRelations: Relation[]): Map<string, string> {
+  const entries = new Map<string, string>()
+  for (const t of nextTables) {
+    entries.set(`table-name:${t.id}`, t.name)
+    entries.set(`table-desc:${t.id}`, t.description || '')
+    for (const c of t.columns || []) {
+      entries.set(`col-name:${c.id}`, c.name)
+      entries.set(`col-type:${c.id}`, c.col_type || '')
+    }
+  }
+  for (const r of nextRelations) {
+    entries.set(`rel-name:${r.id}`, r.name || '')
+  }
+  return entries
 }
+
+function setState(s: any, committed = false): boolean {
+  const nextSeq = typeof s?.seq === 'number' ? s.seq : undefined
+  if (
+    committed &&
+    typeof nextSeq === 'number' &&
+    typeof currentSeq === 'number' &&
+    nextSeq < currentSeq
+  ) {
+    return false
+  }
+  if (typeof nextSeq === 'number') {
+    currentSeq = typeof currentSeq === 'number' ? Math.max(currentSeq, nextSeq) : nextSeq
+  }
+  const nextTables: Table[] = s?.tables ?? []
+  const nextRelations: Relation[] = s?.relations ?? []
+  tables.value = nextTables
+  relations.value = nextRelations
+  if (s?.thread_id) threadId.value = s.thread_id
+  if (selectedTableId.value && !nextTables.some(t => t.id === selectedTableId.value)) {
+    selectedTableId.value = null
+  }
+  if (selectedRelationId.value && !nextRelations.some(r => r.id === selectedRelationId.value)) {
+    selectedRelationId.value = null
+  }
+  drafts.reconcile(collectDraftEntries(nextTables, nextRelations))
+  rebuildFlow()
+  return true
+}
+
 async function load(background = false) {
-  if (!background) loading.value = true
+  if (!background) {
+    loading.value = true
+    drafts.clearPending()
+  }
+  const revision = ++loadRevision
   try {
     const { data } = await api.get(base())
     if (!data.success) throw new Error(data.error || 'Couldn’t load the schema.')
-    setState(data.schema)
+    if (revision !== loadRevision) return
+    setState(data.schema, background)
     error.value = ''
-  } catch (e) { error.value = errorMessage(e, 'Couldn’t load the schema.') }
-  finally { if (!background) loading.value = false }
+  } catch (e) {
+    if (revision !== loadRevision) return
+    error.value = errorMessage(e, 'Couldn’t load the schema.')
+  } finally {
+    if (!background && revision === loadRevision) loading.value = false
+  }
 }
 // ── Undo / redo ──
 // The thread stays append-only: undo applies the inverse command as a new
@@ -150,37 +204,49 @@ const redoStack: Array<{ undo: Cmd[]; redo: Cmd[] }> = []
 function snapshot(): StateSnap {
   return JSON.parse(JSON.stringify({ tables: tables.value, relations: relations.value })) as StateSnap
 }
-async function applyCmds(commands: { type: string; body: Record<string, unknown> }[], record = true) {
-  if (!canEdit.value) return
+function enqueueMutation(task: () => Promise<void>): Promise<void> {
+  const queued = mutationTail.then(task)
+  mutationTail = queued.catch(e => { error.value = errorMessage(e, 'Couldn’t save the schema.') })
+  return queued
+}
+async function applyCmdsNow(commands: { type: string; body: Record<string, unknown> }[], record = true) {
+  if (!canEdit.value || !commands.length) return
   error.value = ''
-  if (record) {
-    const inverse = inverseBatch(commands, snapshot())
-    if (inverse) {
+  const inverse = record ? inverseBatch(commands, snapshot()) : null
+  try {
+    const { data } = await api.post(`${base()}/apply`, { commands })
+    if (!data.success) { error.value = data.error || 'apply failed'; return }
+    if (record && inverse) {
       undoStack.push({ undo: inverse, redo: commands })
       if (undoStack.length > 100) undoStack.shift()
       redoStack.length = 0
     }
-  }
-  try {
-    const { data } = await api.post(`${base()}/apply`, { commands })
-    if (!data.success) { error.value = data.error || 'apply failed'; return }
+    loadRevision += 1
     setState(data.schema)
     error.value = ''
   } catch (e) { error.value = errorMessage(e, 'Couldn’t save the schema.') }
 }
-async function undo() {
-  if (!canEdit.value) return
-  const entry = undoStack.pop()
-  if (!entry) return
-  redoStack.push(entry)
-  await applyCmds(entry.undo, false)
+function applyCmds(commands: { type: string; body: Record<string, unknown> }[], record = true): Promise<void> {
+  if (!canEdit.value || !commands.length) return Promise.resolve()
+  return enqueueMutation(() => applyCmdsNow(commands, record))
 }
-async function redo() {
-  if (!canEdit.value) return
-  const entry = redoStack.pop()
-  if (!entry) return
-  undoStack.push(entry)
-  await applyCmds(entry.redo, false)
+function undo(): Promise<void> {
+  if (!canEdit.value) return Promise.resolve()
+  return enqueueMutation(async () => {
+    const entry = undoStack.pop()
+    if (!entry) return
+    redoStack.push(entry)
+    await applyCmdsNow(entry.undo, false)
+  })
+}
+function redo(): Promise<void> {
+  if (!canEdit.value) return Promise.resolve()
+  return enqueueMutation(async () => {
+    const entry = redoStack.pop()
+    if (!entry) return
+    undoStack.push(entry)
+    await applyCmdsNow(entry.redo, false)
+  })
 }
 const apply = (type: string, body: Record<string, unknown>) => applyCmds([{ type, body }])
 const uid = () => (crypto?.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()))
@@ -228,19 +294,36 @@ function duplicateTable(t: Table) {
   if (at) cmds.push({ type: EV.LAYOUT_POSITION_SET, body: { table_id: id, x: Math.round(at.x), y: Math.round(at.y) } })
   void applyCmds(cmds).then(() => { selectedRelationId.value = null; selectedTableId.value = id })
 }
-function renameTable(t: Table, name: string) { if (name && name !== t.name) apply(EV.TABLE_UPDATED, { id: t.id, name }) }
-function describeTable(t: Table, description: string) { apply(EV.TABLE_UPDATED, { id: t.id, description }) }
-function removeTable(t: Table) { apply(EV.TABLE_REMOVED, { id: t.id }); if (selectedTableId.value === t.id) selectedTableId.value = null }
+function renameTable(t: Table, name: string) {
+  const committed = drafts.commit(`table-name:${t.id}`, t.name, name, { allowEmpty: false })
+  if (committed !== null) void apply(EV.TABLE_UPDATED, { id: t.id, name: committed })
+}
+function describeTable(t: Table, description: string) {
+  const committed = drafts.commit(`table-desc:${t.id}`, t.description || '', description, { allowEmpty: true })
+  if (committed !== null) void apply(EV.TABLE_UPDATED, { id: t.id, description: committed })
+}
+function removeTable(t: Table) { void apply(EV.TABLE_REMOVED, { id: t.id }); if (selectedTableId.value === t.id) selectedTableId.value = null }
 function addColumn(t: Table) {
   const name = nextName('column', (t.columns || []).map(c => c.name))
-  apply(EV.COLUMN_ADDED, { id: uid(), table_id: t.id, name, col_type: 'TEXT' })
+  void apply(EV.COLUMN_ADDED, { id: uid(), table_id: t.id, name, col_type: 'TEXT' })
 }
-function updateColumn(c: Column, patch: Record<string, unknown>) { apply(EV.COLUMN_UPDATED, { id: c.id, ...patch }) }
-function removeColumn(c: Column) { apply(EV.COLUMN_REMOVED, { id: c.id }) }
+function updateColumn(c: Column, patch: Record<string, unknown>) { void apply(EV.COLUMN_UPDATED, { id: c.id, ...patch }) }
+function renameColumn(c: Column, name: string) {
+  const committed = drafts.commit(`col-name:${c.id}`, c.name, name, { allowEmpty: false })
+  if (committed !== null) updateColumn(c, { name: committed })
+}
+function setColumnType(c: Column, col_type: string) {
+  const committed = drafts.commit(`col-type:${c.id}`, c.col_type || '', col_type, { allowEmpty: false })
+  if (committed !== null) updateColumn(c, { col_type: committed })
+}
+function removeColumn(c: Column) { void apply(EV.COLUMN_REMOVED, { id: c.id }) }
 // ── relation commands ──
-function setRelationType(r: Relation, relation_type: string) { if (relation_type !== r.relation_type) apply(EV.RELATION_UPDATED, { id: r.id, relation_type }) }
-function nameRelation(r: Relation, name: string) { if (name !== (r.name || '')) apply(EV.RELATION_UPDATED, { id: r.id, name }) }
-function removeRelation(r: Relation) { apply(EV.RELATION_REMOVED, { id: r.id }); if (selectedRelationId.value === r.id) selectedRelationId.value = null }
+function setRelationType(r: Relation, relation_type: string) { if (relation_type !== r.relation_type) void apply(EV.RELATION_UPDATED, { id: r.id, relation_type }) }
+function nameRelation(r: Relation, name: string) {
+  const committed = drafts.commit(`rel-name:${r.id}`, r.name || '', name, { allowEmpty: true })
+  if (committed !== null) void apply(EV.RELATION_UPDATED, { id: r.id, name: committed })
+}
+function removeRelation(r: Relation) { void apply(EV.RELATION_REMOVED, { id: r.id }); if (selectedRelationId.value === r.id) selectedRelationId.value = null }
 
 // ── canvas event handlers (bound via template @-events) ──
 // vue-flow measures async-added nodes only after they mount; fitView before that
@@ -481,16 +564,45 @@ onBeforeUnmount(() => {
       <aside v-if="canEdit && selectedTable()" class="de-panel">
         <div class="de-panel-head">
           <span class="de-panel-kind">TABLE</span>
-          <input class="de-panel-name" :value="selectedTable()!.name" @change="renameTable(selectedTable()!, ($event.target as HTMLInputElement).value)" />
+          <input
+            class="de-panel-name"
+            :value="drafts.valueOf(`table-name:${selectedTable()!.id}`, selectedTable()!.name)"
+            @focus="drafts.onFocus(`table-name:${selectedTable()!.id}`, selectedTable()!.name)"
+            @input="drafts.onInput(`table-name:${selectedTable()!.id}`, selectedTable()!.name, ($event.target as HTMLInputElement).value)"
+            @change="renameTable(selectedTable()!, ($event.target as HTMLInputElement).value)"
+            @keydown.enter.prevent="renameTable(selectedTable()!, ($event.target as HTMLInputElement).value)"
+            @blur="drafts.onBlur(`table-name:${selectedTable()!.id}`, selectedTable()!.name)"
+          />
           <button class="de-x" type="button" aria-label="Close table editor" title="Close" @click="selectedTableId = null">×</button>
         </div>
-        <input class="de-panel-desc" :value="selectedTable()!.description || ''" placeholder="Add a description…" @change="describeTable(selectedTable()!, ($event.target as HTMLInputElement).value)" />
+        <input
+          class="de-panel-desc"
+          :value="drafts.valueOf(`table-desc:${selectedTable()!.id}`, selectedTable()!.description || '')"
+          placeholder="Add a description…"
+          @focus="drafts.onFocus(`table-desc:${selectedTable()!.id}`, selectedTable()!.description || '')"
+          @input="drafts.onInput(`table-desc:${selectedTable()!.id}`, selectedTable()!.description || '', ($event.target as HTMLInputElement).value)"
+          @change="describeTable(selectedTable()!, ($event.target as HTMLInputElement).value)"
+          @keydown.enter.prevent="describeTable(selectedTable()!, ($event.target as HTMLInputElement).value)"
+          @blur="drafts.onBlur(`table-desc:${selectedTable()!.id}`, selectedTable()!.description || '')"
+        />
         <div class="de-panel-label">Columns <span class="de-muted de-sm">{{ selectedTable()!.columns.length }}</span></div>
         <div class="de-panel-cols">
           <div v-for="c in selectedTable()!.columns" :key="c.id" class="de-panel-col">
             <button class="de-flag de-pk" :class="{ on: c.primary_key }" title="Primary key" @click="updateColumn(c, { primary_key: !c.primary_key })">PK</button>
-            <input class="de-col-name" :value="c.name" @change="updateColumn(c, { name: ($event.target as HTMLInputElement).value })" />
-            <select class="de-col-type" :value="c.col_type" @change="updateColumn(c, { col_type: ($event.target as HTMLSelectElement).value })">
+            <input
+              class="de-col-name"
+              :value="drafts.valueOf(`col-name:${c.id}`, c.name)"
+              @focus="drafts.onFocus(`col-name:${c.id}`, c.name)"
+              @input="drafts.onInput(`col-name:${c.id}`, c.name, ($event.target as HTMLInputElement).value)"
+              @change="renameColumn(c, ($event.target as HTMLInputElement).value)"
+              @keydown.enter.prevent="renameColumn(c, ($event.target as HTMLInputElement).value)"
+              @blur="drafts.onBlur(`col-name:${c.id}`, c.name)"
+            />
+            <select
+              class="de-col-type"
+              :value="drafts.valueOf(`col-type:${c.id}`, c.col_type || '')"
+              @change="setColumnType(c, ($event.target as HTMLSelectElement).value)"
+            >
               <option v-for="ty in COL_TYPES" :key="ty" :value="ty">{{ ty }}</option>
             </select>
             <button class="de-flag de-uq" :class="{ on: c.unique_col }" title="Unique" @click="updateColumn(c, { unique_col: !c.unique_col })">UQ</button>
@@ -535,7 +647,16 @@ onBeforeUnmount(() => {
         </div>
         <div class="de-rel-section">
           <label class="de-panel-label">Name</label>
-          <input class="de-col-name" :value="selectedRelation()!.name || ''" placeholder="fk_name (optional)" @change="nameRelation(selectedRelation()!, ($event.target as HTMLInputElement).value)" />
+          <input
+            class="de-col-name"
+            :value="drafts.valueOf(`rel-name:${selectedRelation()!.id}`, selectedRelation()!.name || '')"
+            placeholder="fk_name (optional)"
+            @focus="drafts.onFocus(`rel-name:${selectedRelation()!.id}`, selectedRelation()!.name || '')"
+            @input="drafts.onInput(`rel-name:${selectedRelation()!.id}`, selectedRelation()!.name || '', ($event.target as HTMLInputElement).value)"
+            @change="nameRelation(selectedRelation()!, ($event.target as HTMLInputElement).value)"
+            @keydown.enter.prevent="nameRelation(selectedRelation()!, ($event.target as HTMLInputElement).value)"
+            @blur="drafts.onBlur(`rel-name:${selectedRelation()!.id}`, selectedRelation()!.name || '')"
+          />
         </div>
         <div class="de-panel-foot">
           <button class="de-btn de-danger" @click="removeRelation(selectedRelation()!)">Delete relation</button>

@@ -155,6 +155,10 @@ local function define_tests()
         test.it("acknowledges an edit with its committed rename and column removal", function()
             local user_id = "schema-owner-" .. uuid()
             local entry_id = schema_component(user_id, "Inventory DB")
+            local initial = call_probe(user_id, "state", { entry_id = entry_id })
+            test.is_true(initial.ok, tostring(initial.err))
+            test.eq(initial.schema.seq, 0)
+
             local created = call_probe(user_id, "apply", {
                 entry_id = entry_id,
                 commands = {
@@ -163,6 +167,7 @@ local function define_tests()
                 },
             })
             test.is_true(created.ok, tostring(created.err))
+            test.is_true(type(created.schema.seq) == "number" and created.schema.seq > 0, "apply returns positive monotonic seq")
             test.eq(#created.schema.tables[1].columns, 1)
 
             local edited = call_probe(user_id, "apply", {
@@ -175,10 +180,15 @@ local function define_tests()
             test.is_true(edited.ok, tostring(edited.err))
             test.eq(edited.schema.entry_id, entry_id)
             test.eq(edited.schema.thread_id, entry_id)
+            test.is_true(type(edited.schema.seq) == "number" and edited.schema.seq > created.schema.seq, "subsequent apply advances seq")
             test.eq(#edited.schema.tables, 1)
             test.eq(edited.schema.tables[1].name, "inventory")
             test.eq(#edited.schema.tables[1].columns, 0)
             test.eq(count_rows("chestor_schema_columns", entry_id), 0)
+
+            local state = call_probe(user_id, "state", { entry_id = entry_id })
+            test.is_true(state.ok, tostring(state.err))
+            test.eq(state.schema.seq, edited.schema.seq)
         end)
 
         test.it("appends through the real thread contract and reads normalized schema tables", function()
