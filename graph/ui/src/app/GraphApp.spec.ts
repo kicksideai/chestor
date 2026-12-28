@@ -323,3 +323,131 @@ it('renders a non-interactive fallback chip in EdgePanel when edgeTypes is empty
   expect(fallbackChip.text()).toBe('relates-to')
   wrapper.unmount()
 })
+
+it('accumulates rapid back-to-back tag additions and removals in NodePanel before /apply resolves', async () => {
+  const node: StateNode = { id: 'n1', type: 'service', name: 'Gateway', tags: [] }
+  const wrapper = mount(NodePanel, {
+    global: { plugins: [PrimeVuePlugin] },
+    props: {
+      node,
+      nodeTypes: [{ id: 'service', title: 'Service' }],
+      materialTypes: [{ id: 'note', title: 'Note', targets: ['node'] }],
+      materials: [],
+      hasChildren: false,
+      expanded: false,
+    },
+  })
+
+  const tagInput = wrapper.get('input[placeholder="add tag + Enter"]')
+  await tagInput.setValue('alpha')
+  await tagInput.trigger('keyup', { key: 'Enter' })
+  await tagInput.setValue('beta')
+  await tagInput.trigger('keyup', { key: 'Enter' })
+
+  expect(wrapper.emitted('update')).toEqual([
+    [{ tags: ['alpha'] }],
+    [{ tags: ['alpha', 'beta'] }],
+  ])
+
+  // /apply #1 resolves with only ['alpha'] — local tag chips must still show ['alpha', 'beta'].
+  await wrapper.setProps({ node: { ...node, tags: ['alpha'] } })
+  expect(wrapper.findAll('.kg-tagchip').map(el => el.text().replace('×', ''))).toEqual(['alpha', 'beta'])
+
+  // /apply #2 settles with ['alpha', 'beta'].
+  await wrapper.setProps({ node: { ...node, tags: ['alpha', 'beta'] } })
+  expect(wrapper.findAll('.kg-tagchip').map(el => el.text().replace('×', ''))).toEqual(['alpha', 'beta'])
+
+  // Rapid back-to-back removals before /apply #3 resolves must also accumulate.
+  await wrapper.get('button[aria-label="Remove tag alpha"]').trigger('click')
+  await wrapper.get('button[aria-label="Remove tag beta"]').trigger('click')
+  expect(wrapper.emitted('update')?.slice(2)).toEqual([
+    [{ tags: ['beta'] }],
+    [{ tags: [] }],
+  ])
+  wrapper.unmount()
+})
+
+it('preserves rapid consecutive NodePanel name and port edits without clobbering or double-emitting', async () => {
+  const node: StateNode = { id: 'n1', type: 'service', name: 'Gateway', properties: {} }
+  const wrapper = mount(NodePanel, {
+    global: { plugins: [PrimeVuePlugin] },
+    props: {
+      node,
+      nodeTypes: [{ id: 'service', title: 'Service' }],
+      materialTypes: [{ id: 'note', title: 'Note', targets: ['node'] }],
+      materials: [],
+      hasChildren: false,
+      expanded: false,
+    },
+  })
+
+  // Edit name -> Enter + blur must emit once, and re-opening before /apply resolves seeds from latest local name.
+  await wrapper.get('.kg-editable-title').trigger('click')
+  const nameInput = wrapper.get('.kg-title-input')
+  await nameInput.setValue('Gateway staging')
+  await nameInput.trigger('keyup', { key: 'Enter' })
+  await nameInput.trigger('blur')
+  expect(wrapper.emitted('update')).toEqual([[{ name: 'Gateway staging' }]])
+
+  await wrapper.get('.kg-editable-title').trigger('click')
+  const nameInput2 = wrapper.get('.kg-title-input')
+  expect((nameInput2.element as HTMLInputElement).value).toBe('Gateway staging')
+  await nameInput2.setValue('Gateway GA')
+  await nameInput2.trigger('keyup', { key: 'Enter' })
+  expect(wrapper.emitted('update')).toEqual([
+    [{ name: 'Gateway staging' }],
+    [{ name: 'Gateway GA' }],
+  ])
+
+  // Rapid back-to-back port additions accumulate both ports before /apply resolves.
+  const addRight = wrapper.get('button[aria-label="Add right port"]')
+  await addRight.trigger('click')
+  await addRight.trigger('click')
+  const portUpdates = wrapper.emitted('update')?.slice(2) || []
+  expect(portUpdates).toHaveLength(2)
+  const secondHandles = JSON.parse(String((portUpdates[1][0] as { properties: { handles: string } }).properties.handles))
+  expect(secondHandles.filter((h: { side: string }) => h.side === 'right').map((h: { id: string }) => h.id)).toEqual(['right', 'right-1', 'right-2'])
+  wrapper.unmount()
+})
+
+it('serializes rapid back-to-back tag additions in GraphApp so both tags persist', async () => {
+  const baseNode: StateNode = { id: 'n1', type: 'service', name: 'Gateway', tags: [], sort_order: 1 }
+  get.mockResolvedValue({ data: { success: true, graph: graphState([baseNode], 1) } })
+
+  let resolveFirst!: (value: unknown) => void
+  let resolveSecond!: (value: unknown) => void
+  post
+    .mockReturnValueOnce(new Promise(r => { resolveFirst = r }))
+    .mockReturnValueOnce(new Promise(r => { resolveSecond = r }))
+
+  const wrapper = mount(GraphApp, { global: { plugins: [PrimeVuePlugin] } })
+  await flushPromises()
+
+  await wrapper.get('.kg-tree-row').trigger('click')
+  await flushPromises()
+
+  const tagInput = wrapper.get('input[placeholder="add tag + Enter"]')
+  await tagInput.setValue('alpha')
+  await tagInput.trigger('keyup', { key: 'Enter' })
+  await tagInput.setValue('beta')
+  await tagInput.trigger('keyup', { key: 'Enter' })
+
+  expect(post).toHaveBeenCalledTimes(1)
+  expect(post.mock.calls[0][1]).toEqual({
+    commands: [expect.objectContaining({ body: expect.objectContaining({ id: 'n1', tags: ['alpha'] }) })],
+  })
+
+  resolveFirst({ data: { success: true, graph: graphState([{ ...baseNode, tags: ['alpha'] }], 2) } })
+  await flushPromises()
+
+  expect(post).toHaveBeenCalledTimes(2)
+  expect(post.mock.calls[1][1]).toEqual({
+    commands: [expect.objectContaining({ body: expect.objectContaining({ id: 'n1', tags: ['alpha', 'beta'] }) })],
+  })
+
+  resolveSecond({ data: { success: true, graph: graphState([{ ...baseNode, tags: ['alpha', 'beta'] }], 3) } })
+  await flushPromises()
+
+  expect(wrapper.findAll('.kg-tagchip').map(el => el.text().replace('×', ''))).toEqual(['alpha', 'beta'])
+  wrapper.unmount()
+})

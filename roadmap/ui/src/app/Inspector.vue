@@ -4,6 +4,7 @@
 import { computed } from 'vue'
 import { COLOR_CHOICES } from './color-choices'
 import { Icon } from '@iconify/vue'
+import { useDraftField } from './draft'
 import InitiativeForm from './InitiativeForm.vue'
 import Legend from './Legend.vue'
 import { periodChoices, periodLongLabel } from './periods'
@@ -58,21 +59,66 @@ function patch(patchBody: Record<string, unknown>) {
   if (props.selection) emit('patch', props.selection.kind, props.selection.id, patchBody)
 }
 
-function patchText(event: Event, key: string, current?: string) {
-  const value = (event.target as HTMLInputElement | HTMLTextAreaElement).value
-  if (current !== undefined && value === current) return
-  patch({ [key]: value })
-}
-
 function patchSelect(event: Event, key: string) {
   patch({ [key]: (event.target as HTMLSelectElement).value })
 }
 
-function patchOrder(event: Event, current?: number) {
-  const value = Math.round(Number((event.target as HTMLInputElement).value) || 0)
-  if (current !== undefined && value === current) return
-  patch({ sort_order: value })
-}
+const layerKey = () => layer.value?.id || ''
+const layerTitle = useDraftField({
+  entityKey: layerKey,
+  source: () => layer.value?.title || '',
+  onCommit: title => patch({ title }),
+})
+const layerDescription = useDraftField({
+  entityKey: layerKey,
+  source: () => layer.value?.description || '',
+  onCommit: description => patch({ description }),
+})
+const layerOrder = useDraftField<number>({
+  entityKey: layerKey,
+  source: () => String(layer.value?.sort_order ?? 0),
+  normalize: raw => Math.round(Number(raw) || 0),
+  format: String,
+  onCommit: sort_order => patch({ sort_order }),
+})
+
+const outcomeKey = () => outcome.value?.id || ''
+const outcomeTitle = useDraftField({
+  entityKey: outcomeKey,
+  source: () => outcome.value?.title || '',
+  onCommit: title => patch({ title }),
+})
+const outcomeDescription = useDraftField({
+  entityKey: outcomeKey,
+  source: () => outcome.value?.description || '',
+  onCommit: description => patch({ description }),
+})
+const outcomeOrder = useDraftField<number>({
+  entityKey: outcomeKey,
+  source: () => String(outcome.value?.sort_order ?? 0),
+  normalize: raw => Math.round(Number(raw) || 0),
+  format: String,
+  onCommit: sort_order => patch({ sort_order }),
+})
+
+const milestoneKey = () => milestone.value?.id || ''
+const milestoneTitle = useDraftField({
+  entityKey: milestoneKey,
+  source: () => milestone.value?.title || '',
+  onCommit: title => patch({ title }),
+})
+const milestoneDescription = useDraftField({
+  entityKey: milestoneKey,
+  source: () => milestone.value?.description || '',
+  onCommit: description => patch({ description }),
+})
+
+const dependencyKey = () => dependency.value?.id || ''
+const dependencyNote = useDraftField({
+  entityKey: dependencyKey,
+  source: () => dependency.value?.note || '',
+  onCommit: note => patch({ note }),
+})
 
 const suggestionCopy = computed(() => {
   const suggestion = props.suggestion
@@ -112,11 +158,31 @@ const suggestionCopy = computed(() => {
       <div v-else-if="layer" class="rm-form">
         <label class="rm-field">
           <span>Title</span>
-          <input class="rm-input" type="text" :value="layer.title" :disabled="!editable" @change="patchText($event, 'title', layer.title)" @keydown.enter.prevent="patchText($event, 'title', layer.title)" />
+          <input
+            class="rm-input"
+            type="text"
+            :value="layerTitle.value"
+            :disabled="!editable"
+            @focus="layerTitle.onFocus"
+            @input="layerTitle.onInput"
+            @change="layerTitle.commit"
+            @keydown.enter.prevent="layerTitle.commit"
+            @blur="layerTitle.onBlur"
+          />
         </label>
         <label class="rm-field">
           <span>Description</span>
-          <input class="rm-input" type="text" :value="layer.description" :disabled="!editable" @change="patchText($event, 'description', layer.description)" @keydown.enter.prevent="patchText($event, 'description', layer.description)" />
+          <input
+            class="rm-input"
+            type="text"
+            :value="layerDescription.value"
+            :disabled="!editable"
+            @focus="layerDescription.onFocus"
+            @input="layerDescription.onInput"
+            @change="layerDescription.commit"
+            @keydown.enter.prevent="layerDescription.commit"
+            @blur="layerDescription.onBlur"
+          />
         </label>
         <div class="rm-field-row">
           <label class="rm-field">
@@ -127,7 +193,17 @@ const suggestionCopy = computed(() => {
           </label>
           <label class="rm-field rm-field--narrow">
             <span>Order</span>
-            <input class="rm-input" type="number" :value="layer.sort_order" :disabled="!editable" @change="patchOrder($event, layer.sort_order)" @keydown.enter.prevent="patchOrder($event, layer.sort_order)" />
+            <input
+              class="rm-input"
+              type="number"
+              :value="layerOrder.value"
+              :disabled="!editable"
+              @focus="layerOrder.onFocus"
+              @input="layerOrder.onInput"
+              @change="layerOrder.commit"
+              @keydown.enter.prevent="layerOrder.commit"
+              @blur="layerOrder.onBlur"
+            />
           </label>
         </div>
         <p class="rm-note">Order runs bottom to top: the foundation is 0.</p>
@@ -136,26 +212,75 @@ const suggestionCopy = computed(() => {
       <div v-else-if="outcome" class="rm-form">
         <label class="rm-field">
           <span>Title</span>
-          <input class="rm-input" type="text" :value="outcome.title" :disabled="!editable" @change="patchText($event, 'title', outcome.title)" @keydown.enter.prevent="patchText($event, 'title', outcome.title)" />
+          <input
+            class="rm-input"
+            type="text"
+            :value="outcomeTitle.value"
+            :disabled="!editable"
+            @focus="outcomeTitle.onFocus"
+            @input="outcomeTitle.onInput"
+            @change="outcomeTitle.commit"
+            @keydown.enter.prevent="outcomeTitle.commit"
+            @blur="outcomeTitle.onBlur"
+          />
         </label>
         <label class="rm-field">
           <span>Why it exists</span>
-          <textarea class="rm-input rm-input--area" rows="3" :value="outcome.description" :disabled="!editable" @change="patchText($event, 'description', outcome.description)"></textarea>
+          <textarea
+            class="rm-input rm-input--area"
+            rows="3"
+            :value="outcomeDescription.value"
+            :disabled="!editable"
+            @focus="outcomeDescription.onFocus"
+            @input="outcomeDescription.onInput"
+            @change="outcomeDescription.commit"
+            @blur="outcomeDescription.onBlur"
+          ></textarea>
         </label>
         <label class="rm-field rm-field--narrow">
           <span>Order</span>
-          <input class="rm-input" type="number" :value="outcome.sort_order" :disabled="!editable" @change="patchOrder($event, outcome.sort_order)" @keydown.enter.prevent="patchOrder($event, outcome.sort_order)" />
+          <input
+            class="rm-input"
+            type="number"
+            :value="outcomeOrder.value"
+            :disabled="!editable"
+            @focus="outcomeOrder.onFocus"
+            @input="outcomeOrder.onInput"
+            @change="outcomeOrder.commit"
+            @keydown.enter.prevent="outcomeOrder.commit"
+            @blur="outcomeOrder.onBlur"
+          />
         </label>
       </div>
 
       <div v-else-if="milestone" class="rm-form">
         <label class="rm-field">
           <span>Title</span>
-          <input class="rm-input" type="text" :value="milestone.title" :disabled="!editable" @change="patchText($event, 'title', milestone.title)" @keydown.enter.prevent="patchText($event, 'title', milestone.title)" />
+          <input
+            class="rm-input"
+            type="text"
+            :value="milestoneTitle.value"
+            :disabled="!editable"
+            @focus="milestoneTitle.onFocus"
+            @input="milestoneTitle.onInput"
+            @change="milestoneTitle.commit"
+            @keydown.enter.prevent="milestoneTitle.commit"
+            @blur="milestoneTitle.onBlur"
+          />
         </label>
         <label class="rm-field">
           <span>Description</span>
-          <input class="rm-input" type="text" :value="milestone.description" :disabled="!editable" @change="patchText($event, 'description', milestone.description)" @keydown.enter.prevent="patchText($event, 'description', milestone.description)" />
+          <input
+            class="rm-input"
+            type="text"
+            :value="milestoneDescription.value"
+            :disabled="!editable"
+            @focus="milestoneDescription.onFocus"
+            @input="milestoneDescription.onInput"
+            @change="milestoneDescription.commit"
+            @keydown.enter.prevent="milestoneDescription.commit"
+            @blur="milestoneDescription.onBlur"
+          />
         </label>
         <div class="rm-field-row">
           <label class="rm-field">
@@ -192,7 +317,17 @@ const suggestionCopy = computed(() => {
         </label>
         <label class="rm-field">
           <span>Note</span>
-          <input class="rm-input" type="text" :value="dependency.note" :disabled="!editable" @change="patchText($event, 'note', dependency.note)" @keydown.enter.prevent="patchText($event, 'note', dependency.note)" />
+          <input
+            class="rm-input"
+            type="text"
+            :value="dependencyNote.value"
+            :disabled="!editable"
+            @focus="dependencyNote.onFocus"
+            @input="dependencyNote.onInput"
+            @change="dependencyNote.commit"
+            @keydown.enter.prevent="dependencyNote.commit"
+            @blur="dependencyNote.onBlur"
+          />
         </label>
         <p class="rm-note">Only a requires edge sits on the critical path; informs is advisory.</p>
       </div>

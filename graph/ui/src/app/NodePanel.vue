@@ -29,12 +29,43 @@ const emit = defineEmits<{
   (e: 'close'): void
 }>()
 
-const editing = ref<string | null>(null)
+const editing = ref<'name' | 'description' | null>(null)
 const editVal = ref('')
 const tagDraft = ref('')
 const showAddMat = ref(false)
 const styleOpen = ref(false)
 const openMats = ref<Set<string>>(new Set())
+
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, v]) => v !== undefined)
+      .sort(([a], [b]) => a.localeCompare(b))
+    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`).join(',')}}`
+  }
+  return JSON.stringify(value)
+}
+
+// Local optimistic mirrors per mutable field so rapid back-to-back edits build
+// on the latest local intent while earlier /apply mutations are still in flight.
+const localName = ref(props.node.name)
+const localDescription = ref(props.node.description || '')
+const localType = ref(props.node.type)
+const localTags = ref<string[]>([...(props.node.tags || [])])
+const localProps = ref<Record<string, unknown>>({ ...(props.node.properties || {}) })
+
+let pendingNames: string[] = []
+let pendingDescriptions: string[] = []
+let pendingTypes: string[] = []
+let pendingTags: string[] = []
+let pendingProps: string[] = []
+
+function acknowledgePending(queue: string[], key: string): boolean {
+  const idx = queue.indexOf(key)
+  if (idx >= 0) queue.splice(0, idx + 1)
+  return queue.length === 0
+}
 
 // A freshly attached material opens for editing; everything else stays folded.
 watch(() => props.materials.length, (len, prev) => {
@@ -43,10 +74,45 @@ watch(() => props.materials.length, (len, prev) => {
     if (last) openMats.value = new Set([...openMats.value, last.id])
   }
 })
-watch(() => props.node.id, () => { openMats.value = new Set(); styleOpen.value = false; editing.value = null })
+watch(() => props.node.id, () => {
+  openMats.value = new Set()
+  styleOpen.value = false
+  editing.value = null
+  tagDraft.value = ''
+  pendingNames = []
+  pendingDescriptions = []
+  pendingTypes = []
+  pendingTags = []
+  pendingProps = []
+  localName.value = props.node.name
+  localDescription.value = props.node.description || ''
+  localType.value = props.node.type
+  localTags.value = [...(props.node.tags || [])]
+  localProps.value = { ...(props.node.properties || {}) }
+})
+watch(
+  () => props.node.name,
+  (next) => { if (acknowledgePending(pendingNames, next)) localName.value = next },
+)
+watch(
+  () => props.node.description || '',
+  (next) => { if (acknowledgePending(pendingDescriptions, next)) localDescription.value = next },
+)
+watch(
+  () => props.node.type,
+  (next) => { if (acknowledgePending(pendingTypes, next)) localType.value = next },
+)
+watch(
+  () => canonicalJson(props.node.tags || []),
+  (key) => { if (acknowledgePending(pendingTags, key)) localTags.value = [...(props.node.tags || [])] },
+)
+watch(
+  () => canonicalJson(props.node.properties || {}),
+  (key) => { if (acknowledgePending(pendingProps, key)) localProps.value = { ...(props.node.properties || {}) } },
+)
 
-const props_ = computed(() => props.node.properties || {})
-const accent = computed(() => String(props_.value.accent || props_.value.color || nodeTypeColor(props.node.type)))
+const props_ = computed(() => localProps.value)
+const accent = computed(() => String(props_.value.accent || props_.value.color || nodeTypeColor(localType.value)))
 const borderStyle = computed(() => String(props_.value.style || 'solid'))
 const animation = computed(() => String(props_.value.animation || ''))
 const width = computed(() => Number(props_.value.width || 210))
@@ -60,23 +126,53 @@ function nodeTypeColor(type: string): string {
   return String(props.nodeTypes.find(d => d.id === type)?.color || 'var(--p-primary-color)')
 }
 
-function startEdit(field: string, value: string) { editing.value = field; editVal.value = value }
-function saveEdit(field: string) {
+function startEdit(field: 'name' | 'description', value: string) { editing.value = field; editVal.value = value }
+function saveEdit(field: 'name' | 'description') {
+  if (editing.value !== field) return
   editing.value = null
-  const cur = field === 'name' ? props.node.name : (props.node.description || '')
-  if (editVal.value !== cur) emit('update', { [field]: editVal.value })
+  if (field === 'name') {
+    if (editVal.value === localName.value) return
+    localName.value = editVal.value
+    pendingNames.push(editVal.value)
+    emit('update', { name: editVal.value })
+    return
+  }
+  if (editVal.value === localDescription.value) return
+  localDescription.value = editVal.value
+  pendingDescriptions.push(editVal.value)
+  emit('update', { description: editVal.value })
 }
-function setType(type: string) { if (type !== props.node.type) emit('update', { type }) }
-function setProp(key: string, value: unknown) { emit('update', { properties: { ...props_.value, [key]: value } }) }
+function setType(type: string) {
+  if (type === localType.value) return
+  localType.value = type
+  pendingTypes.push(type)
+  emit('update', { type })
+}
+function commitProperties(next: Record<string, unknown>) {
+  localProps.value = next
+  pendingProps.push(canonicalJson(next))
+  emit('update', { properties: next })
+}
+function setProp(key: string, value: unknown) { commitProperties({ ...props_.value, [key]: value }) }
 
 function addTag() {
   const t = tagDraft.value.trim()
   if (!t) return
-  const tags = props.node.tags || []
-  if (!tags.includes(t)) emit('update', { tags: [...tags, t] })
+  if (!localTags.value.includes(t)) {
+    const next = [...localTags.value, t]
+    localTags.value = next
+    pendingTags.push(canonicalJson(next))
+    emit('update', { tags: next })
+  }
   tagDraft.value = ''
 }
-function removeTag(t: string) { emit('update', { tags: (props.node.tags || []).filter(x => x !== t) }) }
+function removeTag(t: string) {
+  const next = localTags.value.filter(x => x !== t)
+  if (next.length === localTags.value.length) return
+  localTags.value = next
+  pendingTags.push(canonicalJson(next))
+  emit('update', { tags: next })
+}
 
 // ── Ports ──
 function getHandles(): HandleDef[] { return parseHandles(props_.value.handles) }
@@ -90,7 +186,7 @@ function addPort(side: HandleDef['side']) {
   const n = counter(side)
   const type: HandleDef['type'] = side === 'top' || side === 'left' ? 'target' : 'source'
   list.push({ id: `${side}-${n}`, type, side })
-  emit('update', { properties: { ...props_.value, handles: JSON.stringify(list), [`_port_${side}`]: n + 1 } })
+  commitProperties({ ...props_.value, handles: JSON.stringify(list), [`_port_${side}`]: n + 1 })
 }
 function removePort(side: HandleDef['side']) {
   const list = [...getHandles()]
@@ -99,7 +195,7 @@ function removePort(side: HandleDef['side']) {
   const last = sideHandles[sideHandles.length - 1]
   const idx = list.findIndex(h => h.id === last.id)
   if (idx >= 0) list.splice(idx, 1)
-  emit('update', { properties: { ...props_.value, handles: JSON.stringify(list), [`_port_${side}`]: counter(side) } })
+  commitProperties({ ...props_.value, handles: JSON.stringify(list), [`_port_${side}`]: counter(side) })
 }
 
 // ── Materials ──
@@ -134,7 +230,7 @@ const SIDES: Array<{ k: HandleDef['side']; l: string }> = [
     <div class="kg-hdr" :style="{ borderLeftColor: accent }">
       <div class="kg-hdr-top">
         <span class="kg-hdr-dot" :style="{ background: accent }"></span>
-        <select class="kg-type-sel" :value="node.type" @change="setType(($event.target as HTMLSelectElement).value)">
+        <select class="kg-type-sel" :value="localType" @change="setType(($event.target as HTMLSelectElement).value)">
           <option v-for="d in sortedNodeTypes" :key="d.id" :value="d.id">{{ d.title || d.id }}</option>
           <option v-if="!sortedNodeTypes.length" value="note">note</option>
         </select>
@@ -144,12 +240,12 @@ const SIDES: Array<{ k: HandleDef['side']; l: string }> = [
       <div v-if="editing === 'name'" class="kg-editrow">
         <input class="kg-input kg-title-input" v-model="editVal" @keyup.enter="saveEdit('name')" @blur="saveEdit('name')" autofocus />
       </div>
-      <div v-else class="kg-editable-title" role="button" tabindex="0" @click="startEdit('name', node.name)" @keydown.enter="startEdit('name', node.name)" @keydown.space.prevent="startEdit('name', node.name)">{{ node.name }}</div>
+      <div v-else class="kg-editable-title" role="button" tabindex="0" @click="startEdit('name', localName)" @keydown.enter="startEdit('name', localName)" @keydown.space.prevent="startEdit('name', localName)">{{ localName }}</div>
       <div v-if="editing === 'description'" class="kg-editrow">
         <textarea class="kg-textarea" rows="4" v-model="editVal" @blur="saveEdit('description')" autofocus></textarea>
       </div>
-      <div v-else class="kg-desc-preview" role="button" tabindex="0" @click="startEdit('description', node.description || '')" @keydown.enter="startEdit('description', node.description || '')" @keydown.space.prevent="startEdit('description', node.description || '')"
-        v-html="node.description ? renderMarkdown(node.description) : '<em>add description…</em>'"></div>
+      <div v-else class="kg-desc-preview" role="button" tabindex="0" @click="startEdit('description', localDescription)" @keydown.enter="startEdit('description', localDescription)" @keydown.space.prevent="startEdit('description', localDescription)"
+        v-html="localDescription ? renderMarkdown(localDescription) : '<em>add description…</em>'"></div>
     </div>
 
     <div v-if="hasChildren" class="kg-row">
@@ -201,7 +297,7 @@ const SIDES: Array<{ k: HandleDef['side']; l: string }> = [
 
     <label class="kg-label">Tags</label>
     <div class="kg-tags-edit">
-      <span v-for="t in node.tags || []" :key="t" class="kg-tagchip">{{ t }}<button class="kg-tagx" :aria-label="`Remove tag ${t}`" @click="removeTag(t)">×</button></span>
+      <span v-for="t in localTags" :key="t" class="kg-tagchip">{{ t }}<button class="kg-tagx" :aria-label="`Remove tag ${t}`" @click="removeTag(t)">×</button></span>
     </div>
     <input class="kg-input kg-small" v-model="tagDraft" placeholder="add tag + Enter" @keyup.enter="addTag" />
 
