@@ -21,6 +21,7 @@ const props = defineProps<{
   trace: Trace
   editable: boolean
   suggestion: ScheduleSuggestion | null
+  applyPatch?: (kind: SelectionKind, id: string, patch: Record<string, unknown>) => Promise<boolean> | boolean | void
 }>()
 
 const emit = defineEmits<{
@@ -55,8 +56,10 @@ function titleOf(id: string): string {
   return props.state.initiatives.find(i => i.id === id)?.title || 'Initiative outside this view'
 }
 
-function patch(patchBody: Record<string, unknown>) {
-  if (props.selection) emit('patch', props.selection.kind, props.selection.id, patchBody)
+function patch(patchBody: Record<string, unknown>): Promise<boolean> | boolean | void {
+  if (!props.selection) return false
+  emit('patch', props.selection.kind, props.selection.id, patchBody)
+  return props.applyPatch?.(props.selection.kind, props.selection.id, patchBody)
 }
 
 function patchSelect(event: Event, key: string) {
@@ -151,7 +154,7 @@ const suggestionCopy = computed(() => {
         :initiative="initiative"
         :trace="trace"
         :editable="editable"
-        @patch="patch"
+        :apply-patch="patch"
         @select="(k, id) => emit('select', k, id)"
       />
 

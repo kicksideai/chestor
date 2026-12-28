@@ -6,7 +6,7 @@ export interface DraftFieldOptions<T = string> {
   entityKey: () => string
   normalize?: (raw: string) => T
   format?: (value: T) => string
-  onCommit: (value: T) => void
+  onCommit: (value: T) => void | boolean | Promise<boolean | void>
 }
 
 export interface DraftField {
@@ -15,6 +15,7 @@ export interface DraftField {
   onInput: (event: Event) => void
   commit: (event: Event) => void
   onBlur: () => void
+  reject: (key: string) => void
 }
 
 /**
@@ -56,6 +57,14 @@ export function useDraftField<T = string>(options: DraftFieldOptions<T>): DraftF
     dirty = true
   }
 
+  function reject(key: string) {
+    const idx = pending.indexOf(key)
+    if (idx >= 0) pending.splice(idx, 1)
+    if (!dirty && pending.length === 0) {
+      draft.value = options.source()
+    }
+  }
+
   function commit(event: Event) {
     const raw = (event.target as HTMLInputElement | HTMLTextAreaElement).value
     const parsed = options.normalize ? options.normalize(raw) : (raw as unknown as T)
@@ -66,9 +75,26 @@ export function useDraftField<T = string>(options: DraftFieldOptions<T>): DraftF
       if (!focused && pending.length === 0) draft.value = options.source()
       return
     }
+    const commitEntity = options.entityKey()
     pending.push(key)
     draft.value = key
-    options.onCommit(parsed)
+    const settleFailure = () => {
+      if (options.entityKey() !== commitEntity) return
+      reject(key)
+    }
+    try {
+      const result = options.onCommit(parsed)
+      if (result === false) {
+        settleFailure()
+      } else if (result && typeof (result as PromiseLike<unknown>).then === 'function') {
+        Promise.resolve(result).then(
+          ok => { if (ok === false) settleFailure() },
+          () => { settleFailure() },
+        )
+      }
+    } catch {
+      settleFailure()
+    }
   }
 
   function onBlur() {
@@ -84,5 +110,6 @@ export function useDraftField<T = string>(options: DraftFieldOptions<T>): DraftF
     onInput,
     commit,
     onBlur,
+    reject,
   }) as unknown as DraftField
 }

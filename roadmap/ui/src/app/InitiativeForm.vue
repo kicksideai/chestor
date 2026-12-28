@@ -13,6 +13,7 @@ const props = defineProps<{
   initiative: Initiative
   trace: Trace
   editable: boolean
+  applyPatch?: (patch: Record<string, unknown>) => Promise<boolean> | boolean | void
 }>()
 
 const emit = defineEmits<{
@@ -34,16 +35,21 @@ const unlocks = computed(() => [...props.trace.unlocks])
 
 const entityKey = () => props.initiative.id
 
+function patch(patchBody: Record<string, unknown>): Promise<boolean> | boolean | void {
+  emit('patch', patchBody)
+  return props.applyPatch?.(patchBody)
+}
+
 const titleDraft = useDraftField({
   entityKey,
   source: () => props.initiative.title,
-  onCommit: title => emit('patch', { title }),
+  onCommit: title => patch({ title }),
 })
 
 const descriptionDraft = useDraftField({
   entityKey,
   source: () => props.initiative.description,
-  onCommit: description => emit('patch', { description }),
+  onCommit: description => patch({ description }),
 })
 
 const spanDraft = useDraftField<number>({
@@ -51,13 +57,13 @@ const spanDraft = useDraftField<number>({
   source: () => String(props.initiative.span),
   normalize: raw => Math.max(1, Math.round(Number(raw) || 1)),
   format: String,
-  onCommit: span => emit('patch', { span }),
+  onCommit: span => patch({ span }),
 })
 
 const ownerDraft = useDraftField({
   entityKey,
   source: () => props.initiative.owner,
-  onCommit: owner => emit('patch', { owner }),
+  onCommit: owner => patch({ owner }),
 })
 
 const tagsDraft = useDraftField<string[]>({
@@ -65,16 +71,16 @@ const tagsDraft = useDraftField<string[]>({
   source: () => props.initiative.tags.join(', '),
   normalize: raw => raw.split(',').map(t => t.trim()).filter(Boolean),
   format: tags => tags.join(', '),
-  onCommit: tags => emit('patch', { tags }),
+  onCommit: tags => patch({ tags }),
 })
 
 function patchSelect(event: Event, key: string) {
-  emit('patch', { [key]: (event.target as HTMLSelectElement).value })
+  void patch({ [key]: (event.target as HTMLSelectElement).value })
 }
 
 function patchProgress(event: Event) {
   const value = Math.min(1, Math.max(0, Number((event.target as HTMLInputElement).value) / 100))
-  emit('patch', { progress: value })
+  void patch({ progress: value })
 }
 </script>
 

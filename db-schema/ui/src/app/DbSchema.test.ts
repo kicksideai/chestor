@@ -231,3 +231,166 @@ it('rejects stale projection refreshes with an older seq and commits table renam
   expect((tableInput.element as HTMLInputElement).value).toBe('accounts')
   wrapper.unmount()
 })
+
+it('clears pending drafts when /apply returns success=false or rejects so inputs recover and accept server updates', async () => {
+  props.value = { entryId: 'db1', mode: 'full', readOnly: false }
+  const initial = schemaSnap(
+    [{ id: 'tbl1', name: 'users', columns: [{ id: 'col1', table_id: 'tbl1', name: 'email', col_type: 'TEXT' }] }],
+    1,
+  )
+  const refreshAfterFalse = schemaSnap(
+    [{ id: 'tbl1', name: 'accounts', columns: [{ id: 'col1', table_id: 'tbl1', name: 'email', col_type: 'TEXT' }] }],
+    2,
+  )
+  const refreshAfterReject = schemaSnap(
+    [{ id: 'tbl1', name: 'accounts', columns: [{ id: 'col1', table_id: 'tbl1', name: 'contact_email', col_type: 'TEXT' }] }],
+    3,
+  )
+  get
+    .mockResolvedValueOnce({ data: { success: true, schema: initial } })
+    .mockResolvedValueOnce({ data: { success: true, schema: refreshAfterFalse } })
+    .mockResolvedValueOnce({ data: { success: true, schema: refreshAfterReject } })
+
+  post
+    .mockResolvedValueOnce({ data: { success: false, error: 'duplicate table name' } })
+    .mockRejectedValueOnce(new Error('network timeout'))
+
+  const wrapper = mount(DbSchema)
+  await flushPromises()
+
+  wrapper.findComponent({ name: 'VueFlow' }).vm.$emit('node-click', { node: { id: 'tbl1' } })
+  await flushPromises()
+
+  // Case 1: !data.success clears pending draft and unblocks subsequent server updates.
+  const tableInput = wrapper.get('.de-panel-name')
+  await tableInput.trigger('focus')
+  ;(tableInput.element as HTMLInputElement).value = 'bad_table'
+  await tableInput.trigger('input')
+  await tableInput.trigger('keydown', { key: 'Enter' })
+  await flushPromises()
+  await tableInput.trigger('change')
+  await tableInput.trigger('blur')
+  await flushPromises()
+
+  expect(post).toHaveBeenCalledTimes(1)
+  expect(wrapper.text()).toContain('duplicate table name')
+  expect((tableInput.element as HTMLInputElement).value).toBe('users')
+
+  for (const handler of topicHandlers.get('kickside.thread.t1') || []) handler()
+  await flushPromises()
+  expect((tableInput.element as HTMLInputElement).value).toBe('accounts')
+
+  // Case 2: rejected /apply (catch path) clears pending draft and unblocks subsequent server updates.
+  const colInput = wrapper.get('.de-col-name')
+  await colInput.trigger('focus')
+  ;(colInput.element as HTMLInputElement).value = 'broken_col'
+  await colInput.trigger('input')
+  await colInput.trigger('keydown', { key: 'Enter' })
+  await flushPromises()
+  await colInput.trigger('change')
+  await colInput.trigger('blur')
+  await flushPromises()
+
+  expect(post).toHaveBeenCalledTimes(2)
+  expect(wrapper.text()).toContain('network timeout')
+  expect((colInput.element as HTMLInputElement).value).toBe('email')
+
+  for (const handler of topicHandlers.get('kickside.thread.t1') || []) handler()
+  await flushPromises()
+  expect((colInput.element as HTMLInputElement).value).toBe('contact_email')
+
+  wrapper.unmount()
+})
+
+it('preserves undo and redo stacks intact when /apply fails during undo or redo', async () => {
+  props.value = { entryId: 'db1', mode: 'full', readOnly: false }
+  const seq1 = schemaSnap(
+    [{ id: 'tbl1', name: 'users', columns: [{ id: 'col1', table_id: 'tbl1', name: 'id', col_type: 'UUID' }] }],
+    1,
+  )
+  const seq2 = schemaSnap(
+    [{ id: 'tbl1', name: 'accounts', columns: [{ id: 'col1', table_id: 'tbl1', name: 'id', col_type: 'UUID' }] }],
+    2,
+  )
+  const seq3 = schemaSnap(
+    [{ id: 'tbl1', name: 'users', columns: [{ id: 'col1', table_id: 'tbl1', name: 'id', col_type: 'UUID' }] }],
+    3,
+  )
+  const seq4 = schemaSnap(
+    [{ id: 'tbl1', name: 'accounts', columns: [{ id: 'col1', table_id: 'tbl1', name: 'id', col_type: 'UUID' }] }],
+    4,
+  )
+  get.mockResolvedValue({ data: { success: true, schema: seq1 } })
+  post
+    .mockResolvedValueOnce({ data: { success: true, schema: seq2 } }) // rename users -> accounts
+    .mockResolvedValueOnce({ data: { success: false, error: 'undo rejected' } }) // failed undo
+    .mockResolvedValueOnce({ data: { success: true, schema: seq3 } }) // retried undo succeeds
+    .mockRejectedValueOnce(new Error('redo offline')) // failed redo
+    .mockResolvedValueOnce({ data: { success: true, schema: seq4 } }) // retried redo succeeds
+
+  const wrapper = mount(DbSchema)
+  await flushPromises()
+
+  wrapper.findComponent({ name: 'VueFlow' }).vm.$emit('node-click', { node: { id: 'tbl1' } })
+  await flushPromises()
+
+  const root = wrapper.get('.de')
+  const tableInput = wrapper.get('.de-panel-name')
+
+  // Apply one rename so undoStack has 1 entry and redoStack is empty.
+  await tableInput.trigger('focus')
+  await tableInput.setValue('accounts')
+  await tableInput.trigger('keydown', { key: 'Enter' })
+  await tableInput.trigger('blur')
+  await flushPromises()
+  expect(post).toHaveBeenCalledTimes(1)
+  expect((tableInput.element as HTMLInputElement).value).toBe('accounts')
+
+  // First undo fails (!data.success): entry must stay on undoStack and NOT move to redoStack.
+  await root.trigger('keydown', { key: 'z', ctrlKey: true })
+  await flushPromises()
+  expect(post).toHaveBeenCalledTimes(2)
+  expect(post.mock.calls[1][1]).toEqual({
+    commands: [{ type: 'chestor.db_schema.events:table.updated', body: { id: 'tbl1', name: 'users' } }],
+  })
+  expect(wrapper.text()).toContain('undo rejected')
+
+  // Redo must be a no-op because redoStack is still empty.
+  await root.trigger('keydown', { key: 'z', ctrlKey: true, shiftKey: true })
+  await flushPromises()
+  expect(post).toHaveBeenCalledTimes(2)
+
+  // Retrying undo succeeds and moves the entry to redoStack.
+  await root.trigger('keydown', { key: 'z', ctrlKey: true })
+  await flushPromises()
+  expect(post).toHaveBeenCalledTimes(3)
+  expect(post.mock.calls[2][1]).toEqual({
+    commands: [{ type: 'chestor.db_schema.events:table.updated', body: { id: 'tbl1', name: 'users' } }],
+  })
+  expect((tableInput.element as HTMLInputElement).value).toBe('users')
+
+  // First redo fails (rejected): entry must stay on redoStack and NOT move to undoStack.
+  await root.trigger('keydown', { key: 'z', ctrlKey: true, shiftKey: true })
+  await flushPromises()
+  expect(post).toHaveBeenCalledTimes(4)
+  expect(post.mock.calls[3][1]).toEqual({
+    commands: [{ type: 'chestor.db_schema.events:table.updated', body: { id: 'tbl1', name: 'accounts' } }],
+  })
+  expect(wrapper.text()).toContain('redo offline')
+
+  // Undo must be a no-op because undoStack is still empty.
+  await root.trigger('keydown', { key: 'z', ctrlKey: true })
+  await flushPromises()
+  expect(post).toHaveBeenCalledTimes(4)
+
+  // Retrying redo succeeds and restores "accounts".
+  await root.trigger('keydown', { key: 'z', ctrlKey: true, shiftKey: true })
+  await flushPromises()
+  expect(post).toHaveBeenCalledTimes(5)
+  expect(post.mock.calls[4][1]).toEqual({
+    commands: [{ type: 'chestor.db_schema.events:table.updated', body: { id: 'tbl1', name: 'accounts' } }],
+  })
+  expect((tableInput.element as HTMLInputElement).value).toBe('accounts')
+
+  wrapper.unmount()
+})

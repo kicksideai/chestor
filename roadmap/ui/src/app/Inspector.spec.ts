@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
+import { useDraftField } from './draft'
 import Inspector from './Inspector.vue'
 import RoadmapApp from './RoadmapApp.vue'
 import { EMPTY_TRACE } from './trace'
@@ -238,6 +239,87 @@ describe('roadmap inspector and stale projection guard', () => {
 
     expect(wrapper.text()).toContain('New layer')
     expect(wrapper.find('aside input[type="text"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('clears pending state in useDraftField when onCommit returns false or rejects so server updates flow cleanly', async () => {
+    const serverTitle = ref('Initial')
+    const entity = ref('e1')
+    const results: Array<Promise<boolean>> = []
+    const field = useDraftField({
+      entityKey: () => entity.value,
+      source: () => serverTitle.value,
+      onCommit: () => results.shift() ?? Promise.resolve(true),
+    })
+
+    // Case 1: onCommit resolves false -> pending is cleared and draft recovers to server value.
+    const failFalse = deferred<boolean>()
+    results.push(failFalse.promise)
+    field.onFocus()
+    field.onInput({ target: { value: 'Rejected false' } } as unknown as Event)
+    field.commit({ target: { value: 'Rejected false' } } as unknown as Event)
+    field.onBlur()
+    expect(field.value).toBe('Rejected false')
+
+    failFalse.resolve(false)
+    await flushPromises()
+    expect(field.value).toBe('Initial')
+
+    serverTitle.value = 'Server update 1'
+    await nextTick()
+    expect(field.value).toBe('Server update 1')
+
+    // Case 2: onCommit rejects -> pending is cleared and subsequent server updates flow cleanly.
+    let rejectCommit!: (err: Error) => void
+    results.push(new Promise<boolean>((_resolve, reject) => { rejectCommit = reject }))
+    field.onFocus()
+    field.onInput({ target: { value: 'Rejected error' } } as unknown as Event)
+    field.commit({ target: { value: 'Rejected error' } } as unknown as Event)
+    field.onBlur()
+    expect(field.value).toBe('Rejected error')
+
+    rejectCommit(new Error('network down'))
+    await flushPromises()
+    expect(field.value).toBe('Server update 1')
+
+    serverTitle.value = 'Server update 2'
+    await nextTick()
+    expect(field.value).toBe('Server update 2')
+  })
+
+  it('recovers initiative draft in RoadmapApp when /apply fails and accepts later server refreshes', async () => {
+    const layers = [{ id: 'l1', title: 'Platform', description: '', color: '#000', icon: '', sort_order: 0 }]
+    const initial = roadmapState(layers, 1, [sampleInitiative('Billing v2')])
+    const refreshed = roadmapState(layers, 2, [sampleInitiative('Billing v2 refreshed')])
+    get
+      .mockResolvedValueOnce({ data: { success: true, roadmap: initial } })
+      .mockResolvedValueOnce({ data: { success: true, roadmap: refreshed } })
+    post.mockRejectedValueOnce(new Error('Save rejected by server'))
+
+    const wrapper = mount(RoadmapApp)
+    await flushPromises()
+
+    await wrapper.get('.rm-bar').trigger('click')
+    await flushPromises()
+
+    const titleInput = wrapper.get('aside input[type="text"]')
+    expect((titleInput.element as HTMLInputElement).value).toBe('Billing v2')
+
+    await titleInput.trigger('focus')
+    await titleInput.setValue('Billing v2 failed edit')
+    await titleInput.trigger('keydown', { key: 'Enter' })
+    await titleInput.trigger('blur')
+    await flushPromises()
+
+    // Error is surfaced and the input is NOT permanently wedged at the failed draft.
+    expect(wrapper.text()).toContain('Save rejected by server')
+    expect((titleInput.element as HTMLInputElement).value).toBe('Billing v2')
+
+    // A subsequent server refresh flows cleanly into the unblocked field.
+    for (const handler of topicHandlers.get('kickside.thread.t1') || []) handler()
+    await flushPromises()
+
+    expect((titleInput.element as HTMLInputElement).value).toBe('Billing v2 refreshed')
     wrapper.unmount()
   })
 })
