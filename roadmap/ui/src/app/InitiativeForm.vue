@@ -13,11 +13,10 @@ const props = defineProps<{
   initiative: Initiative
   trace: Trace
   editable: boolean
-  applyPatch?: (patch: Record<string, unknown>) => Promise<boolean> | boolean | void
+  applyPatch: (patch: Record<string, unknown>) => Promise<boolean> | boolean | void
 }>()
 
 const emit = defineEmits<{
-  (e: 'patch', patch: Record<string, unknown>): void
   (e: 'select', kind: 'initiative', id: string): void
 }>()
 
@@ -36,8 +35,7 @@ const unlocks = computed(() => [...props.trace.unlocks])
 const entityKey = () => props.initiative.id
 
 function patch(patchBody: Record<string, unknown>): Promise<boolean> | boolean | void {
-  emit('patch', patchBody)
-  return props.applyPatch?.(patchBody)
+  return props.applyPatch(patchBody)
 }
 
 const titleDraft = useDraftField({

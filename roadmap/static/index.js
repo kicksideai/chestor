@@ -30,7 +30,7 @@ class r extends a {
   }
   static get vueConfig() {
     return {
-      ...t(() => import("./lazy-mount-CHgcjQa_.js").then((e) => e.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the roadmap. Reload the page to try again.", timeout: 3e4 })
+      ...t(() => import("./lazy-mount-CLjv3NS-.js").then((e) => e.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the roadmap. Reload the page to try again.", timeout: 3e4 })
     };
   }
 }

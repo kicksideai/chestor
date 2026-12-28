@@ -15,7 +15,12 @@ export interface DraftField {
   onInput: (event: Event) => void
   commit: (event: Event) => void
   onBlur: () => void
-  reject: (key: string) => void
+  reject: (commitId: number) => void
+}
+
+interface PendingCommit {
+  id: number
+  value: string
 }
 
 /**
@@ -28,19 +33,22 @@ export function useDraftField<T = string>(options: DraftFieldOptions<T>): DraftF
   const draft = ref(options.source())
   let focused = false
   let dirty = false
-  let pending: string[] = []
+  let pending: PendingCommit[] = []
+  let nextCommitId = 0
+  let entityGeneration = 0
 
   watch(
     [options.entityKey, options.source],
     ([nextKey, nextSource], [prevKey]) => {
       if (nextKey !== prevKey) {
+        entityGeneration += 1
         focused = false
         dirty = false
         pending = []
         draft.value = nextSource
         return
       }
-      const idx = pending.indexOf(nextSource)
+      const idx = pending.findIndex(entry => entry.value === nextSource)
       if (idx >= 0) pending.splice(0, idx + 1)
       if (!focused && !dirty && pending.length === 0) {
         draft.value = nextSource
@@ -57,11 +65,11 @@ export function useDraftField<T = string>(options: DraftFieldOptions<T>): DraftF
     dirty = true
   }
 
-  function reject(key: string) {
-    const idx = pending.indexOf(key)
+  function reject(commitId: number) {
+    const idx = pending.findIndex(entry => entry.id === commitId)
     if (idx >= 0) pending.splice(idx, 1)
-    if (!dirty && pending.length === 0) {
-      draft.value = options.source()
+    if (!dirty) {
+      draft.value = pending.length ? pending[pending.length - 1].value : options.source()
     }
   }
 
@@ -69,18 +77,19 @@ export function useDraftField<T = string>(options: DraftFieldOptions<T>): DraftF
     const raw = (event.target as HTMLInputElement | HTMLTextAreaElement).value
     const parsed = options.normalize ? options.normalize(raw) : (raw as unknown as T)
     const key = options.format ? options.format(parsed) : String(parsed)
-    const baseline = pending.length ? pending[pending.length - 1] : options.source()
+    const baseline = pending.length ? pending[pending.length - 1].value : options.source()
     dirty = false
     if (key === baseline) {
       if (!focused && pending.length === 0) draft.value = options.source()
       return
     }
-    const commitEntity = options.entityKey()
-    pending.push(key)
+    const commitId = ++nextCommitId
+    const commitGen = entityGeneration
+    pending.push({ id: commitId, value: key })
     draft.value = key
     const settleFailure = () => {
-      if (options.entityKey() !== commitEntity) return
-      reject(key)
+      if (entityGeneration !== commitGen) return
+      reject(commitId)
     }
     try {
       const result = options.onCommit(parsed)

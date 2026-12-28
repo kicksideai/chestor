@@ -17,7 +17,7 @@ import { Controls } from '@vue-flow/controls'
 import { MiniMap } from '@vue-flow/minimap'
 import SchemaNode from './SchemaNode.vue'
 import ContextMenu from './ContextMenu.vue'
-import { createDraftStore } from './drafts'
+import { createDraftStore, type DraftCommitToken } from './drafts'
 import { schemaSummary } from './summary'
 import { EV, inverseBatch, type Cmd, type StateSnap } from './history'
 import { buildDbml, buildSql } from './export'
@@ -180,13 +180,13 @@ function setState(s: any, committed = false): boolean {
 async function load(background = false) {
   if (!background) {
     loading.value = true
-    drafts.clearPending()
   }
   const revision = ++loadRevision
   try {
     const { data } = await api.get(base())
     if (!data.success) throw new Error(data.error || 'Couldn’t load the schema.')
     if (revision !== loadRevision) return
+    if (!background) drafts.clearPending()
     setState(data.schema, background)
     error.value = ''
   } catch (e) {
@@ -204,8 +204,6 @@ const redoStack: Array<{ undo: Cmd[]; redo: Cmd[] }> = []
 function snapshot(): StateSnap {
   return JSON.parse(JSON.stringify({ tables: tables.value, relations: relations.value })) as StateSnap
 }
-type DraftCommit = { key: string; value: string }
-
 function enqueueMutation<T>(task: () => Promise<T>): Promise<T> {
   const queued = mutationTail.then(task)
   mutationTail = queued.then(
@@ -217,10 +215,10 @@ function enqueueMutation<T>(task: () => Promise<T>): Promise<T> {
 async function applyCmdsNow(
   commands: { type: string; body: Record<string, unknown> }[],
   record = true,
-  draftCommit?: DraftCommit,
+  draftCommit?: DraftCommitToken,
 ): Promise<boolean> {
   if (!canEdit.value || !commands.length) {
-    if (draftCommit) drafts.reject(draftCommit.key, draftCommit.value)
+    if (draftCommit) drafts.reject(draftCommit)
     return false
   }
   error.value = ''
@@ -228,23 +226,21 @@ async function applyCmdsNow(
   try {
     const { data } = await api.post(`${base()}/apply`, { commands })
     if (!data.success) {
-      if (draftCommit) drafts.reject(draftCommit.key, draftCommit.value)
-      else drafts.clearPending()
+      if (draftCommit) drafts.reject(draftCommit)
       error.value = data.error || 'apply failed'
       return false
     }
+    loadRevision += 1
+    setState(data.schema)
     if (record && inverse) {
       undoStack.push({ undo: inverse, redo: commands })
       if (undoStack.length > 100) undoStack.shift()
       redoStack.length = 0
     }
-    loadRevision += 1
-    setState(data.schema)
     error.value = ''
     return true
   } catch (e) {
-    if (draftCommit) drafts.reject(draftCommit.key, draftCommit.value)
-    else drafts.clearPending()
+    if (draftCommit) drafts.reject(draftCommit)
     error.value = errorMessage(e, 'Couldn’t save the schema.')
     return false
   }
@@ -252,10 +248,10 @@ async function applyCmdsNow(
 function applyCmds(
   commands: { type: string; body: Record<string, unknown> }[],
   record = true,
-  draftCommit?: DraftCommit,
+  draftCommit?: DraftCommitToken,
 ): Promise<boolean> {
   if (!canEdit.value || !commands.length) {
-    if (draftCommit) drafts.reject(draftCommit.key, draftCommit.value)
+    if (draftCommit) drafts.reject(draftCommit)
     return Promise.resolve(false)
   }
   return enqueueMutation(() => applyCmdsNow(commands, record, draftCommit))
@@ -282,7 +278,7 @@ function redo(): Promise<void> {
     undoStack.push(entry)
   })
 }
-const apply = (type: string, body: Record<string, unknown>, draftCommit?: DraftCommit) =>
+const apply = (type: string, body: Record<string, unknown>, draftCommit?: DraftCommitToken) =>
   applyCmds([{ type, body }], true, draftCommit)
 const uid = () => (crypto?.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()))
 async function doFit() {
@@ -330,40 +326,35 @@ function duplicateTable(t: Table) {
   void applyCmds(cmds).then(() => { selectedRelationId.value = null; selectedTableId.value = id })
 }
 function renameTable(t: Table, name: string) {
-  const key = `table-name:${t.id}`
-  const committed = drafts.commit(key, t.name, name, { allowEmpty: false })
-  if (committed !== null) void apply(EV.TABLE_UPDATED, { id: t.id, name: committed }, { key, value: committed })
+  const token = drafts.commit(`table-name:${t.id}`, t.name, name, { allowEmpty: false })
+  if (token) void apply(EV.TABLE_UPDATED, { id: t.id, name: token.value }, token)
 }
 function describeTable(t: Table, description: string) {
-  const key = `table-desc:${t.id}`
-  const committed = drafts.commit(key, t.description || '', description, { allowEmpty: true })
-  if (committed !== null) void apply(EV.TABLE_UPDATED, { id: t.id, description: committed }, { key, value: committed })
+  const token = drafts.commit(`table-desc:${t.id}`, t.description || '', description, { allowEmpty: true })
+  if (token) void apply(EV.TABLE_UPDATED, { id: t.id, description: token.value }, token)
 }
 function removeTable(t: Table) { void apply(EV.TABLE_REMOVED, { id: t.id }); if (selectedTableId.value === t.id) selectedTableId.value = null }
 function addColumn(t: Table) {
   const name = nextName('column', (t.columns || []).map(c => c.name))
   void apply(EV.COLUMN_ADDED, { id: uid(), table_id: t.id, name, col_type: 'TEXT' })
 }
-function updateColumn(c: Column, patch: Record<string, unknown>, draftCommit?: DraftCommit) {
+function updateColumn(c: Column, patch: Record<string, unknown>, draftCommit?: DraftCommitToken) {
   void apply(EV.COLUMN_UPDATED, { id: c.id, ...patch }, draftCommit)
 }
 function renameColumn(c: Column, name: string) {
-  const key = `col-name:${c.id}`
-  const committed = drafts.commit(key, c.name, name, { allowEmpty: false })
-  if (committed !== null) updateColumn(c, { name: committed }, { key, value: committed })
+  const token = drafts.commit(`col-name:${c.id}`, c.name, name, { allowEmpty: false })
+  if (token) updateColumn(c, { name: token.value }, token)
 }
 function setColumnType(c: Column, col_type: string) {
-  const key = `col-type:${c.id}`
-  const committed = drafts.commit(key, c.col_type || '', col_type, { allowEmpty: false })
-  if (committed !== null) updateColumn(c, { col_type: committed }, { key, value: committed })
+  const token = drafts.commit(`col-type:${c.id}`, c.col_type || '', col_type, { allowEmpty: false })
+  if (token) updateColumn(c, { col_type: token.value }, token)
 }
 function removeColumn(c: Column) { void apply(EV.COLUMN_REMOVED, { id: c.id }) }
 // ── relation commands ──
 function setRelationType(r: Relation, relation_type: string) { if (relation_type !== r.relation_type) void apply(EV.RELATION_UPDATED, { id: r.id, relation_type }) }
 function nameRelation(r: Relation, name: string) {
-  const key = `rel-name:${r.id}`
-  const committed = drafts.commit(key, r.name || '', name, { allowEmpty: true })
-  if (committed !== null) void apply(EV.RELATION_UPDATED, { id: r.id, name: committed }, { key, value: committed })
+  const token = drafts.commit(`rel-name:${r.id}`, r.name || '', name, { allowEmpty: true })
+  if (token) void apply(EV.RELATION_UPDATED, { id: r.id, name: token.value }, token)
 }
 function removeRelation(r: Relation) { void apply(EV.RELATION_REMOVED, { id: r.id }); if (selectedRelationId.value === r.id) selectedRelationId.value = null }
 

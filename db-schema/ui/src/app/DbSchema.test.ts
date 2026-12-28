@@ -394,3 +394,146 @@ it('preserves undo and redo stacks intact when /apply fails during undo or redo'
 
   wrapper.unmount()
 })
+
+it('does not wipe a queued draft rename when an unrelated non-draft mutation (PK toggle or undo) fails', async () => {
+  props.value = { entryId: 'db1', mode: 'full', readOnly: false }
+  const initial = schemaSnap(
+    [{ id: 'tbl1', name: 'users', columns: [{ id: 'col1', table_id: 'tbl1', name: 'id', col_type: 'UUID' }] }],
+    1,
+  )
+  const renamed = schemaSnap(
+    [{ id: 'tbl1', name: 'accounts', columns: [{ id: 'col1', table_id: 'tbl1', name: 'id', col_type: 'UUID' }] }],
+    2,
+  )
+  get.mockResolvedValue({ data: { success: true, schema: initial } })
+
+  const pkCall = deferred<{ data: { success: boolean; error?: string; schema?: ReturnType<typeof schemaSnap> } }>()
+  const renameCall = deferred<{ data: { success: boolean; schema: ReturnType<typeof schemaSnap> } }>()
+  post
+    .mockReturnValueOnce(pkCall.promise)
+    .mockReturnValueOnce(renameCall.promise)
+
+  const wrapper = mount(DbSchema)
+  await flushPromises()
+
+  wrapper.findComponent({ name: 'VueFlow' }).vm.$emit('node-click', { node: { id: 'tbl1' } })
+  await flushPromises()
+
+  // Start a non-draft mutation (PK toggle) and queue a table rename behind it.
+  await wrapper.get('.de-pk').trigger('click')
+  expect(post).toHaveBeenCalledTimes(1)
+
+  const tableInput = wrapper.get('.de-panel-name')
+  await tableInput.trigger('focus')
+  ;(tableInput.element as HTMLInputElement).value = 'accounts'
+  await tableInput.trigger('input')
+  await tableInput.trigger('keydown', { key: 'Enter' })
+  await tableInput.trigger('blur')
+  expect((tableInput.element as HTMLInputElement).value).toBe('accounts')
+  expect(post).toHaveBeenCalledTimes(1)
+
+  // Unrelated PK toggle fails — queued draft rename MUST NOT be wiped or reverted!
+  pkCall.resolve({ data: { success: false, error: 'pk toggle rejected' } })
+  await flushPromises()
+
+  expect((tableInput.element as HTMLInputElement).value).toBe('accounts')
+  expect(post).toHaveBeenCalledTimes(2)
+  expect(post.mock.calls[1][1]).toEqual({
+    commands: [{ type: 'chestor.db_schema.events:table.updated', body: { id: 'tbl1', name: 'accounts' } }],
+  })
+
+  renameCall.resolve({ data: { success: true, schema: renamed } })
+  await flushPromises()
+  expect((tableInput.element as HTMLInputElement).value).toBe('accounts')
+  wrapper.unmount()
+})
+
+it('preserves newer duplicate-value commits and handles focused failure cleanly in DbSchema', async () => {
+  props.value = { entryId: 'db1', mode: 'full', readOnly: false }
+  const initial = schemaSnap(
+    [{ id: 'tbl1', name: 'users', columns: [{ id: 'col1', table_id: 'tbl1', name: 'id', col_type: 'UUID' }] }],
+    1,
+  )
+  get.mockResolvedValue({ data: { success: true, schema: initial } })
+
+  const c1 = deferred<{ data: { success: boolean; error?: string; schema?: ReturnType<typeof schemaSnap> } }>()
+  const c2 = deferred<{ data: { success: boolean; schema: ReturnType<typeof schemaSnap> } }>()
+  const c3 = deferred<{ data: { success: boolean; schema: ReturnType<typeof schemaSnap> } }>()
+  const c4 = deferred<{ data: { success: boolean; error?: string } }>()
+  post
+    .mockReturnValueOnce(c1.promise)
+    .mockReturnValueOnce(c2.promise)
+    .mockReturnValueOnce(c3.promise)
+    .mockReturnValueOnce(c4.promise)
+
+  const wrapper = mount(DbSchema)
+  await flushPromises()
+
+  wrapper.findComponent({ name: 'VueFlow' }).vm.$emit('node-click', { node: { id: 'tbl1' } })
+  await flushPromises()
+
+  const tableInput = wrapper.get('.de-panel-name')
+  // Duplicate-value sequence: users -> accounts (#1) -> customers (#2) -> accounts (#3).
+  await tableInput.trigger('focus')
+  ;(tableInput.element as HTMLInputElement).value = 'accounts'
+  await tableInput.trigger('input')
+  await tableInput.trigger('keydown', { key: 'Enter' })
+
+  ;(tableInput.element as HTMLInputElement).value = 'customers'
+  await tableInput.trigger('input')
+  await tableInput.trigger('keydown', { key: 'Enter' })
+
+  ;(tableInput.element as HTMLInputElement).value = 'accounts'
+  await tableInput.trigger('input')
+  await tableInput.trigger('keydown', { key: 'Enter' })
+  await tableInput.trigger('blur')
+
+  // #1 ("accounts") fails — MUST NOT remove #3 ("accounts") from pending!
+  c1.resolve({ data: { success: false, error: 'transient conflict' } })
+  await flushPromises()
+  expect((tableInput.element as HTMLInputElement).value).toBe('accounts')
+  expect(post).toHaveBeenCalledTimes(2)
+
+  c2.resolve({
+    data: {
+      success: true,
+      schema: schemaSnap(
+        [{ id: 'tbl1', name: 'customers', columns: [{ id: 'col1', table_id: 'tbl1', name: 'id', col_type: 'UUID' }] }],
+        2,
+      ),
+    },
+  })
+  await flushPromises()
+  // #3 ("accounts") is still pending so input stays "accounts" (not clobbered by "customers").
+  expect((tableInput.element as HTMLInputElement).value).toBe('accounts')
+  expect(post).toHaveBeenCalledTimes(3)
+
+  c3.resolve({
+    data: {
+      success: true,
+      schema: schemaSnap(
+        [{ id: 'tbl1', name: 'accounts', columns: [{ id: 'col1', table_id: 'tbl1', name: 'id', col_type: 'UUID' }] }],
+        3,
+      ),
+    },
+  })
+  await flushPromises()
+  expect((tableInput.element as HTMLInputElement).value).toBe('accounts')
+
+  // Failure while still focused reverts cleanly and does NOT re-send on subsequent change/blur.
+  await tableInput.trigger('focus')
+  ;(tableInput.element as HTMLInputElement).value = 'bad_focused'
+  await tableInput.trigger('input')
+  await tableInput.trigger('keydown', { key: 'Enter' })
+  expect(post).toHaveBeenCalledTimes(4)
+
+  c4.resolve({ data: { success: false, error: 'invalid name' } })
+  await flushPromises()
+  expect((tableInput.element as HTMLInputElement).value).toBe('accounts')
+
+  await tableInput.trigger('change')
+  await tableInput.trigger('blur')
+  await flushPromises()
+  expect(post).toHaveBeenCalledTimes(4)
+  wrapper.unmount()
+})

@@ -326,6 +326,7 @@ it('renders a non-interactive fallback chip in EdgePanel when edgeTypes is empty
 
 it('accumulates rapid back-to-back tag additions and removals in NodePanel before /apply resolves', async () => {
   const node: StateNode = { id: 'n1', type: 'service', name: 'Gateway', tags: [] }
+  const applyUpdate = vi.fn().mockResolvedValue(true)
   const wrapper = mount(NodePanel, {
     global: { plugins: [PrimeVuePlugin] },
     props: {
@@ -335,6 +336,7 @@ it('accumulates rapid back-to-back tag additions and removals in NodePanel befor
       materials: [],
       hasChildren: false,
       expanded: false,
+      applyUpdate,
     },
   })
 
@@ -344,7 +346,7 @@ it('accumulates rapid back-to-back tag additions and removals in NodePanel befor
   await tagInput.setValue('beta')
   await tagInput.trigger('keyup', { key: 'Enter' })
 
-  expect(wrapper.emitted('update')).toEqual([
+  expect(applyUpdate.mock.calls).toEqual([
     [{ tags: ['alpha'] }],
     [{ tags: ['alpha', 'beta'] }],
   ])
@@ -360,7 +362,7 @@ it('accumulates rapid back-to-back tag additions and removals in NodePanel befor
   // Rapid back-to-back removals before /apply #3 resolves must also accumulate.
   await wrapper.get('button[aria-label="Remove tag alpha"]').trigger('click')
   await wrapper.get('button[aria-label="Remove tag beta"]').trigger('click')
-  expect(wrapper.emitted('update')?.slice(2)).toEqual([
+  expect(applyUpdate.mock.calls.slice(2)).toEqual([
     [{ tags: ['beta'] }],
     [{ tags: [] }],
   ])
@@ -369,6 +371,7 @@ it('accumulates rapid back-to-back tag additions and removals in NodePanel befor
 
 it('preserves rapid consecutive NodePanel name and port edits without clobbering or double-emitting', async () => {
   const node: StateNode = { id: 'n1', type: 'service', name: 'Gateway', properties: {} }
+  const applyUpdate = vi.fn().mockResolvedValue(true)
   const wrapper = mount(NodePanel, {
     global: { plugins: [PrimeVuePlugin] },
     props: {
@@ -378,6 +381,7 @@ it('preserves rapid consecutive NodePanel name and port edits without clobbering
       materials: [],
       hasChildren: false,
       expanded: false,
+      applyUpdate,
     },
   })
 
@@ -387,14 +391,14 @@ it('preserves rapid consecutive NodePanel name and port edits without clobbering
   await nameInput.setValue('Gateway staging')
   await nameInput.trigger('keyup', { key: 'Enter' })
   await nameInput.trigger('blur')
-  expect(wrapper.emitted('update')).toEqual([[{ name: 'Gateway staging' }]])
+  expect(applyUpdate.mock.calls).toEqual([[{ name: 'Gateway staging' }]])
 
   await wrapper.get('.kg-editable-title').trigger('click')
   const nameInput2 = wrapper.get('.kg-title-input')
   expect((nameInput2.element as HTMLInputElement).value).toBe('Gateway staging')
   await nameInput2.setValue('Gateway GA')
   await nameInput2.trigger('keyup', { key: 'Enter' })
-  expect(wrapper.emitted('update')).toEqual([
+  expect(applyUpdate.mock.calls).toEqual([
     [{ name: 'Gateway staging' }],
     [{ name: 'Gateway GA' }],
   ])
@@ -403,7 +407,7 @@ it('preserves rapid consecutive NodePanel name and port edits without clobbering
   const addRight = wrapper.get('button[aria-label="Add right port"]')
   await addRight.trigger('click')
   await addRight.trigger('click')
-  const portUpdates = wrapper.emitted('update')?.slice(2) || []
+  const portUpdates = applyUpdate.mock.calls.slice(2)
   expect(portUpdates).toHaveLength(2)
   const secondHandles = JSON.parse(String((portUpdates[1][0] as { properties: { handles: string } }).properties.handles))
   expect(secondHandles.filter((h: { side: string }) => h.side === 'right').map((h: { id: string }) => h.id)).toEqual(['right', 'right-1', 'right-2'])
@@ -449,5 +453,119 @@ it('serializes rapid back-to-back tag additions in GraphApp so both tags persist
   await flushPromises()
 
   expect(wrapper.findAll('.kg-tagchip').map(el => el.text().replace('×', ''))).toEqual(['alpha', 'beta'])
+  wrapper.unmount()
+})
+
+it('rolls back NodePanel optimistic drafts in GraphApp when /apply fails and accepts subsequent server updates', async () => {
+  const baseNode: StateNode = { id: 'n1', type: 'service', name: 'Gateway', tags: ['core'], properties: {}, sort_order: 1 }
+  const refreshedNode: StateNode = { id: 'n1', type: 'carrier', name: 'Gateway v2', tags: ['core', 'synced'], properties: {}, sort_order: 1 }
+  get
+    .mockResolvedValueOnce({ data: { success: true, graph: graphState([baseNode], 1) } })
+    .mockResolvedValueOnce({ data: { success: true, graph: graphState([refreshedNode], 2) } })
+  post
+    .mockResolvedValueOnce({ data: { success: false, error: 'name rejected' } })
+    .mockRejectedValueOnce(new Error('tag save failed'))
+    .mockResolvedValueOnce({ data: { success: false, error: 'type rejected' } })
+
+  const wrapper = mount(GraphApp, { global: { plugins: [PrimeVuePlugin] } })
+  await flushPromises()
+
+  await wrapper.get('.kg-tree-row').trigger('click')
+  await flushPromises()
+
+  // Failed name edit reverts to "Gateway".
+  await wrapper.get('.kg-editable-title').trigger('click')
+  const nameInput = wrapper.get('.kg-title-input')
+  await nameInput.setValue('Broken Gateway')
+  await nameInput.trigger('keyup', { key: 'Enter' })
+  await flushPromises()
+  expect(wrapper.text()).toContain('name rejected')
+  expect(wrapper.get('.kg-editable-title').text()).toBe('Gateway')
+
+  // Failed tag add reverts tags back to ['core'].
+  const tagInput = wrapper.get('input[placeholder="add tag + Enter"]')
+  await tagInput.setValue('bad-tag')
+  await tagInput.trigger('keyup', { key: 'Enter' })
+  await flushPromises()
+  expect(wrapper.text()).toContain('tag save failed')
+  expect(wrapper.findAll('.kg-tagchip').map(el => el.text().replace('×', ''))).toEqual(['core'])
+
+  // Failed type change reverts type select back to 'service'.
+  await wrapper.get('.kg-type-sel').setValue('carrier')
+  await flushPromises()
+  expect(wrapper.text()).toContain('type rejected')
+  expect((wrapper.get('.kg-type-sel').element as HTMLSelectElement).value).toBe('service')
+
+  // Subsequent server refresh flows cleanly into all unblocked fields.
+  for (const handler of topicHandlers.get('kickside.thread.t1') || []) handler()
+  await flushPromises()
+  expect(wrapper.get('.kg-editable-title').text()).toBe('Gateway v2')
+  expect(wrapper.findAll('.kg-tagchip').map(el => el.text().replace('×', ''))).toEqual(['core', 'synced'])
+  expect((wrapper.get('.kg-type-sel').element as HTMLSelectElement).value).toBe('carrier')
+  wrapper.unmount()
+})
+
+it('isolates NodePanel commits by token id across duplicate values and A->B->A node switches', async () => {
+  const nodeA: StateNode = { id: 'n1', type: 'service', name: 'A', tags: [] }
+  const nodeB: StateNode = { id: 'n2', type: 'service', name: 'Other', tags: [] }
+  const resolvers: Array<(ok: boolean) => void> = []
+  const applyUpdate = vi.fn(() => new Promise<boolean>(r => { resolvers.push(r) }))
+
+  const wrapper = mount(NodePanel, {
+    global: { plugins: [PrimeVuePlugin] },
+    props: {
+      node: nodeA,
+      nodeTypes: [{ id: 'service', title: 'Service' }],
+      materialTypes: [{ id: 'note', title: 'Note', targets: ['node'] }],
+      materials: [],
+      hasChildren: false,
+      expanded: false,
+      applyUpdate,
+    },
+  })
+
+  // Duplicate-value sequence: A -> B (#1) -> C (#2) -> B (#3).
+  for (const nextName of ['B', 'C', 'B']) {
+    await wrapper.get('.kg-editable-title').trigger('click')
+    const input = wrapper.get('.kg-title-input')
+    await input.setValue(nextName)
+    await input.trigger('keyup', { key: 'Enter' })
+  }
+  expect(resolvers).toHaveLength(3)
+
+  // #1 ("B") rejects — MUST NOT drop #3 ("B"), so title remains "B".
+  resolvers[0](false)
+  await flushPromises()
+  expect(wrapper.get('.kg-editable-title').text()).toBe('B')
+
+  // Settle #2 ("C") and #3 ("B").
+  resolvers[1](true)
+  await wrapper.setProps({ node: { ...nodeA, name: 'C' } })
+  expect(wrapper.get('.kg-editable-title').text()).toBe('B')
+  resolvers[2](true)
+  await wrapper.setProps({ node: { ...nodeA, name: 'B' } })
+  expect(wrapper.get('.kg-editable-title').text()).toBe('B')
+
+  // A -> B -> A node-switch race: stale rejection from before switch must NOT clobber new commit on A.
+  await wrapper.get('.kg-editable-title').trigger('click')
+  await wrapper.get('.kg-title-input').setValue('Renamed')
+  await wrapper.get('.kg-title-input').trigger('keyup', { key: 'Enter' })
+  const staleResolver = resolvers[3]
+
+  await wrapper.setProps({ node: nodeB })
+  await wrapper.setProps({ node: { ...nodeA, name: 'B' } })
+
+  await wrapper.get('.kg-editable-title').trigger('click')
+  await wrapper.get('.kg-title-input').setValue('Renamed')
+  await wrapper.get('.kg-title-input').trigger('keyup', { key: 'Enter' })
+  const freshResolver = resolvers[4]
+
+  staleResolver(false)
+  await flushPromises()
+  expect(wrapper.get('.kg-editable-title').text()).toBe('Renamed')
+
+  freshResolver(true)
+  await wrapper.setProps({ node: { ...nodeA, name: 'Renamed' } })
+  expect(wrapper.get('.kg-editable-title').text()).toBe('Renamed')
   wrapper.unmount()
 })

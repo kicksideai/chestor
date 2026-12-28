@@ -21,11 +21,10 @@ const props = defineProps<{
   trace: Trace
   editable: boolean
   suggestion: ScheduleSuggestion | null
-  applyPatch?: (kind: SelectionKind, id: string, patch: Record<string, unknown>) => Promise<boolean> | boolean | void
+  applyPatch: (kind: SelectionKind, id: string, patch: Record<string, unknown>) => Promise<boolean> | boolean | void
 }>()
 
 const emit = defineEmits<{
-  (e: 'patch', kind: SelectionKind, id: string, patch: Record<string, unknown>): void
   (e: 'remove', kind: SelectionKind, id: string): void
   (e: 'select', kind: SelectionKind, id: string): void
   (e: 'apply-suggestion'): void
@@ -58,8 +57,7 @@ function titleOf(id: string): string {
 
 function patch(patchBody: Record<string, unknown>): Promise<boolean> | boolean | void {
   if (!props.selection) return false
-  emit('patch', props.selection.kind, props.selection.id, patchBody)
-  return props.applyPatch?.(props.selection.kind, props.selection.id, patchBody)
+  return props.applyPatch(props.selection.kind, props.selection.id, patchBody)
 }
 
 function patchSelect(event: Event, key: string) {

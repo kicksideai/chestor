@@ -85,6 +85,7 @@ beforeEach(() => {
 describe('roadmap inspector and stale projection guard', () => {
   it('commits a layer rename on Enter and ignores a duplicate change with the same value', async () => {
     const state = roadmapState([{ id: 'l1', title: 'New layer', description: '', color: '#000', icon: '', sort_order: 0 }], 1)
+    const applyPatch = vi.fn().mockResolvedValue(true)
     const wrapper = mount(Inspector, {
       props: {
         state,
@@ -92,29 +93,30 @@ describe('roadmap inspector and stale projection guard', () => {
         trace: EMPTY_TRACE,
         editable: true,
         suggestion: null,
+        applyPatch,
       },
     })
 
     const titleInput = wrapper.get('aside input[type="text"]')
     ;(titleInput.element as HTMLInputElement).value = 'Warehouse 1234'
     await titleInput.trigger('input')
-    expect(wrapper.emitted('patch')).toBeUndefined()
+    expect(applyPatch).not.toHaveBeenCalled()
     await titleInput.trigger('keydown', { key: 'Enter' })
 
-    const patches = wrapper.emitted('patch')
-    expect(patches).toEqual([['layer', 'l1', { title: 'Warehouse 1234' }]])
+    expect(applyPatch.mock.calls).toEqual([['layer', 'l1', { title: 'Warehouse 1234' }]])
 
     await wrapper.setProps({
       state: roadmapState([{ id: 'l1', title: 'Warehouse 1234', description: '', color: '#000', icon: '', sort_order: 0 }], 2),
     })
     await titleInput.trigger('change')
-    expect(wrapper.emitted('patch')).toHaveLength(1)
+    expect(applyPatch).toHaveBeenCalledTimes(1)
     wrapper.unmount()
   })
 
   it('preserves a second initiative title edit when edit #1 resolves while edit #2 is being typed or in flight', async () => {
     const layers = [{ id: 'l1', title: 'Platform', description: '', color: '#000', icon: '', sort_order: 0 }]
     const initial = roadmapState(layers, 1, [sampleInitiative('Billing v2')])
+    const applyPatch = vi.fn().mockResolvedValue(true)
     const wrapper = mount(Inspector, {
       props: {
         state: initial,
@@ -122,6 +124,7 @@ describe('roadmap inspector and stale projection guard', () => {
         trace: EMPTY_TRACE,
         editable: true,
         suggestion: null,
+        applyPatch,
       },
     })
 
@@ -129,7 +132,7 @@ describe('roadmap inspector and stale projection guard', () => {
     await titleInput.trigger('focus')
     await titleInput.setValue('Billing v2 staging')
     await titleInput.trigger('keydown', { key: 'Enter' })
-    expect(wrapper.emitted('patch')).toEqual([['initiative', 'i1', { title: 'Billing v2 staging' }]])
+    expect(applyPatch.mock.calls).toEqual([['initiative', 'i1', { title: 'Billing v2 staging' }]])
 
     // User immediately edits title to edit #2 while /apply #1 is still in flight.
     await titleInput.setValue('Billing v2 GA')
@@ -142,14 +145,14 @@ describe('roadmap inspector and stale projection guard', () => {
 
     // Committing edit #2 on Enter sends the second patch, and subsequent blur/change deduplicates cleanly.
     await titleInput.trigger('keydown', { key: 'Enter' })
-    expect(wrapper.emitted('patch')).toEqual([
+    expect(applyPatch.mock.calls).toEqual([
       ['initiative', 'i1', { title: 'Billing v2 staging' }],
       ['initiative', 'i1', { title: 'Billing v2 GA' }],
     ])
 
     await titleInput.trigger('change')
     await titleInput.trigger('blur')
-    expect(wrapper.emitted('patch')).toHaveLength(2)
+    expect(applyPatch).toHaveBeenCalledTimes(2)
 
     await wrapper.setProps({
       state: roadmapState(layers, 3, [sampleInitiative('Billing v2 GA')]),
@@ -321,5 +324,97 @@ describe('roadmap inspector and stale projection guard', () => {
 
     expect((titleInput.element as HTMLInputElement).value).toBe('Billing v2 refreshed')
     wrapper.unmount()
+  })
+
+  it('matches pending commits by token id across duplicate values, A->B->A switches, and focused failures', async () => {
+    const serverTitle = ref('A')
+    const entity = ref('e1')
+    const commits: Array<ReturnType<typeof deferred<boolean>>> = []
+    const field = useDraftField({
+      entityKey: () => entity.value,
+      source: () => serverTitle.value,
+      onCommit: () => {
+        const d = deferred<boolean>()
+        commits.push(d)
+        return d.promise
+      },
+    })
+
+    // Duplicate-value sequence: A -> B (#1) -> C (#2) -> B (#3).
+    field.onFocus()
+    field.onInput({ target: { value: 'B' } } as unknown as Event)
+    field.commit({ target: { value: 'B' } } as unknown as Event)
+    field.onInput({ target: { value: 'C' } } as unknown as Event)
+    field.commit({ target: { value: 'C' } } as unknown as Event)
+    field.onInput({ target: { value: 'B' } } as unknown as Event)
+    field.commit({ target: { value: 'B' } } as unknown as Event)
+    field.onBlur()
+    expect(commits).toHaveLength(3)
+
+    // #1 ("B") fails — MUST NOT delete #3 ("B"), and draft stays "B".
+    commits[0].resolve(false)
+    await flushPromises()
+    expect(field.value).toBe('B')
+
+    // Unrelated background refresh must still be held back while #2/#3 are pending.
+    serverTitle.value = 'Stale'
+    await nextTick()
+    expect(field.value).toBe('B')
+
+    // #2 resolves ("C"), then #3 resolves ("B") — converges cleanly.
+    commits[1].resolve(true)
+    serverTitle.value = 'C'
+    await flushPromises()
+    expect(field.value).toBe('B')
+
+    commits[2].resolve(true)
+    serverTitle.value = 'B'
+    await flushPromises()
+    expect(field.value).toBe('B')
+
+    // A -> B -> A entity-switch race: stale rejection on A must NOT cancel new commit on A.
+    field.onFocus()
+    field.onInput({ target: { value: 'Draft' } } as unknown as Event)
+    field.commit({ target: { value: 'Draft' } } as unknown as Event)
+    const staleA = commits[3]
+
+    entity.value = 'e2'
+    serverTitle.value = 'Entity 2'
+    await nextTick()
+
+    entity.value = 'e1'
+    serverTitle.value = 'B'
+    await nextTick()
+
+    field.onFocus()
+    field.onInput({ target: { value: 'Draft' } } as unknown as Event)
+    field.commit({ target: { value: 'Draft' } } as unknown as Event)
+    field.onBlur()
+    const freshA = commits[4]
+
+    // Stale commit from before switch fails — fresh commit must stay intact!
+    staleA.resolve(false)
+    await flushPromises()
+    expect(field.value).toBe('Draft')
+
+    freshA.resolve(true)
+    serverTitle.value = 'Draft'
+    await flushPromises()
+    expect(field.value).toBe('Draft')
+
+    // Failure while focused: reverts when !dirty, preserves active typing when dirty.
+    field.onFocus()
+    field.onInput({ target: { value: 'Focused fail' } } as unknown as Event)
+    field.commit({ target: { value: 'Focused fail' } } as unknown as Event)
+    commits[5].resolve(false)
+    await flushPromises()
+    expect(field.value).toBe('Draft')
+
+    field.onInput({ target: { value: 'Focused fail 2' } } as unknown as Event)
+    field.commit({ target: { value: 'Focused fail 2' } } as unknown as Event)
+    field.onInput({ target: { value: 'Typing newer' } } as unknown as Event)
+    commits[6].resolve(false)
+    await flushPromises()
+    expect(field.value).toBe('Typing newer')
   })
 })

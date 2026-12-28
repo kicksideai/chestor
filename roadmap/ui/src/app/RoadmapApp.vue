@@ -212,8 +212,8 @@ async function runHistoryNow(action: 'undo' | 'redo') {
   if (action === 'undo' && !snapshot.can_undo) return
   if (action === 'redo' && !snapshot.can_redo) return
   try {
-    pendingMoves.clear()
     const next = action === 'undo' ? await client.value.undo() : await client.value.redo()
+    pendingMoves.clear()
     loadRevision += 1
     setState(next)
     error.value = ''

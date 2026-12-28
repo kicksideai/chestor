@@ -243,31 +243,44 @@ async function load(refit = false, committed = false) {
   }
 }
 
-function enqueueMutation(task: () => Promise<void>): Promise<void> {
+function enqueueMutation<T>(task: () => Promise<T>): Promise<T> {
   const queued = mutationTail.then(task)
-  mutationTail = queued.catch(err => { error.value = humanError(err, 'Couldn’t save the change.') })
+  mutationTail = queued.then(
+    () => undefined,
+    err => { error.value = humanError(err, 'Couldn’t save the change.') },
+  )
   return queued
 }
 
-async function applyNow(commands: C.Command[], refit = false, options: { layoutRevision?: number; preserveCanvas?: boolean } = {}) {
-  if (!commands.length) return
+async function applyNow(
+  commands: C.Command[],
+  refit = false,
+  options: { layoutRevision?: number; preserveCanvas?: boolean } = {},
+): Promise<boolean> {
+  if (!commands.length) return false
   try {
     const { data } = await api.post(`${base()}/apply`, { commands })
     if (!data.success) throw new Error(data.error || 'apply failed')
     loadRevision += 1
     setState(data.graph, refit, { preserveCanvas: options.preserveCanvas })
     error.value = ''
+    return true
   } catch (err) {
     if (options.layoutRevision !== undefined) {
       forgetPendingRevision(pendingLayouts, options.layoutRevision)
       await load(false)
     }
     error.value = humanError(err, 'Couldn’t save the change.')
+    return false
   }
 }
 
-function apply(commands: C.Command[], refit = false, options: { layoutRevision?: number; preserveCanvas?: boolean } = {}): Promise<void> {
-  if (!canEdit.value || !commands.length) return Promise.resolve()
+function apply(
+  commands: C.Command[],
+  refit = false,
+  options: { layoutRevision?: number; preserveCanvas?: boolean } = {},
+): Promise<boolean> {
+  if (!canEdit.value || !commands.length) return Promise.resolve(false)
   return enqueueMutation(() => applyNow(commands, refit, options))
 }
 
@@ -276,9 +289,9 @@ async function runHistoryNow(action: 'undo' | 'redo') {
   if (action === 'undo' && !state.value.can_undo) return
   if (action === 'redo' && !state.value.can_redo) return
   try {
-    pendingLayouts.clear()
     const { data } = await api.post(`${base()}/${action}`, {})
     if (!data.success) throw new Error(data.error || `${action} failed`)
+    pendingLayouts.clear()
     loadRevision += 1
     setState(data.graph)
     error.value = ''
@@ -293,8 +306,9 @@ function runHistory(action: 'undo' | 'redo'): Promise<void> {
 }
 
 // ── Node / edge mutations ──
-function updateNode(patch: Record<string, unknown>) {
-  if (selectedNode.value) apply([C.updateNode(selectedNode.value.id, patch)])
+function updateNode(patch: Record<string, unknown>): Promise<boolean> {
+  if (!selectedNode.value) return Promise.resolve(false)
+  return apply([C.updateNode(selectedNode.value.id, patch)])
 }
 function updateEdge(patch: Record<string, unknown>) {
   if (selectedEdge.value) apply([C.updateEdge(selectedEdge.value.id, patch)])
@@ -993,7 +1007,7 @@ onBeforeUnmount(() => {
           @close="schemaOpen = false"
         />
         <NodePanel
-            :read-only="!canEdit"
+          :read-only="!canEdit"
           v-else-if="selectedNode"
           :node="selectedNode"
           :node-types="nodeTypeDefs"
@@ -1001,7 +1015,7 @@ onBeforeUnmount(() => {
           :materials="selectedNode.materials || []"
           :has-children="hasSelectedChildren"
           :expanded="expandedNodes.has(selectedNode.id)"
-          @update="updateNode"
+          :apply-update="updateNode"
           @delete="deleteSelected"
           @material-add="(kind) => selectedNode && addMaterial('node', kind, selectedNode.id)"
           @component-ref-add="(kind) => selectedNode && addComponentRef('node', kind, selectedNode.id)"
