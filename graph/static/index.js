@@ -31,7 +31,7 @@ class e extends o {
   }
   static get vueConfig() {
     return {
-      ...t(() => import("./lazy-mount-8t3b2LWl.js").then((r) => r.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the graph. Reload the page to try again.", timeout: 3e4 })
+      ...t(() => import("./lazy-mount-J3x7aR2t.js").then((r) => r.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the graph. Reload the page to try again.", timeout: 3e4 })
     };
   }
 }

@@ -6,7 +6,7 @@ export interface DraftFieldOptions<T = string> {
   entityKey: () => string
   normalize?: (raw: string) => T
   format?: (value: T) => string
-  onCommit: (value: T) => void
+  onCommit: (value: T) => Promise<boolean>
 }
 
 export interface DraftField {
@@ -15,6 +15,11 @@ export interface DraftField {
   onInput: (event: Event) => void
   commit: (event: Event) => void
   onBlur: () => void
+}
+
+interface PendingCommit {
+  id: number
+  value: string
 }
 
 /**
@@ -27,19 +32,22 @@ export function useDraftField<T = string>(options: DraftFieldOptions<T>): DraftF
   const draft = ref(options.source())
   let focused = false
   let dirty = false
-  let pending: string[] = []
+  let pending: PendingCommit[] = []
+  let nextCommitId = 0
+  let entityGeneration = 0
 
   watch(
     [options.entityKey, options.source],
     ([nextKey, nextSource], [prevKey]) => {
       if (nextKey !== prevKey) {
+        entityGeneration += 1
         focused = false
         dirty = false
         pending = []
         draft.value = nextSource
         return
       }
-      const idx = pending.indexOf(nextSource)
+      const idx = pending.findIndex(entry => entry.value === nextSource)
       if (idx >= 0) pending.splice(0, idx + 1)
       if (!focused && !dirty && pending.length === 0) {
         draft.value = nextSource
@@ -56,19 +64,41 @@ export function useDraftField<T = string>(options: DraftFieldOptions<T>): DraftF
     dirty = true
   }
 
+  function settle(commitId: number, commitGen: number, ok: boolean) {
+    if (entityGeneration !== commitGen) return
+    const idx = pending.findIndex(entry => entry.id === commitId)
+    if (idx >= 0) pending.splice(idx, 1)
+    if (!dirty) {
+      if (pending.length > 0) {
+        draft.value = pending[pending.length - 1].value
+      } else if (!ok || !focused) {
+        draft.value = options.source()
+      }
+    }
+  }
+
   function commit(event: Event) {
     const raw = (event.target as HTMLInputElement | HTMLTextAreaElement).value
     const parsed = options.normalize ? options.normalize(raw) : (raw as unknown as T)
     const key = options.format ? options.format(parsed) : String(parsed)
-    const baseline = pending.length ? pending[pending.length - 1] : options.source()
+    const baseline = pending.length ? pending[pending.length - 1].value : options.source()
     dirty = false
     if (key === baseline) {
       if (!focused && pending.length === 0) draft.value = options.source()
       return
     }
-    pending.push(key)
+    const commitId = ++nextCommitId
+    const commitGen = entityGeneration
+    pending.push({ id: commitId, value: key })
     draft.value = key
-    options.onCommit(parsed)
+    try {
+      Promise.resolve(options.onCommit(parsed)).then(
+        ok => { settle(commitId, commitGen, ok === true) },
+        () => { settle(commitId, commitGen, false) },
+      )
+    } catch {
+      settle(commitId, commitGen, false)
+    }
   }
 
   function onBlur() {

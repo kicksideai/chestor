@@ -15,9 +15,9 @@ const props = defineProps<{
   materials: GraphMaterial[]
   hasChildren: boolean
   expanded: boolean
+  applyUpdate: (patch: Record<string, unknown>) => Promise<boolean>
 }>()
 const emit = defineEmits<{
-  (e: 'update', patch: Record<string, unknown>): void
   (e: 'delete'): void
   (e: 'material-add', kind: string): void
   (e: 'component-ref-add', kind: string): void
@@ -55,16 +55,57 @@ const localType = ref(props.node.type)
 const localTags = ref<string[]>([...(props.node.tags || [])])
 const localProps = ref<Record<string, unknown>>({ ...(props.node.properties || {}) })
 
-let pendingNames: string[] = []
-let pendingDescriptions: string[] = []
-let pendingTypes: string[] = []
-let pendingTags: string[] = []
-let pendingProps: string[] = []
+interface PendingEntry<T> {
+  id: number
+  key: string
+  value: T
+}
 
-function acknowledgePending(queue: string[], key: string): boolean {
-  const idx = queue.indexOf(key)
+let nextCommitId = 0
+let nodeGeneration = 0
+
+const pendingNames: Array<PendingEntry<string>> = []
+const pendingDescriptions: Array<PendingEntry<string>> = []
+const pendingTypes: Array<PendingEntry<string>> = []
+const pendingTags: Array<PendingEntry<string[]>> = []
+const pendingProps: Array<PendingEntry<Record<string, unknown>>> = []
+
+function acknowledgePending<T>(queue: Array<PendingEntry<T>>, key: string): boolean {
+  const idx = queue.findIndex(entry => entry.key === key)
   if (idx >= 0) queue.splice(0, idx + 1)
   return queue.length === 0
+}
+
+function commitField<T>(
+  queue: Array<PendingEntry<T>>,
+  key: string,
+  value: T,
+  patch: Record<string, unknown>,
+  syncLocal: (next: T) => void,
+  serverValue: () => T,
+) {
+  const commitId = ++nextCommitId
+  const commitGen = nodeGeneration
+  queue.push({ id: commitId, key, value })
+  syncLocal(value)
+  const settle = (ok: boolean) => {
+    if (nodeGeneration !== commitGen) return
+    const idx = queue.findIndex(entry => entry.id === commitId)
+    if (idx >= 0) queue.splice(idx, 1)
+    if (queue.length === 0) {
+      syncLocal(serverValue())
+    } else if (!ok) {
+      syncLocal(queue[queue.length - 1].value)
+    }
+  }
+  try {
+    Promise.resolve(props.applyUpdate(patch)).then(
+      ok => { settle(ok === true) },
+      () => { settle(false) },
+    )
+  } catch {
+    settle(false)
+  }
 }
 
 // A freshly attached material opens for editing; everything else stays folded.
@@ -75,15 +116,16 @@ watch(() => props.materials.length, (len, prev) => {
   }
 })
 watch(() => props.node.id, () => {
+  nodeGeneration += 1
   openMats.value = new Set()
   styleOpen.value = false
   editing.value = null
   tagDraft.value = ''
-  pendingNames = []
-  pendingDescriptions = []
-  pendingTypes = []
-  pendingTags = []
-  pendingProps = []
+  pendingNames.length = 0
+  pendingDescriptions.length = 0
+  pendingTypes.length = 0
+  pendingTags.length = 0
+  pendingProps.length = 0
   localName.value = props.node.name
   localDescription.value = props.node.description || ''
   localType.value = props.node.type
@@ -132,26 +174,28 @@ function saveEdit(field: 'name' | 'description') {
   editing.value = null
   if (field === 'name') {
     if (editVal.value === localName.value) return
-    localName.value = editVal.value
-    pendingNames.push(editVal.value)
-    emit('update', { name: editVal.value })
+    const next = editVal.value
+    commitField(pendingNames, next, next, { name: next }, v => { localName.value = v }, () => props.node.name)
     return
   }
   if (editVal.value === localDescription.value) return
-  localDescription.value = editVal.value
-  pendingDescriptions.push(editVal.value)
-  emit('update', { description: editVal.value })
+  const next = editVal.value
+  commitField(pendingDescriptions, next, next, { description: next }, v => { localDescription.value = v }, () => props.node.description || '')
 }
 function setType(type: string) {
   if (type === localType.value) return
-  localType.value = type
-  pendingTypes.push(type)
-  emit('update', { type })
+  commitField(pendingTypes, type, type, { type }, v => { localType.value = v }, () => props.node.type)
 }
 function commitProperties(next: Record<string, unknown>) {
-  localProps.value = next
-  pendingProps.push(canonicalJson(next))
-  emit('update', { properties: next })
+  const snapshot = { ...next }
+  commitField(
+    pendingProps,
+    canonicalJson(snapshot),
+    snapshot,
+    { properties: snapshot },
+    v => { localProps.value = { ...v } },
+    () => ({ ...(props.node.properties || {}) }),
+  )
 }
 function setProp(key: string, value: unknown) { commitProperties({ ...props_.value, [key]: value }) }
 
@@ -160,18 +204,28 @@ function addTag() {
   if (!t) return
   if (!localTags.value.includes(t)) {
     const next = [...localTags.value, t]
-    localTags.value = next
-    pendingTags.push(canonicalJson(next))
-    emit('update', { tags: next })
+    commitField(
+      pendingTags,
+      canonicalJson(next),
+      next,
+      { tags: next },
+      v => { localTags.value = [...v] },
+      () => [...(props.node.tags || [])],
+    )
   }
   tagDraft.value = ''
 }
 function removeTag(t: string) {
   const next = localTags.value.filter(x => x !== t)
   if (next.length === localTags.value.length) return
-  localTags.value = next
-  pendingTags.push(canonicalJson(next))
-  emit('update', { tags: next })
+  commitField(
+    pendingTags,
+    canonicalJson(next),
+    next,
+    { tags: next },
+    v => { localTags.value = [...v] },
+    () => [...(props.node.tags || [])],
+  )
 }
 
 // ── Ports ──

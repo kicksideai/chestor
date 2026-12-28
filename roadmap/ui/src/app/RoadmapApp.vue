@@ -173,31 +173,36 @@ async function load(committed = false) {
   }
 }
 
-function enqueueMutation(task: () => Promise<void>): Promise<void> {
+function enqueueMutation<T>(task: () => Promise<T>): Promise<T> {
   const queued = mutationTail.then(task)
-  mutationTail = queued.catch(err => { error.value = err instanceof Error ? err.message : 'Couldn’t save the change.' })
+  mutationTail = queued.then(
+    () => undefined,
+    err => { error.value = err instanceof Error ? err.message : 'Couldn’t save the change.' },
+  )
   return queued
 }
 
-async function applyNow(commands: C.Command[], options: { moveRevision?: number } = {}) {
+async function applyNow(commands: C.Command[], options: { moveRevision?: number } = {}): Promise<boolean> {
   try {
     const next = await client.value.apply(commands)
     loadRevision += 1
     setState(next)
     error.value = ''
+    return true
   } catch (err) {
     if (options.moveRevision !== undefined) {
       forgetPendingRevision(pendingMoves, options.moveRevision)
       await load()
     }
     error.value = err instanceof Error ? err.message : 'Couldn’t save the change.'
+    return false
   }
 }
 
 // Every mutation path in the component funnels through here, so preview mode
 // is read-only by construction rather than by remembering to guard each call.
-function apply(commands: C.Command[], options: { moveRevision?: number } = {}): Promise<void> {
-  if (!canEdit.value || !commands.length) return Promise.resolve()
+function apply(commands: C.Command[], options: { moveRevision?: number } = {}): Promise<boolean> {
+  if (!canEdit.value || !commands.length) return Promise.resolve(false)
   return enqueueMutation(() => applyNow(commands, options))
 }
 
@@ -206,9 +211,12 @@ async function runHistoryNow(action: 'undo' | 'redo') {
   if (!snapshot) return
   if (action === 'undo' && !snapshot.can_undo) return
   if (action === 'redo' && !snapshot.can_redo) return
+  const clearThrough = moveRevision
   try {
-    pendingMoves.clear()
     const next = action === 'undo' ? await client.value.undo() : await client.value.redo()
+    for (const [id, entry] of [...pendingMoves.entries()]) {
+      if (entry.revision <= clearThrough) pendingMoves.delete(id)
+    }
     loadRevision += 1
     setState(next)
     error.value = ''
@@ -267,7 +275,7 @@ function openViewMenu(event: MouseEvent) {
 }
 
 // ── Mutations ──
-function patchEntity(kind: SelectionKind, id: string, patch: Record<string, unknown>) {
+function patchEntity(kind: SelectionKind, id: string, patch: Record<string, unknown>): Promise<boolean> {
   const builders: Record<SelectionKind, (id: string, patch: Record<string, unknown>) => C.Command> = {
     initiative: C.updateInitiative,
     dependency: C.updateDependency,
@@ -275,7 +283,7 @@ function patchEntity(kind: SelectionKind, id: string, patch: Record<string, unkn
     layer: C.updateLayer,
     outcome: C.updateOutcome,
   }
-  void apply([builders[kind](id, patch)])
+  return apply([builders[kind](id, patch)])
 }
 
 // The backend refuses a removal while the row is still referenced, so the
@@ -601,7 +609,7 @@ onBeforeUnmount(() => {
         :trace="trace"
         :editable="canEdit"
         :suggestion="suggestion"
-        @patch="patchEntity"
+        :apply-patch="patchEntity"
         @remove="removeEntity"
         @select="select"
         @apply-suggestion="applySuggestion"
