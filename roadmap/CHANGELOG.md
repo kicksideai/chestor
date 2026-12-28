@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.14](https://github.com/kicksideai/chestor/compare/roadmap-v0.2.13...roadmap-v0.2.14) (2026-12-28)
+
+
+### Bug Fixes
+
+* **roadmap,graph,db-schema:** token-matched draft failure recovery and safe undo/redo order ([#180](https://github.com/kicksideai/chestor/issues/180)) ([d8924e7](https://github.com/kicksideai/chestor/commit/d8924e728b7360d44430c7c6a5a73dbf1d5adb21))
+
 ## [0.2.13](https://github.com/kicksideai/chestor/compare/roadmap-v0.2.12...roadmap-v0.2.13) (2026-12-28)
 
 

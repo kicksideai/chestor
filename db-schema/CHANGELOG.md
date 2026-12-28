@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.12](https://github.com/kicksideai/chestor/compare/db-schema-v0.2.11...db-schema-v0.2.12) (2026-12-28)
+
+
+### Bug Fixes
+
+* **roadmap,graph,db-schema:** token-matched draft failure recovery and safe undo/redo order ([#180](https://github.com/kicksideai/chestor/issues/180)) ([d8924e7](https://github.com/kicksideai/chestor/commit/d8924e728b7360d44430c7c6a5a73dbf1d5adb21))
+
 ## [0.2.11](https://github.com/kicksideai/chestor/compare/db-schema-v0.2.10...db-schema-v0.2.11) (2026-12-28)
 
 
