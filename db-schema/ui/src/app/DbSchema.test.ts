@@ -719,3 +719,50 @@ it('does not wedge loading=true when an in-flight /apply resolves before a Retry
   expect((tableInput.element as HTMLInputElement).value).toBe('accounts')
   wrapper.unmount()
 })
+
+it('does not pass the toolbar + Table click MouseEvent as layout coordinates while preserving canvas context-menu placement', async () => {
+  props.value = { entryId: 'db1', mode: 'full', readOnly: false }
+  const initial = schemaSnap(
+    [{ id: 'tbl1', name: 'users', columns: [{ id: 'col1', table_id: 'tbl1', name: 'id', col_type: 'UUID' }] }],
+    1,
+  )
+  get.mockResolvedValue({ data: { success: true, schema: initial } })
+  post.mockResolvedValue({ data: { success: true, schema: initial } })
+
+  const wrapper = mount(DbSchema)
+  await flushPromises()
+
+  // Simulate a real browser click event whose x/y alias clientX/clientY (490, 60).
+  const addBtn = wrapper.findAll('.de-toolbar button').find(b => b.text().includes('+ Table'))!
+  const clickEvent = new MouseEvent('click', { bubbles: true, clientX: 490, clientY: 60 })
+  Object.defineProperty(clickEvent, 'x', { value: 490 })
+  Object.defineProperty(clickEvent, 'y', { value: 60 })
+  addBtn.element.dispatchEvent(clickEvent)
+  await flushPromises()
+
+  expect(post).toHaveBeenCalledTimes(1)
+  const toolbarPayload = post.mock.calls[0][1] as { commands: Array<{ type: string; body: Record<string, unknown> }> }
+  expect(toolbarPayload.commands.map(c => c.type)).toEqual([
+    'chestor.db_schema.events:table.added',
+    'chestor.db_schema.events:column.added',
+  ])
+  expect(toolbarPayload.commands.some(c => c.type === 'chestor.db_schema.events:layout.position-set')).toBe(false)
+
+  // Right-click "Add table here" on the canvas MUST still persist LAYOUT_POSITION_SET at the chosen coordinates.
+  wrapper.findComponent({ name: 'VueFlow' }).vm.$emit('pane-context-menu', {
+    event: new MouseEvent('contextmenu', { clientX: 320, clientY: 240 }),
+  })
+  await flushPromises()
+  await wrapper.findAll('button').find(b => b.text().includes('Add table here'))!.trigger('click')
+  await flushPromises()
+
+  expect(post).toHaveBeenCalledTimes(2)
+  const canvasPayload = post.mock.calls[1][1] as { commands: Array<{ type: string; body: Record<string, unknown> }> }
+  expect(canvasPayload.commands.map(c => c.type)).toEqual([
+    'chestor.db_schema.events:table.added',
+    'chestor.db_schema.events:column.added',
+    'chestor.db_schema.events:layout.position-set',
+  ])
+  expect(canvasPayload.commands[2].body).toMatchObject({ x: 320, y: 240 })
+  wrapper.unmount()
+})

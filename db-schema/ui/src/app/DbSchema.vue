@@ -305,6 +305,15 @@ function focusPanelName() {
     el?.select()
   })
 }
+function isPoint(value: unknown): value is { x: number; y: number } {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !(typeof Event !== 'undefined' && value instanceof Event) &&
+    Number.isFinite((value as { x?: unknown }).x) &&
+    Number.isFinite((value as { y?: unknown }).y)
+  )
+}
 function addTable(at?: { x: number; y: number }): string {
   const id = uid()
   const name = nextName('new_table', tables.value.map(t => t.name))
@@ -312,7 +321,7 @@ function addTable(at?: { x: number; y: number }): string {
     { type: EV.TABLE_ADDED, body: { id, name } },
     { type: EV.COLUMN_ADDED, body: { id: uid(), table_id: id, name: 'id', col_type: 'UUID', primary_key: true } },
   ]
-  if (at) cmds.push({ type: EV.LAYOUT_POSITION_SET, body: { table_id: id, x: Math.round(at.x), y: Math.round(at.y) } })
+  if (isPoint(at)) cmds.push({ type: EV.LAYOUT_POSITION_SET, body: { table_id: id, x: Math.round(at.x), y: Math.round(at.y) } })
   void applyCmds(cmds).then(() => { selectedRelationId.value = null; selectedTableId.value = id; focusPanelName() })
   return id
 }
@@ -554,7 +563,7 @@ onBeforeUnmount(() => {
     </div>
 
     <div v-if="isFull" class="de-toolbar">
-      <button v-if="canEdit" class="de-btn" @click="addTable">+ Table</button>
+      <button v-if="canEdit" class="de-btn" @click="() => addTable()">+ Table</button>
       <button class="de-btn de-ghost" title="Fit to view" @click="doFit">Fit</button>
       <button v-if="canEdit" class="de-btn de-ghost" title="Auto layout" @click="autoLayout">Arrange</button>
       <button class="de-btn de-ghost" title="Export schema" @click="exportMenu($event)">Export</button>
