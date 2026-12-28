@@ -354,13 +354,15 @@ it('accumulates rapid back-to-back tag additions and removals in NodePanel befor
   ])
 
   // /apply #1 resolves with only ['alpha'] — local tag chips must still show ['alpha', 'beta'].
-  resolvers[0](true)
   await wrapper.setProps({ node: { ...node, tags: ['alpha'] } })
+  resolvers[0](true)
+  await flushPromises()
   expect(wrapper.findAll('.kg-tagchip').map(el => el.text().replace('×', ''))).toEqual(['alpha', 'beta'])
 
   // /apply #2 settles with ['alpha', 'beta'].
-  resolvers[1](true)
   await wrapper.setProps({ node: { ...node, tags: ['alpha', 'beta'] } })
+  resolvers[1](true)
+  await flushPromises()
   expect(wrapper.findAll('.kg-tagchip').map(el => el.text().replace('×', ''))).toEqual(['alpha', 'beta'])
 
   // Rapid back-to-back removals before /apply #3 resolves must also accumulate.
@@ -375,7 +377,7 @@ it('accumulates rapid back-to-back tag additions and removals in NodePanel befor
 
 it('preserves rapid consecutive NodePanel name and port edits without clobbering or double-emitting', async () => {
   const node: StateNode = { id: 'n1', type: 'service', name: 'Gateway', properties: {} }
-  const applyUpdate = vi.fn().mockResolvedValue(true)
+  const applyUpdate = vi.fn((_patch: Record<string, unknown>) => new Promise<boolean>(() => {}))
   const wrapper = mount(NodePanel, {
     global: { plugins: [PrimeVuePlugin] },
     props: {
@@ -543,11 +545,13 @@ it('isolates NodePanel commits by token id across duplicate values and A->B->A n
   expect(wrapper.get('.kg-editable-title').text()).toBe('B')
 
   // Settle #2 ("C") and #3 ("B").
-  resolvers[1](true)
   await wrapper.setProps({ node: { ...nodeA, name: 'C' } })
+  resolvers[1](true)
+  await flushPromises()
   expect(wrapper.get('.kg-editable-title').text()).toBe('B')
-  resolvers[2](true)
   await wrapper.setProps({ node: { ...nodeA, name: 'B' } })
+  resolvers[2](true)
+  await flushPromises()
   expect(wrapper.get('.kg-editable-title').text()).toBe('B')
 
   // A -> B -> A node-switch race: stale rejection from before switch must NOT clobber new commit on A.
@@ -568,9 +572,34 @@ it('isolates NodePanel commits by token id across duplicate values and A->B->A n
   await flushPromises()
   expect(wrapper.get('.kg-editable-title').text()).toBe('Renamed')
 
-  freshResolver(true)
   await wrapper.setProps({ node: { ...nodeA, name: 'Renamed' } })
+  freshResolver(true)
+  await flushPromises()
   expect(wrapper.get('.kg-editable-title').text()).toBe('Renamed')
+  wrapper.unmount()
+})
+
+it('converges NodePanel localTags to server-merged tags when ok=true drains the pending queue', async () => {
+  const baseNode: StateNode = { id: 'n1', type: 'service', name: 'Gateway', tags: ['core'], sort_order: 1 }
+  // Server concurrently merged another collaborator's tag "peer" alongside our "local".
+  const mergedNode: StateNode = { id: 'n1', type: 'service', name: 'Gateway', tags: ['core', 'peer', 'local'], sort_order: 1 }
+  get.mockResolvedValue({ data: { success: true, graph: graphState([baseNode], 1) } })
+  post.mockResolvedValueOnce({ data: { success: true, graph: graphState([mergedNode], 2) } })
+
+  const wrapper = mount(GraphApp, { global: { plugins: [PrimeVuePlugin] } })
+  await flushPromises()
+
+  await wrapper.get('.kg-tree-row').trigger('click')
+  await flushPromises()
+
+  const tagInput = wrapper.get('input[placeholder="add tag + Enter"]')
+  await tagInput.setValue('local')
+  await tagInput.trigger('keyup', { key: 'Enter' })
+  await flushPromises()
+
+  // Even though ['core', 'peer', 'local'] did not match optimistic ['core', 'local'],
+  // settling ok=true drains the queue and syncs localTags to the authoritative server value!
+  expect(wrapper.findAll('.kg-tagchip').map(el => el.text().replace('×', ''))).toEqual(['core', 'peer', 'local'])
   wrapper.unmount()
 })
 

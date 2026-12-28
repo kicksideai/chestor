@@ -666,3 +666,56 @@ it('preserves in-flight draft on Retry load(false) and refreshes focused clean i
   expect((tableInput.element as HTMLInputElement).value).toBe('accounts')
   wrapper.unmount()
 })
+
+it('does not wedge loading=true when an in-flight /apply resolves before a Retry load(false) GET finishes', async () => {
+  props.value = { entryId: 'db1', mode: 'full', readOnly: false }
+  const initial = schemaSnap(
+    [{ id: 'tbl1', name: 'users', columns: [{ id: 'col1', table_id: 'tbl1', name: 'id', col_type: 'UUID' }] }],
+    1,
+  )
+  const renamed = schemaSnap(
+    [{ id: 'tbl1', name: 'accounts', columns: [{ id: 'col1', table_id: 'tbl1', name: 'id', col_type: 'UUID' }] }],
+    2,
+  )
+  const retryGet = deferred<{ data: { success: boolean; schema: ReturnType<typeof schemaSnap> } }>()
+  get
+    .mockResolvedValueOnce({ data: { success: true, schema: initial } })
+    .mockRejectedValueOnce(new Error('background refresh failed'))
+    .mockReturnValueOnce(retryGet.promise)
+
+  const renameCall = deferred<{ data: { success: boolean; schema: ReturnType<typeof schemaSnap> } }>()
+  post.mockReturnValueOnce(renameCall.promise)
+
+  const wrapper = mount(DbSchema)
+  await flushPromises()
+
+  wrapper.findComponent({ name: 'VueFlow' }).vm.$emit('node-click', { node: { id: 'tbl1' } })
+  await flushPromises()
+
+  // Start an in-flight rename, surface Retry via a failed background refresh, then click Retry.
+  const tableInput = wrapper.get('.de-panel-name')
+  await tableInput.trigger('focus')
+  ;(tableInput.element as HTMLInputElement).value = 'accounts'
+  await tableInput.trigger('input')
+  await tableInput.trigger('keydown', { key: 'Enter' })
+  await tableInput.trigger('blur')
+  expect(post).toHaveBeenCalledTimes(1)
+
+  for (const handler of topicHandlers.get('kickside.thread.t1') || []) handler()
+  await flushPromises()
+
+  await wrapper.get('button[aria-label="Retry schema loading"]').trigger('click')
+  expect(wrapper.text()).toContain('Loading schema…')
+
+  // /apply resolves BEFORE the Retry GET finishes (bumps loadRevision).
+  renameCall.resolve({ data: { success: true, schema: renamed } })
+  await flushPromises()
+
+  // Retry GET now finishes with stale seq=1 — must NOT leave loading=true wedged!
+  retryGet.resolve({ data: { success: true, schema: initial } })
+  await flushPromises()
+
+  expect(wrapper.text()).not.toContain('Loading schema…')
+  expect((tableInput.element as HTMLInputElement).value).toBe('accounts')
+  wrapper.unmount()
+})

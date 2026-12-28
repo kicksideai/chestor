@@ -130,6 +130,7 @@ function rebuildFlow() {
 const drafts = createDraftStore()
 let currentSeq: number | undefined
 let loadRevision = 0
+let foregroundLoadSeq = 0
 let mutationTail: Promise<void> = Promise.resolve()
 
 function collectDraftEntries(nextTables: Table[], nextRelations: Relation[]): Map<string, string> {
@@ -178,6 +179,7 @@ function setState(s: any, committed = false): boolean {
 }
 
 async function load(background = false) {
+  const fgSeq = background ? 0 : ++foregroundLoadSeq
   if (!background) {
     loading.value = true
   }
@@ -192,7 +194,7 @@ async function load(background = false) {
     if (revision !== loadRevision) return
     error.value = errorMessage(e, 'Couldn’t load the schema.')
   } finally {
-    if (!background && revision === loadRevision) loading.value = false
+    if (!background && fgSeq === foregroundLoadSeq) loading.value = false
   }
 }
 // ── Undo / redo ──

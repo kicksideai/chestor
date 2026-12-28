@@ -4746,11 +4746,11 @@ function Sc(e) {
     emits: x
   } = ze(), { onStart: O, onDrag: G, onStop: X, onClick: N, el: T, disabled: I, id: B, selectable: M, dragHandle: J } = e, y = St(!1);
   let z = [], $, U = null, Y = { x: void 0, y: void 0 }, j = { x: 0, y: 0 }, W = null, Q = !1, oe = !1, L = 0, q = !1;
-  const F = Om(), K = ({ x: re, y: se }) => {
-    Y = { x: re, y: se };
+  const F = Om(), K = ({ x: ie, y: se }) => {
+    Y = { x: ie, y: se };
     let P = !1;
     if (z = z.map((w) => {
-      const _ = { x: re - w.distance.x, y: se - w.distance.y }, { computedPosition: C } = Ba(
+      const _ = { x: ie - w.distance.x, y: se - w.distance.y }, { computedPosition: C } = Ba(
         w,
         n.value ? br(_, o.value) : _,
         x.error,
@@ -4769,16 +4769,16 @@ function Sc(e) {
   }, ee = () => {
     if (!U)
       return;
-    const [re, se] = bc(j, U, u.value);
-    if (re !== 0 || se !== 0) {
+    const [ie, se] = bc(j, U, u.value);
+    if (ie !== 0 || se !== 0) {
       const P = {
-        x: (Y.x ?? 0) - re / s.value.zoom,
+        x: (Y.x ?? 0) - ie / s.value.zoom,
         y: (Y.y ?? 0) - se / s.value.zoom
       };
-      f({ x: re, y: se }) && K(P);
+      f({ x: ie, y: se }) && K(P);
     }
     L = requestAnimationFrame(ee);
-  }, le = (re, se) => {
+  }, le = (ie, se) => {
     Q = !0;
     const P = h(B);
     !m.value && !b.value && P && (P.selected || p()), P && Me(M) && m.value && ca(
@@ -4790,29 +4790,29 @@ function Sc(e) {
       !1,
       se
     );
-    const w = F(re.sourceEvent);
+    const w = F(ie.sourceEvent);
     if (Y = w, z = pm(a.value, d.value, w, B), z.length) {
       const [_, C] = Xr({
         id: B,
         dragItems: z,
         findNode: h
       });
-      O({ event: re.sourceEvent, node: _, nodes: C });
+      O({ event: ie.sourceEvent, node: _, nodes: C });
     }
-  }, ye = (re, se) => {
+  }, ye = (ie, se) => {
     var P;
-    re.sourceEvent.type === "touchmove" && re.sourceEvent.touches.length > 1 || (oe = !1, l.value === 0 && le(re, se), Y = F(re.sourceEvent), U = ((P = t.value) == null ? void 0 : P.getBoundingClientRect()) || null, j = gt(re.sourceEvent, U));
-  }, ve = (re, se) => {
-    const P = F(re.sourceEvent);
+    ie.sourceEvent.type === "touchmove" && ie.sourceEvent.touches.length > 1 || (oe = !1, l.value === 0 && le(ie, se), Y = F(ie.sourceEvent), U = ((P = t.value) == null ? void 0 : P.getBoundingClientRect()) || null, j = gt(ie.sourceEvent, U));
+  }, ve = (ie, se) => {
+    const P = F(ie.sourceEvent);
     if (!q && Q && c.value && (q = !0, ee()), !Q) {
       const w = P.xSnapped - (Y.x ?? 0), _ = P.ySnapped - (Y.y ?? 0);
-      Math.sqrt(w * w + _ * _) > l.value && le(re, se);
+      Math.sqrt(w * w + _ * _) > l.value && le(ie, se);
     }
-    (Y.x !== P.xSnapped || Y.y !== P.ySnapped) && z.length && Q && (W = re.sourceEvent, j = gt(re.sourceEvent, U), K(P));
-  }, _e = (re) => {
+    (Y.x !== P.xSnapped || Y.y !== P.ySnapped) && z.length && Q && (W = ie.sourceEvent, j = gt(ie.sourceEvent, U), K(P));
+  }, _e = (ie) => {
     let se = !1;
     if (!Q && !y.value && !b.value) {
-      const P = re.sourceEvent, w = F(P), _ = w.xSnapped - (Y.x ?? 0), C = w.ySnapped - (Y.y ?? 0), V = Math.sqrt(_ * _ + C * C);
+      const P = ie.sourceEvent, w = F(P), _ = w.xSnapped - (Y.x ?? 0), C = w.ySnapped - (Y.y ?? 0), V = Math.sqrt(_ * _ + C * C);
       V !== 0 && V <= l.value && (N?.(P), se = !0);
     }
     if (z.length && !se) {
@@ -4822,16 +4822,16 @@ function Sc(e) {
         dragItems: z,
         findNode: h
       });
-      X({ event: re.sourceEvent, node: P, nodes: w });
+      X({ event: ie.sourceEvent, node: P, nodes: w });
     }
     z = [], y.value = !1, q = !1, Q = !1, Y = { x: void 0, y: void 0 }, cancelAnimationFrame(L);
   };
-  return xe([() => Me(I), T], ([re, se], P, w) => {
+  return xe([() => Me(I), T], ([ie, se], P, w) => {
     if (se) {
       const _ = rt(se);
-      re || ($ = ig().on("start", (C) => ye(C, se)).on("drag", (C) => ve(C, se)).on("end", (C) => _e(C)).filter((C) => {
-        const V = C.target, ie = Me(J);
-        return !C.button && (!r.value || !Vl(V, `.${r.value}`, se) && (!ie || Vl(V, ie, se)));
+      ie || ($ = ig().on("start", (C) => ye(C, se)).on("drag", (C) => ve(C, se)).on("end", (C) => _e(C)).filter((C) => {
+        const V = C.target, re = Me(J);
+        return !C.button && (!r.value || !Vl(V, `.${r.value}`, se) && (!re || Vl(V, re, se)));
       }), _.call($)), w(() => {
         _.on(".drag", null), $ && ($.on("start", null), $.on("drag", null), $.on("end", null));
       });
@@ -4998,8 +4998,8 @@ function Nc({
       const { x: le, y: ye } = gt($), ve = _c(Me(r), Q), _e = (U = s.value) == null ? void 0 : U.getBoundingClientRect();
       if (!_e || !ve)
         return;
-      const re = kc(Me(t), ve, Me(e), I.value, c.value);
-      if (!re)
+      const ie = kc(Me(t), ve, Me(e), I.value, c.value);
+      if (!ie)
         return;
       let se, P = gt($, _e), w = !1;
       const _ = () => {
@@ -5008,10 +5008,10 @@ function Nc({
         const [pe, be] = bc(P, _e, k.value);
         p({ x: pe, y: be }), ee = requestAnimationFrame(_);
       }, C = {
-        ...re,
+        ...ie,
         nodeId: Me(t),
         type: ve,
-        position: re.position
+        position: ie.position
       }, V = I.value.get(Me(t)), ae = {
         inProgress: !0,
         isValid: null,
@@ -5694,7 +5694,7 @@ function Xm(e, t, n) {
       return n.value.get(P);
   }, d = (P, w, _) => {
     var C, V;
-    const ie = [];
+    const re = [];
     for (const ae of P) {
       const me = {
         id: ae.id,
@@ -5709,9 +5709,9 @@ function Xm(e, t, n) {
           y: me.position.y - (((V = pe?.computedPosition) == null ? void 0 : V.y) ?? 0)
         };
       }
-      ie.push(me);
+      re.push(me);
     }
-    ie?.length && e.hooks.nodesChange.trigger(ie);
+    re?.length && e.hooks.nodesChange.trigger(re);
   }, f = (P) => {
     if (!e.vueFlowRef)
       return;
@@ -5719,8 +5719,8 @@ function Xm(e, t, n) {
     if (!w)
       return;
     const _ = window.getComputedStyle(w), { m22: C } = new window.DOMMatrixReadOnly(_.transform), V = [];
-    for (const ie of P) {
-      const ae = ie, me = c(ae.id);
+    for (const re of P) {
+      const ae = re, me = c(ae.id);
       if (me) {
         const pe = yr(ae.nodeElement);
         if (!!(pe.width && pe.height && (me.dimensions.width !== pe.width || me.dimensions.height !== pe.height || ae.forceUpdate))) {
@@ -5740,14 +5740,14 @@ function Xm(e, t, n) {
     const _ = /* @__PURE__ */ new Set(), C = /* @__PURE__ */ new Set();
     for (const ae of P)
       Qt(ae) ? _.add(ae.id) : Ft(ae) && C.add(ae.id);
-    const V = zt(t.value, _, !0), ie = zt(n.value, C);
+    const V = zt(t.value, _, !0), re = zt(n.value, C);
     if (e.multiSelectionActive) {
       for (const ae of _)
         V.push(Ot(ae, w));
       for (const ae of C)
-        ie.push(Ot(ae, w));
+        re.push(Ot(ae, w));
     }
-    V.length && e.hooks.nodesChange.trigger(V), ie.length && e.hooks.edgesChange.trigger(ie);
+    V.length && e.hooks.nodesChange.trigger(V), re.length && e.hooks.edgesChange.trigger(re);
   }, b = (P) => {
     if (e.multiSelectionActive) {
       const w = P.map((_) => Ot(_.id, !0));
@@ -5842,7 +5842,7 @@ function Xm(e, t, n) {
       C.push(Rl(V));
     C.length && e.hooks.edgesChange.trigger(C);
   }, z = (P, w = !0, _ = !1) => {
-    const C = P instanceof Function ? P(e.nodes) : P, V = Array.isArray(C) ? C : [C], ie = [], ae = [];
+    const C = P instanceof Function ? P(e.nodes) : P, V = Array.isArray(C) ? C : [C], re = [], ae = [];
     function me(be) {
       const Ee = l(be);
       for (const Ne of Ee)
@@ -5854,7 +5854,7 @@ function Xm(e, t, n) {
         Ne.parentNode === be && Ee.push(Ne);
       if (Ee.length) {
         for (const Ne of Ee)
-          ie.push(zl(Ne.id));
+          re.push(zl(Ne.id));
         w && me(Ee);
         for (const Ne of Ee)
           pe(Ne.id);
@@ -5862,20 +5862,20 @@ function Xm(e, t, n) {
     }
     for (const be of V) {
       const Ee = typeof be == "string" ? c(be) : be;
-      Ee && (Ve(Ee.deletable) && !Ee.deletable || (ie.push(zl(Ee.id)), w && me([Ee]), _ && pe(Ee.id)));
+      Ee && (Ve(Ee.deletable) && !Ee.deletable || (re.push(zl(Ee.id)), w && me([Ee]), _ && pe(Ee.id)));
     }
-    ae.length && e.hooks.edgesChange.trigger(ae), ie.length && e.hooks.nodesChange.trigger(ie);
+    ae.length && e.hooks.edgesChange.trigger(ae), re.length && e.hooks.nodesChange.trigger(re);
   }, $ = (P) => {
     const w = P instanceof Function ? P(e.edges) : P, _ = Array.isArray(w) ? w : [w], C = [];
     for (const V of _) {
-      const ie = typeof V == "string" ? u(V) : V;
-      ie && (Ve(ie.deletable) && !ie.deletable || C.push(
+      const re = typeof V == "string" ? u(V) : V;
+      re && (Ve(re.deletable) && !re.deletable || C.push(
         Bl(
           typeof V == "string" ? V : V.id,
-          ie.source,
-          ie.target,
-          ie.sourceHandle,
-          ie.targetHandle
+          re.source,
+          re.target,
+          re.sourceHandle,
+          re.targetHandle
         )
       ));
     }
@@ -5884,10 +5884,10 @@ function Xm(e, t, n) {
     const C = u(P.id);
     if (!C)
       return !1;
-    const V = e.edges.indexOf(C), ie = Tm(P, w, C, _, e.hooks.error.trigger);
-    if (ie) {
+    const V = e.edges.indexOf(C), re = Tm(P, w, C, _, e.hooks.error.trigger);
+    if (re) {
       const [ae] = jr(
-        [ie],
+        [re],
         e.isValidConnection,
         c,
         u,
@@ -5930,12 +5930,12 @@ function Xm(e, t, n) {
     const w = im(P), _ = w ? null : On(P) ? P : c(P.id);
     return !w && !_ ? [null, null, w] : [w ? P : nr(_), _, w];
   }, ee = (P, w = !0, _ = e.nodes) => {
-    const [C, V, ie] = K(P);
+    const [C, V, re] = K(P);
     if (!C)
       return [];
     const ae = [];
     for (const me of _ || e.nodes) {
-      if (!ie && (me.id === V.id || !me.computedPosition))
+      if (!re && (me.id === V.id || !me.computedPosition))
         continue;
       const pe = nr(me), be = or(pe, C);
       (w && be > 0 || be >= pe.width * pe.height || be >= Number(C.width) * Number(C.height)) && ae.push(me);
@@ -5948,13 +5948,13 @@ function Xm(e, t, n) {
     const V = or(C, w);
     return _ && V > 0 || V >= Number(C.width) * Number(C.height);
   }, ye = (P) => {
-    const { viewport: w, dimensions: _, d3Zoom: C, d3Selection: V, translateExtent: ie } = e;
+    const { viewport: w, dimensions: _, d3Zoom: C, d3Selection: V, translateExtent: re } = e;
     if (!C || !V || !P.x && !P.y)
       return !1;
     const ae = yn.translate(w.x + P.x, w.y + P.y).scale(w.zoom), me = [
       [0, 0],
       [_.width, _.height]
-    ], pe = C.constrain()(ae, me, ie), be = e.viewport.x !== pe.x || e.viewport.y !== pe.y || e.viewport.zoom !== pe.k;
+    ], pe = C.constrain()(ae, me, re), be = e.viewport.x !== pe.x || e.viewport.y !== pe.y || e.viewport.zoom !== pe.k;
     return C.transform(V, pe), be;
   }, ve = (P) => {
     const w = P instanceof Function ? P(e) : P, _ = [
@@ -5972,8 +5972,8 @@ function Xm(e, t, n) {
     const V = () => {
       Ve(w.maxZoom) && O(w.maxZoom), Ve(w.minZoom) && x(w.minZoom), Ve(w.translateExtent) && G(w.translateExtent);
     };
-    for (const ie of Object.keys(w)) {
-      const ae = ie, me = w[ae];
+    for (const re of Object.keys(w)) {
+      const ae = re, me = w[ae];
       ![...qm, ..._].includes(ae) && Ve(me) && (e[ae] = me);
     }
     Ji(() => e.d3Zoom).not.toBeNull().then(V), e.initialized || (e.initialized = !0);
@@ -6038,7 +6038,7 @@ function Xm(e, t, n) {
         const {
           computedPosition: C,
           handleBounds: V,
-          selected: ie,
+          selected: re,
           dimensions: ae,
           isParent: me,
           resizing: pe,
@@ -6049,7 +6049,7 @@ function Xm(e, t, n) {
         P.push(Ne);
       }
       for (const _ of e.edges) {
-        const { selected: C, sourceNode: V, targetNode: ie, events: ae, ...me } = _;
+        const { selected: C, sourceNode: V, targetNode: re, events: ae, ...me } = _;
         w.push(me);
       }
       return JSON.parse(
@@ -6063,11 +6063,11 @@ function Xm(e, t, n) {
       );
     },
     fromObject: (P) => new Promise((w) => {
-      const { nodes: _, edges: C, position: V, zoom: ie, viewport: ae } = P;
+      const { nodes: _, edges: C, position: V, zoom: re, viewport: ae } = P;
       _ && I(_), C && B(C);
       const [me, pe] = ae?.x && ae?.y ? [ae.x, ae.y] : V ?? [null, null];
       if (me && pe) {
-        const be = ae?.zoom || ie || e.viewport.zoom;
+        const be = ae?.zoom || re || e.viewport.zoom;
         return Ji(() => o.value.viewportInitialized).toBe(!0).then(() => {
           o.value.setViewport({
             x: me,
@@ -7167,7 +7167,7 @@ const Ty = {
         y: le < ve ? le : ve,
         width: Math.abs(ee - ye),
         height: Math.abs(le - ve)
-      }, re = T.value, se = I.value;
+      }, ie = T.value, se = I.value;
       T.value = new Set(
         mc(n.value, _e, o.value, b.value === Ra.Partial, !0).map(
           (w) => w.id
@@ -7182,7 +7182,7 @@ const Ty = {
             V && (V.selectable ?? P) && I.value.add(C);
           }
       }
-      if (!Xl(re, T.value)) {
+      if (!Xl(ie, T.value)) {
         const w = zt(g.value, T.value, !0);
         r.nodesChange(w);
       }
@@ -7283,32 +7283,32 @@ const Ty = {
         co("Viewport element is missing");
         return;
       }
-      const ve = I.value, _e = ve.getBoundingClientRect(), re = Jv().clickDistance(B.value).scaleExtent([t.value, n.value]).translateExtent(r.value), se = rt(ve).call(re), P = se.on("wheel.zoom"), w = yn.translate(o.value.x ?? 0, o.value.y ?? 0).scale(on(o.value.zoom ?? 1, t.value, n.value)), _ = [
+      const ve = I.value, _e = ve.getBoundingClientRect(), ie = Jv().clickDistance(B.value).scaleExtent([t.value, n.value]).translateExtent(r.value), se = rt(ve).call(ie), P = se.on("wheel.zoom"), w = yn.translate(o.value.x ?? 0, o.value.y ?? 0).scale(on(o.value.zoom ?? 1, t.value, n.value)), _ = [
         [0, 0],
         [_e.width, _e.height]
-      ], C = re.constrain()(w, _, r.value);
-      re.transform(se, C), re.wheelDelta(sa), G.value = re, X.value = se, N.value = P, T.value = { x: C.x, y: C.y, zoom: C.k }, re.on("start", (V) => {
-        var ie;
+      ], C = ie.constrain()(w, _, r.value);
+      ie.transform(se, C), ie.wheelDelta(sa), G.value = ie, X.value = se, N.value = P, T.value = { x: C.x, y: C.y, zoom: C.k }, ie.on("start", (V) => {
+        var re;
         if (!V.sourceEvent)
           return null;
         $ = V.sourceEvent.button, M.value = !0;
         const ae = le(V.transform);
-        ((ie = V.sourceEvent) == null ? void 0 : ie.type) === "mousedown" && (O.value = !0), U = ae, v.viewportChangeStart(ae), v.moveStart({ event: V, flowTransform: ae });
-      }), re.on("end", (V) => {
+        ((re = V.sourceEvent) == null ? void 0 : re.type) === "mousedown" && (O.value = !0), U = ae, v.viewportChangeStart(ae), v.moveStart({ event: V, flowTransform: ae });
+      }), ie.on("end", (V) => {
         if (!V.sourceEvent)
           return null;
         if (M.value = !1, O.value = !1, K(Q.value, $ ?? 0) && !z && v.paneContextMenu(V.sourceEvent), z = !1, ee(U, V.transform)) {
-          const ie = le(V.transform);
-          U = ie, v.viewportChangeEnd(ie), v.moveEnd({ event: V, flowTransform: ie });
+          const re = le(V.transform);
+          U = re, v.viewportChangeEnd(re), v.moveEnd({ event: V, flowTransform: re });
         }
-      }), re.filter((V) => {
-        var ie;
+      }), ie.filter((V) => {
+        var re;
         const ae = W.value || b.value, me = h.value && V.ctrlKey, pe = V.button, be = V.type === "wheel";
         if (pe === 1 && V.type === "mousedown" && (ye(V, "vue-flow__node") || ye(V, "vue-flow__edge")))
           return !0;
         if (!Q.value && !ae && !oe.value && !f.value && !h.value || x.value || F.value && !be || !f.value && V.type === "dblclick" || ye(V, m.value) && be || ye(V, p.value) && (!be || oe.value && be && !W.value) || !h.value && V.ctrlKey && be || !ae && !oe.value && !me && be)
           return !1;
-        if (!h && V.type === "touchstart" && ((ie = V.touches) == null ? void 0 : ie.length) > 1)
+        if (!h && V.type === "touchstart" && ((re = V.touches) == null ? void 0 : re.length) > 1)
           return V.preventDefault(), !1;
         if (!Q.value && (V.type === "mousedown" || V.type === "touchstart") || L.value && Array.isArray(d.value) && d.value.includes(0) && pe === 0 || Array.isArray(d.value) && !d.value.includes(pe) && (V.type === "mousedown" || V.type === "touchstart"))
           return !1;
@@ -7317,10 +7317,10 @@ const Ty = {
       }), xe(
         [x, Q],
         () => {
-          x.value && !M.value ? re.on("zoom", null) : x.value || re.on("zoom", (V) => {
+          x.value && !M.value ? ie.on("zoom", null) : x.value || ie.on("zoom", (V) => {
             T.value = { x: V.transform.x, y: V.transform.y, zoom: V.transform.k };
-            const ie = le(V.transform);
-            z = K(Q.value, $ ?? 0), v.viewportChange(ie), v.move({ event: V, flowTransform: ie });
+            const re = le(V.transform);
+            z = K(Q.value, $ ?? 0), v.viewportChange(re), v.move({ event: V, flowTransform: re });
           });
         },
         { immediate: !0 }
@@ -7332,19 +7332,19 @@ const Ty = {
             (V) => {
               if (ye(V, m.value))
                 return !1;
-              const ie = W.value || b.value, ae = h.value && V.ctrlKey;
-              if (!(!k.value || oe.value || ie || ae))
+              const re = W.value || b.value, ae = h.value && V.ctrlKey;
+              if (!(!k.value || oe.value || re || ae))
                 return !1;
               V.preventDefault(), V.stopImmediatePropagation();
               const pe = se.property("__zoom").k || 1, be = no();
               if (!Y.value && V.ctrlKey && h.value && be) {
                 const xn = ht(V), Cr = sa(V), an = pe * 2 ** Cr;
-                re.scaleTo(se, an, xn, V);
+                ie.scaleTo(se, an, xn, V);
                 return;
               }
               const Ee = V.deltaMode === 1 ? 20 : 1;
               let Ne = c.value === Vn.Vertical ? 0 : V.deltaX * Ee, nt = c.value === Vn.Horizontal ? 0 : V.deltaY * Ee;
-              !be && V.shiftKey && c.value !== Vn.Vertical && !Ne && nt && (Ne = nt, nt = 0), re.translateBy(
+              !be && V.shiftKey && c.value !== Vn.Vertical && !Ne && nt && (Ne = nt, nt = 0), ie.translateBy(
                 se,
                 -(Ne / pe) * u.value,
                 -(nt / pe) * u.value
@@ -7357,11 +7357,11 @@ const Ty = {
             { passive: !1 }
           ) : typeof P < "u" && se.on(
             "wheel.zoom",
-            function(V, ie) {
+            function(V, re) {
               const ae = !k.value && V.type === "wheel" && !V.ctrlKey, me = W.value || b.value, pe = h.value && V.ctrlKey;
               if (!me && !s.value && !pe && V.type === "wheel" || ae || ye(V, m.value))
                 return null;
-              V.preventDefault(), P.call(this, V, ie);
+              V.preventDefault(), P.call(this, V, re);
             },
             { passive: !1 }
           );
@@ -7531,10 +7531,10 @@ const Ql = Va, Yy = $e({
         return null;
       let V;
       o.value === Ht.Strict ? V = w.handleBounds.source : V = [...w.handleBounds.source || [], ...w.handleBounds.target || []];
-      const ie = Hl(V, g.value.sourceHandle);
+      const re = Hl(V, g.value.sourceHandle);
       let ae;
       o.value === Ht.Strict ? ae = _.handleBounds.target : ae = [..._.handleBounds.target || [], ..._.handleBounds.source || []];
-      const me = Hl(ae, g.value.targetHandle), pe = ie?.position || de.Bottom, be = me?.position || de.Top, { x: Ee, y: Ne } = bn(w, ie, pe), { x: nt, y: Ye } = bn(_, me, be);
+      const me = Hl(ae, g.value.targetHandle), pe = re?.position || de.Bottom, be = me?.position || de.Top, { x: Ee, y: Ne } = bn(w, re, pe), { x: nt, y: Ye } = bn(_, me, be);
       return g.value.sourceX = Ee, g.value.sourceY = Ne, g.value.targetX = nt, g.value.targetY = Ye, Ae(
         "g",
         {
@@ -7605,7 +7605,7 @@ const Ql = Va, Yy = $e({
               Ae(
                 "g",
                 {
-                  onMousedown: re,
+                  onMousedown: ie,
                   onMouseenter: Q,
                   onMouseout: oe
                 },
@@ -7676,7 +7676,7 @@ const Ql = Va, Yy = $e({
     function _e(w) {
       x.mouseLeave({ event: w, edge: g.value });
     }
-    function re(w) {
+    function ie(w) {
       F(w, !0);
     }
     function se(w) {
@@ -7943,8 +7943,8 @@ const Ql = Va, Yy = $e({
         return C;
       let V = M.template || d.value[_];
       if (typeof V == "string" && I) {
-        const ie = Object.keys(I.appContext.components);
-        ie && ie.includes(_) && (V = Wo(_, !1));
+        const re = Object.keys(I.appContext.components);
+        re && re.includes(_) && (V = Wo(_, !1));
       }
       return V && typeof V != "string" ? V : (i.error(new Ge(He.NODE_TYPE_MISSING, V)), !1);
     }), L = Sc({
@@ -8014,17 +8014,17 @@ const Ql = Va, Yy = $e({
           return (_ = J.value) == null ? void 0 : _.dimensions.width;
         }
       ],
-      ([_, C, V, ie, ae, me]) => {
+      ([_, C, V, re, ae, me]) => {
         const pe = {
           x: _,
           y: C,
           z: me + (h.value && M.selected ? 1e3 : 0)
         };
-        typeof V < "u" && typeof ie < "u" ? M.computedPosition = hm({ x: V, y: ie, z: ae }, pe) : M.computedPosition = pe;
+        typeof V < "u" && typeof re < "u" ? M.computedPosition = hm({ x: V, y: re, z: ae }, pe) : M.computedPosition = pe;
       },
       { flush: "post", immediate: !0 }
-    ), xe([() => M.extent, f], ([_, C], [V, ie]) => {
-      (_ !== V || C !== ie) && ee();
+    ), xe([() => M.extent, f], ([_, C], [V, re]) => {
+      (_ !== V || C !== re) && ee();
     }), M.extent === "parent" || typeof M.extent == "object" && "range" in M.extent && M.extent.range === "parent" ? Ji(() => Q).toBe(!0).then(ee) : ee(), () => M.hidden ? null : Ae(
       "div",
       {
@@ -8059,7 +8059,7 @@ const Ql = Va, Yy = $e({
         onMouseenter: ye,
         onMousemove: ve,
         onMouseleave: _e,
-        onContextmenu: re,
+        onContextmenu: ie,
         onClick: P,
         onDblclick: se,
         onKeydown: w
@@ -8111,7 +8111,7 @@ const Ql = Va, Yy = $e({
     function _e(_) {
       L?.value || y.mouseLeave({ event: _, node: M });
     }
-    function re(_) {
+    function ie(_) {
       return y.contextMenu({ event: _, node: M });
     }
     function se(_) {
@@ -13262,18 +13262,18 @@ function Ik() {
   }
   function J(L) {
     let q = Number.POSITIVE_INFINITY, F = 0, K = Number.POSITIVE_INFINITY, ee = 0, le = L.graph(), ye = le.marginx || 0, ve = le.marginy || 0;
-    function _e(re) {
-      let se = re.x, P = re.y, w = re.width, _ = re.height;
+    function _e(ie) {
+      let se = ie.x, P = ie.y, w = ie.width, _ = ie.height;
       q = Math.min(q, se - w / 2), F = Math.max(F, se + w / 2), K = Math.min(K, P - _ / 2), ee = Math.max(ee, P + _ / 2);
     }
-    L.nodes().forEach((re) => _e(L.node(re))), L.edges().forEach((re) => {
-      let se = L.edge(re);
+    L.nodes().forEach((ie) => _e(L.node(ie))), L.edges().forEach((ie) => {
+      let se = L.edge(ie);
       Object.hasOwn(se, "x") && _e(se);
-    }), q -= ye, K -= ve, L.nodes().forEach((re) => {
-      let se = L.node(re);
+    }), q -= ye, K -= ve, L.nodes().forEach((ie) => {
+      let se = L.node(ie);
       se.x -= q, se.y -= K;
-    }), L.edges().forEach((re) => {
-      let se = L.edge(re);
+    }), L.edges().forEach((ie) => {
+      let se = L.edge(ie);
       se.points.forEach((P) => {
         P.x -= q, P.y -= K;
       }), Object.hasOwn(se, "x") && (se.x -= q), Object.hasOwn(se, "y") && (se.y -= K);
@@ -13994,13 +13994,13 @@ const Jk = { class: "kg-component-picker" }, Qk = { class: "kg-component-path" }
       const C = w.findIndex((V) => V.key === _);
       return C >= 0 && w.splice(0, C + 1), w.length === 0;
     }
-    function N(w, _, C, V, ie, ae) {
+    function N(w, _, C, V, re, ae) {
       const me = ++m, pe = p;
-      w.push({ id: me, key: _, value: C }), ie(C);
+      w.push({ id: me, key: _, value: C }), re(C);
       const be = (Ee) => {
         if (p !== pe) return;
         const Ne = w.findIndex((nt) => nt.id === me);
-        Ne >= 0 && w.splice(Ne, 1), Ee || ie(w.length ? w[w.length - 1].value : ae());
+        Ne >= 0 && w.splice(Ne, 1), w.length === 0 ? re(ae()) : Ee || re(w[w.length - 1].value);
       };
       try {
         Promise.resolve(n.applyUpdate(V)).then(
@@ -14141,8 +14141,8 @@ const Jk = { class: "kg-component-picker" }, Qk = { class: "kg-component-path" }
     function ye(w) {
       const _ = [...F()], C = _.filter((ae) => ae.side === w);
       if (!C.length) return;
-      const V = C[C.length - 1], ie = _.findIndex((ae) => ae.id === V.id);
-      ie >= 0 && _.splice(ie, 1), Q({ ...T.value, handles: JSON.stringify(_), [`_port_${w}`]: ee(w) });
+      const V = C[C.length - 1], re = _.findIndex((ae) => ae.id === V.id);
+      re >= 0 && _.splice(re, 1), Q({ ...T.value, handles: JSON.stringify(_), [`_port_${w}`]: ee(w) });
     }
     function ve(w) {
       l.value = !1, o("material-add", w);
@@ -14150,7 +14150,7 @@ const Jk = { class: "kg-component-picker" }, Qk = { class: "kg-component-path" }
     function _e() {
       return $.value.find((w) => w.id === "reference")?.id || $.value.find((w) => w.id === "component")?.id || $.value[0]?.id || "reference";
     }
-    function re(w) {
+    function ie(w) {
       const _ = new Set(c.value);
       _.has(w) ? _.delete(w) : _.add(w), c.value = _;
     }
@@ -14403,7 +14403,7 @@ const Jk = { class: "kg-component-picker" }, Qk = { class: "kg-component-path" }
             material: C,
             "material-types": e.materialTypes,
             expanded: c.value.has(C.id),
-            onToggle: (V) => re(C.id),
+            onToggle: (V) => ie(C.id),
             onUpdate: (V) => o("material-update", { id: C.id, patch: V }),
             onRemove: (V) => o("material-remove", C.id)
           }, null, 8, ["material", "material-types", "expanded", "onToggle", "onUpdate", "onRemove"]))), 128)),
@@ -15400,12 +15400,12 @@ const n2 = { class: "kg-top" }, o2 = { class: "kg-breadcrumbs" }, r2 = ["title",
       const R = ye(E);
       return R ? /nothing to undo/i.test(R) ? "Nothing to undo." : /nothing to redo/i.test(R) ? "Nothing to redo." : R : S;
     }
-    const _e = ne(() => g.value.length ? g.value[g.value.length - 1] : void 0), re = ne(() => d.value && i.value.nodeById.get(d.value) || null), se = ne(() => f.value && (a.value?.edges || []).find((E) => E.id === f.value) || null), P = ne(() => a.value?.schema.node_types || []), w = ne(() => a.value?.schema.edge_types || []), _ = ne(() => a.value?.schema.material_types || []), C = ne(() => Gn(P.value));
+    const _e = ne(() => g.value.length ? g.value[g.value.length - 1] : void 0), ie = ne(() => d.value && i.value.nodeById.get(d.value) || null), se = ne(() => f.value && (a.value?.edges || []).find((E) => E.id === f.value) || null), P = ne(() => a.value?.schema.node_types || []), w = ne(() => a.value?.schema.edge_types || []), _ = ne(() => a.value?.schema.material_types || []), C = ne(() => Gn(P.value));
     ne(() => Gn(w.value));
-    const V = ne(() => [...P.value].sort((E, S) => (E.title || E.id).localeCompare(S.title || S.id))), ie = ne(() => a.value?.materials || []), ae = ue(/* @__PURE__ */ new Set());
-    xe(() => ie.value.length, (E, S) => {
+    const V = ne(() => [...P.value].sort((E, S) => (E.title || E.id).localeCompare(S.title || S.id))), re = ne(() => a.value?.materials || []), ae = ue(/* @__PURE__ */ new Set());
+    xe(() => re.value.length, (E, S) => {
       if (E > (S ?? 0)) {
-        const R = ie.value[ie.value.length - 1];
+        const R = re.value[re.value.length - 1];
         R && (ae.value = /* @__PURE__ */ new Set([...ae.value, R.id]));
       }
     });
@@ -15416,7 +15416,7 @@ const n2 = { class: "kg-top" }, o2 = { class: "kg-breadcrumbs" }, r2 = ["title",
     const pe = ne(() => ({
       nodes: l.value.filter((E) => E.type === "graphNode").length,
       edges: s.value.length
-    })), be = ne(() => !!(re.value && (i.value.childrenByParent.get(re.value.id) || []).length)), Ee = ne(() => {
+    })), be = ne(() => !!(ie.value && (i.value.childrenByParent.get(ie.value.id) || []).length)), Ee = ne(() => {
       const E = [];
       function S(R, Z) {
         for (const ge of i.value.childrenByParent.get(R) || []) {
@@ -15526,7 +15526,7 @@ const n2 = { class: "kg-top" }, o2 = { class: "kg-breadcrumbs" }, r2 = ["title",
       return r.value ? tl(() => Md(E)) : Promise.resolve();
     }
     function Td(E) {
-      return re.value ? Oe([Ki(re.value.id, E)]) : Promise.resolve(!1);
+      return ie.value ? Oe([Ki(ie.value.id, E)]) : Promise.resolve(!1);
     }
     function Id(E) {
       se.value && Oe([Sa(se.value.id, E)]);
@@ -15597,8 +15597,8 @@ const n2 = { class: "kg-top" }, o2 = { class: "kg-breadcrumbs" }, r2 = ["title",
       if (se.value) {
         const S = se.value.id;
         f.value = null, Oe([Y$(S)]);
-      } else if (re.value) {
-        const S = re.value.id;
+      } else if (ie.value) {
+        const S = ie.value.id;
         d.value = null, go([S]);
       }
     }
@@ -16241,23 +16241,23 @@ const n2 = { class: "kg-top" }, o2 = { class: "kg-breadcrumbs" }, r2 = ["title",
             onSeed: Xd,
             onCollapse: S[9] || (S[9] = (R) => p.value = !1),
             onClose: S[10] || (S[10] = (R) => v.value = !1)
-          }, null, 8, ["node-types", "edge-types", "material-types"])) : re.value ? (A(), Te(uE, {
+          }, null, 8, ["node-types", "edge-types", "material-types"])) : ie.value ? (A(), Te(uE, {
             key: 1,
             "read-only": !r.value,
-            node: re.value,
+            node: ie.value,
             "node-types": P.value,
             "material-types": _.value,
-            materials: re.value.materials || [],
+            materials: ie.value.materials || [],
             "has-children": be.value,
-            expanded: b.value.has(re.value.id),
+            expanded: b.value.has(ie.value.id),
             "apply-update": Td,
             onDelete: Ir,
-            onMaterialAdd: S[11] || (S[11] = (R) => re.value && Pr("node", R, re.value.id)),
-            onComponentRefAdd: S[12] || (S[12] = (R) => re.value && il("node", R, re.value.id)),
+            onMaterialAdd: S[11] || (S[11] = (R) => ie.value && Pr("node", R, ie.value.id)),
+            onComponentRefAdd: S[12] || (S[12] = (R) => ie.value && il("node", R, ie.value.id)),
             onMaterialUpdate: Or,
             onMaterialRemove: Rr,
-            onDrill: S[13] || (S[13] = () => re.value && Nn(re.value.id)),
-            onToggleExpand: S[14] || (S[14] = () => re.value && sl(re.value.id)),
+            onDrill: S[13] || (S[13] = () => ie.value && Nn(ie.value.id)),
+            onToggleExpand: S[14] || (S[14] = () => ie.value && sl(ie.value.id)),
             onCollapse: S[15] || (S[15] = (R) => p.value = !1),
             onClose: S[16] || (S[16] = (R) => d.value = null)
           }, null, 8, ["read-only", "node", "node-types", "material-types", "materials", "has-children", "expanded"])) : h.value ? (A(), H("div", M2, [
@@ -16326,7 +16326,7 @@ const n2 = { class: "kg-top" }, o2 = { class: "kg-breadcrumbs" }, r2 = ["title",
             D("div", B2, [
               D("span", null, he(pe.value.nodes) + " nodes", 1),
               D("span", null, he(pe.value.edges) + " edges", 1),
-              D("span", null, he(ie.value.length) + " materials", 1)
+              D("span", null, he(re.value.length) + " materials", 1)
             ]),
             D("div", L2, [
               S[40] || (S[40] = D("span", null, "Graph materials", -1)),
@@ -16338,7 +16338,7 @@ const n2 = { class: "kg-top" }, o2 = { class: "kg-breadcrumbs" }, r2 = ["title",
               }, "+")) : ce("", !0)
             ]),
             r.value ? (A(), H("div", V2, [
-              (A(!0), H(we, null, Se(ie.value, (R) => (A(), Te(Qa, {
+              (A(!0), H(we, null, Se(re.value, (R) => (A(), Te(Qa, {
                 key: R.id,
                 material: R,
                 "material-types": _.value,
@@ -16347,7 +16347,7 @@ const n2 = { class: "kg-top" }, o2 = { class: "kg-breadcrumbs" }, r2 = ["title",
                 onUpdate: (Z) => Or({ id: R.id, patch: Z }),
                 onRemove: (Z) => Rr(R.id)
               }, null, 8, ["material", "material-types", "expanded", "onToggle", "onUpdate", "onRemove"]))), 128)),
-              ie.value.length ? ce("", !0) : (A(), H("div", H2, "no graph materials"))
+              re.value.length ? ce("", !0) : (A(), H("div", H2, "no graph materials"))
             ])) : ce("", !0)
           ]))
         ])) : ce("", !0)
@@ -16368,4 +16368,4 @@ const n2 = { class: "kg-top" }, o2 = { class: "kg-breadcrumbs" }, r2 = ["title",
 export {
   X2 as mountConfig
 };
-//# sourceMappingURL=lazy-mount-iB54e1sh.js.map
+//# sourceMappingURL=lazy-mount-J3x7aR2t.js.map

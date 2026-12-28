@@ -92,8 +92,10 @@ function commitField<T>(
     if (nodeGeneration !== commitGen) return
     const idx = queue.findIndex(entry => entry.id === commitId)
     if (idx >= 0) queue.splice(idx, 1)
-    if (!ok) {
-      syncLocal(queue.length ? queue[queue.length - 1].value : serverValue())
+    if (queue.length === 0) {
+      syncLocal(serverValue())
+    } else if (!ok) {
+      syncLocal(queue[queue.length - 1].value)
     }
   }
   try {
