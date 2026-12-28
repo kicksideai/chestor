@@ -537,3 +537,132 @@ it('preserves newer duplicate-value commits and handles focused failure cleanly 
   expect(post).toHaveBeenCalledTimes(4)
   wrapper.unmount()
 })
+
+it('acknowledges commit tokens on success so A -> B (fail) -> A (succeed) never wedges subsequent A -> C refreshes', async () => {
+  props.value = { entryId: 'db1', mode: 'full', readOnly: false }
+  const initial = schemaSnap(
+    [{ id: 'tbl1', name: 'A', columns: [{ id: 'col1', table_id: 'tbl1', name: 'id', col_type: 'UUID' }] }],
+    1,
+  )
+  const refreshC = schemaSnap(
+    [{ id: 'tbl1', name: 'C', columns: [{ id: 'col1', table_id: 'tbl1', name: 'id', col_type: 'UUID' }] }],
+    3,
+  )
+  get
+    .mockResolvedValueOnce({ data: { success: true, schema: initial } })
+    .mockResolvedValueOnce({ data: { success: true, schema: refreshC } })
+
+  const c1 = deferred<{ data: { success: boolean; error?: string } }>()
+  const c2 = deferred<{ data: { success: boolean; schema: ReturnType<typeof schemaSnap> } }>()
+  post
+    .mockReturnValueOnce(c1.promise)
+    .mockReturnValueOnce(c2.promise)
+
+  const wrapper = mount(DbSchema)
+  await flushPromises()
+
+  wrapper.findComponent({ name: 'VueFlow' }).vm.$emit('node-click', { node: { id: 'tbl1' } })
+  await flushPromises()
+
+  const tableInput = wrapper.get('.de-panel-name')
+  await tableInput.trigger('focus')
+  ;(tableInput.element as HTMLInputElement).value = 'B'
+  await tableInput.trigger('input')
+  await tableInput.trigger('keydown', { key: 'Enter' })
+
+  ;(tableInput.element as HTMLInputElement).value = 'A'
+  await tableInput.trigger('input')
+  await tableInput.trigger('keydown', { key: 'Enter' })
+  await tableInput.trigger('blur')
+
+  // #1 ("B") fails, then #2 ("A") succeeds with unchanged server name "A".
+  c1.resolve({ data: { success: false, error: 'B rejected' } })
+  await flushPromises()
+  expect(post).toHaveBeenCalledTimes(2)
+
+  c2.resolve({
+    data: {
+      success: true,
+      schema: schemaSnap(
+        [{ id: 'tbl1', name: 'A', columns: [{ id: 'col1', table_id: 'tbl1', name: 'id', col_type: 'UUID' }] }],
+        2,
+      ),
+    },
+  })
+  await flushPromises()
+  expect((tableInput.element as HTMLInputElement).value).toBe('A')
+
+  // Subsequent refresh A -> C MUST flow into the input cleanly.
+  for (const handler of topicHandlers.get('kickside.thread.t1') || []) handler()
+  await flushPromises()
+  expect((tableInput.element as HTMLInputElement).value).toBe('C')
+  wrapper.unmount()
+})
+
+it('preserves in-flight draft on Retry load(false) and refreshes focused clean inputs without freezing stale text', async () => {
+  props.value = { entryId: 'db1', mode: 'full', readOnly: false }
+  const initial = schemaSnap(
+    [{ id: 'tbl1', name: 'users', columns: [{ id: 'col1', table_id: 'tbl1', name: 'id', col_type: 'UUID' }] }],
+    1,
+  )
+  const retryFresh = schemaSnap(
+    [{ id: 'tbl1', name: 'customers', columns: [{ id: 'col1', table_id: 'tbl1', name: 'id', col_type: 'UUID' }] }],
+    2,
+  )
+  const inFlightApplied = schemaSnap(
+    [{ id: 'tbl1', name: 'accounts', columns: [{ id: 'col1', table_id: 'tbl1', name: 'id', col_type: 'UUID' }] }],
+    3,
+  )
+  get
+    .mockResolvedValueOnce({ data: { success: true, schema: initial } })
+    .mockResolvedValueOnce({ data: { success: true, schema: retryFresh } })
+    .mockRejectedValueOnce(new Error('background refresh failed'))
+    .mockResolvedValueOnce({ data: { success: true, schema: retryFresh } })
+
+  const renameCall = deferred<{ data: { success: boolean; schema: ReturnType<typeof schemaSnap> } }>()
+  post
+    .mockResolvedValueOnce({ data: { success: false, error: 'trigger error banner' } })
+    .mockReturnValueOnce(renameCall.promise)
+
+  const wrapper = mount(DbSchema)
+  await flushPromises()
+
+  wrapper.findComponent({ name: 'VueFlow' }).vm.$emit('node-click', { node: { id: 'tbl1' } })
+  await flushPromises()
+
+  // Trigger an error banner via a non-draft failure so the Retry button is visible.
+  await wrapper.get('.de-pk').trigger('click')
+  await flushPromises()
+  expect(wrapper.find('button[aria-label="Retry schema loading"]').exists()).toBe(true)
+
+  // Case 1: Focused & clean input updates immediately on Retry load(false) to fresh server value "customers".
+  const tableInput = wrapper.get('.de-panel-name')
+  await tableInput.trigger('focus')
+  await wrapper.get('button[aria-label="Retry schema loading"]').trigger('click')
+  await flushPromises()
+  expect((tableInput.element as HTMLInputElement).value).toBe('customers')
+
+  // Case 2: Start an in-flight rename "accounts", then surface Retry via a failed refresh and click Retry.
+  await tableInput.trigger('focus')
+  ;(tableInput.element as HTMLInputElement).value = 'accounts'
+  await tableInput.trigger('input')
+  await tableInput.trigger('keydown', { key: 'Enter' })
+  await tableInput.trigger('blur')
+  expect(post).toHaveBeenCalledTimes(2)
+  expect((tableInput.element as HTMLInputElement).value).toBe('accounts')
+
+  for (const handler of topicHandlers.get('kickside.thread.t1') || []) handler()
+  await flushPromises()
+  expect(wrapper.find('button[aria-label="Retry schema loading"]').exists()).toBe(true)
+
+  // Clicking Retry while the rename is in-flight must NOT wipe the pending draft "accounts".
+  await wrapper.get('button[aria-label="Retry schema loading"]').trigger('click')
+  await flushPromises()
+  expect((tableInput.element as HTMLInputElement).value).toBe('accounts')
+
+  // Completing the rename converges to "accounts".
+  renameCall.resolve({ data: { success: true, schema: inFlightApplied } })
+  await flushPromises()
+  expect((tableInput.element as HTMLInputElement).value).toBe('accounts')
+  wrapper.unmount()
+})

@@ -15,7 +15,6 @@ export interface DraftField {
   onInput: (event: Event) => void
   commit: (event: Event) => void
   onBlur: () => void
-  reject: (commitId: number) => void
 }
 
 interface PendingCommit {
@@ -65,10 +64,11 @@ export function useDraftField<T = string>(options: DraftFieldOptions<T>): DraftF
     dirty = true
   }
 
-  function reject(commitId: number) {
+  function settle(commitId: number, commitGen: number, ok: boolean) {
+    if (entityGeneration !== commitGen) return
     const idx = pending.findIndex(entry => entry.id === commitId)
     if (idx >= 0) pending.splice(idx, 1)
-    if (!dirty) {
+    if (!ok && !dirty) {
       draft.value = pending.length ? pending[pending.length - 1].value : options.source()
     }
   }
@@ -87,22 +87,20 @@ export function useDraftField<T = string>(options: DraftFieldOptions<T>): DraftF
     const commitGen = entityGeneration
     pending.push({ id: commitId, value: key })
     draft.value = key
-    const settleFailure = () => {
-      if (entityGeneration !== commitGen) return
-      reject(commitId)
-    }
     try {
       const result = options.onCommit(parsed)
       if (result === false) {
-        settleFailure()
+        settle(commitId, commitGen, false)
+      } else if (result === true) {
+        settle(commitId, commitGen, true)
       } else if (result && typeof (result as PromiseLike<unknown>).then === 'function') {
         Promise.resolve(result).then(
-          ok => { if (ok === false) settleFailure() },
-          () => { settleFailure() },
+          ok => { settle(commitId, commitGen, ok !== false) },
+          () => { settle(commitId, commitGen, false) },
         )
       }
     } catch {
-      settleFailure()
+      settle(commitId, commitGen, false)
     }
   }
 
@@ -119,6 +117,5 @@ export function useDraftField<T = string>(options: DraftFieldOptions<T>): DraftF
     onInput,
     commit,
     onBlur,
-    reject,
   }) as unknown as DraftField
 }

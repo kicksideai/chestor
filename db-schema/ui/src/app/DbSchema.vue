@@ -186,7 +186,6 @@ async function load(background = false) {
     const { data } = await api.get(base())
     if (!data.success) throw new Error(data.error || 'Couldn’t load the schema.')
     if (revision !== loadRevision) return
-    if (!background) drafts.clearPending()
     setState(data.schema, background)
     error.value = ''
   } catch (e) {
@@ -230,6 +229,7 @@ async function applyCmdsNow(
       error.value = data.error || 'apply failed'
       return false
     }
+    if (draftCommit) drafts.acknowledge(draftCommit)
     loadRevision += 1
     setState(data.schema)
     if (record && inverse) {

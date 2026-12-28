@@ -88,28 +88,32 @@ function commitField<T>(
   const commitGen = nodeGeneration
   queue.push({ id: commitId, key, value })
   syncLocal(value)
-  const settleFailure = () => {
+  const settle = (ok: boolean) => {
     if (nodeGeneration !== commitGen) return
     const idx = queue.findIndex(entry => entry.id === commitId)
     if (idx >= 0) queue.splice(idx, 1)
-    syncLocal(queue.length ? queue[queue.length - 1].value : serverValue())
+    if (!ok) {
+      syncLocal(queue.length ? queue[queue.length - 1].value : serverValue())
+    }
   }
   if (!props.applyUpdate) {
-    settleFailure()
+    settle(false)
     return
   }
   try {
     const result = props.applyUpdate(patch)
     if (result === false) {
-      settleFailure()
+      settle(false)
+    } else if (result === true) {
+      settle(true)
     } else if (result && typeof (result as PromiseLike<unknown>).then === 'function') {
       Promise.resolve(result).then(
-        ok => { if (ok === false) settleFailure() },
-        () => { settleFailure() },
+        ok => { settle(ok !== false) },
+        () => { settle(false) },
       )
     }
   } catch {
-    settleFailure()
+    settle(false)
   }
 }
 

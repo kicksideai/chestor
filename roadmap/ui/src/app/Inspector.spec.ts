@@ -116,7 +116,12 @@ describe('roadmap inspector and stale projection guard', () => {
   it('preserves a second initiative title edit when edit #1 resolves while edit #2 is being typed or in flight', async () => {
     const layers = [{ id: 'l1', title: 'Platform', description: '', color: '#000', icon: '', sort_order: 0 }]
     const initial = roadmapState(layers, 1, [sampleInitiative('Billing v2')])
-    const applyPatch = vi.fn().mockResolvedValue(true)
+    const commits: Array<ReturnType<typeof deferred<boolean>>> = []
+    const applyPatch = vi.fn(() => {
+      const d = deferred<boolean>()
+      commits.push(d)
+      return d.promise
+    })
     const wrapper = mount(Inspector, {
       props: {
         state: initial,
@@ -138,6 +143,7 @@ describe('roadmap inspector and stale projection guard', () => {
     await titleInput.setValue('Billing v2 GA')
 
     // /apply #1 resolves with "Billing v2 staging" — must NOT clobber the active draft!
+    commits[0].resolve(true)
     await wrapper.setProps({
       state: roadmapState(layers, 2, [sampleInitiative('Billing v2 staging')]),
     })
@@ -154,6 +160,7 @@ describe('roadmap inspector and stale projection guard', () => {
     await titleInput.trigger('blur')
     expect(applyPatch).toHaveBeenCalledTimes(2)
 
+    commits[1].resolve(true)
     await wrapper.setProps({
       state: roadmapState(layers, 3, [sampleInitiative('Billing v2 GA')]),
     })
@@ -416,5 +423,104 @@ describe('roadmap inspector and stale projection guard', () => {
     commits[6].resolve(false)
     await flushPromises()
     expect(field.value).toBe('Typing newer')
+  })
+
+  it('settles commit tokens on ok=true so A -> B (fail) -> A (succeed) never wedges subsequent A -> C refreshes', async () => {
+    const layers = [{ id: 'l1', title: 'Platform', description: '', color: '#000', icon: '', sort_order: 0 }]
+    const initial = roadmapState(layers, 1, [sampleInitiative('A')])
+    const refreshC = roadmapState(layers, 3, [sampleInitiative('C')])
+    get
+      .mockResolvedValueOnce({ data: { success: true, roadmap: initial } })
+      .mockResolvedValueOnce({ data: { success: true, roadmap: refreshC } })
+
+    const call2 = deferred<{ data: { success: boolean; roadmap: RoadmapState } }>()
+    let failFirst!: (err: Error) => void
+    post
+      .mockReturnValueOnce(new Promise((_r, rej) => { failFirst = rej }))
+      .mockReturnValueOnce(call2.promise)
+
+    const wrapper = mount(RoadmapApp)
+    await flushPromises()
+
+    await wrapper.get('.rm-bar').trigger('click')
+    await flushPromises()
+
+    const titleInput = wrapper.get('aside input[type="text"]')
+    await titleInput.trigger('focus')
+    ;(titleInput.element as HTMLInputElement).value = 'B'
+    await titleInput.trigger('input')
+    await titleInput.trigger('keydown', { key: 'Enter' })
+
+    ;(titleInput.element as HTMLInputElement).value = 'A'
+    await titleInput.trigger('input')
+    await titleInput.trigger('keydown', { key: 'Enter' })
+    await titleInput.trigger('blur')
+
+    // #1 ("B") rejects, then #2 ("A") succeeds with unchanged server title "A".
+    failFirst(new Error('B rejected'))
+    await flushPromises()
+    expect(post).toHaveBeenCalledTimes(2)
+
+    call2.resolve({ data: { success: true, roadmap: roadmapState(layers, 2, [sampleInitiative('A')]) } })
+    await flushPromises()
+    expect((titleInput.element as HTMLInputElement).value).toBe('A')
+
+    // Background refresh A -> C MUST flow cleanly into the field (not wedged on pending "A").
+    for (const handler of topicHandlers.get('kickside.thread.t1') || []) handler()
+    await flushPromises()
+    expect((titleInput.element as HTMLInputElement).value).toBe('C')
+    wrapper.unmount()
+  })
+
+  it('recovers focused failure in RoadmapApp without re-submitting on blur and keeps pendingMoves intact on failed undo', async () => {
+    const layers = [{ id: 'l1', title: 'Platform', description: '', color: '#000', icon: '', sort_order: 0 }]
+    const q1 = roadmapState(layers, 1, [sampleInitiative('Billing v2')])
+    const q2 = roadmapState(layers, 2, [{ ...sampleInitiative('Billing v2'), start_period: '2026-Q2' }])
+    const staleProjectionQ1 = roadmapState(layers, 2, [sampleInitiative('Billing v2')])
+    get
+      .mockResolvedValueOnce({ data: { success: true, roadmap: q1 } })
+      .mockResolvedValueOnce({ data: { success: true, roadmap: staleProjectionQ1 } })
+    post
+      .mockRejectedValueOnce(new Error('Focused save failed'))
+      .mockResolvedValueOnce({ data: { success: true, roadmap: q2 } })
+      .mockRejectedValueOnce(new Error('Undo failed'))
+
+    const wrapper = mount(RoadmapApp)
+    await flushPromises()
+
+    await wrapper.get('.rm-bar').trigger('click')
+    await flushPromises()
+
+    // Focused failure end-to-end in RoadmapApp: reverts immediately, blur does not re-submit.
+    const titleInput = wrapper.get('aside input[type="text"]')
+    await titleInput.trigger('focus')
+    ;(titleInput.element as HTMLInputElement).value = 'Broken focused'
+    await titleInput.trigger('input')
+    await titleInput.trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+    expect(wrapper.text()).toContain('Focused save failed')
+    expect((titleInput.element as HTMLInputElement).value).toBe('Billing v2')
+
+    await titleInput.trigger('change')
+    await titleInput.trigger('blur')
+    await flushPromises()
+    expect(post).toHaveBeenCalledTimes(1)
+
+    // Place initiative to 2026-Q2 (registers pendingMoves), then fail Undo.
+    wrapper.findComponent({ name: 'TimelineLens' }).vm.$emit('place', 'i1', { startPeriod: '2026-Q2' })
+    await flushPromises()
+    expect(post).toHaveBeenCalledTimes(2)
+
+    await wrapper.get('button[aria-label="Undo"]').trigger('click')
+    await flushPromises()
+    expect(post).toHaveBeenCalledTimes(3)
+    expect(wrapper.text()).toContain('Undo failed')
+
+    // Stale projection refresh returning 2026-Q1 must still overlay pendingMoves ("2026-Q2").
+    for (const handler of topicHandlers.get('kickside.thread.t1.projection.chestor.roadmap:state') || []) handler()
+    await flushPromises()
+    const startSelect = wrapper.findAll('aside select')[5]
+    expect((startSelect.element as HTMLSelectElement).value).toBe('2026-Q2')
+    wrapper.unmount()
   })
 })

@@ -326,7 +326,8 @@ it('renders a non-interactive fallback chip in EdgePanel when edgeTypes is empty
 
 it('accumulates rapid back-to-back tag additions and removals in NodePanel before /apply resolves', async () => {
   const node: StateNode = { id: 'n1', type: 'service', name: 'Gateway', tags: [] }
-  const applyUpdate = vi.fn().mockResolvedValue(true)
+  const resolvers: Array<(ok: boolean) => void> = []
+  const applyUpdate = vi.fn(() => new Promise<boolean>(r => { resolvers.push(r) }))
   const wrapper = mount(NodePanel, {
     global: { plugins: [PrimeVuePlugin] },
     props: {
@@ -352,10 +353,12 @@ it('accumulates rapid back-to-back tag additions and removals in NodePanel befor
   ])
 
   // /apply #1 resolves with only ['alpha'] — local tag chips must still show ['alpha', 'beta'].
+  resolvers[0](true)
   await wrapper.setProps({ node: { ...node, tags: ['alpha'] } })
   expect(wrapper.findAll('.kg-tagchip').map(el => el.text().replace('×', ''))).toEqual(['alpha', 'beta'])
 
   // /apply #2 settles with ['alpha', 'beta'].
+  resolvers[1](true)
   await wrapper.setProps({ node: { ...node, tags: ['alpha', 'beta'] } })
   expect(wrapper.findAll('.kg-tagchip').map(el => el.text().replace('×', ''))).toEqual(['alpha', 'beta'])
 
@@ -567,5 +570,86 @@ it('isolates NodePanel commits by token id across duplicate values and A->B->A n
   freshResolver(true)
   await wrapper.setProps({ node: { ...nodeA, name: 'Renamed' } })
   expect(wrapper.get('.kg-editable-title').text()).toBe('Renamed')
+  wrapper.unmount()
+})
+
+it('settles NodePanel commit tokens on ok=true so A -> B (fail) -> A (succeed) accepts later A -> C refreshes', async () => {
+  const nodeA: StateNode = { id: 'n1', type: 'service', name: 'A', tags: [], sort_order: 1 }
+  const nodeC: StateNode = { id: 'n1', type: 'service', name: 'C', tags: [], sort_order: 1 }
+  get
+    .mockResolvedValueOnce({ data: { success: true, graph: graphState([nodeA], 1) } })
+    .mockResolvedValueOnce({ data: { success: true, graph: graphState([nodeC], 3) } })
+
+  let resolveFirst!: (value: unknown) => void
+  let resolveSecond!: (value: unknown) => void
+  post
+    .mockReturnValueOnce(new Promise(r => { resolveFirst = r }))
+    .mockReturnValueOnce(new Promise(r => { resolveSecond = r }))
+
+  const wrapper = mount(GraphApp, { global: { plugins: [PrimeVuePlugin] } })
+  await flushPromises()
+
+  await wrapper.get('.kg-tree-row').trigger('click')
+  await flushPromises()
+
+  // Commit #1 ("B"), then #2 ("A") before #1 settles.
+  await wrapper.get('.kg-editable-title').trigger('click')
+  await wrapper.get('.kg-title-input').setValue('B')
+  await wrapper.get('.kg-title-input').trigger('keyup', { key: 'Enter' })
+
+  await wrapper.get('.kg-editable-title').trigger('click')
+  await wrapper.get('.kg-title-input').setValue('A')
+  await wrapper.get('.kg-title-input').trigger('keyup', { key: 'Enter' })
+
+  // #1 ("B") fails, then #2 ("A") succeeds with unchanged server name "A".
+  resolveFirst({ data: { success: false, error: 'B rejected' } })
+  await flushPromises()
+  expect(post).toHaveBeenCalledTimes(2)
+
+  resolveSecond({ data: { success: true, graph: graphState([nodeA], 2) } })
+  await flushPromises()
+  expect(wrapper.get('.kg-editable-title').text()).toBe('A')
+
+  // Background refresh A -> C MUST flow cleanly into NodePanel.
+  for (const handler of topicHandlers.get('kickside.thread.t1') || []) handler()
+  await flushPromises()
+  expect(wrapper.get('.kg-editable-title').text()).toBe('C')
+  wrapper.unmount()
+})
+
+it('preserves pendingLayouts in GraphApp when undo fails so stale refreshes do not snap dragged nodes back', async () => {
+  const baseNode: StateNode = { id: 'n1', type: 'service', name: 'Gateway', sort_order: 1 }
+  const initial: GraphState = { ...graphState([baseNode], 1), layout: { positions: { n1: { x: 10, y: 20 } } }, can_undo: true }
+  const afterDrag: GraphState = { ...graphState([baseNode], 2), layout: { positions: { n1: { x: 250, y: 300 } } }, can_undo: true }
+  const staleProjection: GraphState = { ...graphState([baseNode], 2), layout: { positions: { n1: { x: 10, y: 20 } } }, can_undo: true }
+  get
+    .mockResolvedValueOnce({ data: { success: true, graph: initial } })
+    .mockResolvedValueOnce({ data: { success: true, graph: staleProjection } })
+  post
+    .mockResolvedValueOnce({ data: { success: true, graph: afterDrag } })
+    .mockResolvedValueOnce({ data: { success: false, error: 'undo rejected' } })
+
+  const wrapper = mount(GraphApp, { global: { plugins: [PrimeVuePlugin] } })
+  await flushPromises()
+
+  // Drag node to (250, 300) — records pendingLayouts until committed projection catches up.
+  wrapper.findComponent({ name: 'VueFlow' }).vm.$emit('node-drag-stop', {
+    node: { id: 'n1', position: { x: 250, y: 300 }, dimensions: { width: 210, height: 100 } },
+    nodes: [{ id: 'n1', position: { x: 250, y: 300 }, dimensions: { width: 210, height: 100 } }],
+  })
+  await flushPromises()
+  expect(post).toHaveBeenCalledTimes(1)
+
+  // Undo fails — pendingLayouts MUST stay intact.
+  await wrapper.get('button[aria-label="Undo"]').trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenCalledTimes(2)
+  expect(wrapper.text()).toContain('undo rejected')
+
+  // Stale projection refresh returning (10, 20) must keep overlaid position (250, 300).
+  for (const handler of topicHandlers.get('kickside.thread.t1.projection.chestor.graph:state') || []) handler()
+  await flushPromises()
+  const flowNodes = wrapper.findComponent({ name: 'VueFlow' }).props('nodes') as Array<{ id: string; position: { x: number; y: number } }>
+  expect(flowNodes.find(n => n.id === 'n1')?.position).toEqual({ x: 250, y: 300 })
   wrapper.unmount()
 })

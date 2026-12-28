@@ -26,8 +26,8 @@ export interface DraftStore {
   commit: (key: string, serverVal: string, raw: string, options?: { allowEmpty?: boolean }) => DraftCommitToken | null
   onBlur: (key: string, serverVal: string) => void
   reconcile: (entries: Map<string, string>) => void
+  acknowledge: (token: DraftCommitToken) => void
   reject: (token: DraftCommitToken) => void
-  clearPending: () => void
 }
 
 /**
@@ -116,9 +116,20 @@ export function createDraftStore(): DraftStore {
         meta.lastProp = serverVal
         const idx = meta.pending.findIndex(entry => entry.value === serverVal)
         if (idx >= 0) meta.pending.splice(0, idx + 1)
+        if (!meta.dirty && meta.pending.length === 0) {
+          drafts[key] = serverVal
+        }
       }
       cleanupIfSettled(key, meta)
     }
+  }
+
+  function acknowledge(token: DraftCommitToken) {
+    const meta = metas.get(token.key)
+    if (!meta) return
+    const idx = meta.pending.findIndex(entry => entry.id === token.id)
+    if (idx >= 0) meta.pending.splice(idx, 1)
+    cleanupIfSettled(token.key, meta)
   }
 
   function reject(token: DraftCommitToken) {
@@ -132,13 +143,5 @@ export function createDraftStore(): DraftStore {
     cleanupIfSettled(token.key, meta)
   }
 
-  function clearPending() {
-    for (const [key, meta] of [...metas.entries()]) {
-      meta.pending = []
-      if (!meta.dirty) drafts[key] = meta.lastProp
-      cleanupIfSettled(key, meta)
-    }
-  }
-
-  return { valueOf, onFocus, onInput, commit, onBlur, reconcile, reject, clearPending }
+  return { valueOf, onFocus, onInput, commit, onBlur, reconcile, acknowledge, reject }
 }
