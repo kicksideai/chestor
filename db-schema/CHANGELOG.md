@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.11](https://github.com/kicksideai/chestor/compare/db-schema-v0.2.10...db-schema-v0.2.11) (2026-12-28)
+
+
+### Bug Fixes
+
+* **roadmap,graph,db-schema:** serialize rapid edits and preserve local draft state ([#179](https://github.com/kicksideai/chestor/issues/179)) ([1c6541e](https://github.com/kicksideai/chestor/commit/1c6541e6d80fd815d6afaba8a07d44350f3020fe))
+* **ui:** surface journal graph errors, encode API path IDs, and remove dead EdgePanel chip button ([#177](https://github.com/kicksideai/chestor/issues/177)) ([046f410](https://github.com/kicksideai/chestor/commit/046f4108336787301c836c5517c543742da5d314))
+
 ## [0.2.10](https://github.com/kicksideai/chestor/compare/db-schema-v0.2.9...db-schema-v0.2.10) (2026-12-25)
 
 

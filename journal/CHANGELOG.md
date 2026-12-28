@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.22](https://github.com/kicksideai/chestor/compare/journal-v0.3.21...journal-v0.3.22) (2026-12-28)
+
+
+### Bug Fixes
+
+* **ui:** surface journal graph errors, encode API path IDs, and remove dead EdgePanel chip button ([#177](https://github.com/kicksideai/chestor/issues/177)) ([046f410](https://github.com/kicksideai/chestor/commit/046f4108336787301c836c5517c543742da5d314))
+
 ## [0.3.21](https://github.com/kicksideai/chestor/compare/journal-v0.3.20...journal-v0.3.21) (2026-12-25)
 
 
