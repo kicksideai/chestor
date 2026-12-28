@@ -1,8 +1,8 @@
 {
   "autocode": "0.1.34",
-  "db-schema": "0.2.11",
-  "graph": "0.2.13",
+  "db-schema": "0.2.12",
+  "graph": "0.2.14",
   "journal": "0.3.22",
-  "roadmap": "0.2.13",
+  "roadmap": "0.2.14",
   "workspace": "0.2.18"
 }
