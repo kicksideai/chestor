@@ -15,7 +15,7 @@ const props = defineProps<{
   materials: GraphMaterial[]
   hasChildren: boolean
   expanded: boolean
-  applyUpdate?: (patch: Record<string, unknown>) => Promise<boolean> | boolean | void
+  applyUpdate: (patch: Record<string, unknown>) => Promise<boolean>
 }>()
 const emit = defineEmits<{
   (e: 'delete'): void
@@ -96,22 +96,11 @@ function commitField<T>(
       syncLocal(queue.length ? queue[queue.length - 1].value : serverValue())
     }
   }
-  if (!props.applyUpdate) {
-    settle(false)
-    return
-  }
   try {
-    const result = props.applyUpdate(patch)
-    if (result === false) {
-      settle(false)
-    } else if (result === true) {
-      settle(true)
-    } else if (result && typeof (result as PromiseLike<unknown>).then === 'function') {
-      Promise.resolve(result).then(
-        ok => { settle(ok !== false) },
-        () => { settle(false) },
-      )
-    }
+    Promise.resolve(props.applyUpdate(patch)).then(
+      ok => { settle(ok === true) },
+      () => { settle(false) },
+    )
   } catch {
     settle(false)
   }

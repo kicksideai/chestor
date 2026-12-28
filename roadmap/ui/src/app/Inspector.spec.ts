@@ -523,4 +523,47 @@ describe('roadmap inspector and stale projection guard', () => {
     expect((startSelect.element as HTMLSelectElement).value).toBe('2026-Q2')
     wrapper.unmount()
   })
+
+  it('preserves a timeline drag started during an in-flight successful undo in pendingMoves', async () => {
+    const layers = [{ id: 'l1', title: 'Platform', description: '', color: '#000', icon: '', sort_order: 0 }]
+    const initial = roadmapState(layers, 2, [{ ...sampleInitiative('Billing v2'), start_period: '2026-Q2' }])
+    const undoResult = roadmapState(layers, 3, [{ ...sampleInitiative('Billing v2'), start_period: '2026-Q1' }])
+    const dragResult = roadmapState(layers, 4, [{ ...sampleInitiative('Billing v2'), start_period: '2026-Q3' }])
+    get.mockResolvedValue({ data: { success: true, roadmap: initial } })
+
+    const undoDeferred = deferred<{ data: { success: boolean; roadmap: RoadmapState } }>()
+    const dragDeferred = deferred<{ data: { success: boolean; roadmap: RoadmapState } }>()
+    post
+      .mockReturnValueOnce(undoDeferred.promise)
+      .mockReturnValueOnce(dragDeferred.promise)
+
+    const wrapper = mount(RoadmapApp)
+    await flushPromises()
+
+    await wrapper.get('.rm-bar').trigger('click')
+    await flushPromises()
+
+    // Start undo (in-flight).
+    await wrapper.get('button[aria-label="Undo"]').trigger('click')
+    expect(post).toHaveBeenCalledTimes(1)
+    expect(post.mock.calls[0][0]).toContain('/undo')
+
+    // While undo is in-flight, user drags initiative i1 to 2026-Q3 — queued behind undo with higher moveRevision.
+    wrapper.findComponent({ name: 'TimelineLens' }).vm.$emit('place', 'i1', { startPeriod: '2026-Q3' })
+    expect(post).toHaveBeenCalledTimes(1)
+
+    // Undo resolves with 2026-Q1 — MUST NOT wipe the newer 2026-Q3 move from pendingMoves!
+    undoDeferred.resolve({ data: { success: true, roadmap: undoResult } })
+    await flushPromises()
+
+    const startSelect = wrapper.findAll('aside select')[5]
+    expect((startSelect.element as HTMLSelectElement).value).toBe('2026-Q3')
+    expect(post).toHaveBeenCalledTimes(2)
+    expect(post.mock.calls[1][0]).toContain('/apply')
+
+    dragDeferred.resolve({ data: { success: true, roadmap: dragResult } })
+    await flushPromises()
+    expect((startSelect.element as HTMLSelectElement).value).toBe('2026-Q3')
+    wrapper.unmount()
+  })
 })

@@ -211,9 +211,12 @@ async function runHistoryNow(action: 'undo' | 'redo') {
   if (!snapshot) return
   if (action === 'undo' && !snapshot.can_undo) return
   if (action === 'redo' && !snapshot.can_redo) return
+  const clearThrough = moveRevision
   try {
     const next = action === 'undo' ? await client.value.undo() : await client.value.redo()
-    pendingMoves.clear()
+    for (const [id, entry] of [...pendingMoves.entries()]) {
+      if (entry.revision <= clearThrough) pendingMoves.delete(id)
+    }
     loadRevision += 1
     setState(next)
     error.value = ''

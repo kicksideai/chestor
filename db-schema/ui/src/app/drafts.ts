@@ -129,6 +129,9 @@ export function createDraftStore(): DraftStore {
     if (!meta) return
     const idx = meta.pending.findIndex(entry => entry.id === token.id)
     if (idx >= 0) meta.pending.splice(idx, 1)
+    if (!meta.dirty && meta.pending.length === 0) {
+      drafts[token.key] = meta.lastProp
+    }
     cleanupIfSettled(token.key, meta)
   }
 

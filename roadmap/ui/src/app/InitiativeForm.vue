@@ -13,7 +13,7 @@ const props = defineProps<{
   initiative: Initiative
   trace: Trace
   editable: boolean
-  applyPatch: (patch: Record<string, unknown>) => Promise<boolean> | boolean | void
+  applyPatch: (patch: Record<string, unknown>) => Promise<boolean>
 }>()
 
 const emit = defineEmits<{
@@ -34,7 +34,7 @@ const unlocks = computed(() => [...props.trace.unlocks])
 
 const entityKey = () => props.initiative.id
 
-function patch(patchBody: Record<string, unknown>): Promise<boolean> | boolean | void {
+function patch(patchBody: Record<string, unknown>): Promise<boolean> {
   return props.applyPatch(patchBody)
 }
 

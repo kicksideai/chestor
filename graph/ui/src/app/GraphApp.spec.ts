@@ -167,6 +167,7 @@ it('uses the shared EmptyState when a node has no materials', () => {
       materials: [],
       hasChildren: false,
       expanded: false,
+      applyUpdate: vi.fn().mockResolvedValue(true),
     },
   })
   const emptyState = wrapper.get('.kg-materials .kx-empty')
@@ -651,5 +652,49 @@ it('preserves pendingLayouts in GraphApp when undo fails so stale refreshes do n
   await flushPromises()
   const flowNodes = wrapper.findComponent({ name: 'VueFlow' }).props('nodes') as Array<{ id: string; position: { x: number; y: number } }>
   expect(flowNodes.find(n => n.id === 'n1')?.position).toEqual({ x: 250, y: 300 })
+  wrapper.unmount()
+})
+
+it('preserves a node drag started during an in-flight successful undo in pendingLayouts', async () => {
+  const baseNode: StateNode = { id: 'n1', type: 'service', name: 'Gateway', sort_order: 1 }
+  const initial: GraphState = { ...graphState([baseNode], 2), layout: { positions: { n1: { x: 100, y: 100 } } }, can_undo: true }
+  const undoResult: GraphState = { ...graphState([baseNode], 3), layout: { positions: { n1: { x: 10, y: 20 } } }, can_undo: false, can_redo: true }
+  const afterDragResult: GraphState = { ...graphState([baseNode], 4), layout: { positions: { n1: { x: 420, y: 510 } } }, can_undo: true }
+  get.mockResolvedValue({ data: { success: true, graph: initial } })
+
+  let resolveUndo!: (value: unknown) => void
+  let resolveDrag!: (value: unknown) => void
+  post
+    .mockReturnValueOnce(new Promise(r => { resolveUndo = r }))
+    .mockReturnValueOnce(new Promise(r => { resolveDrag = r }))
+
+  const wrapper = mount(GraphApp, { global: { plugins: [PrimeVuePlugin] } })
+  await flushPromises()
+
+  // Start undo (in-flight).
+  await wrapper.get('button[aria-label="Undo"]').trigger('click')
+  expect(post).toHaveBeenCalledTimes(1)
+  expect(post.mock.calls[0][0]).toContain('/undo')
+
+  // While undo is in-flight, user drags node n1 to (420, 510) — queues behind undo with a higher layoutRevision.
+  wrapper.findComponent({ name: 'VueFlow' }).vm.$emit('node-drag-stop', {
+    node: { id: 'n1', position: { x: 420, y: 510 }, dimensions: { width: 210, height: 100 } },
+    nodes: [{ id: 'n1', position: { x: 420, y: 510 }, dimensions: { width: 210, height: 100 } }],
+  })
+  expect(post).toHaveBeenCalledTimes(1)
+
+  // Undo resolves with (10, 20) — MUST NOT clear the newer drag (420, 510) from pendingLayouts!
+  resolveUndo({ data: { success: true, graph: undoResult } })
+  await flushPromises()
+
+  const midNodes = wrapper.findComponent({ name: 'VueFlow' }).props('nodes') as Array<{ id: string; position: { x: number; y: number } }>
+  expect(midNodes.find(n => n.id === 'n1')?.position).toEqual({ x: 420, y: 510 })
+  expect(post).toHaveBeenCalledTimes(2)
+  expect(post.mock.calls[1][0]).toContain('/apply')
+
+  resolveDrag({ data: { success: true, graph: afterDragResult } })
+  await flushPromises()
+  const finalNodes = wrapper.findComponent({ name: 'VueFlow' }).props('nodes') as Array<{ id: string; position: { x: number; y: number } }>
+  expect(finalNodes.find(n => n.id === 'n1')?.position).toEqual({ x: 420, y: 510 })
   wrapper.unmount()
 })

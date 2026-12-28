@@ -288,10 +288,13 @@ async function runHistoryNow(action: 'undo' | 'redo') {
   if (!state.value) return
   if (action === 'undo' && !state.value.can_undo) return
   if (action === 'redo' && !state.value.can_redo) return
+  const clearThrough = layoutRevision
   try {
     const { data } = await api.post(`${base()}/${action}`, {})
     if (!data.success) throw new Error(data.error || `${action} failed`)
-    pendingLayouts.clear()
+    for (const [id, entry] of [...pendingLayouts.entries()]) {
+      if (entry.revision <= clearThrough) pendingLayouts.delete(id)
+    }
     loadRevision += 1
     setState(data.graph)
     error.value = ''

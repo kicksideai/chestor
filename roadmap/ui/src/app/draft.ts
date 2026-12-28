@@ -6,7 +6,7 @@ export interface DraftFieldOptions<T = string> {
   entityKey: () => string
   normalize?: (raw: string) => T
   format?: (value: T) => string
-  onCommit: (value: T) => void | boolean | Promise<boolean | void>
+  onCommit: (value: T) => Promise<boolean>
 }
 
 export interface DraftField {
@@ -68,8 +68,12 @@ export function useDraftField<T = string>(options: DraftFieldOptions<T>): DraftF
     if (entityGeneration !== commitGen) return
     const idx = pending.findIndex(entry => entry.id === commitId)
     if (idx >= 0) pending.splice(idx, 1)
-    if (!ok && !dirty) {
-      draft.value = pending.length ? pending[pending.length - 1].value : options.source()
+    if (!dirty) {
+      if (pending.length > 0) {
+        draft.value = pending[pending.length - 1].value
+      } else if (!ok || !focused) {
+        draft.value = options.source()
+      }
     }
   }
 
@@ -88,17 +92,10 @@ export function useDraftField<T = string>(options: DraftFieldOptions<T>): DraftF
     pending.push({ id: commitId, value: key })
     draft.value = key
     try {
-      const result = options.onCommit(parsed)
-      if (result === false) {
-        settle(commitId, commitGen, false)
-      } else if (result === true) {
-        settle(commitId, commitGen, true)
-      } else if (result && typeof (result as PromiseLike<unknown>).then === 'function') {
-        Promise.resolve(result).then(
-          ok => { settle(commitId, commitGen, ok !== false) },
-          () => { settle(commitId, commitGen, false) },
-        )
-      }
+      Promise.resolve(options.onCommit(parsed)).then(
+        ok => { settle(commitId, commitGen, ok === true) },
+        () => { settle(commitId, commitGen, false) },
+      )
     } catch {
       settle(commitId, commitGen, false)
     }

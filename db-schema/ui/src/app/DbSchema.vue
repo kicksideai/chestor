@@ -229,9 +229,9 @@ async function applyCmdsNow(
       error.value = data.error || 'apply failed'
       return false
     }
-    if (draftCommit) drafts.acknowledge(draftCommit)
     loadRevision += 1
     setState(data.schema)
+    if (draftCommit) drafts.acknowledge(draftCommit)
     if (record && inverse) {
       undoStack.push({ undo: inverse, redo: commands })
       if (undoStack.length > 100) undoStack.shift()
