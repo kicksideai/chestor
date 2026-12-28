@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.13](https://github.com/kicksideai/chestor/compare/db-schema-v0.2.12...db-schema-v0.2.13) (2026-12-28)
+
+
+### Bug Fixes
+
+* **db-schema:** stop passing toolbar + Table click event as layout coordinates ([#182](https://github.com/kicksideai/chestor/issues/182)) ([7926474](https://github.com/kicksideai/chestor/commit/79264744ec39b15cecac739846022a4f16a851ce))
+
 ## [0.2.12](https://github.com/kicksideai/chestor/compare/db-schema-v0.2.11...db-schema-v0.2.12) (2026-12-28)
 
 
