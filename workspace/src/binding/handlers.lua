@@ -16,6 +16,7 @@ local consts = require("consts")
 
 local M = {}
 local ACCESS = consts.ACCESS
+local DELETE_BY_UPLOAD_PAGE_SIZE = 100
 local VALID_SUBJECT_TYPES: { [string]: boolean } = {
     user = true,
     group = true,
@@ -49,8 +50,12 @@ local function svc(): (any?, error?)
     return s
 end
 
+local function contract_module(): any
+    return (M :: any)._contract or contract
+end
+
 local function threads(): (any?, error?)
-    local def, err = contract.get("kickside.core:threads")
+    local def, err = contract_module().get("kickside.core:threads")
     if err or not def then
         return nil, err or errors.new({ kind = errors.UNAVAILABLE, message = "threads contract unavailable" })
     end
@@ -291,39 +296,65 @@ end
 -- Returns the count reaped and any error encountered so callers can retry or report.
 function M.delete_by_upload(upload_id: string?): (number, error?)
     if not upload_id or upload_id == "" then return 0, nil end
-    local rows, qerr = component.query({
-        impl_ids = { "chestor.workspace:file" },
-        include = { meta = true },
-        access_mask = ACCESS.DELETE,
-        limit = 1000,
-    })
-    if qerr then
-        logger:error("workspace delete_by_upload query failed", {
-            upload_id = tostring(upload_id),
-            error = tostring(qerr),
-        })
-        return 0, qerr
-    end
+    local target = tostring(upload_id)
     local n = 0
+    local offset = 0
     local first_err: error? = nil
-    for _, r in ipairs((rows or {}) :: { any }) do
-        local m = (r :: any).meta or {}
-        if tostring(m.upload_id) == tostring(upload_id) then
+    local seen: { [string]: boolean } = {}
+    while true do
+        local rows, qerr = component.query({
+            impl_ids = { "chestor.workspace:file" },
+            meta = { upload_id = target },
+            include = { meta = true },
+            access_mask = ACCESS.DELETE,
+            order_by = { field = "component_id", direction = "ASC" },
+            limit = DELETE_BY_UPLOAD_PAGE_SIZE,
+            offset = offset,
+        })
+        if qerr then
+            logger:error("workspace delete_by_upload query failed", {
+                upload_id = target,
+                error = tostring(qerr),
+            })
+            return n, qerr
+        end
+        local batch = (rows or {}) :: { any }
+        local unseen = 0
+        local retained = 0
+        for _, r in ipairs(batch) do
             local id = (r :: any).id or (r :: any).component_id
-            if id then
-                local _, derr = M.delete(tostring(id))
-                if not derr then
-                    n = n + 1
-                elseif not errors.is(derr, errors.NOT_FOUND) then
-                    logger:error("workspace delete_by_upload entry delete failed", {
-                        upload_id = tostring(upload_id),
-                        entry_id = tostring(id),
-                        error = tostring(derr),
-                    })
-                    if not first_err then first_err = derr end
+            local key = id and tostring(id) or ""
+            if key == "" or seen[key] then
+                retained = retained + 1
+            else
+                seen[key] = true
+                unseen = unseen + 1
+                local m = (r :: any).meta
+                if type(m) == "table" and m.upload_id ~= nil and tostring(m.upload_id) ~= target then
+                    retained = retained + 1
+                else
+                    local res, derr = M.delete(key)
+                    if not derr then
+                        n = n + 1
+                        if not res or res.deleted ~= true or res.in_progress == true then
+                            retained = retained + 1
+                        end
+                    elseif not errors.is(derr, errors.NOT_FOUND) then
+                        retained = retained + 1
+                        logger:error("workspace delete_by_upload entry delete failed", {
+                            upload_id = target,
+                            entry_id = key,
+                            error = tostring(derr),
+                        })
+                        if not first_err then first_err = derr end
+                    end
                 end
             end
         end
+        if #batch < DELETE_BY_UPLOAD_PAGE_SIZE or unseen == 0 then
+            break
+        end
+        offset = offset + retained
     end
     return n, first_err
 end
@@ -537,36 +568,64 @@ local function normalize_access_mask(access_mask: any): (number?, error?)
     return access_mask, nil
 end
 
-local function resolve_canonical_user_id(subject_id: string): string
-    if not subject_id:find("@", 1, true) then
-        return subject_id
-    end
-    local def, get_err = contract.get("kickside.contract:directory")
-    if get_err or not def then return subject_id end
-    local directory, open_err = def:open()
-    if open_err or not directory then return subject_id end
-    local result, resolve_err = directory:resolve({ refs = { { type = "user", id = subject_id } } })
-    if resolve_err or type(result) ~= "table" or type((result :: any).principals) ~= "table" then
-        return subject_id
-    end
-    local principal = (result :: any).principals[1]
-    if type(principal) == "table" and principal.type == "user"
-        and type(principal.id) == "string" and principal.id ~= "" then
-        return principal.id
-    end
-    return subject_id
+local function directory_failure(message: string, cause: any): error
+    local text = cause ~= nil and (message .. ": " .. tostring(cause)) or message
+    return errors.new({ kind = errors.UNAVAILABLE, message = text })
 end
 
-local function is_component_owner(owner: any, subject_type: string, subject_id: string): boolean
+local function resolve_canonical_user_id(subject_id: string, revoke: boolean): (string?, error?)
+    if not subject_id:find("@", 1, true) then
+        return subject_id, nil
+    end
+    local def, get_err = contract_module().get("kickside.contract:directory")
+    if get_err then
+        if errors.is(get_err, errors.NOT_FOUND) then
+            return subject_id, nil
+        end
+        return nil, directory_failure("principal directory is unavailable", get_err)
+    end
+    if not def then
+        return nil, directory_failure("principal directory is unavailable", nil)
+    end
+    local directory, open_err = def:open()
+    if open_err or not directory then
+        return nil, directory_failure("principal directory does not open", open_err)
+    end
+    local result, resolve_err = directory:resolve({ refs = { { type = "user", id = subject_id } } })
+    if resolve_err then
+        return nil, directory_failure("principal directory resolution fails", resolve_err)
+    end
+    local principal = type(result) == "table" and type((result :: any).principals) == "table"
+        and (result :: any).principals[1] or nil
+    if type(principal) ~= "table" or principal.type ~= "user"
+        or type(principal.id) ~= "string" or principal.id == "" then
+        return nil, directory_failure("principal directory returns no user identity", nil)
+    end
+    local canonical_id = principal.id :: string
+    if not revoke then
+        local exists, exists_err = directory:exists({ type = "user", id = canonical_id })
+        if exists_err then
+            return nil, directory_failure("principal directory existence check fails", exists_err)
+        end
+        if type(exists) ~= "table" or type((exists :: any).exists) ~= "boolean" then
+            return nil, directory_failure("principal directory returns no existence result", nil)
+        end
+        if not (exists :: any).exists then
+            return nil, errors.new({ kind = errors.INVALID, message = "share subject does not exist" })
+        end
+    end
+    return canonical_id, nil
+end
+
+local function is_component_owner(owner: any, subject_type: string, canonical_subject_id: string): boolean
     if type(owner) ~= "string" or owner == "" then
         return false
     end
     if subject_type == "user" then
-        if subject_id == owner then return true end
-        return resolve_canonical_user_id(subject_id) == owner
+        return canonical_subject_id == owner
     end
     if subject_type == "service" then
-        return ("principal:service:" .. subject_id) == owner
+        return ("principal:service:" .. canonical_subject_id) == owner
     end
     return false
 end
@@ -587,6 +646,11 @@ function M.grant_access(id: string, subject: any, access_mask: number?): ({ [str
     end
     local _, owner, list_err = component.list_access(id)
     if list_err then return nil, list_err end
+    if normalized_subject.subject_type == "user" then
+        local canonical_id, resolve_err = resolve_canonical_user_id(normalized_subject.subject_id, false)
+        if resolve_err or not canonical_id then return nil, resolve_err end
+        normalized_subject = { subject_id = canonical_id, subject_type = normalized_subject.subject_type }
+    end
     if is_component_owner(owner, normalized_subject.subject_type, normalized_subject.subject_id) then
         return nil, errors.new({ kind = errors.INVALID, message = "the owner's access can't be changed" })
     end
@@ -615,6 +679,11 @@ function M.revoke_access(id: string, subject: any): ({ [string]: any }?, error?)
     end
     local _, owner, list_err = component.list_access(id)
     if list_err then return nil, list_err end
+    if normalized_subject.subject_type == "user" then
+        local canonical_id, resolve_err = resolve_canonical_user_id(normalized_subject.subject_id, true)
+        if resolve_err or not canonical_id then return nil, resolve_err end
+        normalized_subject = { subject_id = canonical_id, subject_type = normalized_subject.subject_type }
+    end
     if is_component_owner(owner, normalized_subject.subject_type, normalized_subject.subject_id) then
         return nil, errors.new({ kind = errors.INVALID, message = "the owner's access can't be changed" })
     end

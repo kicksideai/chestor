@@ -77,6 +77,50 @@ entries:
     modules: [security]
     method: mint
 
+  - name: directory_store
+    kind: store.memory
+    meta:
+      comment: Shared in-memory state for test principal directory scenarios across worker VMs.
+    cleanup_interval: 15m
+    lifecycle:
+      auto_start: true
+    max_size: 100
+
+  - name: directory_configure
+    kind: function.lua
+    source: file://directory_stub.lua
+    modules: [json, store]
+    method: configure
+
+  - name: directory_resolve
+    kind: function.lua
+    source: file://directory_stub.lua
+    modules: [json, store]
+    method: resolve
+
+  - name: directory_exists
+    kind: function.lua
+    source: file://directory_stub.lua
+    modules: [json, store]
+    method: exists
+
+  - name: directory_groups
+    kind: function.lua
+    source: file://directory_stub.lua
+    modules: [json, store]
+    method: groups
+
+  - name: directory_binding
+    kind: contract.binding
+    contracts:
+      - contract: kickside.contract:directory
+        default: true
+        methods:
+          resolve: app:directory_resolve
+          search: app:directory_resolve
+          exists: app:directory_exists
+          groups: app:directory_groups
+
   - name: user
     kind: security.policy
     meta:

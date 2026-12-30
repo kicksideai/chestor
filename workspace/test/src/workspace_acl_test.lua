@@ -10,6 +10,7 @@ local sql = require("sql")
 
 local PROBE = "app:workspace_probe"
 local MINT = "app:mint_token"
+local CONFIGURE_DIRECTORY = "app:directory_configure"
 local DB = "app:db"
 
 local function uuid(): string
@@ -29,6 +30,12 @@ local function call_probe(user_id: string, op: string, input: any, groups: { str
     test.is_nil(err)
     test.not_nil(result)
     return result
+end
+
+local function configure_directory(cfg: { [string]: any })
+    local res, err = executor("directory-admin"):call(CONFIGURE_DIRECTORY, cfg)
+    test.is_nil(err, tostring(err))
+    test.not_nil(res)
 end
 
 local function create_folder(user_id: string, name: string, parent_id: string?): any
@@ -76,13 +83,13 @@ local function post_acl_http(user_id: string, groups: { string }?, action: strin
     return tonumber((resp :: any).status_code) or 0, decoded
 end
 
-local function count_non_owner_grants(component_id: string, owner_id: string): number
+local function count_non_owner_grants(component_id: string, owner_type: string, owner_subject_id: string): number
     local d, err = sql.get(DB)
     test.is_nil(err)
     local rows, qerr = sql.builder.select("COUNT(*) AS n")
         :from("kickside_component_access")
         :where("component_id = ?", component_id)
-        :where("NOT (subject_type = 'user' AND subject_id = ?)", owner_id)
+        :where("NOT (subject_type = ? AND subject_id = ?)", owner_type, owner_subject_id)
         :run_with(d):query()
     d:release()
     test.is_nil(qerr)
@@ -108,7 +115,6 @@ local function define_tests()
             }
 
             for _, payload in ipairs(bad_payloads) do
-                -- Authenticated HTTP endpoint over TCP -> 400 Bad Request
                 local g_status, g_body = post_acl_http(owner, nil, "grant", folder.id, payload)
                 test.eq(g_status, 400)
                 test.is_false(g_body.success)
@@ -117,7 +123,6 @@ local function define_tests()
                 test.eq(r_status, 400)
                 test.is_false(r_body.success)
 
-                -- Direct handler library call -> errors.INVALID
                 local g_probe = call_probe(owner, "grant", {
                     id = folder.id,
                     subject_id = payload.subject_id,
@@ -136,7 +141,6 @@ local function define_tests()
                 test.is_true(r_probe.invalid, "expected INVALID on revoke, got: " .. tostring(r_probe.err))
             end
 
-            -- Malformed JSON and invalid access_mask on grant return 400 Bad Request
             local bad_json_status, bad_json_body = post_acl_http(owner, nil, "grant", folder.id, "{not-json")
             test.eq(bad_json_status, 400)
             test.is_false(bad_json_body.success)
@@ -151,23 +155,25 @@ local function define_tests()
                 test.is_false(body.success)
             end
 
-            test.eq(count_non_owner_grants(folder.id, owner), 0)
+            test.eq(count_non_owner_grants(folder.id, "user", owner), 0)
         end)
 
-        test.it("grants and revokes valid user, group, and service subjects across subtrees", function()
+        test.it("grants and revokes valid user, group, and service subjects with verified subtree read access", function()
             local owner = "workspace-acl-owner-" .. uuid()
             local reader_user = "workspace-acl-reader-" .. uuid()
             local group_id = "workspace-team-" .. uuid()
             local group_member = "workspace-group-member-" .. uuid()
             local outsider = "workspace-outsider-" .. uuid()
             local service_id = "workspace-svc-" .. uuid()
+            local service_actor = "principal:service:" .. service_id
 
             local root = create_folder(owner, "Shared Root")
             local child = create_folder(owner, "Shared Child", root.id)
 
-            -- Initially unreadable to reader_user and group_member
+            -- Initially unreadable to reader_user, group_member, and service_actor
             test.is_false(call_probe(reader_user, "get", { id = root.id }).ok)
             test.is_false(call_probe(group_member, "get", { id = root.id }, { "workspace_test", group_id }).ok)
+            test.is_false(call_probe(service_actor, "get", { id = root.id }).ok)
 
             -- 1. Valid user grant & revoke via HTTP endpoint
             local g_user_status, g_user_body = post_acl_http(owner, nil, "grant", root.id, {
@@ -219,7 +225,7 @@ local function define_tests()
             test.is_false(call_probe(group_member, "get", { id = root.id }, { "workspace_test", group_id }).ok)
             test.is_false(call_probe(group_member, "get", { id = child.id }, { "workspace_test", group_id }).ok)
 
-            -- 3. Valid service grant & revoke via HTTP endpoint
+            -- 3. Valid service grant & revoke with live principal:service:<id> subtree read verification
             local g_svc_status, g_svc_body = post_acl_http(owner, nil, "grant", root.id, {
                 subject_id = service_id,
                 subject_type = "service",
@@ -227,7 +233,9 @@ local function define_tests()
             })
             test.eq(g_svc_status, 200, tostring(g_svc_body and g_svc_body.error))
             test.is_true(g_svc_body.success)
-            test.eq(count_non_owner_grants(root.id, owner), 1)
+            test.is_true(call_probe(service_actor, "get", { id = root.id }).ok)
+            test.is_true(call_probe(service_actor, "get", { id = child.id }).ok)
+            test.eq(count_non_owner_grants(root.id, "user", owner), 1)
 
             local r_svc_status, r_svc_body = post_acl_http(owner, nil, "revoke", root.id, {
                 subject_id = service_id,
@@ -235,16 +243,18 @@ local function define_tests()
             })
             test.eq(r_svc_status, 200, tostring(r_svc_body and r_svc_body.error))
             test.is_true(r_svc_body.success)
-            test.eq(count_non_owner_grants(root.id, owner), 0)
+            test.is_false(call_probe(service_actor, "get", { id = root.id }).ok)
+            test.is_false(call_probe(service_actor, "get", { id = child.id }).ok)
+            test.eq(count_non_owner_grants(root.id, "user", owner), 0)
         end)
 
-        test.it("protects the user owner while never treating (group, <owner_id>) or (service, <owner_id>) as owner", function()
+        test.it("protects both user and service owners without misclassifying colliding subject types", function()
+            -- 1. User-owned component: protects (user, owner_id), permits (group, owner_id) and (service, owner_id)
             local owner = "workspace-owner-collision-" .. uuid()
             local co_admin = "workspace-coadmin-" .. uuid()
             local group_member = "workspace-colliding-group-member-" .. uuid()
             local folder = create_folder(owner, "Owner Collision Guard")
 
-            -- Grant co_admin full ADMIN (15) so last-admin check alone would not block touching owner
             local promote_status, promote_body = post_acl_http(owner, nil, "grant", folder.id, {
                 subject_id = co_admin,
                 subject_type = "user",
@@ -252,7 +262,6 @@ local function define_tests()
             })
             test.eq(promote_status, 200, tostring(promote_body and promote_body.error))
 
-            -- Attempting to downgrade or revoke (user, owner) is rejected with 400 / INVALID
             local downgrade_owner_status, downgrade_owner_body = post_acl_http(co_admin, nil, "grant", folder.id, {
                 subject_id = owner,
                 subject_type = "user",
@@ -270,40 +279,218 @@ local function define_tests()
             test.is_false(revoke_owner_body.success)
             test.contains(tostring(revoke_owner_body.error), "owner")
 
-            -- Granting and revoking (group, <owner_id>) succeeds and leaves (user, <owner_id>) intact
-            local grant_colliding_group_status, grant_colliding_group_body = post_acl_http(co_admin, nil, "grant", folder.id, {
+            local grant_colliding_group_status = post_acl_http(co_admin, nil, "grant", folder.id, {
                 subject_id = owner,
                 subject_type = "group",
                 access_mask = 1,
             })
-            test.eq(grant_colliding_group_status, 200, tostring(grant_colliding_group_body and grant_colliding_group_body.error))
+            test.eq(grant_colliding_group_status, 200)
             test.is_true(call_probe(group_member, "get", { id = folder.id }, { "workspace_test", owner }).ok)
 
-            local revoke_colliding_group_status, revoke_colliding_group_body = post_acl_http(co_admin, nil, "revoke", folder.id, {
+            local revoke_colliding_group_status = post_acl_http(co_admin, nil, "revoke", folder.id, {
                 subject_id = owner,
                 subject_type = "group",
             })
-            test.eq(revoke_colliding_group_status, 200, tostring(revoke_colliding_group_body and revoke_colliding_group_body.error))
+            test.eq(revoke_colliding_group_status, 200)
             test.is_false(call_probe(group_member, "get", { id = folder.id }, { "workspace_test", owner }).ok)
 
-            -- Granting and revoking (service, <owner_id>) also succeeds without colliding with (user, <owner_id>)
-            local grant_colliding_svc_status, grant_colliding_svc_body = post_acl_http(co_admin, nil, "grant", folder.id, {
+            local grant_colliding_svc_status = post_acl_http(co_admin, nil, "grant", folder.id, {
                 subject_id = owner,
                 subject_type = "service",
                 access_mask = 1,
             })
-            test.eq(grant_colliding_svc_status, 200, tostring(grant_colliding_svc_body and grant_colliding_svc_body.error))
+            test.eq(grant_colliding_svc_status, 200)
 
-            local revoke_colliding_svc_status, revoke_colliding_svc_body = post_acl_http(co_admin, nil, "revoke", folder.id, {
+            local revoke_colliding_svc_status = post_acl_http(co_admin, nil, "revoke", folder.id, {
                 subject_id = owner,
                 subject_type = "service",
             })
-            test.eq(revoke_colliding_svc_status, 200, tostring(revoke_colliding_svc_body and revoke_colliding_svc_body.error))
+            test.eq(revoke_colliding_svc_status, 200)
+            test.is_true(call_probe(owner, "get", { id = folder.id }).ok)
 
-            -- Owner still retains full access to their own folder
-            local owner_read = call_probe(owner, "get", { id = folder.id })
-            test.is_true(owner_read.ok)
-            test.eq(owner_read.entry.id, folder.id)
+            -- 2. Service-owned component: protects (service, svc_id), permits (user, svc_id) and (group, svc_id)
+            local svc_id = "workspace-svc-owner-" .. uuid()
+            local svc_actor = "principal:service:" .. svc_id
+            local svc_folder = create_folder(co_admin, "Service Owner Guard")
+
+            local svc_grant_status, svc_grant_body = post_acl_http(co_admin, nil, "grant", svc_folder.id, {
+                subject_id = svc_id,
+                subject_type = "service",
+                access_mask = 15,
+            })
+            test.eq(svc_grant_status, 200, tostring(svc_grant_body and svc_grant_body.error))
+
+            -- Record principal:service:<svc_id> as the component owner in kickside_component_meta
+            local d, db_err = sql.get(DB)
+            test.is_nil(db_err)
+            local _, uerr = sql.builder.update("kickside_component_meta")
+                :set("value", svc_actor)
+                :where("component_id = ?", svc_folder.id)
+                :where("key = ?", "owner")
+                :run_with(d):exec()
+            d:release()
+            test.is_nil(uerr, tostring(uerr))
+
+            local downgrade_svc_owner_status, downgrade_svc_owner_body = post_acl_http(co_admin, nil, "grant", svc_folder.id, {
+                subject_id = svc_id,
+                subject_type = "service",
+                access_mask = 1,
+            })
+            test.eq(downgrade_svc_owner_status, 400)
+            test.is_false(downgrade_svc_owner_body.success)
+            test.contains(tostring(downgrade_svc_owner_body.error), "owner")
+
+            local revoke_svc_owner_status, revoke_svc_owner_body = post_acl_http(co_admin, nil, "revoke", svc_folder.id, {
+                subject_id = svc_id,
+                subject_type = "service",
+            })
+            test.eq(revoke_svc_owner_status, 400)
+            test.is_false(revoke_svc_owner_body.success)
+            test.contains(tostring(revoke_svc_owner_body.error), "owner")
+
+            -- A user with ID == svc_id is NOT the service owner and can be granted & revoked cleanly
+            local grant_colliding_user_status, grant_colliding_user_body = post_acl_http(co_admin, nil, "grant", svc_folder.id, {
+                subject_id = svc_id,
+                subject_type = "user",
+                access_mask = 1,
+            })
+            test.eq(grant_colliding_user_status, 200, tostring(grant_colliding_user_body and grant_colliding_user_body.error))
+            test.is_true(call_probe(svc_id, "get", { id = svc_folder.id }).ok)
+
+            local revoke_colliding_user_status = post_acl_http(co_admin, nil, "revoke", svc_folder.id, {
+                subject_id = svc_id,
+                subject_type = "user",
+            })
+            test.eq(revoke_colliding_user_status, 200)
+            test.is_false(call_probe(svc_id, "get", { id = svc_folder.id }).ok)
+            test.is_true(call_probe(svc_actor, "get", { id = svc_folder.id }).ok)
+        end)
+
+        test.it("protects email-addressed user owners, fails closed with 503 on directory errors, and revokes deactivated email aliases", function()
+            local owner_id = uuid()
+            local co_admin = "workspace-email-coadmin-" .. uuid()
+            local member_id = "workspace-email-member-" .. uuid()
+            local owner_email = "owner-" .. owner_id .. "@northwind.example"
+            local member_email = "member-" .. member_id .. "@northwind.example"
+            local ghost_email = "ghost-" .. uuid() .. "@northwind.example"
+
+            configure_directory({
+                emails = {
+                    [owner_email] = owner_id,
+                    [member_email] = member_id,
+                },
+                users = {
+                    [owner_id] = true,
+                    [member_id] = true,
+                },
+            })
+
+            local folder = create_folder(owner_id, "Email Directory Guard")
+            local promote_status = post_acl_http(owner_id, nil, "grant", folder.id, {
+                subject_id = co_admin,
+                subject_type = "user",
+                access_mask = 15,
+            })
+            test.eq(promote_status, 200)
+
+            -- 1. Email-addressed downgrade & revoke against UUID-owned component -> 400 Bad Request
+            local email_downgrade_status, email_downgrade_body = post_acl_http(co_admin, nil, "grant", folder.id, {
+                subject_id = owner_email,
+                subject_type = "user",
+                access_mask = 1,
+            })
+            test.eq(email_downgrade_status, 400)
+            test.is_false(email_downgrade_body.success)
+            test.contains(tostring(email_downgrade_body.error), "owner")
+
+            local email_revoke_status, email_revoke_body = post_acl_http(co_admin, nil, "revoke", folder.id, {
+                subject_id = owner_email,
+                subject_type = "user",
+            })
+            test.eq(email_revoke_status, 400)
+            test.is_false(email_revoke_body.success)
+            test.contains(tostring(email_revoke_body.error), "owner")
+
+            -- 2. Directory resolution / malformed / exists failures fail closed with HTTP 503 (never bypassing owner guard!)
+            for _, fault_cfg in ipairs({
+                { fail_resolve = true },
+                { malformed_resolve = true },
+                { fail_exists = true, emails = { [owner_email] = owner_id } },
+                { malformed_exists = true, emails = { [owner_email] = owner_id } },
+            }) do
+                configure_directory(fault_cfg)
+                local g_fault_status, g_fault_body = post_acl_http(co_admin, nil, "grant", folder.id, {
+                    subject_id = owner_email,
+                    subject_type = "user",
+                    access_mask = 1,
+                })
+                test.eq(g_fault_status, 503)
+                test.is_false(g_fault_body.success)
+            end
+
+            for _, revoke_fault_cfg in ipairs({
+                { fail_resolve = true },
+                { malformed_resolve = true },
+            }) do
+                configure_directory(revoke_fault_cfg)
+                local r_fault_status, r_fault_body = post_acl_http(co_admin, nil, "revoke", folder.id, {
+                    subject_id = owner_email,
+                    subject_type = "user",
+                })
+                test.eq(r_fault_status, 503)
+                test.is_false(r_fault_body.success)
+            end
+
+            -- Verify owner retains full ADMIN (15) after all directory fault attempts
+            test.is_true(call_probe(owner_id, "get", { id = folder.id }).ok)
+
+            -- 3. Restore healthy directory: unknown email rejected with 400 on grant; active email resolves & grants;
+            --    deactivated email (exists = false) can still be revoked cleanly!
+            configure_directory({
+                emails = {
+                    [owner_email] = owner_id,
+                    [member_email] = member_id,
+                },
+                users = {
+                    [owner_id] = true,
+                    [member_id] = true,
+                },
+            })
+
+            local ghost_status, ghost_body = post_acl_http(owner_id, nil, "grant", folder.id, {
+                subject_id = ghost_email,
+                subject_type = "user",
+                access_mask = 1,
+            })
+            test.eq(ghost_status, 400)
+            test.is_false(ghost_body.success)
+
+            local member_grant_status = post_acl_http(owner_id, nil, "grant", folder.id, {
+                subject_id = member_email,
+                subject_type = "user",
+                access_mask = 1,
+            })
+            test.eq(member_grant_status, 200)
+            test.is_true(call_probe(member_id, "get", { id = folder.id }).ok)
+
+            -- Deactivate member_id in directory (exists = false), then revoke by email alias
+            configure_directory({
+                emails = {
+                    [owner_email] = owner_id,
+                    [member_email] = member_id,
+                },
+                users = {
+                    [owner_id] = true,
+                    [member_id] = false,
+                },
+            })
+
+            local deactivated_revoke_status, deactivated_revoke_body = post_acl_http(owner_id, nil, "revoke", folder.id, {
+                subject_id = member_email,
+                subject_type = "user",
+            })
+            test.eq(deactivated_revoke_status, 200, tostring(deactivated_revoke_body and deactivated_revoke_body.error))
+            test.is_false(call_probe(member_id, "get", { id = folder.id }).ok)
         end)
     end)
 end

@@ -86,7 +86,6 @@ local function define_tests()
                 test.is_true(errors.is(stage_err, errors.INTERNAL), "expected INTERNAL, got " .. tostring(stage_err))
             end)
 
-            -- First query (find_by_upload) returns empty; uploads_container_id query fails.
             local calls = 0
             with_stub(component, "query", function()
                 calls = calls + 1
@@ -103,7 +102,6 @@ local function define_tests()
                 test.is_true(errors.is(stage_err, errors.TIMEOUT), "expected TIMEOUT, got " .. tostring(stage_err))
             end)
 
-            -- Registry failure on kind_for (non-INVALID) propagates; unknown kind (INVALID) returns (nil, nil).
             with_stub(entry_types, "kind_for", function()
                 return nil, errors.new({ kind = errors.UNAVAILABLE, message = "registry unavailable" })
             end, function()
@@ -136,25 +134,63 @@ local function define_tests()
             end)
         end)
 
-        test.it("propagates delete_by_upload delete failures while continuing remaining matches", function()
+        test.it("filters delete_by_upload by meta.upload_id, paginates pages cleanly, and terminates when deletes fail", function()
+            local total = 125
+            local all_rows = {}
+            for i = 1, total do
+                all_rows[i] = {
+                    id = string.format("file-%03d", i),
+                    meta = { upload_id = "upload-paged" },
+                }
+            end
+            local observed_filters = {}
             local attempted = {}
-            with_stub(component, "query", function()
-                return {
-                    { id = "file-1", meta = { upload_id = "upload-2" } },
-                    { id = "file-2", meta = { upload_id = "upload-2" } },
-                }, nil
+            with_stub(component, "query", function(filter: any)
+                observed_filters[#observed_filters + 1] = filter
+                test.eq(filter.meta.upload_id, "upload-paged")
+                local start_idx = (tonumber(filter.offset) or 0) + 1
+                local limit = tonumber(filter.limit) or 100
+                local page = {}
+                for i = start_idx, math.min(#all_rows, start_idx + limit - 1) do
+                    page[#page + 1] = all_rows[i]
+                end
+                return page, nil
             end, function()
                 with_stub(handlers, "delete", function(id: string)
                     attempted[#attempted + 1] = id
-                    if id == "file-1" then
+                    if id == "file-005" then
                         return nil, errors.new({ kind = errors.INTERNAL, message = "delete failed" })
                     end
-                    return { id = id, deleted = true }, nil
+                    -- Simulate async in_progress deletion where rows remain until worker purges them
+                    return { id = id, deleted = false, in_progress = true }, nil
                 end, function()
-                    local count, err = handlers.delete_by_upload("upload-2")
-                    test.eq(#attempted, 2)
-                    test.eq(count, 1)
+                    local count, err = handlers.delete_by_upload("upload-paged")
+                    test.eq(#observed_filters, 2)
+                    test.eq(#attempted, total)
+                    test.eq(count, total - 1)
                     test.is_true(errors.is(err, errors.INTERNAL), "expected INTERNAL, got " .. tostring(err))
+                end)
+            end)
+
+            -- Safety guard: even if a faulty query ignores offset and returns the same 100 failed rows,
+            -- delete_by_upload terminates without an infinite loop.
+            local stuck_page = {}
+            for i = 1, 100 do
+                stuck_page[i] = { id = string.format("stuck-%03d", i), meta = { upload_id = "upload-stuck" } }
+            end
+            local query_calls = 0
+            with_stub(component, "query", function()
+                query_calls = query_calls + 1
+                if query_calls > 5 then error("infinite loop detected in delete_by_upload") end
+                return stuck_page, nil
+            end, function()
+                with_stub(handlers, "delete", function()
+                    return nil, errors.new({ kind = errors.INTERNAL, message = "stuck delete" })
+                end, function()
+                    local count, err = handlers.delete_by_upload("upload-stuck")
+                    test.eq(count, 0)
+                    test.eq(query_calls, 2)
+                    test.is_true(errors.is(err, errors.INTERNAL))
                 end)
             end)
         end)
@@ -170,7 +206,8 @@ local function define_tests()
             end)
         end)
 
-        test.it("fails move and delete closed when pinned component inspection fails", function()
+        test.it("fails move and delete closed when s:get returns transport or envelope errors on root or child", function()
+            -- 1. Envelope failure on root pinned check
             with_stub(component, "validate_access", function() return 15, nil end, function()
                 with_stub(component, "get_service", function()
                     return {
@@ -192,6 +229,137 @@ local function define_tests()
                     local deleted, del_err = handlers.delete("entry-1")
                     test.is_nil(deleted)
                     test.is_true(errors.is(del_err, errors.UNAVAILABLE), "expected UNAVAILABLE, got " .. tostring(del_err))
+                end)
+            end)
+
+            -- 2. Direct (nil, err) transport failure from s:get on root pinned check
+            local transport_err = errors.new({ kind = errors.TIMEOUT, message = "service get timed out" })
+            with_stub(component, "validate_access", function() return 15, nil end, function()
+                with_stub(component, "get_service", function()
+                    return {
+                        get = function()
+                            return nil, transport_err
+                        end,
+                        set_placement = function()
+                            error("set_placement must not run after s:get transport error")
+                        end,
+                        delete = function()
+                            error("delete must not run after s:get transport error")
+                        end,
+                    }, nil
+                end, function()
+                    local moved, move_err = handlers.move("entry-1", "folder-1")
+                    test.is_nil(moved)
+                    test.is_true(errors.is(move_err, errors.TIMEOUT), "expected TIMEOUT, got " .. tostring(move_err))
+
+                    local deleted, del_err = handlers.delete("entry-1")
+                    test.is_nil(deleted)
+                    test.is_true(errors.is(del_err, errors.TIMEOUT), "expected TIMEOUT, got " .. tostring(del_err))
+                end)
+            end)
+
+            -- 3. Child inspection failure inside M.delete's walk() aborts before any delete runs
+            for _, child_failure in ipairs({
+                { mode = "transport", err = errors.new({ kind = errors.UNAVAILABLE, message = "child get transport failed" }), expected = errors.UNAVAILABLE },
+                { mode = "envelope", resp = { success = false, kind = errors.PERMISSION_DENIED, error = "child read denied" }, expected = errors.PERMISSION_DENIED },
+            }) do
+                with_stub(component, "validate_access", function() return 15, nil end, function()
+                    with_stub(handlers, "list", function(parent_id: string?)
+                        if parent_id == "root-folder" then
+                            return { { id = "child-entry", name = "Child", type = "folder" } }, nil
+                        end
+                        return {}, nil
+                    end, function()
+                        with_stub(component, "get_service", function()
+                            return {
+                                get = function(_, req: any)
+                                    if req.component_id == "root-folder" then
+                                        return { component_id = "root-folder", impl_id = "chestor.workspace:folder", success = true }, nil
+                                    end
+                                    if child_failure.mode == "transport" then
+                                        return nil, child_failure.err
+                                    end
+                                    return child_failure.resp, nil
+                                end,
+                                delete = function()
+                                    error("s:delete must not execute when child inspection in walk() fails")
+                                end,
+                            }, nil
+                        end, function()
+                            local deleted, del_err = handlers.delete("root-folder")
+                            test.is_nil(deleted)
+                            test.is_true(errors.is(del_err, child_failure.expected), "expected " .. tostring(child_failure.expected) .. ", got " .. tostring(del_err))
+                        end)
+                    end)
+                end)
+            end
+        end)
+
+        test.it("fails grant_access and revoke_access closed when contract.get or open fails on email resolution", function()
+            with_stub(component, "validate_access", function() return 15, nil end, function()
+                with_stub(component, "list_access", function() return {}, "owner-uuid", nil end, function()
+                    with_stub(handlers, "_contract", {
+                        get = function()
+                            return nil, errors.new({ kind = errors.INTERNAL, message = "contract registry fault" })
+                        end,
+                    }, function()
+                        local g_res, g_err = handlers.grant_access("entry-1", {
+                            subject_id = "owner@northwind.example",
+                            subject_type = "user",
+                        }, 1)
+                        test.is_nil(g_res)
+                        test.is_true(errors.is(g_err, errors.UNAVAILABLE), "expected UNAVAILABLE, got " .. tostring(g_err))
+
+                        local r_res, r_err = handlers.revoke_access("entry-1", {
+                            subject_id = "owner@northwind.example",
+                            subject_type = "user",
+                        })
+                        test.is_nil(r_res)
+                        test.is_true(errors.is(r_err, errors.UNAVAILABLE), "expected UNAVAILABLE, got " .. tostring(r_err))
+                    end)
+
+                    with_stub(handlers, "_contract", {
+                        get = function()
+                            return {
+                                open = function()
+                                    return nil, errors.new({ kind = errors.NOT_FOUND, message = "no directory binding" })
+                                end,
+                            }, nil
+                        end,
+                    }, function()
+                        local g_res, g_err = handlers.grant_access("entry-1", {
+                            subject_id = "owner@northwind.example",
+                            subject_type = "user",
+                        }, 1)
+                        test.is_nil(g_res)
+                        test.is_true(errors.is(g_err, errors.UNAVAILABLE), "expected UNAVAILABLE, got " .. tostring(g_err))
+                    end)
+
+                    -- Standalone NOT_FOUND on contract.get falls back without error and forwards subject_id once
+                    local forwarded_subject: any = nil
+                    with_stub(handlers, "_contract", {
+                        get = function()
+                            return nil, errors.new({ kind = errors.NOT_FOUND, message = "directory contract absent" })
+                        end,
+                    }, function()
+                        with_stub(component, "get_service", function()
+                            return {
+                                grant_subtree = function(_, req: any)
+                                    forwarded_subject = req.subject
+                                    return { success = true }, nil
+                                end,
+                            }, nil
+                        end, function()
+                            local g_res, g_err = handlers.grant_access("entry-1", {
+                                subject_id = "member@northwind.example",
+                                subject_type = "user",
+                            }, 1)
+                            test.is_nil(g_err)
+                            test.not_nil(g_res)
+                            test.eq(forwarded_subject.subject_id, "member@northwind.example")
+                            test.eq(forwarded_subject.subject_type, "user")
+                        end)
+                    end)
                 end)
             end)
         end)
