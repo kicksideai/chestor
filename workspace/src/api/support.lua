@@ -34,7 +34,10 @@ function M.respond_error(res: any, status: number, message: string): ()
 end
 
 function M.body(req: any): ({ [string]: any }?, error?)
-    local raw = req:body()
+    local raw, raw_err = req:body()
+    if raw_err then
+        return nil, errors.new({ kind = errors.INVALID, message = "invalid request body" })
+    end
     if not raw or raw == "" then return {}, nil end
     if type(raw) ~= "string" then
         return nil, errors.new({ kind = errors.INVALID, message = "invalid request body" })

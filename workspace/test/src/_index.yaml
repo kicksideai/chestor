@@ -42,9 +42,84 @@ entries:
   - name: api
     kind: http.router
     meta:
-      comment: Test API router.
+      comment: Test API router. token_auth enriches requests with bearer token actor and scope.
       server: gateway
+    middleware:
+      - token_auth
+    options:
+      token_store: app:tokens
     prefix: /api
+
+  - name: token_storage
+    kind: store.memory
+    meta:
+      comment: Backing storage for harness session tokens.
+    cleanup_interval: 15m
+    lifecycle:
+      auto_start: true
+    max_size: 1000
+
+  - name: tokens
+    kind: security.token_store
+    meta:
+      comment: Session token store for harness HTTP actors.
+    default_expiration: 1h
+    store: app:token_storage
+    token_key_env: ENCRYPTION_KEY
+    token_key: ""
+    token_length: 32
+
+  - name: mint_token
+    kind: function.lua
+    meta:
+      comment: Test-only session minting for HTTP route tests.
+    source: file://mint_token.lua
+    modules: [security]
+    method: mint
+
+  - name: directory_store
+    kind: store.memory
+    meta:
+      comment: Shared in-memory state for test principal directory scenarios across worker VMs.
+    cleanup_interval: 15m
+    lifecycle:
+      auto_start: true
+    max_size: 100
+
+  - name: directory_configure
+    kind: function.lua
+    source: file://directory_stub.lua
+    modules: [json, store]
+    method: configure
+
+  - name: directory_resolve
+    kind: function.lua
+    source: file://directory_stub.lua
+    modules: [json, store]
+    method: resolve
+
+  - name: directory_exists
+    kind: function.lua
+    source: file://directory_stub.lua
+    modules: [json, store]
+    method: exists
+
+  - name: directory_groups
+    kind: function.lua
+    source: file://directory_stub.lua
+    modules: [json, store]
+    method: groups
+
+  - name: directory_binding
+    kind: contract.binding
+    contracts:
+      - contract: kickside.contract:directory
+        default: true
+        methods:
+          resolve: app:directory_resolve
+          search: app:directory_resolve
+          exists: app:directory_exists
+          groups: app:directory_groups
 
   - name: user
     kind: security.policy
@@ -154,13 +229,51 @@ entries:
     meta:
       type: test
       suite: workspace_breadcrumbs_error
-      comment: Workspace breadcrumbs propagates component read failures instead of returning an empty trail.
+      comment: Workspace breadcrumbs and upload helpers propagate component read failures instead of failing open.
     source: file://breadcrumbs_error_test.lua
     method: run
     imports:
       test: wippy.test:test
       component: kickside.component:component
+      entry_types: chestor.workspace:entry_types
       handlers: chestor.workspace.binding:handlers
+      file_stage: app:real_file_stage
+      file_reap: app:real_file_reap
+
+  - name: real_file_stage
+    kind: library.lua
+    meta:
+      comment: Upload file stage linked directly to workspace handlers for error propagation tests.
+    source: file://uploads_file_stage_subject.lua
+    imports:
+      handlers: chestor.workspace.binding:handlers
+
+  - name: real_file_reap
+    kind: library.lua
+    meta:
+      comment: Upload reap stage linked directly to workspace handlers for error propagation tests.
+    source: file://uploads_reap_subject.lua
+    imports:
+      handlers: chestor.workspace.binding:handlers
+
+  - name: workspace_acl_test
+    kind: function.lua
+    meta:
+      type: test
+      suite: workspace_acl
+      comment: Strict subject_type validation and typed owner protection on workspace grant and revoke APIs and handlers.
+    source: file://workspace_acl_test.lua
+    method: run
+    modules:
+      - funcs
+      - security
+      - crypto
+      - json
+      - http_client
+      - registry
+      - sql
+    imports:
+      test: wippy.test:test
 
   - name: workspace_trait_bounds_test
     kind: function.lua
