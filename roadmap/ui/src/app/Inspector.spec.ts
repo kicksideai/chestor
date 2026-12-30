@@ -226,6 +226,39 @@ describe('roadmap inspector and stale projection guard', () => {
     wrapper.unmount()
   })
 
+  it('opens a new milestone in the inspector when an earlier edit is still being saved', async () => {
+    const layers = [{ id: 'l1', title: 'Platform', description: '', color: '#000', icon: '', sort_order: 0 }]
+    get.mockResolvedValue({ data: { success: true, roadmap: roadmapState(layers, 1, [sampleInitiative('Billing v2')]) } })
+    const rename = deferred<{ data: { success: boolean; roadmap: RoadmapState } }>()
+    const addition = deferred<{ data: { success: boolean; roadmap: RoadmapState } }>()
+    post.mockReturnValueOnce(rename.promise).mockReturnValueOnce(addition.promise)
+
+    const wrapper = mount(RoadmapApp)
+    await flushPromises()
+    await wrapper.get('.rm-bar').trigger('click')
+    const titleInput = wrapper.get('aside input[type="text"]')
+    await titleInput.setValue('Billing v2 GA')
+    await titleInput.trigger('keydown', { key: 'Enter' })
+
+    await wrapper.get('button[aria-label="Add"]').trigger('click')
+    await wrapper.findAll('.rm-ctx-item').find(item => item.text().includes('Milestone'))!.trigger('click')
+
+    const renamed = roadmapState(layers, 2, [sampleInitiative('Billing v2 GA')])
+    rename.resolve({ data: { success: true, roadmap: renamed } })
+    await flushPromises()
+    expect(post).toHaveBeenCalledTimes(2)
+    const { id } = post.mock.calls[1][1].commands[0].body
+    addition.resolve({ data: { success: true, roadmap: {
+      ...renamed,
+      seq: 3,
+      milestones: [{ id, title: 'New milestone', description: '', period: '2026-Q1', layer_id: '', initiative_ids: [] }],
+    } } })
+    await flushPromises()
+
+    expect((wrapper.get('aside input[type="text"]').element as HTMLInputElement).value).toBe('New milestone')
+    wrapper.unmount()
+  })
+
   it('keeps a newly added layer and inspector selection when a stale thread-append refresh returns an older seq', async () => {
     const empty = roadmapState([], 0)
     get.mockResolvedValue({ data: { success: true, roadmap: empty } })
