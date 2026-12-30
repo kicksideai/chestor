@@ -58,7 +58,7 @@ it('removes a deleted row when component.deleted arrives', async () => {
   listed = [{ ...note, deleting_at: 'marked', deletion_job_id: 'job-1', deletion_job: { status: 'running', attempts: 1 } }]
   await rows(wrapper)[0].trigger('keydown', { key: 'Delete' })
   await flushPromises()
-  const confirm = wrapper.findAll('.ws-dialog-foot button').find(button => button.text() === 'Delete')
+  const confirm = wrapper.findAll('[role="alertdialog"] button').find(button => button.text() === 'Delete')
   expect(confirm).toBeDefined()
   await confirm!.trigger('click')
   await flushPromises()
@@ -107,4 +107,21 @@ it('uses Open for preview and menu actions and omits Copy ID', async () => {
   expect(menuOpen).toBeDefined()
   await menuOpen!.trigger('click')
   expect(emitNavigation).toHaveBeenLastCalledWith('navigate', 'note-1')
+})
+
+it('asks before deleting and keeps the entry when the window is closed', async () => {
+  receiveMessages()
+  serve(() => [{ id: 'note-1', type: 'note', name: 'Large thread', status: 'active' }])
+  wrapper = mount(Workspace, { global: { plugins: [PrimeVuePlugin] } })
+  await flushPromises()
+  await rows(wrapper)[0].trigger('keydown', { key: 'Delete' })
+  await flushPromises()
+
+  const dialog = wrapper.find('[role="alertdialog"]')
+  expect(dialog.attributes('aria-label')).toBe('Delete entry')
+  expect(dialog.text()).toContain('Deletes this entry from the workspace.')
+  await dialog.find('button[aria-label="Close"]').trigger('click')
+  await vi.waitFor(() => expect(wrapper!.find('[role="alertdialog"]').exists()).toBe(false))
+  expect(api.delete).not.toHaveBeenCalled()
+  expect(rows(wrapper)).toHaveLength(1)
 })
