@@ -13,6 +13,7 @@ import MenuLayer from './MenuLayer.vue'
 import ShareHost from './ShareHost.vue'
 import ComponentView from './ComponentView.vue'
 import ComponentDeletion from '@kickside/ui-kit/ComponentDeletion.vue'
+import KxConfirm from '@kickside/ui-kit/KxConfirm.vue'
 import { useComponentDeletion } from '@kickside/ui-kit/useComponentDeletion'
 import { vCutTitle } from '@kickside/ui-kit/cutTitle'
 
@@ -675,20 +676,19 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     </div>
 
     <!-- Delete confirm -->
-    <div v-if="confirmingDelete" class="ws-modal" @click.self="confirmingDelete = null; deleteDescendantCount = null">
-      <div class="ws-dialog">
-        <div class="ws-dialog-head">Delete {{ isContainer(confirmingDelete) ? 'folder' : 'entry' }}</div>
-        <div v-if="isContainer(confirmingDelete)" class="ws-confirm-body">
-          {{ folderDeletionText(deleteDescendantCount) }}
-        </div>
-        <div v-else-if="confirmingDelete.type === 'file'" class="ws-confirm-body">Removes it from the workspace. The file stays in Files.</div>
-        <div v-else class="ws-confirm-body">Deletes this entry from the workspace.</div>
-        <div class="ws-dialog-foot">
-          <Button variant="ghost" @click="confirmingDelete = null; deleteDescendantCount = null">Cancel</Button>
-          <Button icon="tabler:trash" @click="doDelete">Delete</Button>
-        </div>
-      </div>
-    </div>
+    <KxConfirm
+      :open="!!confirmingDelete"
+      :title="confirmingDelete && isContainer(confirmingDelete) ? 'Delete folder' : 'Delete entry'"
+      icon="tabler:trash"
+      confirm-label="Delete"
+      danger
+      @confirm="doDelete"
+      @cancel="confirmingDelete = null; deleteDescendantCount = null"
+    >
+      <template v-if="confirmingDelete && isContainer(confirmingDelete)">{{ folderDeletionText(deleteDescendantCount) }}</template>
+      <template v-else-if="confirmingDelete?.type === 'file'">Removes it from the workspace. The file stays in Files.</template>
+      <template v-else>Deletes this entry from the workspace.</template>
+    </KxConfirm>
 
     <!-- Properties -->
     <div v-if="props.open && props.entry" class="ws-modal" @click.self="props.open = false">
