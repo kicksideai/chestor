@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.19](https://github.com/kicksideai/chestor/compare/workspace-v0.2.18...workspace-v0.2.19) (2026-12-30)
+
+
+### Bug Fixes
+
+* **workspace:** delete window with the shared confirm look ([#186](https://github.com/kicksideai/chestor/issues/186)) ([fccecd9](https://github.com/kicksideai/chestor/commit/fccecd9598b145ad5fa2f5e88e5b34db06422e20))
+* **workspace:** enforce typed share subjects, canonical owner guard, and query error propagation ([#184](https://github.com/kicksideai/chestor/issues/184)) ([71acddb](https://github.com/kicksideai/chestor/commit/71acddb8fd7a5263556ef392b0e55919e5846765))
+* **workspace:** sharing without a subject type shares with a user ([#187](https://github.com/kicksideai/chestor/issues/187)) ([a2d44ba](https://github.com/kicksideai/chestor/commit/a2d44bafe880f0fc398f617dfd36c60ef30c424f))
+
 ## [0.2.18](https://github.com/kicksideai/chestor/compare/workspace-v0.2.17...workspace-v0.2.18) (2026-12-28)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.15](https://github.com/kicksideai/chestor/compare/graph-v0.2.14...graph-v0.2.15) (2026-12-30)
+
+
+### Bug Fixes
+
+* **workspace:** enforce typed share subjects, canonical owner guard, and query error propagation ([#184](https://github.com/kicksideai/chestor/issues/184)) ([71acddb](https://github.com/kicksideai/chestor/commit/71acddb8fd7a5263556ef392b0e55919e5846765))
+
 ## [0.2.14](https://github.com/kicksideai/chestor/compare/graph-v0.2.13...graph-v0.2.14) (2026-12-28)
 
 

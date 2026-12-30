@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.15](https://github.com/kicksideai/chestor/compare/roadmap-v0.2.14...roadmap-v0.2.15) (2026-12-30)
+
+
+### Bug Fixes
+
+* **roadmap:** keep a new item selected and the today label clear of the period names ([#188](https://github.com/kicksideai/chestor/issues/188)) ([1a77d03](https://github.com/kicksideai/chestor/commit/1a77d030cbb985f7f2285edbee39167201c8528a))
+
 ## [0.2.14](https://github.com/kicksideai/chestor/compare/roadmap-v0.2.13...roadmap-v0.2.14) (2026-12-28)
 
 
