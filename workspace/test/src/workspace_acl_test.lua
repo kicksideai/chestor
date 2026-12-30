@@ -465,6 +465,13 @@ local function define_tests()
             test.eq(ghost_status, 400)
             test.is_false(ghost_body.success)
 
+            local ghost_revoke_status, ghost_revoke_body = post_acl_http(owner_id, nil, "revoke", folder.id, {
+                subject_id = ghost_email,
+                subject_type = "user",
+            })
+            test.eq(ghost_revoke_status, 400)
+            test.is_false(ghost_revoke_body.success)
+
             local member_grant_status = post_acl_http(owner_id, nil, "grant", folder.id, {
                 subject_id = member_email,
                 subject_type = "user",

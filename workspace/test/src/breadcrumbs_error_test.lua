@@ -165,10 +165,72 @@ local function define_tests()
                     return { id = id, deleted = false, in_progress = true }, nil
                 end, function()
                     local count, err = handlers.delete_by_upload("upload-paged")
-                    test.eq(#observed_filters, 2)
+                    -- Round 1 scans 2 pages (0..99, 100..124), deletes all 125, then Round 2 rescans 2 pages and exits.
+                    test.eq(#observed_filters, 4)
                     test.eq(#attempted, total)
                     test.eq(count, total - 1)
                     test.is_true(errors.is(err, errors.INTERNAL), "expected INTERNAL, got " .. tostring(err))
+                end)
+            end)
+
+            -- Concurrent background deletion_worker purging k in_progress rows between queries across > 100 items:
+            -- proves 100% of items are visited once and zero rows are skipped by left-shifts.
+            local total_shifting = 135
+            local backing = {}
+            for i = 1, total_shifting do
+                backing[i] = {
+                    id = string.format("shift-%03d", i),
+                    meta = { upload_id = "upload-shifting" },
+                }
+            end
+            local query_seq = 0
+            local visited_ids: { [string]: number } = {}
+            local visited_total = 0
+            with_stub(component, "query", function(filter: any)
+                query_seq = query_seq + 1
+                -- Between page 1 (offset = 0) and page 2 (offset = 100), simulate background worker
+                -- purging 12 rows from the front of the table, shifting items 101..112 left into 89..100!
+                if query_seq == 2 then
+                    for _ = 1, 12 do
+                        table.remove(backing, 1)
+                    end
+                end
+                local start_idx = (tonumber(filter.offset) or 0) + 1
+                local limit = tonumber(filter.limit) or 100
+                local page = {}
+                for i = start_idx, math.min(#backing, start_idx + limit - 1) do
+                    page[#page + 1] = backing[i]
+                end
+                return page, nil
+            end, function()
+                with_stub(handlers, "delete", function(id: string)
+                    visited_ids[id] = (visited_ids[id] or 0) + 1
+                    visited_total = visited_total + 1
+                    local found_idx: integer? = nil
+                    for idx, row in ipairs(backing) do
+                        if row.id == id then
+                            found_idx = idx
+                            break
+                        end
+                    end
+                    if not found_idx then
+                        return nil, errors.new({ kind = errors.NOT_FOUND, message = "already purged" })
+                    end
+                    -- Also simulate half of newly deleted items purging asynchronously mid-delete
+                    if visited_total % 2 == 0 then
+                        table.remove(backing, found_idx)
+                    end
+                    return { id = id, deleted = false, in_progress = true }, nil
+                end, function()
+                    local count, err = handlers.delete_by_upload("upload-shifting")
+                    test.is_nil(err)
+                    -- 12 rows were purged externally before Phase 2 (returning NOT_FOUND), and all remaining 123
+                    -- (including left-shifted 101..112!) are deleted, with 100% of 1..135 visited exactly once!
+                    test.eq(count, total_shifting - 12)
+                    for i = 1, total_shifting do
+                        local expected_id = string.format("shift-%03d", i)
+                        test.eq(visited_ids[expected_id], 1, "expected exactly 1 delete attempt for " .. expected_id)
+                    end
                 end)
             end)
 
@@ -181,7 +243,7 @@ local function define_tests()
             local query_calls = 0
             with_stub(component, "query", function()
                 query_calls = query_calls + 1
-                if query_calls > 5 then error("infinite loop detected in delete_by_upload") end
+                if query_calls > 6 then error("infinite loop detected in delete_by_upload") end
                 return stuck_page, nil
             end, function()
                 with_stub(handlers, "delete", function()
@@ -189,7 +251,7 @@ local function define_tests()
                 end, function()
                     local count, err = handlers.delete_by_upload("upload-stuck")
                     test.eq(count, 0)
-                    test.eq(query_calls, 2)
+                    test.eq(query_calls, 4)
                     test.is_true(errors.is(err, errors.INTERNAL))
                 end)
             end)
@@ -335,8 +397,9 @@ local function define_tests()
                         test.is_true(errors.is(g_err, errors.UNAVAILABLE), "expected UNAVAILABLE, got " .. tostring(g_err))
                     end)
 
-                    -- Standalone NOT_FOUND on contract.get falls back without error and forwards subject_id once
-                    local forwarded_subject: any = nil
+                    -- NOT_FOUND on contract.get for an email subject_id also fails closed with UNAVAILABLE
+                    -- and makes zero downstream grant_subtree / revoke_subtree calls (never bypassing owner guard).
+                    local subtree_calls = 0
                     with_stub(handlers, "_contract", {
                         get = function()
                             return nil, errors.new({ kind = errors.NOT_FOUND, message = "directory contract absent" })
@@ -344,20 +407,39 @@ local function define_tests()
                     }, function()
                         with_stub(component, "get_service", function()
                             return {
-                                grant_subtree = function(_, req: any)
-                                    forwarded_subject = req.subject
+                                grant_subtree = function()
+                                    subtree_calls = subtree_calls + 1
+                                    return { success = true }, nil
+                                end,
+                                revoke_subtree = function()
+                                    subtree_calls = subtree_calls + 1
                                     return { success = true }, nil
                                 end,
                             }, nil
                         end, function()
                             local g_res, g_err = handlers.grant_access("entry-1", {
-                                subject_id = "member@northwind.example",
+                                subject_id = "owner@northwind.example",
                                 subject_type = "user",
                             }, 1)
-                            test.is_nil(g_err)
-                            test.not_nil(g_res)
-                            test.eq(forwarded_subject.subject_id, "member@northwind.example")
-                            test.eq(forwarded_subject.subject_type, "user")
+                            test.is_nil(g_res)
+                            test.is_true(errors.is(g_err, errors.UNAVAILABLE), "expected UNAVAILABLE, got " .. tostring(g_err))
+
+                            local r_res, r_err = handlers.revoke_access("entry-1", {
+                                subject_id = "owner@northwind.example",
+                                subject_type = "user",
+                            })
+                            test.is_nil(r_res)
+                            test.is_true(errors.is(r_err, errors.UNAVAILABLE), "expected UNAVAILABLE, got " .. tostring(r_err))
+                            test.eq(subtree_calls, 0)
+
+                            -- Non-email UUID subject_id does not touch directory at all and succeeds
+                            local u_res, u_err = handlers.grant_access("entry-1", {
+                                subject_id = "member-uuid",
+                                subject_type = "user",
+                            }, 1)
+                            test.is_nil(u_err)
+                            test.not_nil(u_res)
+                            test.eq(subtree_calls, 1)
                         end)
                     end)
                 end)
