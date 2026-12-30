@@ -327,13 +327,18 @@ function placeInitiative(id: string, place: { startPeriod?: string; span?: numbe
   void apply([command], { moveRevision: revision })
 }
 
+// A selection stands for a row of the loaded roadmap, so a new row is selected
+// once its own save has brought it there.
+async function addSelected(kind: SelectionKind, id: string, command: C.Command) {
+  if (await apply([command])) select(kind, id)
+}
+
 function addInitiative(layerId?: string) {
   const snapshot = state.value
   if (!snapshot || !snapshot.layers.length) return
   const id = C.uid()
   const layer = layerId || (selectedInitiativeId.value ? snapshot.initiatives.find(i => i.id === selectedInitiativeId.value)?.layer_id : '') || snapshot.layers[0].id
-  void apply([C.addInitiative({ id, title: 'New initiative', layerId: layer, startPeriod: snapshot.current_period, status: 'idea' })])
-  select('initiative', id)
+  void addSelected('initiative', id, C.addInitiative({ id, title: 'New initiative', layerId: layer, startPeriod: snapshot.current_period, status: 'idea' }))
 }
 
 function addLayer() {
@@ -341,8 +346,7 @@ function addLayer() {
   if (!snapshot) return
   const id = C.uid()
   const order = snapshot.layers.reduce((max, l) => Math.max(max, l.sort_order), -1) + 1
-  void apply([C.addLayer({ id, title: 'New layer', color: LAYER_PALETTE[order % LAYER_PALETTE.length], sortOrder: order })])
-  select('layer', id)
+  void addSelected('layer', id, C.addLayer({ id, title: 'New layer', color: LAYER_PALETTE[order % LAYER_PALETTE.length], sortOrder: order }))
 }
 
 function addStarterLayers() {
@@ -354,16 +358,14 @@ function addOutcome() {
   const snapshot = state.value
   if (!snapshot) return
   const id = C.uid()
-  void apply([C.addOutcome({ id, title: 'New outcome', sortOrder: snapshot.outcomes.length })])
-  select('outcome', id)
+  void addSelected('outcome', id, C.addOutcome({ id, title: 'New outcome', sortOrder: snapshot.outcomes.length }))
 }
 
 function addMilestone() {
   const snapshot = state.value
   if (!snapshot || !snapshot.current_period) return
   const id = C.uid()
-  void apply([C.addMilestone({ id, title: 'New milestone', period: snapshot.current_period })])
-  select('milestone', id)
+  void addSelected('milestone', id, C.addMilestone({ id, title: 'New milestone', period: snapshot.current_period }))
 }
 
 function shiftWindow(delta: number) {

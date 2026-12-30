@@ -397,8 +397,12 @@ button { border: 0; background: none; cursor: pointer; }
 .rm-today::after {
   content: "today";
   position: absolute;
-  top: 2px;
-  left: 4px;
+  /* Sits in the stage padding above the period names, within the grid's width at either end. */
+  bottom: 100%;
+  left: 0;
+  transform: translateX(calc(-100% * var(--rm-today-pos, 0)));
+  line-height: 1;
+  white-space: nowrap;
   color: var(--kx-ink-danger);
   font-size: var(--rm-fs-label);
   font-weight: 600;
