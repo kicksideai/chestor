@@ -98,13 +98,12 @@ end
 
 local function define_tests()
     test.describe("Workspace grant and revoke strict subject_type enforcement", function()
-        test.it("rejects missing, empty, or invalid subject_type with HTTP 400 and INVALID on grant and revoke", function()
+        test.it("rejects empty or invalid subject_type with HTTP 400 and INVALID on grant and revoke", function()
             local owner = "workspace-acl-owner-" .. uuid()
             local target = "workspace-acl-user-" .. uuid()
             local folder = create_folder(owner, "Strict Subject Folder")
 
             local bad_payloads = {
-                { subject_id = target, access_mask = 1 },
                 { subject_id = target, subject_type = "", access_mask = 1 },
                 { subject_id = target, subject_type = "team", access_mask = 1 },
                 { subject_id = target, subject_type = "role", access_mask = 1 },
@@ -156,6 +155,22 @@ local function define_tests()
             end
 
             test.eq(count_non_owner_grants(folder.id, "user", owner), 0)
+        end)
+
+        test.it("shares with a user when the request names no subject type", function()
+            local owner = "workspace-acl-owner-" .. uuid()
+            local reader = "workspace-acl-reader-" .. uuid()
+            local folder = create_folder(owner, "Shared By User Id")
+
+            local g_status, g_body = post_acl_http(owner, nil, "grant", folder.id, { subject_id = reader, access_mask = 1 })
+            test.eq(g_status, 200)
+            test.is_true(g_body.success)
+            test.is_true(call_probe(reader, "get", { id = folder.id }).ok)
+
+            local r_status, r_body = post_acl_http(owner, nil, "revoke", folder.id, { subject_id = reader })
+            test.eq(r_status, 200)
+            test.is_true(r_body.success)
+            test.is_false(call_probe(reader, "get", { id = folder.id }).ok)
         end)
 
         test.it("grants and revokes valid user, group, and service subjects with verified subtree read access", function()
