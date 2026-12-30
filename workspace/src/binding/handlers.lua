@@ -16,6 +16,11 @@ local consts = require("consts")
 
 local M = {}
 local ACCESS = consts.ACCESS
+local VALID_SUBJECT_TYPES: { [string]: boolean } = {
+    user = true,
+    group = true,
+    service = true,
+}
 
 -- Normalize the user-supplied parent hint for placement operations.
 -- parent_id is a tree placement relation; it is not component ownership and it does
@@ -46,10 +51,14 @@ end
 
 local function threads(): (any?, error?)
     local def, err = contract.get("kickside.core:threads")
-    if not def then return nil, err end
+    if err or not def then
+        return nil, err or errors.new({ kind = errors.UNAVAILABLE, message = "threads contract unavailable" })
+    end
     local c, oerr = def:with_actor(security.actor()):with_scope(security.scope()):open()
-    if not c then return nil, oerr end
-    return c
+    if oerr or not c then
+        return nil, oerr or errors.new({ kind = errors.UNAVAILABLE, message = "threads contract unavailable" })
+    end
+    return c, nil
 end
 
 local function thread_backed_kind(kind: any): boolean
@@ -230,40 +239,51 @@ end
 -- True if a component the actor can read already carries this upload_id, i.e. the
 -- blob is already filed as a workspace component. Lets the upload stage stay
 -- idempotent across pipeline re-runs.
-function M.find_by_upload(upload_id: string?): boolean
-    if not upload_id or upload_id == "" then return false end
-    local ctx = select(1, component.get_context_by_meta({ upload_id = tostring(upload_id) }, ACCESS.READ))
-    return ctx ~= nil
+function M.find_by_upload(upload_id: string?): (boolean, error?)
+    if not upload_id or upload_id == "" then return false, nil end
+    local rows, err = component.query({
+        meta = { upload_id = tostring(upload_id) },
+        access_mask = ACCESS.READ,
+        limit = 1,
+    })
+    if err then return false, err end
+    return rows ~= nil and #(rows :: { any }) > 0, nil
 end
 
 -- True if the actor can read a file component under parent_id that carries this upload_id.
-function M.find_by_upload_in(upload_id: string?, parent_id: string?): boolean
-    if not upload_id or upload_id == "" or not parent_id or parent_id == "" then return false end
-    local rows = select(1, component.query({
+function M.find_by_upload_in(upload_id: string?, parent_id: string?): (boolean, error?)
+    if not upload_id or upload_id == "" or not parent_id or parent_id == "" then return false, nil end
+    local rows, err = component.query({
         impl_ids = { "chestor.workspace:file" },
         meta = { upload_id = tostring(upload_id) },
         parent_id = tostring(parent_id),
         access_mask = ACCESS.READ,
         limit = 1,
-    }))
-    return rows ~= nil and #(rows :: { any }) > 0
+    })
+    if err then return false, err end
+    return rows ~= nil and #(rows :: { any }) > 0, nil
 end
 
 -- The per-user Uploads container: the actor's provisioned `kickside.uploads` component (the
 -- uploads store). Untargeted workspace uploads file under it instead of the tree root.
 -- Resolved by CLASS, not a hardcoded uploads-module id, so the workspace stays decoupled
 -- from whoever provides kickside.uploads. Returns nil if the actor has none provisioned.
-function M.uploads_container_id(): string?
-    local k = select(1, kinds.kind_for("kickside.uploads"))
-    if not k or not k.impl then return nil end
-    local rows = select(1, component.query({
+function M.uploads_container_id(): (string?, error?)
+    local k, kerr = kinds.kind_for("kickside.uploads")
+    if kerr then
+        if errors.is(kerr, errors.INVALID) then return nil, nil end
+        return nil, kerr
+    end
+    if not k or not k.impl then return nil, nil end
+    local rows, qerr = component.query({
         impl_ids = { k.impl },
         access_mask = ACCESS.WRITE,
         limit = 1,
-    }))
+    })
+    if qerr then return nil, qerr end
     local r = rows and (rows :: { any })[1]
-    if not r then return nil end
-    return tostring((r :: any).id or (r :: any).component_id)
+    if not r then return nil, nil end
+    return tostring((r :: any).id or (r :: any).component_id), nil
 end
 
 -- Delete every `file` component that points at this upload. Runs when the underlying
@@ -344,12 +364,29 @@ local function is_pinned(comp: any): boolean
     return kinds.is_pinned(km)
 end
 
-local function pinned_by_id(s: any, id: string): boolean
-    local comp = s:get({ component_id = id })
-    return is_pinned(comp)
+local function inspect_component(s: any, id: string, missing_message: string): (any?, error?)
+    local comp, err = s:get({ component_id = id })
+    if err then return nil, err end
+    if not comp then
+        return nil, errors.new({ kind = errors.NOT_FOUND, message = missing_message })
+    end
+    if (comp :: any).success == false then
+        return nil, errors.new({
+            kind = (comp :: any).kind or errors.INTERNAL,
+            message = tostring((comp :: any).error or missing_message),
+            details = (comp :: any).details,
+        })
+    end
+    return comp, nil
 end
 
-function M.move(id: string, new_parent_id: any, position: number?): ({ [string]: any }?, error?)
+local function pinned_by_id(s: any, id: string): (boolean, error?)
+    local comp, err = inspect_component(s, id, consts.ERROR.NOT_FOUND)
+    if err then return false, err end
+    return is_pinned(comp), nil
+end
+
+function M.move(id: string, new_parent_id: any, position: number | string | nil): ({ [string]: any }?, error?)
     local level, err = component.validate_access(id, ACCESS.WRITE)
     if err then return nil, err end
     if not level or (level & ACCESS.WRITE) ~= ACCESS.WRITE then
@@ -368,7 +405,9 @@ function M.move(id: string, new_parent_id: any, position: number?): ({ [string]:
     end
     local s, serr = svc()
     if not s then return nil, serr end
-    if pinned_by_id(s, id) then
+    local pinned, pin_err = pinned_by_id(s, id)
+    if pin_err then return nil, pin_err end
+    if pinned then
         return nil, errors.new({ message = "this entry is pinned and cannot be moved", kind = errors.PERMISSION_DENIED })
     end
     -- set_placement derives has_parent_arg from the field's presence, and a nil
@@ -385,7 +424,7 @@ function M.move(id: string, new_parent_id: any, position: number?): ({ [string]:
     return M.get(id)
 end
 
-function M.reorder(id: string, position: number): ({ [string]: any }?, error?)
+function M.reorder(id: string, position: number | string): ({ [string]: any }?, error?)
     local s, serr = svc()
     if not s then return nil, serr end
     local placed, err = s:set_placement({ component_id = id, position = position })
@@ -410,7 +449,9 @@ function M.delete(id: string): ({ [string]: any }?, error?)
     end
     local s, serr = svc()
     if not s then return nil, serr end
-    if pinned_by_id(s, id) then
+    local pinned, pin_err = pinned_by_id(s, id)
+    if pin_err then return nil, pin_err end
+    if pinned then
         return nil, errors.new({ message = "this entry is pinned and cannot be deleted", kind = errors.PERMISSION_DENIED })
     end
 
@@ -419,11 +460,8 @@ function M.delete(id: string): ({ [string]: any }?, error?)
         local children, lerr = M.list(node_id)
         if lerr then return lerr end
         for _, k in ipairs(children or {}) do
-            local child, gerr = s:get({ component_id = k.id })
+            local child, gerr = inspect_component(s, k.id, "failed to inspect child " .. tostring(k.id) .. ": not found")
             if gerr then return gerr end
-            if not child then
-                return errors.new({ kind = errors.NOT_FOUND, message = "failed to inspect child " .. tostring(k.id) .. ": not found" })
-            end
             if is_pinned(child) then
                 return errors.new({ message = "cannot delete subtree because pinned entry '" .. tostring(k.name or k.id) .. "' is inside it",
                     kind = errors.PERMISSION_DENIED })
@@ -464,15 +502,97 @@ function M.delete(id: string): ({ [string]: any }?, error?)
     }
 end
 
+local function normalize_share_subject(subject: any): ({ subject_id: string, subject_type: string }?, error?)
+    if type(subject) ~= "table" then
+        return nil, errors.new({ kind = errors.INVALID, message = "subject must be a table" })
+    end
+    local subject_id = (subject :: any).subject_id
+    if type(subject_id) ~= "string" or subject_id == "" then
+        return nil, errors.new({ kind = errors.INVALID, message = "subject_id is required" })
+    end
+    local subject_type = (subject :: any).subject_type
+    if subject_type == nil or subject_type == "" then
+        return nil, errors.new({ kind = errors.INVALID, message = "subject_type is required: one of user, group, service" })
+    end
+    if type(subject_type) ~= "string" or not VALID_SUBJECT_TYPES[subject_type] then
+        return nil, errors.new({ kind = errors.INVALID, message = "subject_type must be one of user, group, service" })
+    end
+    return {
+        subject_id = subject_id,
+        subject_type = subject_type,
+    }, nil
+end
+
+local function normalize_access_mask(access_mask: any): (number?, error?)
+    if access_mask == nil then
+        return ACCESS.READ, nil
+    end
+    if type(access_mask) ~= "number" or access_mask ~= math.floor(access_mask)
+        or access_mask < 0 or access_mask > ACCESS.FULL then
+        return nil, errors.new({
+            kind = errors.INVALID,
+            message = "access_mask must be an integer between 0 and " .. tostring(ACCESS.FULL),
+        })
+    end
+    return access_mask, nil
+end
+
+local function resolve_canonical_user_id(subject_id: string): string
+    if not subject_id:find("@", 1, true) then
+        return subject_id
+    end
+    local def, get_err = contract.get("kickside.contract:directory")
+    if get_err or not def then return subject_id end
+    local directory, open_err = def:open()
+    if open_err or not directory then return subject_id end
+    local result, resolve_err = directory:resolve({ refs = { { type = "user", id = subject_id } } })
+    if resolve_err or type(result) ~= "table" or type((result :: any).principals) ~= "table" then
+        return subject_id
+    end
+    local principal = (result :: any).principals[1]
+    if type(principal) == "table" and principal.type == "user"
+        and type(principal.id) == "string" and principal.id ~= "" then
+        return principal.id
+    end
+    return subject_id
+end
+
+local function is_component_owner(owner: any, subject_type: string, subject_id: string): boolean
+    if type(owner) ~= "string" or owner == "" then
+        return false
+    end
+    if subject_type == "user" then
+        if subject_id == owner then return true end
+        return resolve_canonical_user_id(subject_id) == owner
+    end
+    if subject_type == "service" then
+        return ("principal:service:" .. subject_id) == owner
+    end
+    return false
+end
+
 function M.grant_access(id: string, subject: any, access_mask: number?): ({ [string]: any }?, error?)
+    if type(id) ~= "string" or id == "" then
+        return nil, errors.new({ kind = errors.INVALID, message = "id is required" })
+    end
+    local normalized_subject, subject_err = normalize_share_subject(subject)
+    if subject_err or not normalized_subject then return nil, subject_err end
+    local mask, mask_err = normalize_access_mask(access_mask)
+    if mask_err or not mask then return nil, mask_err end
+
     local level, err = component.validate_access(id, ACCESS.ADMIN)
     if err then return nil, err end
     if not level or (level & ACCESS.ADMIN) ~= ACCESS.ADMIN then
         return nil, errors.new({ kind = errors.PERMISSION_DENIED, message = "admin access required to share" })
     end
+    local _, owner, list_err = component.list_access(id)
+    if list_err then return nil, list_err end
+    if is_component_owner(owner, normalized_subject.subject_type, normalized_subject.subject_id) then
+        return nil, errors.new({ kind = errors.INVALID, message = "the owner's access can't be changed" })
+    end
     local s, serr = svc()
     if not s then return nil, serr end
-    local res, e = s:grant_subtree({ root_component_id = id, subject = subject, access_mask = access_mask or ACCESS.READ })
+    local res, e = s:grant_subtree({ root_component_id = id, subject = normalized_subject, access_mask = mask })
     if e then return nil, e end
     if not (res and res.success) then
         return nil, errors.new({ kind = res and (res :: any).kind or errors.INTERNAL,
@@ -482,14 +602,25 @@ function M.grant_access(id: string, subject: any, access_mask: number?): ({ [str
 end
 
 function M.revoke_access(id: string, subject: any): ({ [string]: any }?, error?)
+    if type(id) ~= "string" or id == "" then
+        return nil, errors.new({ kind = errors.INVALID, message = "id is required" })
+    end
+    local normalized_subject, subject_err = normalize_share_subject(subject)
+    if subject_err or not normalized_subject then return nil, subject_err end
+
     local level, err = component.validate_access(id, ACCESS.ADMIN)
     if err then return nil, err end
     if not level or (level & ACCESS.ADMIN) ~= ACCESS.ADMIN then
         return nil, errors.new({ kind = errors.PERMISSION_DENIED, message = "admin access required to share" })
     end
+    local _, owner, list_err = component.list_access(id)
+    if list_err then return nil, list_err end
+    if is_component_owner(owner, normalized_subject.subject_type, normalized_subject.subject_id) then
+        return nil, errors.new({ kind = errors.INVALID, message = "the owner's access can't be changed" })
+    end
     local s, serr = svc()
     if not s then return nil, serr end
-    local res, e = s:revoke_subtree({ root_component_id = id, subject = subject })
+    local res, e = s:revoke_subtree({ root_component_id = id, subject = normalized_subject })
     if e then return nil, e end
     if not (res and res.success) then
         return nil, errors.new({ kind = res and (res :: any).kind or errors.INTERNAL,
@@ -501,9 +632,11 @@ end
 -- Agent-facing markdown: delegate to the kind's declared read formatter, else a
 -- generic summary.
 function M.read(id: string): ({ [string]: any }?, error?)
-    local entry = M.get(id)
+    local entry, gerr = M.get(id)
+    if gerr then return nil, gerr end
     if not entry then return nil, errors.new({ kind = errors.NOT_FOUND, message = consts.ERROR.NOT_FOUND }) end
-    local kind = select(1, kinds.kind_for(entry.type))
+    local kind, kerr = kinds.kind_for(entry.type)
+    if kerr and not errors.is(kerr, errors.INVALID) then return nil, kerr end
     local read_fn = kind and kind.meta and kind.meta.read
     if type(read_fn) == "string" and read_fn ~= "" then
         local result, err = funcs.new():call(read_fn, { entry = entry })

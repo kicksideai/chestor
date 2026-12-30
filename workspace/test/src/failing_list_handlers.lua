@@ -2,8 +2,8 @@
 
 local M = {}
 
-function M.find_by_upload()
-    return nil
+function M.find_by_upload(): (boolean, error?)
+    return false, nil
 end
 
 function M.list()

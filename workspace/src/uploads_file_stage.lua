@@ -24,12 +24,16 @@ local M = {}
 -- Resolve the current folder title and placement; folder identity survives edits.
 local function ensure_folder(parent_id: string, name: string): (string?, error?)
     local children, list_err = handlers.list(parent_id)
-    if not children then return nil, list_err end
+    if list_err or not children then
+        return nil, list_err or errors.new({ kind = errors.INTERNAL, message = "folder listing returned no rows" })
+    end
     for _, child in ipairs(children) do
         if child.type == "folder" and child.name == name then return child.id end
     end
     local f, err = handlers.materialize({ type = "folder", name = name, parent_id = parent_id })
-    if not f then return nil, err end
+    if err or not f then
+        return nil, err or errors.new({ kind = errors.INTERNAL, message = "create folder failed: empty result" })
+    end
     return f.id
 end
 
@@ -70,7 +74,8 @@ end
 
 local function target_parent(target: any): (string?, error?)
     if type(target) == "string" and target ~= "" then return target, nil end
-    local id = handlers.uploads_container_id()
+    local id, err = handlers.uploads_container_id()
+    if err then return nil, err end
     if not id then return nil, errors.new({ kind = errors.UNAVAILABLE, message = "uploads container unavailable" }) end
     return id, nil
 end
@@ -137,7 +142,11 @@ local function file_upload(params: any, duplicate: boolean): ({ [string]: any }?
     if upload_id == "" then return nil, errors.new({ kind = errors.INVALID, message = "upload_id required" }) end
 
     -- Idempotent: a re-run of the stage finds the file already filed and skips.
-    if not duplicate and handlers.find_by_upload(upload_id) then return { success = true, skipped = "exists" } end
+    if not duplicate then
+        local exists, find_err = handlers.find_by_upload(upload_id)
+        if find_err then return nil, find_err end
+        if exists then return { success = true, skipped = "exists" } end
+    end
 
     -- Destination parent: an explicit folder id files there; a root upload ("") files under
     -- the actor's provisioned Uploads component so root stays clean.
@@ -167,8 +176,12 @@ local function file_upload(params: any, duplicate: boolean): ({ [string]: any }?
         if base and base ~= "" then filename = base end
     end
 
-    if duplicate and handlers.find_by_upload_in(upload_id, parent_id) then
-        return { success = true, skipped = "exists" }
+    if duplicate then
+        local exists, find_err = handlers.find_by_upload_in(upload_id, parent_id)
+        if find_err then return nil, find_err end
+        if exists then
+            return { success = true, skipped = "exists" }
+        end
     end
 
     local ext = filename:match("%.([%w]+)$")
