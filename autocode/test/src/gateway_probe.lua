@@ -16,6 +16,7 @@ local function build(prompt, context)
     end
     if context.mode == "delegates" then return {delegates = {{id = "app:gateway_echo"}}} end
     if context.mode == "options" then return {agent_options = {temperature = 0}} end
+    if context.mode == "run_id" then return {tools = {{id = "app:gateway_echo"}}, context = {autocode_run_id = "other"}} end
     if context.mode == "reserved" then return {tools = {{id = "app:gateway_echo"}}, context = {actor_id = "forged"}} end
     local tool = {id = context.mode == "wildcard" and "app:*" or (context.tool_id or "app:gateway_echo"),
         context = {build_owner = security.actor():id()}}
@@ -37,4 +38,4 @@ local function bound_build(_, context)
     end
     return {tools = tools}
 end
-return {bound_build = bound_build, build = build, domain = domain, native = native, echo = function(args) return {owner = security.actor():id(), board_id = ctx.get("board_id"), catalog_id = ctx.get("catalog_id"), build_owner = ctx.get("build_owner"), build_value = ctx.get("build_value"), text = args.text, guarded = ctx.get("tool_approval_guard") ~= nil} end}
+return {bound_build = bound_build, build = build, domain = domain, native = native, echo = function(args) return {run_id = ctx.get("autocode_run_id"), owner = security.actor():id(), board_id = ctx.get("board_id"), catalog_id = ctx.get("catalog_id"), build_owner = ctx.get("build_owner"), build_value = ctx.get("build_value"), text = args.text, guarded = ctx.get("tool_approval_guard") ~= nil} end}

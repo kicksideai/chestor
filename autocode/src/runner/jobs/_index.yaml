@@ -30,6 +30,7 @@ entries:
       actor:
         id: system:chestor.autocode.runner
       policies:
+        - chestor.autocode:worker_access
         - chestor.autocode.security.workers:worker_runtime
         - chestor.autocode.security.workers:worker_calls
         - chestor.autocode.security:service_calls

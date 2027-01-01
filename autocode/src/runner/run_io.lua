@@ -31,7 +31,7 @@ local function build(run_id: string, prepared: Prepared, env: {[string]: string}
     end
     bootstrap[#bootstrap + 1] = "AUTOCODE_INPUT=" .. quote.posix(prepared.launch.stdin or "")
     bootstrap[#bootstrap + 1] = 'printf %s "$AUTOCODE_INPUT" | eval "$AUTOCODE_SCRIPT"'
-    return {name = spec.isolation.name, create = spec.create, isolation = spec.isolation,
+    return {name = spec.isolation.name, workdir = prepared.workdir, volatile_paths = volatile_paths, create = spec.create, isolation = spec.isolation,
         env = {} :: {[string]: string}, stdin = table.concat(bootstrap, "\n") .. "\n"}
 end
 
@@ -112,7 +112,7 @@ local function stream(prepared: Prepared, handle: worker.Worker, stdin: string, 
         end
     end, deadline, function(bytes: integer)
         emit("system", "dropped an output line of " .. tostring(bytes) .. " bytes, over the " .. tostring(worker.MAX_LINE_BYTES) .. "-byte bound")
-    end)
+    end, function(): boolean return stopped end)
     done:send(true)
     watch_done:receive()
     local _, unregister_err = process.registry.unregister(handle, process.registry.STRONG)

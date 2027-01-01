@@ -197,6 +197,7 @@ local function cases()
             test.is_nil(err, tostring(err)); test.is_false(called.result.isError)
             local result = json.decode(called.result.content[1].text)
             test.eq(result.owner, user.id); test.eq(result.build_owner, user.id); test.eq(result.board_id, "dynamic-board")
+            test.eq(result.run_id, id)
             test.eq(result.build_value, "contributed")
             test.not_nil(json.encode(prepared.launch):find("Built for dynamic-board by " .. user.id, 1, true))
         end)
@@ -298,7 +299,7 @@ local function cases()
                 test.is_nil(surface); test.is_true(errors.is(err, errors.INVALID), tostring(err))
                 test.not_nil(tostring(err):find("internal agent", 1, true), tostring(err))
             end
-            for _, mode in ipairs({"delegates", "options", "reserved"}) do
+            for _, mode in ipairs({"delegates", "options", "reserved", "run_id"}) do
                 local surface, err = gateway.resolve({traits = {"app:gateway_dynamic_trait"}, context = {board_id = "board", mode = mode}}, "claude")
                 test.is_nil(surface); test.is_true(errors.is(err, errors.INVALID), tostring(err))
             end

@@ -115,7 +115,7 @@ function M.start(worker: Worker, deadline: string?): error?
     return nil
 end
 
-function M.run(worker: Worker, stdin: string, on_line: OnLine, deadline: string?, on_overflow: OnOverflow): (integer?, error?)
+function M.run(worker: Worker, stdin: string, on_line: OnLine, deadline: string?, on_overflow: OnOverflow, _stopped: (() -> boolean)?): (integer?, error?)
     return docker.run({"exec", "-i", worker, "sh", "-s"}, {
         deadline = deadline, stdin = stdin, on_line = on_line, on_overflow = on_overflow,
     })

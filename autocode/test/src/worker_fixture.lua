@@ -1,0 +1,58 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+local M = {binding = "app:worker_fixture"}
+
+function M.get(id)
+    assert(id == "chestor.autocode:runtime_config")
+    return {meta = {worker_driver = M.binding}}
+end
+
+function M.acquire(input)
+    assert(input.image.ref == "approved" and input.image.cpus == "2")
+    assert(input.mounts[1].readonly and input.workdir == "/work")
+    assert(input.volatile_paths[1] == ".login")
+    if input.run_id == "pending" then return {state = "pending"} end
+    if input.run_id == "bad" then return {state = "failed"} end
+    return {state = "ready"}
+end
+
+function M.inspect(input)
+    if input.run_id == "pending" then return {state = "ready"} end
+    if input.run_id == "bad" then return {} end
+    return {state = "absent"}
+end
+
+function M.execute(input)
+    if input.run_id == "bad" then return nil, errors.new({kind = errors.INVALID, message = input.stdin}) end
+    assert(input.stdin == "private")
+    return {state = "running"}
+end
+
+function M.read(input)
+    assert(input.limit == 128)
+    if input.run_id == "oversize" then return {lines = {string.rep("x", 1048577)}, code = 0} end
+    if input.run_id == "object" then return {lines = {message = "invalid"}, code = 0} end
+    if input.run_id == "invalid" then return {lines = {false}, code = 0} end
+    if input.run_id == "exit" then return {lines = {}, code = 256} end
+    if input.after == 0 then return {lines = {"one", "two"}} end
+    assert(input.after == 2)
+    return {lines = {"last"}, code = 17}
+end
+
+function M.snapshot(input)
+    assert(input.run_id == "pending")
+    return {reference = "artifact/1", revision = "base"}
+end
+
+function M.capture(input)
+    assert(input.path == "/home/.login")
+    return {content = "login"}
+end
+
+function M.stop(input)
+    return {state = input.run_id == "bad" and "running" or "stopped"}
+end
+
+function M.release(input)
+    return {state = input.run_id == "bad" and "pending" or "released"}
+end
+return M

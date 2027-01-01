@@ -61,6 +61,14 @@ entries:
 
   - name: worker
     kind: library.lua
+    source: file://worker_port.lua
+    modules: [registry, contract, time]
+    imports:
+      embedded: chestor.autocode.infrastructure:docker_worker
+      runs: chestor.autocode.service:runs
+
+  - name: docker_worker
+    kind: library.lua
     source: file://worker.lua
     imports:
       container: chestor.autocode.infrastructure:container

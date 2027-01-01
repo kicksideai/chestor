@@ -22,7 +22,7 @@ local function populated(value: unknown): boolean
     return value ~= nil and (type(value) ~= "table" or next(value) ~= nil)
 end
 local function context_problem(context: Object): string?
-    for _, key in ipairs({"autocode_flow", "trace_context", "_execution_identity", "component_id", "actor_id", "actor_context"}) do
+    for _, key in ipairs({"autocode_run_id", "autocode_flow", "trace_context", "_execution_identity", "component_id", "actor_id", "actor_context"}) do
         if context[key] ~= nil then return "tool context reserves " .. key .. " for transport" end
     end
     return nil

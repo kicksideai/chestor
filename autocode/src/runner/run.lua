@@ -213,8 +213,10 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
             details = {code = "autocode.queue_expired"}}))
     end
     run.dispatch_state = "creating"
-    local handle, _, create_err, create_output = worker.admit(run_id, {create = box.create, isolation = box.isolation},
-        deadline, function(line: string) emit("system", line) end)
+    local handle, _, create_err, create_output = worker.admit(run_id, {
+        create = box.create, isolation = box.isolation, workdir = box.workdir, volatile_paths = box.volatile_paths,
+        owner_user_id = run.owner_user_id, agent = prepared.agent, cancelled = cancelled,
+    }, deadline, function(line: string) emit("system", line) end)
     if not handle then
         return fail(create_err and tostring(create_err) or ("container create failed: " .. (create_output or "")), create_err)
     end

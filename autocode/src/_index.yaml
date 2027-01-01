@@ -592,3 +592,44 @@ entries:
         add_profile: chestor.autocode.service:add_profile
         update_profile: chestor.autocode.service:update_profile
         remove_profile: chestor.autocode.service:remove_profile
+
+  - name: worker_driver
+    kind: contract.definition
+    meta:
+      title: Autocode run worker
+      comment: Trusted host implementation. One immutable allocation per run_id. See docs/worker-driver.md.
+    methods:
+      - name: acquire
+        description: Idempotently allocate the approved image and workspace. Return pending or ready.
+      - name: inspect
+        description: Return absent, pending, ready, running, exited or failed without allocating.
+      - name: execute
+        description: Start the private shell input once and return running.
+      - name: read
+        description: Return complete output lines after the cursor and an optional final exit code.
+      - name: snapshot
+        description: Return an immutable workspace reference and base revision for a trusted host tool, or refuse unsupported snapshots.
+      - name: capture
+        description: Read the bounded login file for credential refresh.
+      - name: stop
+        description: Cancel execution without losing the allocation. Return stopped.
+      - name: release
+        description: Ensure the run owns no remaining resources. Return released.
+
+  - name: worker_driver_binding
+    kind: ns.requirement
+    meta:
+      comment: Optional trusted run worker binding. Empty keeps the embedded Docker worker.
+    default: ""
+    targets:
+      - entry: chestor.autocode:runtime_config
+        path: .meta.worker_driver
+      - entry: chestor.autocode:worker_access
+        path: .policy.resources +=
+
+  - name: worker_access
+    kind: security.policy
+    policy:
+      effect: allow
+      actions: [registry.get, contract.get, contract.open, contract.call]
+      resources: [chestor.autocode:runtime_config, chestor.autocode:worker_driver, acquire, inspect, execute, read, capture, stop, release]

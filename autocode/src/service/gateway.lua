@@ -136,10 +136,13 @@ function M.handle(action_id: string, token: string, raw: unknown, hook: boolean?
         local frame, bind_err = execution_identity.resolve(identity, {deferred_owner = "chestor.autocode:runs"})
         local value: unknown = nil
         local call_err: error? = nil
-        local context = selected.context
+        -- Identity comes from the authenticated action. Never trust a tool argument
+        -- or a configured trait to identify another worker's live workspace.
+        local context: Object = {}
+        for key, item in pairs(selected.context) do context[key] = item end
+        context.autocode_run_id = run.id
         if run.gateway.approval_guard then
-            context = {[approval_guard.CONTEXT_KEY] = {set_by = "chestor.autocode"}}
-            for key, item in pairs(selected.context) do if key ~= approval_guard.CONTEXT_KEY then context[key] = item end end
+            context[approval_guard.CONTEXT_KEY] = {set_by = "chestor.autocode"}
         end
         if not frame then
             call_err = job_outcome.native(bind_err)
