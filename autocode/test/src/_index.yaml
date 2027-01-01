@@ -285,6 +285,7 @@ entries:
     imports:
       registry: app:worker_fixture_registry
       embedded: chestor.autocode.infrastructure:docker_worker
+      job_outcome: chestor.autocode.domain:job_outcome
       runs: chestor.autocode.service:runs
 
   - name: worker_port_test

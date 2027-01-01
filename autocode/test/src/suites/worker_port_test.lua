@@ -85,6 +85,18 @@ local function cases()
             test.eq(snapshot.reference, "artifact/1")
             test.eq(snapshot.revision, "base")
         end)
+        test.it("preserves provider permission errors during admission", function()
+            local handle, _, err = worker.admit("denied", spec())
+            test.is_nil(handle)
+            test.is_true(errors.is(err, errors.PERMISSION_DENIED))
+        end)
+        test.it("rejects non-string bindings before the Docker fallback", function()
+            fixture.binding = false
+            local present, err = worker.check_image("missing")
+            fixture.binding = "app:worker_fixture"
+            test.is_false(present)
+            test.not_nil(err)
+        end)
         test.it("never switches a configured unknown binding to Docker", function()
             fixture.binding = "app:missing_worker"
             local present, err = worker.inspect("missing")

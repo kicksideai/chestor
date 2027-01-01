@@ -8,7 +8,8 @@ local transport = require("transport")
 type Worker = string
 type Image = transport.Image
 type Workspace = {host_path: string, writable: boolean}
-type Spec = {create: {string}, isolation: {name: string, image: string, network: string,
+type Spec = {workdir: string?, volatile_paths: {string}?, owner_user_id: string?, agent: string?,
+    cancelled: (() -> (boolean?, error?))?, create: {string}, isolation: {name: string, image: string, network: string,
     gpus: boolean, limits: Image, mounts: {{source: string, target: string, readonly: boolean}}}}
 type Capture = {path: string, limit: integer}
 type OnLine = (string) -> ()

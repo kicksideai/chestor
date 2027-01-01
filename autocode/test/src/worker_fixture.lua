@@ -7,6 +7,7 @@ function M.get(id)
 end
 
 function M.acquire(input)
+    if input.run_id == "denied" then return nil, errors.new({kind = errors.PERMISSION_DENIED, message = "blocked"}) end
     assert(input.image.ref == "approved" and input.image.cpus == "2")
     assert(input.mounts[1].readonly and input.workdir == "/work")
     assert(input.volatile_paths[1] == ".login")

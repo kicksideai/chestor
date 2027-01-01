@@ -26,16 +26,14 @@ The key is the immutable `run_id`. Runner calls include the job's absolute
 RFC 3339 `deadline` when available. Apply a bounded timeout to every provider
 operation, including stop and cleanup. Report only safe diagnostics.
 
-| Method | Additional input | Response |
-| --- | --- | --- |
-| acquire | owner_user_id, agent, image, workdir, mounts, volatile_paths | state ready or pending |
-| inspect | none | state absent, pending, ready, running, exited or failed |
-| execute | stdin | state running |
-| read | after, limit | lines and optional final code |
-| capture | path, limit in bytes | content |
-| stop | none | state stopped |
-| release | none | state released |
-| snapshot | host tool request for an active run | reference and revision, or an unsupported operation error |
+- `acquire` takes owner_user_id, agent, image, workdir, mounts, volatile_paths and returns state ready or pending.
+- `inspect` returns state absent, pending, ready, running, exited or failed.
+- `execute` takes stdin and returns state running.
+- `read` takes after, limit and returns lines and optional final code.
+- `capture` takes path, limit in bytes and returns content.
+- `stop` returns state stopped.
+- `release` returns state released.
+- `snapshot` takes host tool request for an active run and returns reference and revision, or an unsupported operation error.
 
 - **Admission.** Verify the caller is the runner for lifecycle operations.
   The image carries id, ref, home, memory, cpus, pids_limit, gpus, network

@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Only the runner selects a binding. The owner never supplies a driver ID.
 local embedded = require("embedded")
+local job_outcome = require("job_outcome")
 local runs = require("runs")
 local registry = require("registry")
 local contract = require("contract")
@@ -19,7 +20,10 @@ end
 local function binding(): (string?, error?)
     local config, err = registry.get("chestor.autocode:runtime_config")
     if not config then return nil, err or failed("missing worker configuration") end
-    return config.meta.worker_driver or "", nil
+    local value = config.meta.worker_driver
+    if value == nil then return "", nil end
+    if type(value) ~= "string" then return nil, failed("invalid worker binding") end
+    return tostring(value), nil
 end
 
 local function open(): (any?, error?)
@@ -51,11 +55,11 @@ function M.check_image(ref: string, deadline: string?): (boolean, error?)
 end
 
 local function state(result: any): string?
-    if type(result) == "table" then return result.state end
+    if type(result) == "table" and type(result.state) == "string" then return tostring(result.state) end
     return nil
 end
 
-function M.admit(id: string, spec: any, deadline: string?, warn: OnLine?): (Worker?, {string}, error?, string?)
+function M.admit(id: string, spec: embedded.Spec, deadline: string?, warn: OnLine?): (Worker?, {string}, error?, string?)
     local driver, err = open()
     if err then return nil, {}, err end
     if not driver then
@@ -66,16 +70,18 @@ function M.admit(id: string, spec: any, deadline: string?, warn: OnLine?): (Work
     local result, acquire_err = driver:acquire({run_id = id, deadline = deadline, image = spec.isolation.limits,
         owner_user_id = spec.owner_user_id, agent = spec.agent,
         workdir = spec.workdir, mounts = spec.isolation.mounts, volatile_paths = spec.volatile_paths})
-    if acquire_err then return nil, {}, acquire_err end
+    if acquire_err then return nil, {}, job_outcome.native(acquire_err) end
     while state(result) == "pending" do
-        local cancelled, cancel_err = spec.cancelled()
+        local check = spec.cancelled
+        if not check then return nil, {}, failed("missing cancellation check") end
+        local cancelled, cancel_err = check()
         if cancel_err then return nil, {}, cancel_err end
         -- The caller rechecks the durable intent before marking the run started.
         if cancelled then return runs.container_name(id), {} end
         if expired(deadline) then return nil, {}, errors.new({kind = errors.TIMEOUT, message = "worker readiness timeout"}) end
         time.sleep("250ms")
         result, acquire_err = driver:inspect({run_id = id, deadline = deadline})
-        if acquire_err then return nil, {}, acquire_err end
+        if acquire_err then return nil, {}, job_outcome.native(acquire_err) end
     end
     if state(result) ~= "ready" then return nil, {}, failed("worker did not become ready") end
     return runs.container_name(id), {}
@@ -141,7 +147,7 @@ function M.inspect(id: string, deadline: string?): (boolean?, error?)
     if err then return nil, err end
     if not driver then return embedded.inspect(id, deadline) end
     local result, inspect_err = driver:inspect({run_id = id, deadline = deadline})
-    if inspect_err then return nil, inspect_err end
+    if inspect_err then return nil, job_outcome.native(inspect_err) end
     local phase = state(result)
     if phase == "absent" then return false, nil end
     if phase == "pending" or phase == "ready" or phase == "running" or phase == "exited" or phase == "failed" then return true, nil end
