@@ -7,6 +7,7 @@ entries:
     kind: process.lua
     meta:
       comment: Job of one run - streams the agent CLI in its container, records events and settles the run.
+      job_class: dedicated
     source: file://../run.lua
     method: main
     modules:
@@ -46,6 +47,7 @@ entries:
     kind: process.lua
     meta:
       comment: Job of one image build - builds or pulls the image, probes the agent CLIs it contains and settles its status.
+      job_class: dedicated
     source: file://../image.lua
     method: main
     imports:
