@@ -17,12 +17,25 @@ local function failed(message: string): error
     return errors.new({kind = errors.UNAVAILABLE, message = message, retryable = true})
 end
 
+-- A provider diagnostic can carry private input. Its message and details stay behind;
+-- kind, retryability and a namespaced code classify the failure.
+local function classified(message: string, cause: unknown): error
+    local native = job_outcome.native(cause)
+    local details = native:details()
+    local code: unknown = type(details) == "table" and details.code or nil
+    local safe = type(code) == "string" and #code <= 128 and code:match("^[a-z][a-z0-9_]*%.[a-z0-9_.]+$") or nil
+    return errors.new({kind = native:kind(), message = message, retryable = native:retryable(),
+        details = safe and {code = safe} or nil})
+end
+
 local function binding(): (string?, error?)
     local config, err = registry.get("chestor.autocode:runtime_config")
     if not config then return nil, err or failed("missing worker configuration") end
     local value = config.meta.worker_driver
     if value == nil then return "", nil end
-    if type(value) ~= "string" then return nil, failed("invalid worker binding") end
+    if type(value) ~= "string" then
+        return nil, errors.new({kind = errors.INVALID, message = "worker binding must be a string", retryable = false})
+    end
     return tostring(value), nil
 end
 
@@ -47,9 +60,10 @@ local function key(handle: Worker): string
 end
 
 function M.check_image(ref: string, deadline: string?): (boolean, error?)
-    local id, err = binding()
+    -- Opening the binding precedes the creation marker, so a missing worker leaves no allocation to clean up.
+    local driver, err = open()
     if err then return false, err end
-    if id == "" then return embedded.check_image(ref, deadline) end
+    if not driver then return embedded.check_image(ref, deadline) end
     -- The selected worker validates the image and isolation together in acquire.
     return true, nil
 end
@@ -102,13 +116,16 @@ function M.run(handle: Worker, stdin: string, line: OnLine, deadline: string?, o
     if stopped and stopped() then return 137, nil end
     local id = key(handle)
     local started, launch_err = driver:execute({run_id = id, deadline = deadline, stdin = stdin})
-    -- A provider may include private request data in an error. Never record that diagnostic.
-    if launch_err or state(started) ~= "running" then return nil, failed("worker launch failed") end
+    if launch_err then return nil, classified("worker launch failed", launch_err) end
+    if state(started) ~= "running" then return nil, failed("worker launch failed") end
     local after = 0
     while not expired(deadline) do
         if stopped and stopped() then return 137, nil end
         local page, read_err = driver:read({run_id = id, deadline = deadline, after = after, limit = 128})
-        if read_err or type(page) ~= "table" or type(page.lines) ~= "table" or #page.lines > 128 then
+        -- Cancellation can commit while the read is outstanding.
+        if stopped and stopped() then return 137, nil end
+        if read_err then return nil, classified("worker output read failed", read_err) end
+        if type(page) ~= "table" or type(page.lines) ~= "table" or #page.lines > 128 then
             return nil, failed("invalid worker output page")
         end
         local count = 0
@@ -159,7 +176,8 @@ function M.stop(handle: Worker, deadline: string?): error?
     if err then return err end
     if not driver then return embedded.stop(handle, deadline) end
     local result, stop_err = driver:stop({run_id = key(handle), deadline = deadline})
-    if stop_err or state(result) ~= "stopped" then return failed("worker stop unconfirmed") end
+    if stop_err then return classified("worker stop unconfirmed", stop_err) end
+    if state(result) ~= "stopped" then return failed("worker stop unconfirmed") end
     return nil
 end
 

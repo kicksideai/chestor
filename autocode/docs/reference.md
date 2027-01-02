@@ -396,8 +396,8 @@ resolved binding on the run, and gives the driver a gateway descriptor using
 `AUTOCODE_GATEWAY_TOKEN`. Raw tokens travel to the container only in that named
 environment variable. Driver files with JSON secret fields are injected inside
 the container; these images require Node.js. The container configuration script
-and driver launch contain no token bytes. Tokens expire no later than the run
-timeout after preparation, and a durable pending outcome or terminal status
+and driver launch contain no token bytes. Tokens expire the run timeout
+after execution starts, independent of how long the worker takes to become ready, and a durable pending outcome or terminal status
 immediately revokes access, even while container cleanup retries. Retention
 removes the binding with its run. Tokens do not enter public run DTOs, options,
 events or results. Known-token and structured credential redaction also apply
@@ -515,7 +515,7 @@ execution behavior, including delegates/options returned by builds.
 
 ### SPEC: Native error boundaries
 
-Native preparation/stream failures retain kind, retryability and details through durable pending outcomes, task reads, job output and Flow resumes. The private error TEXT stores a tagged `autocode.error/v1` envelope for native failures; old plain messages remain readable and public `error` remains a string. Image projection/job failures wrap their native cause. When Docker isolation inspection and removal both fail, the inspection error keeps its kind and includes cleanup details. Gateway HTTP keeps its existing message/code and adds redacted native fields. A rollback failure adds details to the original transaction error.
+Native preparation/stream failures retain kind, retryability and details through durable pending outcomes, task reads, job output and Flow resumes. Failures of a delegated worker while it launches, streams or stops keep kind, retryability and a namespaced `details.code`; their message is fixed text and other details are dropped. The private error TEXT stores a tagged `autocode.error/v1` envelope for native failures; old plain messages remain readable and public `error` remains a string. Image projection/job failures wrap their native cause. When Docker isolation inspection and removal both fail, the inspection error keeps its kind and includes cleanup details. Gateway HTTP keeps its existing message/code and adds redacted native fields. A rollback failure adds details to the original transaction error.
 
 The worker settles a run as `failed` with its native error before returning a non-retryable job failure. Run detail and workflow results report the stored error, and run lists show the failed status. A retryable failure before dispatch keeps the run queued for Core Jobs to reschedule.
 

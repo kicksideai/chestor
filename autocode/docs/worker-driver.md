@@ -16,8 +16,10 @@ parameters:
 ```
 
 This is a deployment setting. A task cannot select a binding. Drain active
-jobs and pending cleanup before changing providers. A configured provider
-that cannot be opened fails closed. Never retry that workload on another host.
+jobs and pending cleanup before changing providers. The runner opens the
+binding before it requests an allocation. A binding that cannot be opened fails
+the run with that reason and needs no release. Never retry that workload on
+another host.
 
 ## Protocol
 
@@ -25,6 +27,11 @@ Each method takes one object and returns one object or a native error.
 The key is the immutable `run_id`. Runner calls include the job's absolute
 RFC 3339 `deadline` when available. Apply a bounded timeout to every provider
 operation, including stop and cleanup. Report only safe diagnostics.
+
+Errors from `execute`, `read` and `stop` keep their kind and retryability, plus
+`details.code` when it is a lowercase dotted identifier such as
+`host.image_rejected`. Autocode replaces their message and drops other details,
+because they can carry private input.
 
 - `acquire` takes owner_user_id, agent, image, workdir, mounts, volatile_paths and returns state ready or pending.
 - `inspect` returns state absent, pending, ready, running, exited or failed.

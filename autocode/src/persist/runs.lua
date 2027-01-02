@@ -5,6 +5,7 @@ local db = require("database")
 local limits = require("limits")
 local settings = require("settings")
 local sql = require("sql")
+local time = require("time")
 local uuid = require("uuid")
 local jobs = require("jobs")
 local trace = require("trace")
@@ -357,15 +358,29 @@ function repo.wait_after_recovery(id: string): (boolean?, error?)
     return changed == 1, nil
 end
 
+-- The gateway credential lives for the run timeout counted from this transition.
 function repo.start_run(id: string): (boolean?, error?)
     local started = false
-    local now = db.now()
+    local instant = time.now()
+    local now = instant:utc():format_rfc3339()
     local err = transaction({}, function(tx: sql.Transaction): error?
         local changed, write_err = tx:execute([[UPDATE chestor_autocode_runs SET status = 'running', started_at = $1
             WHERE id = $2 AND status = 'queued' AND cancel_requested = 0]], {now, id})
         if write_err then return write_err end
         started = changed ~= nil and changed.rows_affected == 1
         if not started then return nil end
+        local rows, read_err = tx:query("SELECT gateway, timeout_ms FROM chestor_autocode_runs WHERE id = $1", {id})
+        if not rows then return read_err end
+        local columns: Columns = {row = rows[1] :: {[string]: unknown}}
+        local gateway, timeout_ms = object(columns, "gateway"), int(columns, "timeout_ms")
+        if columns.problem then return columns.problem end
+        if next(gateway) ~= nil then
+            gateway.expires_at = instant:add(timeout_ms * 1000000):utc():format_rfc3339()
+            local encoded, encode_err = encode_object(gateway, "gateway binding")
+            if not encoded then return encode_err end
+            local _, expiry_err = tx:execute("UPDATE chestor_autocode_runs SET gateway = $1 WHERE id = $2", {encoded, id})
+            if expiry_err then return expiry_err end
+        end
         local _, stamp_err = tx:execute([[UPDATE chestor_autocode_account_state SET last_used_at = $1
             WHERE account_id = (SELECT account_id FROM chestor_autocode_runs WHERE id = $2)]], {now, id})
         return stamp_err

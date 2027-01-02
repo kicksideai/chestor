@@ -453,7 +453,7 @@ entries:
   - name: delivery_runs_subject
     kind: library.lua
     source: file://../delivery_runs_subject.lua
-    modules: [sql, uuid]
+    modules: [sql, uuid, time]
     imports:
       settings: app:stub_settings
       job_outcome: chestor.autocode.domain:job_outcome

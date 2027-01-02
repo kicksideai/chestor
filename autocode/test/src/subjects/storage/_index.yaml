@@ -103,7 +103,7 @@ entries:
   - name: run_store_subject
     kind: library.lua
     source: file://../../run_store_subject.lua
-    modules: [sql, uuid]
+    modules: [sql, uuid, time]
     imports:
       settings: app:stub_settings
       trace: kickside.execution:trace
@@ -242,7 +242,7 @@ entries:
   - name: scheduled_runs
     kind: library.lua
     source: file://../../run_store_subject.lua
-    modules: [sql, uuid]
+    modules: [sql, uuid, time]
     imports:
       settings: app:stub_settings
       trace: kickside.execution:trace

@@ -63,7 +63,7 @@ entries:
     meta:
       private: true
     source: file://runs.lua
-    modules: [sql, uuid]
+    modules: [sql, uuid, time]
     imports:
       settings: chestor.autocode.domain:settings
       trace: kickside.execution:trace
