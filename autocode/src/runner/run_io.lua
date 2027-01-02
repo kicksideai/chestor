@@ -13,7 +13,7 @@ type Caller = {call: (self: Caller, string, {[string]: unknown}) -> (unknown, er
 type Prepared = transport.Prepared
 type Emit = (string, string) -> ()
 type Streamed = {folder: records.Folder, terminal: drivers.Terminal?, stream_error: string?, worker_error: error?,
-    code: integer?, last_log: string, error_native: error?, cancel_seen: boolean, timed_out: boolean}
+    code: integer?, last_log: string, error_native: error?, stop_error: error?, cancel_seen: boolean, timed_out: boolean}
 
 local function build(run_id: string, prepared: Prepared, env: {[string]: string})
     local volatile_paths: {string} = {}
@@ -52,13 +52,14 @@ local function stream(prepared: Prepared, handle: worker.Worker, stdin: string, 
     local terminal: drivers.Terminal? = nil
     local stream_err: string? = nil
     local native: error? = nil
+    local stop_error: error? = nil
     local stopped = false
     local cancel_seen = false
     local function stop()
         stopped = true
         keep_credential()
         local stop_err = worker.stop(handle, deadline)
-        if stop_err then native = native or stop_err; emit("system", "container stop: " .. tostring(stop_err)) end
+        if stop_err then native, stop_error = native or stop_err, stop_err; emit("system", "container stop: " .. tostring(stop_err)) end
     end
     local function check_cancel()
         local requested, read_err = cancelled()
@@ -123,7 +124,7 @@ local function stream(prepared: Prepared, handle: worker.Worker, stdin: string, 
     if unregister_err or unlisten_err then return nil, unregister_err or unlisten_err end
 
     return {folder = folder, terminal = terminal, stream_error = stream_err, worker_error = worker_err,
-        code = code, last_log = last_log, error_native = native, cancel_seen = cancel_seen, timed_out = timed_out}, nil
+        code = code, last_log = last_log, error_native = native, stop_error = stop_error, cancel_seen = cancel_seen, timed_out = timed_out}, nil
 end
 
 local function keep_credential(run_id: string, owner: Caller, prepared: Prepared, handle: worker.Worker, emit: Emit, deadline: string?): string?

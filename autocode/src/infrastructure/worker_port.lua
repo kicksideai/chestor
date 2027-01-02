@@ -11,10 +11,19 @@ type Worker = string
 type Capture = {path: string, limit: integer}
 type OnLine = (string) -> ()
 type OnOverflow = (integer) -> ()
-local M = {MAX_LINE_BYTES = embedded.MAX_LINE_BYTES, spec = embedded.spec}
+local M = {MAX_LINE_BYTES = embedded.MAX_LINE_BYTES, DOCKER_UNAVAILABLE = embedded.DOCKER_UNAVAILABLE,
+    spec = embedded.spec, status = embedded.status}
 
 local function failed(message: string): error
     return errors.new({kind = errors.UNAVAILABLE, message = message, retryable = true})
+end
+
+local function dotted_identifier(value: unknown): string?
+    if type(value) ~= "string" or not value:find(".", 1, true) then return nil end
+    for segment in (value .. "."):gmatch("([^.]*)%.") do
+        if not segment:match("^[a-z][a-z0-9_]*$") then return nil end
+    end
+    return value
 end
 
 -- A provider diagnostic can carry private input. Its message and details stay behind;
@@ -22,10 +31,9 @@ end
 local function classified(message: string, cause: unknown): error
     local native = job_outcome.native(cause)
     local details = native:details()
-    local code: unknown = type(details) == "table" and details.code or nil
-    local safe = type(code) == "string" and #code <= 128 and code:match("^[a-z][a-z0-9_]*%.[a-z0-9_.]+$") or nil
+    local code = type(details) == "table" and dotted_identifier(details.code) or nil
     return errors.new({kind = native:kind(), message = message, retryable = native:retryable(),
-        details = safe and {code = safe} or nil})
+        details = code and {code = code} or nil})
 end
 
 local function binding(): (string?, error?)

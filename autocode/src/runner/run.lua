@@ -272,7 +272,7 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
     local usage = records.usage(terminal)
     if was_cancelled then
         emit("system", "cancelled")
-        return finish("cancelled", answer, "cancelled by user", usage)
+        return finish("cancelled", answer, "cancelled by user", usage, streamed.stop_error)
     elseif streamed.timed_out and not (persist_err or worker_err or final_read_err) then
         local reason = "the run exceeded its " .. time_limit(timeout_seconds) .. " time limit and was stopped"
         emit("error", reason)
