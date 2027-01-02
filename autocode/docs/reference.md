@@ -348,7 +348,7 @@ Admission reports `autocode.workspace_approval_required` for readable workspaces
 
 Docker resolves the administrator-owned host client configuration and endpoints, including `DOCKER_HOST=unix://`, named contexts and explicit endpoints. Its configuration, socket, CLI plugins, credential helpers and executable search paths, including resolved targets, must remain outside every workspace root and every container-mounted directory because members can write their workspaces. Container values, including `DOCKER_*`, HOME and PATH, reach only the inherited env-file descriptor and never become Docker client environment variables.
 
-The runner uses an internal Docker worker for run containers. It handles cancellation and saves refreshed credentials before asking the worker to stop. Every run Docker call carries the job's absolute deadline; maintenance originates one five-minute deadline. Rejected-container removal has an independent 30-second deadline. Main run and both image-probe containers use the [settings limits and Docker warnings contract](docker-options.md#settings-limits-and-docker-warnings). Both probes use create/inspect/start and carry the image operation deadline. Image builds retain their existing controls. Directory probes have a 30-second deadline and two-second kill grace. Only the wrapper's private deadline marker classifies a host timeout; literal exits 124/137 remain command failures. Member validators hold only fixed directory-probe authority; observation hooks cannot reconstruct owners or dispatch tools.
+The runner defaults to the embedded Docker worker. See [Run workers](worker-driver.md) for the optional host binding. It handles cancellation and saves refreshed credentials before asking the worker to stop. Every run Docker call carries the job's absolute deadline; maintenance originates one five-minute deadline. Rejected-container removal has an independent 30-second deadline. Main run and both image-probe containers use the [settings limits and Docker warnings contract](docker-options.md#settings-limits-and-docker-warnings). Both probes use create/inspect/start and carry the image operation deadline. Image builds retain their existing controls. Directory probes have a 30-second deadline and two-second kill grace. Only the wrapper's private deadline marker classifies a host timeout; literal exits 124/137 remain command failures. Member validators hold only fixed directory-probe authority; observation hooks cannot reconstruct owners or dispatch tools.
 
 Known: concurrent host-operator replacement of workspace or Docker client paths and operator changes to retention timestamps require operator coordination.
 
@@ -396,8 +396,8 @@ resolved binding on the run, and gives the driver a gateway descriptor using
 `AUTOCODE_GATEWAY_TOKEN`. Raw tokens travel to the container only in that named
 environment variable. Driver files with JSON secret fields are injected inside
 the container; these images require Node.js. The container configuration script
-and driver launch contain no token bytes. Tokens expire no later than the run
-timeout after preparation, and a durable pending outcome or terminal status
+and driver launch contain no token bytes. Tokens expire the run timeout
+after execution starts, independent of how long the worker takes to become ready, and a durable pending outcome or terminal status
 immediately revokes access, even while container cleanup retries. Retention
 removes the binding with its run. Tokens do not enter public run DTOs, options,
 events or results. Known-token and structured credential redaction also apply
@@ -515,7 +515,7 @@ execution behavior, including delegates/options returned by builds.
 
 ### SPEC: Native error boundaries
 
-Native preparation/stream failures retain kind, retryability and details through durable pending outcomes, task reads, job output and Flow resumes. The private error TEXT stores a tagged `autocode.error/v1` envelope for native failures; old plain messages remain readable and public `error` remains a string. Image projection/job failures wrap their native cause. When Docker isolation inspection and removal both fail, the inspection error keeps its kind and includes cleanup details. Gateway HTTP keeps its existing message/code and adds redacted native fields. A rollback failure adds details to the original transaction error.
+Native preparation/stream failures retain kind, retryability and details through durable pending outcomes, task reads, job output and Flow resumes. Failures of a delegated worker while it launches, streams or stops keep kind, retryability and a namespaced `details.code`; their message is fixed text and other details are dropped. The private error TEXT stores a tagged `autocode.error/v1` envelope for native failures; old plain messages remain readable and public `error` remains a string. Image projection/job failures wrap their native cause. When Docker isolation inspection and removal both fail, the inspection error keeps its kind and includes cleanup details. Gateway HTTP keeps its existing message/code and adds redacted native fields. A rollback failure adds details to the original transaction error.
 
 The worker settles a run as `failed` with its native error before returning a non-retryable job failure. Run detail and workflow results report the stored error, and run lists show the failed status. A retryable failure before dispatch keeps the run queued for Core Jobs to reschedule.
 

@@ -261,6 +261,49 @@ entries:
       transport: chestor.autocode.service:transport
       quote: chestor.autocode.infrastructure:quote
 
+  - name: delegated_run_io_subject
+    kind: library.lua
+    source: file://../run_io_subject.lua
+    imports:
+      settings: app:stub_settings
+      credentials: chestor.autocode.domain:credentials
+      records: chestor.autocode.runner:records
+      drivers: app:stub_drivers
+      redact: chestor.autocode.runner:redact
+      worker: app:worker_port_stubbed_subject
+      transport: chestor.autocode.service:transport
+      quote: chestor.autocode.infrastructure:quote
+
+  - name: delegated_run_subject
+    kind: library.lua
+    source: file://../run_subject.lua
+    modules: [json]
+    imports:
+      settings: app:stub_settings
+      repo: app:stub_repo
+      container: chestor.autocode.infrastructure:container
+      event_log: app:event_log_subject
+      records: chestor.autocode.runner:records
+      redact: chestor.autocode.runner:redact
+      worker: app:worker_port_stubbed_subject
+      live: app:stub_live
+      run_io: app:delegated_run_io_subject
+      account_health: app:account_health_subject
+      execution_identity: app:stub_execution_identity
+      transport: chestor.autocode.service:transport
+      job_outcome: chestor.autocode.domain:job_outcome
+      verdict: chestor.autocode.domain:verdict
+
+  - name: worker_port_stubbed_subject
+    kind: library.lua
+    source: file://../worker_port_subject.lua
+    modules: [contract, time]
+    imports:
+      registry: app:worker_fixture_registry
+      embedded: app:worker_subject
+      job_outcome: chestor.autocode.domain:job_outcome
+      runs: chestor.autocode.service:runs
+
   - name: worker_subject
     kind: library.lua
     source: file://../worker_subject.lua
@@ -420,7 +463,7 @@ entries:
   - name: delivery_runs_subject
     kind: library.lua
     source: file://../delivery_runs_subject.lua
-    modules: [sql, uuid]
+    modules: [sql, uuid, time]
     imports:
       settings: app:stub_settings
       job_outcome: chestor.autocode.domain:job_outcome

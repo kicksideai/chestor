@@ -63,6 +63,7 @@ verify:
 	$(MAKE) typecheck build check ui-test
 	$(MAKE) $(TEST_TARGET)
 	$(MAKE) $(TEST_TARGET) WIPPY_TEST_ARGS="$(WIPPY_TEST_ARGS) --profile verdict_migration" TEST_ARGS=verdict_migration_test
+	$(MAKE) $(TEST_TARGET) WIPPY_TEST_ARGS="$(WIPPY_TEST_ARGS) --profile worker_binding" TEST_ARGS=delegated_run_test
 release-check: verify
 	wippy auth status
 	wippy publish --version "$(VERSION)" --dry-run --create --module-visibility $(VIS) --module-type $(TYPE) $(EMBED)

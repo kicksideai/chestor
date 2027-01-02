@@ -123,8 +123,11 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
             local health_err = account_health.apply(run, health :: account_health.Intent)
             if health_err then return failure("account health settlement", errors.UNAVAILABLE, health_err) end
         end
-        local cleanup_failure = cleanup()
-        if cleanup_failure then return cleanup_failure end
+        -- The creation marker commits before any worker allocates, so a waiting run owns nothing.
+        if run.dispatch_state ~= "waiting" or run.status == "running" then
+            local cleanup_failure = cleanup()
+            if cleanup_failure then return cleanup_failure end
+        end
         local settled, err = repo.finish_run(run_id, status, shown_answer, shown_reason, usage, trace_context, native)
         if err then return failure("run status write", errors.UNAVAILABLE, err) end
         run.status = status
@@ -197,6 +200,7 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
     if initial_cancel then return finish("cancelled", "", "cancelled by user", {}) end
     local available, inspect_err = worker.check_image(prepared.image.ref, deadline)
     if inspect_err then
+        if job_outcome.terminal(inspect_err) then return fail("worker unavailable: " .. tostring(inspect_err), inspect_err) end
         local reason = "waiting for Docker: " .. inspect_err:message()
         local wait_err = repo.record_run_wait(run_id, reason, job_outcome.data(inspect_err))
         if wait_err then return failure("Docker wait write", errors.UNAVAILABLE, wait_err) end
@@ -213,8 +217,10 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
             details = {code = "autocode.queue_expired"}}))
     end
     run.dispatch_state = "creating"
-    local handle, _, create_err, create_output = worker.admit(run_id, {create = box.create, isolation = box.isolation},
-        deadline, function(line: string) emit("system", line) end)
+    local handle, _, create_err, create_output = worker.admit(run_id, {
+        create = box.create, isolation = box.isolation, workdir = box.workdir, volatile_paths = box.volatile_paths,
+        owner_user_id = run.owner_user_id, agent = prepared.agent, cancelled = cancelled,
+    }, deadline, function(line: string) emit("system", line) end)
     if not handle then
         return fail(create_err and tostring(create_err) or ("container create failed: " .. (create_output or "")), create_err)
     end
@@ -266,7 +272,7 @@ local function execute(run: repo.Run, job: {[string]: unknown}, trace_context: {
     local usage = records.usage(terminal)
     if was_cancelled then
         emit("system", "cancelled")
-        return finish("cancelled", answer, "cancelled by user", usage)
+        return finish("cancelled", answer, "cancelled by user", usage, streamed.stop_error)
     elseif streamed.timed_out and not (persist_err or worker_err or final_read_err) then
         local reason = "the run exceeded its " .. time_limit(timeout_seconds) .. " time limit and was stopped"
         emit("error", reason)

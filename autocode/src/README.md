@@ -6,6 +6,7 @@ host workspaces, durable jobs, and streamed output. Includes a member page,
 a System management tab, a driver account card, a workflow task Block, and
 agent traits for discovery, asynchronous tasks, and resource administration.
 See [Agent traits](https://github.com/kicksideai/chestor/blob/main/autocode/docs/reference.md#agent-traits) for tools and permissions.
+See [Run workers](https://github.com/kicksideai/chestor/blob/main/autocode/docs/worker-driver.md) to delegate execution to a trusted host provider.
 
 Sharing an account shares its credential with grantees, including subscription logins.
 
