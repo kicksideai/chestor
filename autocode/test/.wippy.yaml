@@ -34,6 +34,10 @@ profiles:
       "chestor.autocode.migrations:03_add_account_reconnect_reason:meta.type": autocode.test.migration
       "app:verdict_migration_test:meta.type": test
       "chestor.autocode:runtime_config:meta.docker_context": autocode-harness-missing-context
+  worker_binding:
+    override:
+      "chestor.autocode:worker_driver_binding:default": app:delegated_worker
+      "app:delegated_run_test:meta.type": test
   postgres:
     override:
       "app:db:kind": db.sql.postgres

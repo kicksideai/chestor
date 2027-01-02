@@ -25,11 +25,22 @@ end
 function M.execute(input)
     if input.run_id == "bad" then return nil, errors.new({kind = errors.INVALID, message = input.stdin}) end
     assert(input.stdin == "private")
+    if input.run_id == "refused" then
+        return nil, errors.new({kind = errors.PERMISSION_DENIED, message = input.stdin, retryable = false,
+            details = {code = "fixture.refused", request = input.stdin}})
+    end
+    if input.run_id == "echo" then
+        return nil, errors.new({kind = errors.INVALID, message = input.stdin, retryable = false, details = {code = input.stdin}})
+    end
     return {state = "running"}
 end
 
 function M.read(input)
     assert(input.limit == 128)
+    if input.run_id == "timeout" then
+        return nil, errors.new({kind = errors.TIMEOUT, message = "private", retryable = true,
+            details = {code = "fixture.timeout", output = "private"}})
+    end
     if input.run_id == "oversize" then return {lines = {string.rep("x", 1048577)}, code = 0} end
     if input.run_id == "object" then return {lines = {message = "invalid"}, code = 0} end
     if input.run_id == "invalid" then return {lines = {false}, code = 0} end

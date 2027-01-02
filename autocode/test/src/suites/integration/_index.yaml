@@ -68,6 +68,22 @@ entries:
       actor: {id: app:test_runner}
       policies: [app:test_runtime]
 
+  - name: delegated_run_test
+    kind: function.lua
+    meta: {type: fixture, suite: autocode_delegated_run, group: Autocode}
+    source: file://../../suites/delegated_run_test.lua
+    method: run
+    modules: [registry, json, time]
+    imports:
+      test: wippy.test:test
+      identity: app:identity
+      contract_fixture: app:contract_fixture
+      repo: chestor.autocode.persist:repo
+      worker: app:delegated_worker_fixture
+    security:
+      actor: {id: app:test_runner}
+      policies: [app:test_runtime]
+
   - name: access_test
     kind: function.lua
     meta:
@@ -320,7 +336,7 @@ entries:
     meta: {type: test, suite: autocode_gateway, group: Autocode}
     source: file://../../suites/gateway_test.lua
     method: run
-    modules: [json, sql, hash, http_client]
+    modules: [json, sql, hash, http_client, time]
     imports:
       stubs: app:runner_stubs
       runner: app:gateway_run_subject

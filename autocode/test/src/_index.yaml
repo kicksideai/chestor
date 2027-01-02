@@ -291,13 +291,16 @@ entries:
   - name: worker_port_test
     kind: function.lua
     source: file://suites/worker_port_test.lua
-    modules: [contract]
+    modules: [contract, json]
     method: run
     meta: {type: test, suite: autocode_worker_port, group: Autocode}
     imports:
       test: wippy.test:test
       worker: app:worker_port_subject
       fixture: app:worker_fixture_registry
+      delegated: app:delegated_worker_fixture
+      runner: app:delegated_run_subject
+      stubs: app:runner_stubs
       runs: chestor.autocode.service:runs
     security:
       actor: {id: app:test_runner}
@@ -356,3 +359,96 @@ entries:
     kind: function.lua
     source: file://worker_fixture.lua
     method: release
+
+  - name: delegated_worker_calls
+    kind: store.memory
+
+  - name: delegated_worker_store
+    kind: security.policy
+    policy:
+      resources: '*'
+      actions: [store.get, store.key.get, store.key.set, store.key.has]
+      effect: allow
+
+  - name: delegated_worker_fixture
+    kind: library.lua
+    source: file://delegated_worker.lua
+    modules: [security, store, time]
+
+  - name: delegated_worker
+    kind: contract.binding
+    contracts:
+      - contract: chestor.autocode:worker_driver
+        methods:
+          acquire: app:delegated_worker_acquire
+          inspect: app:delegated_worker_inspect
+          execute: app:delegated_worker_execute
+          read: app:delegated_worker_read
+          snapshot: app:delegated_worker_snapshot
+          capture: app:delegated_worker_capture
+          stop: app:delegated_worker_stop
+          release: app:delegated_worker_release
+
+  - name: delegated_worker_acquire
+    kind: function.lua
+    source: file://delegated_worker.lua
+    method: acquire
+    modules: [security, store, time]
+    security:
+      policies: [app:delegated_worker_store]
+
+  - name: delegated_worker_inspect
+    kind: function.lua
+    source: file://delegated_worker.lua
+    method: inspect
+    modules: [security, store, time]
+    security:
+      policies: [app:delegated_worker_store]
+
+  - name: delegated_worker_execute
+    kind: function.lua
+    source: file://delegated_worker.lua
+    method: execute
+    modules: [security, store, time]
+    security:
+      policies: [app:delegated_worker_store]
+
+  - name: delegated_worker_read
+    kind: function.lua
+    source: file://delegated_worker.lua
+    method: read
+    modules: [security, store, time]
+    security:
+      policies: [app:delegated_worker_store]
+
+  - name: delegated_worker_snapshot
+    kind: function.lua
+    source: file://delegated_worker.lua
+    method: snapshot
+    modules: [security, store, time]
+    security:
+      policies: [app:delegated_worker_store]
+
+  - name: delegated_worker_capture
+    kind: function.lua
+    source: file://delegated_worker.lua
+    method: capture
+    modules: [security, store, time]
+    security:
+      policies: [app:delegated_worker_store]
+
+  - name: delegated_worker_stop
+    kind: function.lua
+    source: file://delegated_worker.lua
+    method: stop
+    modules: [security, store, time]
+    security:
+      policies: [app:delegated_worker_store]
+
+  - name: delegated_worker_release
+    kind: function.lua
+    source: file://delegated_worker.lua
+    method: release
+    modules: [security, store, time]
+    security:
+      policies: [app:delegated_worker_store]

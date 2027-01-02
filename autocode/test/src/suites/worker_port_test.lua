@@ -3,6 +3,10 @@ local test = require("test")
 local worker = require("worker")
 local fixture = require("fixture")
 local runs = require("runs")
+local json = require("json")
+local delegated = require("delegated")
+local runner = require("runner")
+local stubs = require("stubs")
 local function spec()
     return {isolation = {limits = {ref = "approved", cpus = "2"}, mounts = {{readonly = true}}},
         workdir = "/work", volatile_paths = {".login"}, cancelled = function() return false end}
@@ -10,6 +14,17 @@ end
 
 local function cases()
     test.describe("Autocode worker binding", function()
+        test.after_each(function()
+            fixture.binding = "app:worker_fixture"
+            delegated.put("scenario", {})
+        end)
+        local function queued(binding)
+            fixture.binding = binding
+            local state = stubs.reset()
+            state.run.dispatch_state = "waiting"
+            state.prepared = stubs.preparation(state.run)
+            return state
+        end
         test.it("uses the embedded image probe when no binding is supplied", function()
             fixture.binding = nil
             local present, err = worker.check_image("chestor-autocode-harness:missing")
@@ -103,6 +118,71 @@ local function cases()
             fixture.binding = "app:worker_fixture"
             test.is_nil(present)
             test.not_nil(err)
+        end)
+        test.it("keeps the classification of launch and read errors without their private text", function()
+            for id, expected in pairs({refused = {kind = errors.PERMISSION_DENIED, retryable = false, code = "fixture.refused"},
+                timeout = {kind = errors.TIMEOUT, retryable = true, code = "fixture.timeout"},
+                echo = {kind = errors.INVALID, retryable = false}}) do
+                local code, err = worker.run(runs.container_name(id), "private", error, nil, error)
+                test.is_nil(code)
+                test.eq(err:kind(), expected.kind, id)
+                test.eq(err:retryable(), expected.retryable, id)
+                local details = err:details() or {}
+                test.eq(details.code, expected.code, id)
+                test.is_nil(tostring(err):find("private", 1, true), id)
+                test.is_nil(assert(json.encode({details = details})):find("private", 1, true), id)
+            end
+        end)
+        test.it("drops the page of a read that is outstanding when the run is cancelled", function()
+            fixture.binding = "app:delegated_worker"
+            delegated.put("scenario", {hold_read = true})
+            local stopped, lines = false, 0
+            coroutine.spawn(function()
+                delegated.await("reading:inflight")
+                stopped = true
+                delegated.put("stopped:inflight", true)
+            end)
+            local code, err = worker.run(runs.container_name("inflight"), "private", function() lines = lines + 1 end, nil, error,
+                function() return stopped end)
+            test.is_nil(err, tostring(err))
+            test.eq(code, 137)
+            test.eq(lines, 0)
+        end)
+        test.it("settles a run whose configured binding does not exist without claiming an allocation", function()
+            local state = queued("app:missing_worker")
+            local outcome = runner.main({payload = {run_id = "run"}})
+            test.is_true(outcome.ok, json.encode(outcome))
+            test.eq(state.run.status, "failed")
+            test.eq(state.run.dispatch_state, "waiting")
+            test.not_nil(state.run.error:find("app:missing_worker", 1, true), state.run.error)
+            test.is_false(state.run.error_native.retryable)
+            test.eq(#state.commands, 0, "the run never reaches Docker")
+        end)
+        test.it("settles a cancelled run that has no allocation while its worker is unavailable", function()
+            local state = queued("app:missing_worker")
+            state.run.cancel_requested = true
+            test.is_true(runner.main({payload = {run_id = "run"}}).ok)
+            test.eq(state.run.status, "cancelled")
+        end)
+        test.it("rejects a malformed binding as a permanent configuration error", function()
+            local state = queued(false)
+            test.is_true(runner.main({payload = {run_id = "run"}}).ok)
+            test.eq(state.run.status, "failed")
+            test.eq(state.run.error_native.kind, errors.INVALID)
+            test.eq(#state.commands, 0)
+        end)
+        test.it("keeps cleaning up an unconfirmed allocation while the worker is unreachable", function()
+            local state = queued("app:delegated_worker")
+            local base = delegated.recorded("release:run") or 0
+            delegated.put("scenario", {acquire_refused = true, refused_releases = base + 1})
+            local first = runner.main({payload = {run_id = "run"}})
+            test.is_false(first.ok)
+            test.is_true(first.error_native.retryable)
+            test.eq(state.run.status, "queued")
+            test.eq(state.run.pending_status, "failed")
+            test.is_true(runner.main({payload = {run_id = "run"}, job = {attempt_no = 2}}).ok)
+            test.eq(state.run.status, "failed")
+            test.eq(delegated.recorded("release:run"), base + 2)
         end)
     end)
 end
