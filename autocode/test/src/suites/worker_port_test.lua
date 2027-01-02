@@ -133,6 +133,18 @@ local function cases()
                 test.is_nil(assert(json.encode({details = details})):find("private", 1, true), id)
             end
         end)
+        test.it("keeps a code only when every dotted segment is a lowercase identifier", function()
+            for id, code in pairs(fixture.codes) do
+                local _, err = worker.run(runs.container_name(id), "private", error, nil, error)
+                local kept = (id == "long" or id == "nested") and code or nil
+                test.eq((err:details() or {}).code, kept, id)
+            end
+        end)
+        test.it("exports the embedded worker's description and unavailable code", function()
+            test.eq(worker.status().title, "Docker")
+            test.eq(worker.status().credential_capture, true)
+            test.eq(worker.DOCKER_UNAVAILABLE, "autocode.docker_unavailable")
+        end)
         test.it("drops the page of a read that is outstanding when the run is cancelled", function()
             fixture.binding = "app:delegated_worker"
             delegated.put("scenario", {hold_read = true})

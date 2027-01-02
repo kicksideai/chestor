@@ -241,6 +241,7 @@ end
 function docker.stop(_, deadline)
     record_deadline("stop", deadline); M.state.stopped = M.state.stopped + 1
     if M.state.stop_signal then M.state.stop_signal:send(true) end
+    return M.state.stop_error
 end
 function docker.read_file(_, path, limit, deadline)
     record_deadline("read_file", deadline)

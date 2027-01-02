@@ -366,7 +366,7 @@ entries:
   - name: delegated_worker_store
     kind: security.policy
     policy:
-      resources: '*'
+      resources: [app:delegated_worker_calls]
       actions: [store.get, store.key.get, store.key.set, store.key.has]
       effect: allow
 

@@ -1,5 +1,9 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
-local M = {binding = "app:worker_fixture"}
+local M = {binding = "app:worker_fixture", codes = {
+    long = "host." .. string.rep("a", 200), nested = "host.image.v2_rejected",
+    gap = "host..private", trailing = "host.private.", leading = ".host.private", digit = "host.2private",
+    upper = "host.Private", plain = "host",
+}}
 
 function M.get(id)
     assert(id == "chestor.autocode:runtime_config")
@@ -31,6 +35,9 @@ function M.execute(input)
     end
     if input.run_id == "echo" then
         return nil, errors.new({kind = errors.INVALID, message = input.stdin, retryable = false, details = {code = input.stdin}})
+    end
+    if M.codes[input.run_id] then
+        return nil, errors.new({kind = errors.INVALID, message = "refused", retryable = false, details = {code = M.codes[input.run_id]}})
     end
     return {state = "running"}
 end
