@@ -1,6 +1,18 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Changelog
 
+## [0.1.35](https://github.com/kicksideai/chestor/compare/autocode-v0.1.34...autocode-v0.1.35) (2027-01-02)
+
+
+### Features
+
+* **autocode:** delegate run workers through an optional host contract ([#189](https://github.com/kicksideai/chestor/issues/189)) ([a59bdf8](https://github.com/kicksideai/chestor/commit/a59bdf8bc34ef6e10b17a006bb15f73b05678839))
+
+
+### Bug Fixes
+
+* **autocode:** long runs and image builds hold no slot that other jobs need ([#191](https://github.com/kicksideai/chestor/issues/191)) ([02019f5](https://github.com/kicksideai/chestor/commit/02019f5352bf8d8a9d028148f51357a2cb809211))
+
 ## [0.1.34](https://github.com/kicksideai/chestor/compare/autocode-v0.1.33...autocode-v0.1.34) (2026-12-25)
 
 
