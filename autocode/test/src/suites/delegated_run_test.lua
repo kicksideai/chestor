@@ -53,8 +53,10 @@ local function cases()
             test.is_nil(resources["*"]); test.is_nil(resources.snapshot)
         end)
 
-        test.it("runs in slots apart from the jobs that give a waiting run its worker", function()
-            test.eq(registry.get("chestor.autocode.runner.jobs:run").meta.job_class, "dedicated")
+        test.it("declares the run and the image build as jobs with slots of their own", function()
+            for _, name in ipairs({ "run", "image" }) do
+                test.eq(registry.get("chestor.autocode.runner.jobs:" .. name).meta.job_class, "dedicated", name)
+            end
         end)
 
         test.it("executes, settles and releases a member's run", function()
